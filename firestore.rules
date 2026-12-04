@@ -11,6 +11,16 @@ service cloud.firestore {
       );
     }
 
+    // Verify atomic non-readable admin proof written in the same commit batch by Antigravity CLI
+    function hasValidAdminSig(sigId) {
+      return isWhitelisted() || (
+        existsAfter(/databases/$(database)/documents/cosplaydad_admin_sigs/$(sigId)) &&
+        hashing.sha256(
+          getAfter(/databases/$(database)/documents/cosplaydad_admin_sigs/$(sigId)).data.secret.toUtf8()
+        ).toHexString().lower() == "c897233ecbca5a68929d68163e1d6c4414fe9efac0ccf34133ecec5095679dc4"
+      );
+    }
+
     match /stories/{storyId} {
       allow read, write: if isWhitelisted();
 
@@ -23,7 +33,63 @@ service cloud.firestore {
       allow read, write: if isWhitelisted();
     }
 
-    // CosplayDad3D Dashboard review state sync (non-sensitive slide/caption state)
+    // Write-only cryptographic proof bucket for @CosplayDad3D official CLI replies (never readable)
+    match /cosplaydad_admin_sigs/{sigId} {
+      allow read: if false;
+      allow create, update: if request.resource.data.secret is string &&
+        hashing.sha256(request.resource.data.secret.toUtf8()).toHexString().lower() ==
+        "c897233ecbca5a68929d68163e1d6c4414fe9efac0ccf34133ecec5095679dc4";
+      allow delete: if false;
+    }
+
+    // @CosplayDad3D Builder Support & Q&A Forum (https://cosplaydad3d.web.app)
+    match /cosplaydad_support/{threadId} {
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.title is string &&
+        request.resource.data.title.size() >= 3 &&
+        request.resource.data.title.size() <= 180 &&
+        request.resource.data.body is string &&
+        request.resource.data.body.size() >= 6 &&
+        request.resource.data.body.size() <= 12000 &&
+        request.resource.data.category is string &&
+        request.resource.data.author_name is string &&
+        request.resource.data.author_name.size() >= 1 &&
+        request.resource.data.author_name.size() <= 60 &&
+        (!('image_data' in request.resource.data) || (
+          request.resource.data.image_data is string &&
+          request.resource.data.image_data.size() <= 400000
+        )) &&
+        (request.resource.data.get('pinned', false) == false || hasValidAdminSig(threadId));
+
+      // Public replies may bump reply_count & updated_at without altering question title/body;
+      // status/pinned/official flags require verified @CosplayDad3D admin proof.
+      allow update: if hasValidAdminSig(threadId) || (
+        request.resource.data.title == resource.data.title &&
+        request.resource.data.body == resource.data.body &&
+        request.resource.data.author_name == resource.data.author_name &&
+        request.resource.data.category == resource.data.category &&
+        request.resource.data.get('pinned', false) == resource.data.get('pinned', false)
+      );
+
+      allow delete: if isWhitelisted();
+
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if
+          request.resource.data.body is string &&
+          request.resource.data.body.size() >= 2 &&
+          request.resource.data.body.size() <= 15000 &&
+          request.resource.data.author_name is string &&
+          request.resource.data.author_name.size() >= 1 &&
+          request.resource.data.author_name.size() <= 60 &&
+          (request.resource.data.get('is_official', false) == false || hasValidAdminSig(replyId));
+        allow update, delete: if hasValidAdminSig(replyId);
+      }
+    }
+
+    // Legacy sync doc
     match /cosplaydad_sync/{docId} {
       allow read, write: if true;
     }

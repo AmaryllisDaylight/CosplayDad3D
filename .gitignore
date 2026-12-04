@@ -1,10 +1,26 @@
-# Python & caches
+# Python & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
 venv/
 .env
+
+# Arduino / ESP32 compiled build artifacts
+**/build/
+*.elf
+*.map
+*.bin
+
+# Firebase CLI cache
+.firebase/
+
+# Staging & temporary caches
+gem_image_studio/output_stl/*
+!gem_image_studio/output_stl/.gitkeep
+gem_image_studio/Tripo_Web_Staging/*
+!gem_image_studio/Tripo_Web_Staging/.gitkeep
+pwa_public/files/
 
 # Large 3D / Video binaries (stored in Google Drive !cosplaydad3d)
 *.stl
@@ -17,6 +33,7 @@ venv/
 *.mov
 *.mp4
 *.heic
+*.zip
 
 # OS files
 .DS_Store

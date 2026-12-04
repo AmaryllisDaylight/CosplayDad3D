@@ -133,12 +133,19 @@ def route_cad_file_to_project(
         return dst
 
 
+def is_mw_locked(folder_name: str) -> bool:
+    """Return True if folder has the 'L' (Locked STLs, e.g. MW_37AL_...) suffix — AI/scripts must NEVER modify its .stl/.blend/.glb mesh files (adding photos, .3mf profiles, and updating MODEL_LISTING.md is allowed)."""
+    m = re.match(r"^MW_\d+([A-Za-z]+)_", folder_name)
+    return bool(m and "L" in m.group(1).upper())
+
+
 def auto_organize_all_mw_projects() -> List[str]:
     """
     Scan every MW_XX_* project folder in 04_MakerWorld_Models/:
-    1. Any loose .stl, .blend, .glb, .obj, or .3mf dropped into the root of MW_XX_*
+    1. Strictly skips STL/mesh reorganization & Blender decimation on any Approved & Locked (`MW_XXAL_...`) folder (only routes loose .3mf files if dropped in root).
+    2. Any loose .stl, .blend, .glb, .obj, or .3mf dropped into the root of MW_XX_*
        is automatically inspected and routed to the right subfolder (03, 04, 05, or 06).
-    2. Any .stl accidentally placed in 03_Tripo_Raw_90MB that has <=500k triangles is
+    3. Any .stl accidentally placed in 03_Tripo_Raw_90MB that has <=500k triangles is
        moved to 05_Final_STL_Under500k (and vice versa if a >500k raw STL was placed in 05).
     """
     logs: List[str] = []
@@ -148,12 +155,19 @@ def auto_organize_all_mw_projects() -> List[str]:
     for proj_dir in sorted(MW_MODELS_DIR.iterdir()):
         if not proj_dir.is_dir() or not proj_dir.name.startswith("MW_"):
             continue
-
-        # Determine EmberCore slug if this is an EmberCore project
+        # Determine EmberCore slug if this is an EmberCore project (supports MW_52A / MW_52AL suffixes)
         ec_slug = ""
-        m = re.match(r"^MW_\d+_EmberCore_(.+)$", proj_dir.name)
+        m = re.match(r"^MW_\d+[A-Za-z]*_EmberCore_(.+)$", proj_dir.name)
         if m:
             ec_slug = m.group(1)
+
+        if is_mw_locked(proj_dir.name):
+            # AL = STL/Mesh lock only: never touch .stl/.blend/.glb, but still allow loose .3mf routing
+            for p in sorted(proj_dir.iterdir()):
+                if p.is_file() and p.suffix.lower() == ".3mf":
+                    dst = route_cad_file_to_project(p, proj_dir, embercore_slug=ec_slug)
+                    logs.append(f"[{proj_dir.name}] Auto-routed {p.name} -> {dst.parent.name}/{dst.name}")
+            continue
 
         # 1. Route loose CAD files dropped in project root
         for p in sorted(proj_dir.iterdir()):

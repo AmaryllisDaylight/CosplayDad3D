@@ -1,0 +1,151 @@
+# `makerworld_ready` — Complete Antigravity Playbook for MakerWorld Listing Polish
+
+> **Trigger Shortcut**: Whenever the user says **`makerworld_ready`** (e.g., `"makerworld_ready for <folder>"` or `"make this makerworld_ready"`), follow every rule in this playbook end-to-end without skipping any step.
+>
+> **Reference Implementations**:
+> - Studio photo retouching & MakerWorld typography: `c:\P\CosplayDad3D\scripts\polish_makerworld_bases_images.py` & `scripts\build_movement_trays_makerworld_ready.py`
+> - Multi-part Exploded, X-Ray & Mechanical CAD Story Slides (`4:3`): `c:\P\CosplayDad3D\scripts\render_mw60_makerworld_story_suite.py`
+> - Illustrated Word + PDF Build Guides, BOMs & Pure-ASCII Code PDFs: `c:\P\CosplayDad3D\scripts\build_mw35_docs_and_zip.py`
+> - Companion Native `4:5` (`1440×1800`) `Instagram_Ready/` Carousels & Ad Guides: `c:\P\CosplayDad3D\scripts\build_instagram_ad_campaigns.py`
+
+---
+
+## 1. Two-Folder Standard (`MakerWorld_Ready/` + `Instagram_Ready/`) & Two-Stage Workflow
+
+**NEVER split outputs into `4x3/` and `3x4/` subfolders, and NEVER make the user hunt in `../images/`, `../07_Real_Print_Photos/`, or `../08_Build_Guide_And_Firmware/` during upload!**
+
+Every project gets up to **TWO** flat, sequentially numbered sibling folders inside `<Target_Model_Folder>/`:
+1. **`<Target_Model_Folder>/MakerWorld_Ready/`** — Every file needed for MakerWorld (`00_MAKERWORLD_UPLOAD_ANSWERS.docx`, `01_`–`02_` covers, `03_`–`05_` un-annotated real photos, `06_+` `2400×1800` `4:3` Exploded/X-Ray/Callout story slides, AND `DOC_*.pdf` Build Guide / BOM / Code PDFs for MakerWorld's `Documentation` upload slot!).
+2. **`<Target_Model_Folder>/Instagram_Ready/`** — Native **`1440×1800` (`4:5`)** vertical Instagram carousel slides (`01_IG_Hero_...` through `06_IG_MakerWorld_Download_CTA_4x5_1440x1800.jpg` + `00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx`), never letterboxed or side-clipped `4:3` crops!
+
+### Two-Stage Workflow (When Real Print / Painted Photos Are Not Uploaded Yet):
+- **Stage 1 (Pre-Photo Engineering, CAD Story & Docs Prep)**: If CAD/STLs are finished before physical print/paint/wiring photos arrive, **DO NOT fake `01_–05_` covers with CAD renders** (MakerWorld moderators reject CAD covers!). Instead, build & stage `00_MAKERWORLD_UPLOAD_ANSWERS.docx` (marked `STAGE 1: AWAITING REAL PRINT PHOTOS FOR SLOTS 01–05`), all `06_+` Exploded/X-Ray/Plate CAD Story Slides (`2400×1800`), all `DOC_*.pdf` Build Guide / BOM / Firmware PDFs, and `Instagram_Ready/` Slides `02_–06_` (`1440×1800`) + `.docx` instructions with a crisp shot list for the remaining build photos.
+- **Stage 2 (Final Real-Photo & Paint Polish)**: As soon as physical build / painted photos land in `01_Inbox_Drop/`, retouch and populate `01_Cover_Web_4x3`, `02_Cover_App_3x4`, `03_–05_RealLife`, and `Instagram_Ready/01_IG_Hero_4x5` (+ `9:16` Reel if video included).
+
+| File Name in `MakerWorld_Ready/` | Where the User Uploads / Uses It on MakerWorld | Text Allowed? |
+| :--- | :--- | :--- |
+| **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** | Open side-by-side in Word — copy-paste answers for Steps 1, 2, Documentation, BOM, Boost Me & Step 3 | Rich Word Doc |
+| **`01_Cover_Web_4x3_2400x1800.jpg`** | **Step 2 -> Model Covers -> `* Web/App cover 4:3`** (`2400×1800` horizontal on real print!) | **YES** (Hero Title + Pill Badge) |
+| **`02_Cover_App_3x4_1800x2400.jpg`** | **Step 2 -> Model Covers -> `App cover 3:4`** (`1800×2400` vertical for Bambu Handy on real print!) | **YES** (Hero Title + Pill Badge) |
+| **`03_RealLife_1_HeroAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #1)** — Retouched real print View 1 (`2400×1800`) | **NO TEXT / NO LINES** |
+| **`04_RealLife_2_DetailAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #2)** — Retouched real print View 2 (`2400×1800`) | **NO TEXT / NO LINES** |
+| **`05_RealLife_3_BuildPlate_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #3)** **AND** **Step 3 -> Print Profile Cover** | **NO TEXT / NO LINES** |
+| **`06_Gallery_1_Exploded_Or_Callouts_4x3.jpg`** | **Step 2 -> `Model Pictures` (#1)** — Exploded multi-part engineering OR real-print callout diagram (`2400×1800`) | **YES** (Callout Diagram) |
+| **`07_Gallery_2_XRay_Or_Specs_4x3.jpg`** | **Step 2 -> `Model Pictures` (#2)** — Internal X-Ray cutaway / electronics / specs banner (`2400×1800`) | **YES** (Story Infographic) |
+| **`08_Gallery_3_..._4x3.jpg` (+ `09_`–`11_`)** | **Step 2 -> `Model Pictures` (#3+)** — Moving mechanics, magnetic access, Bambu PEI plate layout & prop family (`2400×1800`) | **YES** (Story Infographics) |
+| **`12_DOC_Build_Guide_And_BOM.pdf`** *(Multi-part/LED)* | **Step 2 -> `Documentation` (`Assembly Guide`)** — Illustrated step-by-step PDF manual w/ BOM & wiring | Illustrated PDF |
+| **`13_DOC_CopyPaste_Arduino_Code.pdf`** *(ESP32/LED)* | **Step 2 -> `Documentation`** — Pure-ASCII Courier code PDF (zero page numbers so `Ctrl+A -> Ctrl+C` compiles!) | Pure-ASCII Code PDF |
+
+> **Why `03_`–`05_` MUST have ZERO text/lines**: MakerWorld moderators require the `* Real life photos (Upload >= 3 photos, covering 3 views)` row to contain pure, un-annotated photographs of the physical 3D print. All annotated callout diagrams (`06_`), banners (`07_`), bottom-pill showcases (`08_`), and CAD renders (`09_+`) go into the **`Model Pictures`** row (which is the public swipe carousel shoppers see!). You can also tell the user to select `03_`, `04_`, and `06_`–`09_` together for `Model Pictures`.
+
+---
+
+## 2. Step-by-Step Image Inspection & Studio Retouching Rules ("Make Them Not Suck!")
+
+### Step 2.1 — Audit Every Raw Photo Before Picking Winners
+1. Convert any `.HEIC` / `.JFIF` photos to high-quality `.jpg` (`ImageOps.exif_transpose`, `quality=95`) and delete `.HEIC` originals if in an inbox/working drop.
+2. **Run a Laplacian Sharpness Scan** across all candidate real-print photos (`98th-percentile |Laplacian|` in the central subject region) AND visually inspect candidates with `read_file`.
+   - **Discard blurry/out-of-focus shots immediately** — never put soft phone photos on a MakerWorld cover!
+   - Verify what each photo actually shows with `read_file` (never trust folder names blindly).
+   - Pick at least **3 distinct real-world camera angles** (e.g., low-3/4 full assortment hero, overhead/45° macro texture/feature closeup, and on the Bambu Textured PEI build plate / in-use shot).
+
+### Step 2.2 — Authentic Non-Destructive Studio Retouching (Allowed by MakerWorld Guidelines)
+MakerWorld **bans** pure CAD renders as the primary cover and **bans** altering the 3D-printed geometry itself, **but encourages** clean studio lighting, contrast, and background cleanup on real prints:
+1. **Lint, Cat-Hair & Dust Inpainting on Dark Cloth**:
+   - Build a morphological protective mask (`prot_lint`) around the 3D-printed parts so **0 pixels of the physical print are altered by inpainting**.
+   - On dark cloth outside `prot_lint`, detect bright dust/hair spikes (`pixel - median_7x7 > 9.5`) and blend them out seamlessly with the local median.
+2. **CRITICAL — Zero-Halo Subpixel Tone & Color Grading**:
+   - **NEVER** darken the cloth using a spatially dilated mask (`MaxFilter(11)`) — that leaves a visible `20 px` lighter moat/halo ring around every part!
+   - Instead, drive cloth darkening (`lum < 86`) and filament white-balance neutralization (`lum > 88`) using **continuous per-pixel luminance/chroma curves** (`np.clip((86 - lum) / 30, 0, 1)`).
+   - Isolate warm metallic/accent objects (like copper coins, brass inserts, LEDs, or multi-color AMS accents) by **both** hue AND luminance (e.g., `r - b > 34` AND `lum < 165` for copper) so bright specular highlights on white/grey PLA (`lum > 180`) NEVER get misclassified and tinted yellow!
+   - Apply gentle highlight roll-off (`4–8%` pull above `lum = 175`) + subtle `UnsharpMask(radius=1.3, percent=42, threshold=3)` so Textured PEI grain and layer bevels look razor-sharp.
+3. **Seamless Upper Studio Horizon (For Text Covers)**:
+   - Smoothly fade distracting upper background clutter (wrinkled backdrop curtains, table corners, bench mess) above the print horizon into a rich dark charcoal-slate studio backdrop (`#101318` -> `#181E26`) so top header text has 100% contrast.
+   - On **`02_Cover_App_3x4_1800x2400.jpg`**, zoom in (`1.35x–1.50x`) so the physical print fills the lower `60–65%` of the vertical mobile frame with **zero giant empty black gap** in the middle!
+
+---
+
+## 3. High-Converting MakerWorld Typography & Callout Design
+
+Use Windows **`C:\Windows\Fonts\bahnschrift.ttf`** (`DIN 1451` variable font: `font.set_variation_by_axes([700, 84])` = **Bold Condensed**):
+
+1. **Cover Header Stack (`01_Cover_Web_4x3` & `02_Cover_App_3x4`)**:
+   - **Top Pill Badge**: Rounded stadium pill in Bambu/MakerWorld Emerald (`#14CA76`) with dark `#07180F` bold condensed text (e.g., `CUSTOMIZABLE .SCAD`, `ZERO SUPPORTS  •  AMS READY`, `LED COSPLAY ARMOR`).
+   - **Main Headline**: Giant pure white (`#FAFCFF`) Bold Condensed uppercase title (`145–155 px` on `2400×1800`; auto-fit within `90%` width) with soft blurred drop shadow.
+   - **Subheadline**: Warm Amber-Gold (`#E8B356`) Bold Condensed key hook (`60–72 px`, e.g., `15–170mm  •  MAGNET & PENNY SLOTS`).
+   - **Safe Margins**: Keep all text and optional bottom dark-glass pills at least `5.5%` inside all edges so MakerWorld's UI badges (Exclusive icon, Print Profile badge, download count) never cover your text!
+2. **Feature Anatomy Callout Slide (`06_Gallery_1_Feature_Callouts_4x3.jpg`)**:
+   - Render all dogleg leader lines + target bullseye dots on `line_layer` **FIRST**, and render all rounded dark-glass callout pills (`#0D1117` fill, `3 px` Emerald `#14CA76` / Gold `#E8B356` border) on `pill_layer` **SECOND**.
+   - Route every callout **radially outward** to its nearest clear margin so **ZERO leader lines ever cross over text, another pill, or another line**, and **ZERO printed parts get cropped off the frame**!
+3. **Mandatory Visual QA (`read_file`)**:
+   - **ALWAYS** inspect every generated image (`01_` through `09_`) with `read_file` before finishing! Check for:
+     - Zero tone halos around parts
+     - Zero blown/yellow specular highlights
+     - Zero curtain/clutter peek-through near the header
+     - Zero crossing callout lines or misplaced target dots
+     - Crisp framing in BOTH `4:3` and `3:4`.
+   - Re-run immediately if even one minor visual flaw appears.
+
+---
+
+## 4. Mandatory Word Document (`00_MAKERWORLD_UPLOAD_ANSWERS.docx`)
+
+Generate **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** inside `MakerWorld_Ready/` using `python-docx` (`pip install python-docx` if missing). It **MUST** answer every question on MakerWorld's 3-step upload form in exact top-to-bottom screen order:
+
+### Section 1 — Top Upload & Raw File Settings
+- **Model Type Radio**: `Original` (or `Remix` if applicable).
+- **Raw Model File(s)**: Exact `.scad`, `.stl`, or `.step` file(s) to drag in + exact 1-line `note` text for each file.
+- **`Open Source` Checkbox Guidance (for `.scad` / CAD files)**:
+  - Remind the user: **Unchecking `Open Source`** STILL enables MakerWorld's green **"Customize"** button for all users (earning downloads/points) while blocking scrapers from downloading raw `.scad`/`.step` source code!
+- **`* Does this model include a Laser & Cut model?`**: `No` (unless laser project).
+
+### Section 2 — Exact File-by-File Upload Map (`MakerWorld_Ready/`)
+- Explicitly list which numbered file goes where:
+  - `* Web/App cover 4:3` -> `01_Cover_Web_4x3_2400x1800.jpg`
+  - `App cover 3:4` -> `02_Cover_App_3x4_1800x2400.jpg`
+  - `* Real life photos (3/16)` -> `03_RealLife_1_...jpg`, `04_RealLife_2_...jpg`, `05_RealLife_3_...jpg` (**clean un-annotated real photos ONLY!**)
+  - `Model Pictures (1/16)` -> `06_Gallery_1_...jpg` through `09_Gallery_4_...jpg` (+ `03_`, `04_`)
+
+### Section 3 — Model Information, IP-Safe Tags & License
+1. **`* Model Name` (`0/50` — STRICT 50-CHARACTER HARD LIMIT!)**:
+   - Provide **3 strong SEO title options**, and assert in Python `assert len(title) <= 50` (printing exact `[XX/50 chars]` next to each)!
+2. **`* Category`**:
+   - Exact MakerWorld category search keyword & path (e.g., `Toys & Games > Miniatures`, `Toys & Games > Board Games`, `Hobby & DIY > Cosplay`, `Household > Decor`, etc.).
+3. **`Tags (0/50)` — STRICT IP-SAFE TRADEMARK RULE**:
+   - **NEVER include Games Workshop / Citadel, Wizards of the Coast, Catalyst, Disney, or aggressive IP-enforcer trademarks in Tags, Title, or Description** unless explicitly requested!
+   - **BANNED TAGS FOR TABLETOP/WARGAMING**: `warhammer`, `warhammer 40k`, `40k`, `age of sigmar`, `aos`, `citadel`, `space marine`, `kill team`, `the old world`, `necromunda`, `horus heresy`, `dnd`, `dungeons and dragons`, `battletech`.
+   - **USE HIGH-TRAFFIC IP-SAFE TAGS INSTEAD**: `wargaming`, `wargame`, `tabletop`, `tabletop gaming`, `miniatures`, `miniature base`, `skirmish`, `grimdark`, `fantasy wargame`, `scifi wargame`, `ttrpg`, `rpg`, `28mm`, `32mm`, `cavalry base`, `rank and flank`, `hex base`, `mecha`, `slotta base`, `magnet base`, `parametric`, `customizable`, `openscad`, `no supports`, etc.
+4. **`* License` (All 4 Radio Questions -> `Standard Digital File License`)**:
+   - *Allow adaptations of your work to be shared?* -> **`No`**
+   - *Allow commercial uses of your work?* -> **`No`**
+   - *Allow sharing or redistributing of your work or its derivatives?* -> **`No`**
+   - *Is this model supported only for printing through Bambu Handy?* -> **`No`** *(CRITICAL: must be `No` so PC Bambu Studio & Web Customizer users can slice/print!)*
+5. **`* Visibility`**: **`Public`**
+6. **Exclusive Model Program Note**: Note that once eligible, toggling on **Join the Exclusive Model Program** grants **+10%–25% extra points & cash rewards** (requires `Standard Digital File License`, `Open Source` unchecked, and model published exclusively on MakerWorld).
+
+### Section 4 — Rich-Text Copy-Paste `* Description` + `Boost Me` Popup Copy
+- Format Section 4 inside the `.docx` using **real Word `Heading 2` / `Heading 3` styles, bold bullet runs, and a clean Word `Table Grid` reference table** between `--- START COPY ---` and `--- END COPY ---` so when the user copies from Word into MakerWorld's rich-text editor, all bolding, bullets, and tables paste cleanly!
+- Include ready-to-paste copy for the purple **`Boost Me`** toolbar popup:
+  - **Boost Title Box**: Punchy 1-line hook (`<= 60` chars, e.g., `Saved You a Trip to the Game Store? Toss a Boost! 🚀`)
+  - **Boost Message Box (`<= 500` chars)**: Friendly dad/maker CTA inviting Makes & comments.
+
+### Section 5 — Step 3 (`Add Print Profile ->`) Answers
+- Exact `.3mf` file path(s) to upload
+- **Print Profile Name** (`<= 50` chars, e.g., `Starter Sampler - Zero Supports (Textured PEI)`)
+- **Print Profile Cover Photo** -> `05_RealLife_3_BuildPlate_4x3.jpg`
+- **Print Profile Description** (layer height, walls, infill, support settings, and Customizer reminder).
+
+---
+
+## 5. Multi-Part, Articulated & LED Prop Extensions (Exploded Views, Build Guide PDF & BOM!)
+
+Whenever preparing a multi-part assembly, articulated prop, magnet-locked kit, or EmberCore LED build:
+1. **Always Render High-Impact CAD Story Slides (`2400×1800` `4:3` for MakerWorld + `1440×1800` `4:5` for `Instagram_Ready/`)**:
+   - **Exploded Multi-Part Engineering Slide**: Left-to-right (for `4:3`) and top-to-bottom/split (for `4:5`) exploded view showing how opaque painted armor/cage parts separate cleanly from translucent `1.64 mm` optical diffusers, internal LED cores, magnets, and pins (`zero masking tape, zero visible screws`).
+   - **Internal X-Ray / Cutaway Slide**: Semi-transparent cutaway showing internal diffusion air gap, microcontroller/battery bays, USB-C routing, or concealed wall-cleat locks.
+   - **Bambu `256×256 mm` Multi-Plate Layout Slide**: Shows makers at a glance that even `19"` XL props fit standard Bambu printers with zero AMS required.
+2. **Always Generate & Advertise the Illustrated Build Guide + BOM + Firmware PDFs**:
+   - Build an editable Word `.docx` + exported `.pdf` (`via Word COM`) in `08_Build_Guide_And_Firmware/` AND copy the `.pdf`(s) directly into `MakerWorld_Ready/` (`12_DOC_...pdf`, `13_DOC_...pdf`).
+   - Include a **100% Non-Affiliate BOM Table** (exact DigiKey / Amazon search strings, magnet sizes & counts, LED strip voltage & cut length, and red `DC 5V ONLY / NEVER CONNECT LIPO + USB-C TOGETHER` safety callouts).
+   - Because MakerWorld blocks `.ino` uploads, export ESP32 sketches as a **pure 7-bit ASCII `Courier` PDF with zero headers, footers, or page numbers** so makers can `Ctrl+A -> Ctrl+C` straight into Arduino IDE!
+   - **Sell the Convenience Everywhere**: Put **`PDF BUILD GUIDE • FULL BOM • ESP32 CODE INCLUDED`** in cover pill badges, gallery callouts, Instagram carousel slides, and the very first paragraph of the MakerWorld Description!

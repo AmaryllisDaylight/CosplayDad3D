@@ -46,14 +46,10 @@ from mw_pipeline import (
     inspect_stl_file,
     route_cad_file_to_project,
 )
-from firebase_sync import (
-    FIRESTORE_DOC_URL,
-    LIVE_DASHBOARD_URL,
-    clear_cloud_review_state,
-    fetch_cloud_review_state,
-    stage_and_deploy_firebase,
-)
+from emberstage_ingest import export_pi_model_catalog, scan_inbox_studio_shoots
 from path_config import find_drive_root, find_workspace_root
+
+FIRESTORE_DOC_URL = ""
 
 pillow_heif.register_heif_opener()
 
@@ -67,6 +63,7 @@ BACKUP_DIR = DRIVE_ROOT / "99_Raw_Originals_Backup"
 VETOED_DIR = BACKUP_DIR / "_Vetoed_Archive"
 TRACKER_PATH = DRIVE_ROOT / "TRACKER.md"
 DASHBOARD_PATH = DRIVE_ROOT / "CosplayDad_Dashboard.html"
+CONCEPTS_HTML_PATH = DRIVE_ROOT / "concepts.html"
 REVIEW_JSON_PATH = DRIVE_ROOT / "review_decisions.json"
 
 IG_WIDTH = 1440
@@ -306,6 +303,7 @@ def parse_post_copy(md_path: Path) -> Dict[str, str]:
         "ig_posted_date": "",
         "mw_posted_date": "",
         "posted_platforms": "Not Posted Yet",
+        "bottom_rank": "0",
         "ig_caption": "",
         "mw_text": "",
     }
@@ -323,6 +321,7 @@ def parse_post_copy(md_path: Path) -> Dict[str, str]:
         "ig_posted_date": r"\*\*Instagram Posted Date\*\*:\s*(.+)$",
         "mw_posted_date": r"\*\*MakerWorld Posted Date\*\*:\s*(.+)$",
         "posted_platforms": r"\*\*Posted Platforms\*\*:\s*(.+)$",
+        "bottom_rank": r"\*\*Bottom Queue Rank\*\*:\s*(.+)$",
     }
     for key, pat in patterns.items():
         m = re.search(pat, text, re.MULTILINE)
@@ -365,6 +364,10 @@ def write_updated_post_copy(
     ig_date = meta.get("ig_posted_date", "") or "Pending"
     mw_date = meta.get("mw_posted_date", "") or "Pending"
     platforms = meta.get("posted_platforms", "") or "Not Posted Yet"
+    try:
+        bottom_rank_val = int(meta.get("bottom_rank", 0) or 0)
+    except (ValueError, TypeError):
+        bottom_rank_val = 0
 
     content = f"""# {meta['title']}
 
@@ -376,6 +379,7 @@ def write_updated_post_copy(
 - **Posted Platforms**: {platforms}
 - **Instagram Posted Date**: `{ig_date}`
 - **MakerWorld Posted Date**: `{mw_date}`
+- **Bottom Queue Rank**: `{bottom_rank_val}`
 - **Total Slides**: `{len(slide_files)}`
 
 ## Slide Manifest (`Instagram_Carousel/`)
@@ -461,6 +465,7 @@ def collect_batches(directory: Path, status: str) -> List[Dict]:
                 "ig_posted_date": copy_data.get("ig_posted_date", ""),
                 "mw_posted_date": copy_data.get("mw_posted_date", ""),
                 "posted_platforms": copy_data.get("posted_platforms", "Not Posted Yet"),
+                "bottom_rank": int(copy_data.get("bottom_rank", 0) or 0) if str(copy_data.get("bottom_rank", "0")).isdigit() else 0,
                 "title": copy_data["title"],
                 "category": copy_data["category"],
                 "makerworld_mode": copy_data["makerworld_mode"],
@@ -479,10 +484,294 @@ def collect_batches(directory: Path, status: str) -> List[Dict]:
     return batches
 
 
+def build_hero_prop_radar_html() -> int:
+    """Generate G:\\My Drive\\!cosplaydad3d\\concepts.html from Trending_Hero_Props/hero_props.json."""
+    vault_hp_dir = (
+        DRIVE_ROOT
+        / "05_Concept_Vault_And_Lookbooks"
+        / "04_Gem_Image_Studio_And_Turnarounds"
+        / "Trending_Hero_Props"
+    )
+    studio_hp_dir = WORKSPACE_ROOT / "gem_image_studio" / "Trending_Hero_Props"
+    vault_hp_dir.mkdir(parents=True, exist_ok=True)
+
+    # Sync any newer/missing hero prop images & json from gem_image_studio -> Google Drive vault
+    if studio_hp_dir.exists():
+        for sp in studio_hp_dir.iterdir():
+            if sp.is_file():
+                dp = vault_hp_dir / sp.name
+                if not dp.exists() or sp.stat().st_mtime > dp.stat().st_mtime:
+                    shutil.copy2(sp, dp)
+
+    json_path = vault_hp_dir / "hero_props.json"
+    if not json_path.exists() and (studio_hp_dir / "hero_props.json").exists():
+        json_path = studio_hp_dir / "hero_props.json"
+
+    props = []
+    if json_path.exists():
+        try:
+            props = json.loads(json_path.read_text(encoding="utf-8"))
+        except Exception:
+            props = []
+
+    rel_prefix = "05_Concept_Vault_And_Lookbooks/04_Gem_Image_Studio_And_Turnarounds/Trending_Hero_Props"
+    cards_data = []
+    for p in props:
+        fn = p.get("filename", "")
+        cards_data.append(
+            {
+                **p,
+                "img_rel": f"{rel_prefix}/{fn}" if fn else "",
+            }
+        )
+
+    props_json = json.dumps(cards_data)
+    concepts_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@cosplaydad3d Hero Prop Radar</title>
+    <style>
+        :root {{
+            --bg-dark: #0b0e14;
+            --bg-card: #131822;
+            --bg-panel: #0d1118;
+            --border: #252f42;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-green: #22c55e;
+            --accent-gold: #f59e0b;
+        }}
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: radial-gradient(circle at top right, #1e1636 0%, var(--bg-dark) 55%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 28px 90px;
+            line-height: 1.48;
+        }}
+        .top-bar {{
+            max-width: 1500px;
+            margin: 0 auto 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background: rgba(19, 24, 34, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 24px;
+        }}
+        .brand-block h1 {{ font-size: 1.45rem; font-weight: 800; }}
+        .brand-sub {{ color: var(--text-muted); font-size: 0.86rem; margin-top: 4px; }}
+        .btn {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-panel);
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.14s ease;
+        }}
+        .btn:hover {{ border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.14); }}
+        .btn-back {{
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border: none;
+            color: #fff;
+        }}
+        .grid {{
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }}
+        .prop-card {{
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+        }}
+        @media (max-width: 980px) {{
+            .prop-card {{ grid-template-columns: 1fr; }}
+            body {{ padding: 12px 12px 70px; }}
+        }}
+        .prop-visual {{
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-right: 1px solid var(--border);
+        }}
+        .prop-visual img {{
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            border-radius: 8px;
+        }}
+        .prop-body {{
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }}
+        .prop-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }}
+        .prop-title {{ font-size: 1.22rem; font-weight: 800; color: #fff; }}
+        .badges {{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }}
+        .badge {{
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #1e293b;
+            color: #cbd5e1;
+        }}
+        .badge-ip {{ background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }}
+        .badge-sat {{ background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }}
+        .badge-safe {{ background: rgba(56, 189, 248, 0.14); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.35); }}
+        .info-grid {{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }}
+        @media (max-width: 1100px) {{ .info-grid {{ grid-template-columns: 1fr; }} }}
+        .info-box {{
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.84rem;
+        }}
+        .info-label {{
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }}
+        .copy-mini {{
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }}
+        .copy-mini:hover {{ border-color: var(--accent-blue); color: #fff; }}
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-block">
+            <h1>🎯 <span style="color:#d8b4fe;">Hero Prop Radar</span> — Low-Competition MakerWorld Opportunities ({len(cards_data)})</h1>
+            <p class="brand-sub">High-demand gaming &amp; anime cosplay props with near-zero MakerWorld saturation, matte-clay Tripo concepts, print strategies &amp; viral Reel hooks.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="cosplaydad://open/05_Concept_Vault_And_Lookbooks/04_Gem_Image_Studio_And_Turnarounds/Trending_Hero_Props" class="btn">📂 Open Concepts Folder</a>
+            <button class="btn btn-back" onclick="window.location.href = (window.location.protocol === 'file:' ? 'CosplayDad_Dashboard.html' : './')">← Back to Review Dashboard</button>
+        </div>
+    </header>
+
+    <main class="grid" id="radarRoot"></main>
+
+    <script>
+        const PROPS = {props_json};
+        function esc(s) {{
+            return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }}
+        function copyTxt(btn, idx, field) {{
+            const txt = PROPS[idx][field] || "";
+            navigator.clipboard.writeText(txt);
+            const old = btn.textContent;
+            btn.textContent = "✓ Copied!";
+            setTimeout(() => btn.textContent = old, 1400);
+        }}
+        document.getElementById("radarRoot").innerHTML = PROPS.map((p, idx) => `
+            <article class="prop-card">
+                <div class="prop-visual">
+                    <img src="${{esc(p.img_rel)}}" alt="${{esc(p.title)}}" loading="lazy">
+                </div>
+                <div class="prop-body">
+                    <div class="prop-header">
+                        <div>
+                            <h2 class="prop-title">#${{idx + 1}} • ${{esc(p.title)}}</h2>
+                            <div class="badges">
+                                <span class="badge badge-ip">🎮 ${{esc(p.hero_name)}} — ${{esc(p.ip_source)}}</span>
+                                <span class="badge badge-sat">${{esc(p.saturation)}}</span>
+                                <span class="badge badge-safe">🛡️ ${{esc(p.ip_risk_level)}}</span>
+                                <span class="badge">🖨️ ${{esc(p.plates)}}</span>
+                            </div>
+                        </div>
+                        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&amp;q=${{encodeURIComponent(p.search_query || p.title)}}">🔎 Official Art Refs</a>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <div class="info-label"><span>🖨️ Bambu Print &amp; Split Strategy</span></div>
+                            <div>${{esc(p.print_strategy)}}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label"><span>🎨 Finish &amp; Paint Recipe</span></div>
+                            <div>${{esc(p.paint_recipe)}}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">
+                                <span>🎬 Viral Reel / Short Hook</span>
+                                <button class="copy-mini" onclick="copyTxt(this, ${{idx}}, 'reel_hook')">Copy Hook</button>
+                            </div>
+                            <div style="color:#fde68a;font-weight:600;">"${{esc(p.reel_hook)}}"</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">
+                                <span>🧊 Tripo Clay Concept Prompt</span>
+                                <button class="copy-mini" onclick="copyTxt(this, ${{idx}}, 'tripo_prompt')">Copy Prompt</button>
+                            </div>
+                            <div style="font-size:0.78rem;color:#cbd5e1;">${{esc(p.tripo_prompt)}}</div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        `).join("");
+    </script>
+</body>
+</html>
+"""
+    CONCEPTS_HTML_PATH.write_text(concepts_html, encoding="utf-8")
+    return len(cards_data)
+
+
 def build_tracker_and_dashboard() -> None:
-    """Regenerate TRACKER.md and CosplayDad_Dashboard.html in G:\\My Drive\\!cosplaydad3d."""
+    """Regenerate TRACKER.md, concepts.html, and CosplayDad_Dashboard.html in G:\\My Drive\\!cosplaydad3d."""
     purge_any_heic_files(BACKUP_DIR)
     auto_organize_all_mw_projects()
+    hero_prop_count = build_hero_prop_radar_html()
     ready_batches = collect_batches(READY_DIR, "Ready to Post")
     posted_batches = collect_batches(ARCHIVE_DIR, "Posted")
     mw_models = collect_mw_models()
@@ -745,9 +1034,55 @@ def build_tracker_and_dashboard() -> None:
         .batch-card.is-approved {{
             border-color: rgba(34, 197, 94, 0.55);
         }}
+        .batch-card.is-saved-bottom {{
+            border-color: rgba(245, 158, 11, 0.42);
+        }}
         .batch-card.is-archived {{
             border-color: rgba(148, 163, 184, 0.35);
             opacity: 0.92;
+        }}
+        .saved-later-divider {{
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0 2px;
+            color: #fcd34d;
+            font-weight: 800;
+            font-size: 0.86rem;
+            letter-spacing: 0.02em;
+        }}
+        .saved-later-divider::before,
+        .saved-later-divider::after {{
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.48), transparent);
+        }}
+        .move-bottom-btn {{
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.48);
+            background: rgba(245, 158, 11, 0.13);
+            color: #fcd34d;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }}
+        .move-bottom-btn:hover {{
+            background: rgba(245, 158, 11, 0.25);
+            border-color: #fbbf24;
+            color: #fff;
+        }}
+        .move-bottom-btn.restore-pos-btn {{
+            border-color: rgba(56, 189, 248, 0.48);
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+        }}
+        .move-bottom-btn.restore-pos-btn:hover {{
+            background: rgba(56, 189, 248, 0.26);
+            border-color: #38bdf8;
+            color: #fff;
         }}
         @media (max-width: 1100px) {{
             .batch-card {{
@@ -895,16 +1230,32 @@ def build_tracker_and_dashboard() -> None:
             color: #cbd5e1;
             pointer-events: none;
         }}
+        .thumbs-full-tray {{
+            grid-column: 1 / -1;
+            background: #070a0f;
+            border-top: 1px solid var(--border);
+            padding: 14px 20px 16px;
+        }}
+        .thumbs-tray-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }}
         .carousel-strip {{
             display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 4px 2px 6px;
+            flex-wrap: wrap;
+            gap: 10px;
+            overflow: visible;
+            padding: 2px 0;
         }}
         .thumb-wrap {{
             position: relative;
-            width: 76px;
-            height: 95px;
+            width: 82px;
+            height: 102px;
             flex-shrink: 0;
             border-radius: 8px;
             overflow: hidden;
@@ -1194,7 +1545,7 @@ def build_tracker_and_dashboard() -> None:
             <p class="brand-sub">Click <strong>✕</strong> to veto pics • Click <strong>★</strong> for #1 Hero • Mark <strong>Posted Today (IG / MW / Both)</strong> to record date &amp; archive</p>
         </div>
         <div class="top-controls">
-            <a href="concepts.html" class="btn" style="background:linear-gradient(135deg, #0284c7, #9333ea);color:#fff;border:none;font-weight:700;text-decoration:none;">🎯 Hero Prop Radar (5)</a>
+            <a href="concepts.html" class="btn" style="background:linear-gradient(135deg, #0284c7, #9333ea);color:#fff;border:none;font-weight:700;text-decoration:none;">🎯 Hero Prop Radar ({hero_prop_count})</a>
             <span class="pill-stat" id="cloudSyncPill" style="color:#38bdf8;border-color:rgba(56,189,248,0.4);">☁️ Cloud Ready</span>
             <button class="btn" id="toggleVetoedBtn" onclick="toggleShowVetoed()">👁️ Show Vetoed Pics (0)</button>
             <button class="btn" onclick="resetReviewState()">↺ Reset Unsaved Clicks</button>
@@ -1205,7 +1556,7 @@ def build_tracker_and_dashboard() -> None:
 
     <section class="review-bar">
         <div class="filter-tabs">
-            <a href="concepts.html" class="tab-btn" style="text-decoration:none;border-color:rgba(168,85,247,0.5);color:#d8b4fe;background:rgba(168,85,247,0.1);">🎯 Hero Prop Radar (5)</a>
+            <a href="concepts.html" class="tab-btn" style="text-decoration:none;border-color:rgba(168,85,247,0.5);color:#d8b4fe;background:rgba(168,85,247,0.1);">🎯 Hero Prop Radar ({hero_prop_count})</a>
             <button class="tab-btn active" id="tab-ready" onclick="setFilterTab('ready')">📸 Active Queue (0)</button>
             <button class="tab-btn" id="tab-mw" onclick="setFilterTab('mw')">🟢 MakerWorld 3D Models (0)</button>
             <button class="tab-btn" id="tab-archived" onclick="setFilterTab('archived')">📦 Posted Archive (0)</button>
@@ -1214,6 +1565,7 @@ def build_tracker_and_dashboard() -> None:
         <div class="review-stats">
             <span class="pill-stat veto-count" id="vetoCounterPill">0 Pics Vetoed</span>
             <span class="pill-stat approved-count" id="approvedCounterPill">0 Approved</span>
+            <span class="pill-stat" id="bottomCounterPill" style="color:#fcd34d;border-color:rgba(245,158,11,0.4);">0 Saved at Bottom</span>
             <span class="pill-stat archived-count" id="archivedCounterPill">0 Archived</span>
         </div>
     </section>
@@ -1224,10 +1576,20 @@ def build_tracker_and_dashboard() -> None:
         const INITIAL_BATCHES = {batches_payload};
         const MW_MODELS = {mw_models_payload};
         const STORAGE_KEY = "cosplaydad3d_review_v3";
+        const MW_BOTTOM_KEY = "cosplaydad3d_mw_bottom_v1";
         const FIRESTORE_URL = "{FIRESTORE_DOC_URL}";
         let showVetoed = false;
         let currentTab = "ready";
         let syncTimer = null;
+
+        function loadMwBottomRanks() {{
+            try {{
+                const raw = localStorage.getItem(MW_BOTTOM_KEY);
+                if (raw) return JSON.parse(raw) || {{}};
+            }} catch (e) {{}}
+            return {{}};
+        }}
+        let mwBottomRanks = loadMwBottomRanks();
 
         // If a previous DuoScribe Service Worker is registered on this origin, trigger an update so /cosplaydad is excluded
         if ("serviceWorker" in navigator) {{
@@ -1278,20 +1640,28 @@ def build_tracker_and_dashboard() -> None:
                 const cloudObj = JSON.parse(rawJson);
                 if (!cloudObj || !cloudObj.batches) return;
 
+                let prevLocal = {{}};
+                try {{ prevLocal = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{{}}"); }} catch (e) {{}}
                 const mapped = {{}};
                 for (const [folderName, bRev] of Object.entries(cloudObj.batches)) {{
                     const allOrder = [...(bRev.keep_order || []), ...(bRev.vetoed || [])];
+                    const prevBottom = (prevLocal[folderName] && prevLocal[folderName].bottom_rank) || 0;
                     mapped[folderName] = {{
                         archived: bRev.archived,
                         ig_posted_date: bRev.ig_posted_date,
                         mw_posted_date: bRev.mw_posted_date,
                         posted_platforms: bRev.posted_platforms,
                         approval: bRev.approval,
+                        bottom_rank: bRev.bottom_rank !== undefined ? (Number(bRev.bottom_rank) || 0) : prevBottom,
                         ig_caption: bRev.ig_caption,
                         mw_text: bRev.mw_text,
                         vetoed: bRev.vetoed || [],
                         order: allOrder.length ? allOrder : undefined
                     }};
+                }}
+                if (cloudObj.mw_bottom_ranks && typeof cloudObj.mw_bottom_ranks === "object") {{
+                    mwBottomRanks = {{ ...mwBottomRanks, ...cloudObj.mw_bottom_ranks }};
+                    try {{ localStorage.setItem(MW_BOTTOM_KEY, JSON.stringify(mwBottomRanks)); }} catch (e) {{}}
                 }}
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
                 state = loadState();
@@ -1342,10 +1712,12 @@ def build_tracker_and_dashboard() -> None:
                 const igDate = sb.ig_posted_date !== undefined ? sb.ig_posted_date : (b.ig_posted_date || "");
                 const mwDate = sb.mw_posted_date !== undefined ? sb.mw_posted_date : (b.mw_posted_date || "");
                 const isArchived = sb.archived !== undefined ? sb.archived : Boolean(b.archived);
+                const bottomRank = sb.bottom_rank !== undefined ? (Number(sb.bottom_rank) || 0) : (Number(b.bottom_rank) || 0);
 
                 return {{
                     ...b,
                     archived: isArchived,
+                    bottom_rank: bottomRank,
                     ig_posted_date: igDate,
                     mw_posted_date: mwDate,
                     posted_platforms: computePlatformsLabel(igDate, mwDate),
@@ -1365,6 +1737,7 @@ def build_tracker_and_dashboard() -> None:
             for (const b of state) {{
                 payload[b.folder_name] = {{
                     archived: b.archived,
+                    bottom_rank: b.bottom_rank || 0,
                     ig_posted_date: b.ig_posted_date,
                     mw_posted_date: b.mw_posted_date,
                     posted_platforms: computePlatformsLabel(b.ig_posted_date, b.mw_posted_date),
@@ -1377,6 +1750,7 @@ def build_tracker_and_dashboard() -> None:
             }}
             try {{
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(MW_BOTTOM_KEY, JSON.stringify(mwBottomRanks));
             }} catch (e) {{}}
             updateSummaryCounters();
             if (syncTimer) clearTimeout(syncTimer);
@@ -1384,10 +1758,11 @@ def build_tracker_and_dashboard() -> None:
         }}
 
         function buildReviewExportObject() {{
-            const out = {{ generated_at: new Date().toISOString(), batches: {{}} }};
+            const out = {{ generated_at: new Date().toISOString(), batches: {{}}, mw_bottom_ranks: mwBottomRanks }};
             for (const b of state) {{
                 out.batches[b.folder_name] = {{
                     archived: b.archived,
+                    bottom_rank: b.bottom_rank || 0,
                     ig_posted_date: b.ig_posted_date,
                     mw_posted_date: b.mw_posted_date,
                     posted_platforms: computePlatformsLabel(b.ig_posted_date, b.mw_posted_date),
@@ -1414,16 +1789,22 @@ def build_tracker_and_dashboard() -> None:
             let totalApproved = 0;
             let totalArchived = 0;
             let totalReady = 0;
+            let totalBottom = 0;
 
             for (const b of state) {{
                 totalVetoed += b.slides.filter(s => s.vetoed).length;
                 if (b.approval === "Approved") totalApproved++;
                 if (b.archived) totalArchived++;
-                else totalReady++;
+                else {{
+                    totalReady++;
+                    if (b.bottom_rank && b.bottom_rank > 0) totalBottom++;
+                }}
             }}
 
             document.getElementById("vetoCounterPill").textContent = `${{totalVetoed}} Pic${{totalVetoed === 1 ? '' : 's'}} Vetoed`;
             document.getElementById("approvedCounterPill").textContent = `${{totalApproved}} Approved`;
+            const botPill = document.getElementById("bottomCounterPill");
+            if (botPill) botPill.textContent = `${{totalBottom}} Saved at Bottom`;
             document.getElementById("archivedCounterPill").textContent = `${{totalArchived}} Archived`;
             document.getElementById("tab-ready").textContent = `📸 Active Queue (${{totalReady}})`;
             document.getElementById("tab-mw").textContent = `🟢 MakerWorld 3D Models (${{MW_MODELS.length}})`;
@@ -1442,13 +1823,62 @@ def build_tracker_and_dashboard() -> None:
         function resetReviewState() {{
             if (!confirm("Reset unsaved browser review clicks back to current disk state?")) return;
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(MW_BOTTOM_KEY);
+            mwBottomRanks = {{}};
             fetch(FIRESTORE_URL, {{ method: "DELETE" }}).catch(() => {{}});
             state = loadState();
             renderAll();
         }}
 
+        function moveBatchToBottom(batchIdx) {{
+            const prevScroll = window.scrollY;
+            state[batchIdx].bottom_rank = Date.now();
+            saveState();
+            renderAll();
+            window.scrollTo(0, prevScroll);
+        }}
+
+        function restoreBatchFromBottom(batchIdx) {{
+            const prevScroll = window.scrollY;
+            state[batchIdx].bottom_rank = 0;
+            saveState();
+            renderAll();
+            window.scrollTo(0, prevScroll);
+        }}
+
+        function moveMwToBottom(folderName) {{
+            const prevScroll = window.scrollY;
+            mwBottomRanks[folderName] = Date.now();
+            saveState();
+            renderAll();
+            window.scrollTo(0, prevScroll);
+        }}
+
+        function restoreMwFromBottom(folderName) {{
+            const prevScroll = window.scrollY;
+            delete mwBottomRanks[folderName];
+            saveState();
+            renderAll();
+            window.scrollTo(0, prevScroll);
+        }}
+
         function selectSlide(batchIdx, slideIdx) {{
             state[batchIdx].selectedIdx = slideIdx;
+            renderBatchCard(batchIdx);
+        }}
+
+        function stepSlide(batchIdx, dir, ev) {{
+            if (ev) ev.stopPropagation();
+            const b = state[batchIdx];
+            const visibleIndices = [];
+            b.slides.forEach((s, idx) => {{
+                if (!s.vetoed || showVetoed) visibleIndices.push(idx);
+            }});
+            if (visibleIndices.length <= 1) return;
+            let curPos = visibleIndices.indexOf(b.selectedIdx);
+            if (curPos < 0) curPos = 0;
+            const nextPos = (curPos + dir + visibleIndices.length) % visibleIndices.length;
+            b.selectedIdx = visibleIndices[nextPos];
             renderBatchCard(batchIdx);
         }}
 
@@ -1664,6 +2094,7 @@ def build_tracker_and_dashboard() -> None:
             const igWords = b.ig_caption.trim() ? b.ig_caption.trim().split(/\\s+/).length : 0;
             const mwWords = b.mw_text.trim() ? b.mw_text.trim().split(/\\s+/).length : 0;
             const isApproved = b.approval === "Approved";
+            const isAtBottom = Boolean(b.bottom_rank && b.bottom_rank > 0);
 
             return `
                 <div class="card-visual">
@@ -1673,8 +2104,8 @@ def build_tracker_and_dashboard() -> None:
                             <span class="batch-badge">BATCH #${{escapeHtml(b.batch_num)}} • ${{activeSlides.length}} Active</span>
                             ${{selectedSlide ? `
                             <div class="stage-actions">
-                                <button class="stage-btn" onclick="moveSlide(${{batchIdx}}, ${{b.selectedIdx}}, -1, event)" title="Move Left">◀</button>
-                                <button class="stage-btn" onclick="moveSlide(${{batchIdx}}, ${{b.selectedIdx}}, 1, event)" title="Move Right">▶</button>
+                                <button class="stage-btn" onclick="stepSlide(${{batchIdx}}, -1, event)" title="Previous Picture">◀</button>
+                                <button class="stage-btn" onclick="stepSlide(${{batchIdx}}, 1, event)" title="Next Picture">▶</button>
                                 <button class="stage-btn hero-main-btn" onclick="promoteToHero(${{batchIdx}}, ${{b.selectedIdx}}, event)" title="Make Slide #1 Hero">★ Make #1</button>
                                 <button class="stage-btn veto-main-btn" onclick="toggleVetoSlide(${{batchIdx}}, ${{b.selectedIdx}}, event)">${{selectedSlide.vetoed ? '↺ Restore Pic' : '✕ Veto Pic'}}</button>
                             </div>` : ''}}
@@ -1683,9 +2114,6 @@ def build_tracker_and_dashboard() -> None:
                             <span>${{selectedSlide ? `${{selectedSlide.vetoed ? '[VETOED] ' : `Slide #${{activeRank}} — `}}${{escapeHtml(selectedSlide.name)}}` : 'No active slides'}}</span>
                             <span>4:5 IG Ready</span>
                         </div>
-                    </div>
-                    <div class="carousel-strip">
-                        ${{thumbsHtml}}
                     </div>
                 </div>
 
@@ -1696,12 +2124,25 @@ def build_tracker_and_dashboard() -> None:
                             <div class="meta-tags">
                                 <span class="tag">${{escapeHtml(b.category)}}</span>
                                 <span class="tag tag-credit">Credit: ${{escapeHtml(b.designer_credit)}}</span>
+                                ${{isAtBottom ? `<span class="tag" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);">⏳ Saved for Later (Bottom)</span>` : ''}}
                                 ${{b.ig_posted_date ? `<span class="tag tag-ig-posted">📸 IG Posted: ${{escapeHtml(b.ig_posted_date)}}</span>` : ''}}
                                 ${{b.mw_posted_date ? `<span class="tag tag-mw-posted">🟢 MW Posted: ${{escapeHtml(b.mw_posted_date)}}</span>` : ''}}
                                 ${{b.archived ? `<span class="tag" style="background:#334155;color:#fde68a;">📦 Archived (${{escapeHtml(b.posted_platforms)}})</span>` : ''}}
                             </div>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            ${{isAtBottom ? `
+                                <button class="move-bottom-btn restore-pos-btn" onclick="restoreBatchFromBottom(${{batchIdx}})" title="Restore this batch back into its normal queue position">
+                                    ⬆️ Move Back Up
+                                </button>
+                                <button class="move-bottom-btn" onclick="moveBatchToBottom(${{batchIdx}})" title="Push to the very bottom below all other Saved-for-Later items">
+                                    ⬇️ Move to Bottom
+                                </button>
+                            ` : `
+                                <button class="move-bottom-btn" onclick="moveBatchToBottom(${{batchIdx}})" title="Save for later without archiving — moves this card to the bottom of the page">
+                                    ⬇️ Move to Bottom
+                                </button>
+                            `}}
                             <a href="cosplaydad://open/${{b.archived ? '03_Posted_Archive' : '02_Ready_To_Post'}}/${{encodeURIComponent(b.folder_name)}}/Instagram_Carousel"
                                class="btn"
                                style="text-decoration:none;background:rgba(56,189,248,0.14);border-color:#38bdf8;color:#e0f2fe;"
@@ -1778,6 +2219,23 @@ def build_tracker_and_dashboard() -> None:
                         </div>
                     </div>
                 </div>
+
+                <div class="thumbs-full-tray">
+                    <div class="thumbs-tray-header">
+                        <span>All Carousel Thumbnails (${{activeSlides.length}} Active${{b.slides.length > activeSlides.length ? ` • ${{b.slides.length - activeSlides.length}} Vetoed` : ''}}) — Click any thumbnail to preview, ★ for #1 Hero, or ✕ to Veto</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            ${{selectedSlide ? `
+                                <span style="color:#64748b;">Reorder Selected:</span>
+                                <button class="stage-btn" style="padding:3px 8px;font-size:0.7rem;" onclick="moveSlide(${{batchIdx}}, ${{b.selectedIdx}}, -1, event)" title="Shift selected slide earlier in carousel order">Move ◀</button>
+                                <button class="stage-btn" style="padding:3px 8px;font-size:0.7rem;" onclick="moveSlide(${{batchIdx}}, ${{b.selectedIdx}}, 1, event)" title="Shift selected slide later in carousel order">Move ▶</button>
+                            ` : ''}}
+                            <span>BATCH #${{escapeHtml(b.batch_num)}}</span>
+                        </div>
+                    </div>
+                    <div class="carousel-strip">
+                        ${{thumbsHtml}}
+                    </div>
+                </div>
             `;
         }}
 
@@ -1785,13 +2243,16 @@ def build_tracker_and_dashboard() -> None:
             const b = state[batchIdx];
             const el = document.getElementById(`batch-card-${{batchIdx}}`);
             if (!el) return;
-            el.className = `batch-card ${{b.approval === 'Approved' ? 'is-approved' : ''}} ${{b.archived ? 'is-archived' : ''}}`;
+            const isAtBottom = Boolean(b.bottom_rank && b.bottom_rank > 0);
+            el.className = `batch-card ${{b.approval === 'Approved' ? 'is-approved' : ''}} ${{isAtBottom ? 'is-saved-bottom' : ''}} ${{b.archived ? 'is-archived' : ''}}`;
             el.innerHTML = buildCardInnerHtml(b, batchIdx);
             updateSummaryCounters();
         }}
 
         function buildMwModelCardHtml(m, mIdx) {{
             const sc = m.stage_counts || {{}};
+            const mwBottomRank = Number(mwBottomRanks[m.folder_name] || 0);
+            const isMwAtBottom = mwBottomRank > 0;
             const stageDefs = [
                 ["01_4Pose_Turnarounds", "01 • 4-Pose Sheets", false],
                 ["02_Paint_And_Finish_Concepts", "02 • Paint & Finish Concepts", false],
@@ -1838,17 +2299,20 @@ def build_tracker_and_dashboard() -> None:
             `).join("");
 
             return `
-            <article class="batch-card">
+            <article class="batch-card ${{isMwAtBottom ? 'is-saved-bottom' : ''}}" id="mw-card-${{mIdx}}">
                 <div class="card-visual">
                     <div class="hero-stage" id="mw-stage-${{mIdx}}">
                         ${{stagePreview}}
                         <div class="stage-top-bar">
                             <span class="batch-badge">🟢 3D MODEL PROJECT</span>
-                            <span class="batch-badge">${{m.ready_to_publish ? '✅ Ready for MakerWorld' : '🔧 Pipeline In Progress'}}</span>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                ${{(m.media && m.media.length > 1) ? `
+                                    <button class="stage-btn" onclick="stepMwMedia(${{mIdx}}, -1, event)" title="Previous Picture">◀</button>
+                                    <button class="stage-btn" onclick="stepMwMedia(${{mIdx}}, 1, event)" title="Next Picture">▶</button>
+                                ` : ''}}
+                                <span class="batch-badge">${{m.ready_to_publish ? '✅ Ready for MakerWorld' : '🔧 Pipeline In Progress'}}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="carousel-strip">
-                        ${{thumbsHtml}}
                     </div>
                 </div>
                 <div class="card-content">
@@ -1858,9 +2322,22 @@ def build_tracker_and_dashboard() -> None:
                             <div class="meta-tags">
                                 <span class="tag">${{escapeHtml(m.category)}}</span>
                                 <span class="tag">04_MakerWorld_Models/${{escapeHtml(m.folder_name)}}</span>
+                                ${{isMwAtBottom ? `<span class="tag" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);">⏳ Saved for Later (Bottom)</span>` : ''}}
                             </div>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            ${{isMwAtBottom ? `
+                                <button class="move-bottom-btn restore-pos-btn" onclick="restoreMwFromBottom('${{escapeHtml(m.folder_name)}}')" title="Restore this project back into its normal position">
+                                    ⬆️ Move Back Up
+                                </button>
+                                <button class="move-bottom-btn" onclick="moveMwToBottom('${{escapeHtml(m.folder_name)}}')" title="Push to the very bottom">
+                                    ⬇️ Move to Bottom
+                                </button>
+                            ` : `
+                                <button class="move-bottom-btn" onclick="moveMwToBottom('${{escapeHtml(m.folder_name)}}')" title="Save for later — moves this project card to the bottom of the page">
+                                    ⬇️ Move to Bottom
+                                </button>
+                            `}}
                             <a href="cosplaydad://open/04_MakerWorld_Models/${{encodeURIComponent(m.folder_name)}}"
                                class="btn"
                                style="text-decoration:none;background:rgba(0,200,83,0.14);border-color:#22c55e;color:#dcfce7;"
@@ -1888,6 +2365,16 @@ def build_tracker_and_dashboard() -> None:
                         <textarea class="copy-textarea" id="mw-desc-${{mIdx}}">${{escapeHtml(m.description)}}</textarea>
                     </div>
                 </div>
+                ${{(m.media && m.media.length > 0) ? `
+                <div class="thumbs-full-tray">
+                    <div class="thumbs-tray-header">
+                        <span>All Project Photos &amp; Verification Renders (${{m.media.length}})</span>
+                        <span>${{escapeHtml(m.folder_name)}}</span>
+                    </div>
+                    <div class="carousel-strip">
+                        ${{thumbsHtml}}
+                    </div>
+                </div>` : ''}}
             </article>`;
         }}
 
@@ -1904,10 +2391,37 @@ def build_tracker_and_dashboard() -> None:
             thumbEl.classList.add("active");
         }}
 
+        function stepMwMedia(mIdx, dir, ev) {{
+            if (ev) ev.stopPropagation();
+            const card = document.getElementById(`mw-card-${{mIdx}}`);
+            if (!card) return;
+            const thumbs = Array.from(card.querySelectorAll(".thumb-wrap"));
+            if (thumbs.length <= 1) return;
+            let cur = thumbs.findIndex(el => el.classList.contains("active"));
+            if (cur < 0) cur = 0;
+            const next = (cur + dir + thumbs.length) % thumbs.length;
+            thumbs[next].click();
+        }}
+
         function renderAll() {{
             const root = document.getElementById("batchesRoot");
             if (currentTab === "mw") {{
-                root.innerHTML = MW_MODELS.map((m, idx) => buildMwModelCardHtml(m, idx)).join("");
+                const mwNormal = [];
+                const mwBottom = [];
+                MW_MODELS.forEach((m, idx) => {{
+                    const r = Number(mwBottomRanks[m.folder_name] || 0);
+                    if (r > 0) mwBottom.push({{ m, idx, r }});
+                    else mwNormal.push({{ m, idx }});
+                }});
+                mwBottom.sort((a, b) => a.r - b.r);
+                let htmlParts = mwNormal.map(({{ m, idx }}) => buildMwModelCardHtml(m, idx));
+                if (mwBottom.length > 0) {{
+                    if (mwNormal.length > 0) {{
+                        htmlParts.push(`<div class="saved-later-divider">⏳ Saved for Later — Moved to Bottom (${{mwBottom.length}})</div>`);
+                    }}
+                    htmlParts = htmlParts.concat(mwBottom.map(({{ m, idx }}) => buildMwModelCardHtml(m, idx)));
+                }}
+                root.innerHTML = htmlParts.join("");
                 updateSummaryCounters();
                 return;
             }}
@@ -1923,11 +2437,25 @@ def build_tracker_and_dashboard() -> None:
             if (visible.length === 0) {{
                 root.innerHTML = `<div class="empty-state" style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;">No batches in this view right now. Switch tabs above!</div>`;
             }} else {{
-                root.innerHTML = visible.map(({{ b, idx }}) => `
-                    <article class="batch-card ${{b.approval === 'Approved' ? 'is-approved' : ''}} ${{b.archived ? 'is-archived' : ''}}" id="batch-card-${{idx}}">
+                const topItems = visible.filter(item => !(item.b.bottom_rank && item.b.bottom_rank > 0));
+                const bottomItems = visible
+                    .filter(item => Boolean(item.b.bottom_rank && item.b.bottom_rank > 0))
+                    .sort((a, b) => (a.b.bottom_rank || 0) - (b.b.bottom_rank || 0));
+
+                const renderBatchArticle = ({{ b, idx }}) => `
+                    <article class="batch-card ${{b.approval === 'Approved' ? 'is-approved' : ''}} ${{(b.bottom_rank && b.bottom_rank > 0) ? 'is-saved-bottom' : ''}} ${{b.archived ? 'is-archived' : ''}}" id="batch-card-${{idx}}">
                         ${{buildCardInnerHtml(b, idx)}}
                     </article>
-                `).join("");
+                `;
+
+                let outHtml = topItems.map(renderBatchArticle).join("");
+                if (bottomItems.length > 0) {{
+                    if (topItems.length > 0) {{
+                        outHtml += `<div class="saved-later-divider">⏳ Saved for Later — Moved to Bottom (${{bottomItems.length}})</div>`;
+                    }}
+                    outHtml += bottomItems.map(renderBatchArticle).join("");
+                }}
+                root.innerHTML = outHtml;
             }}
             updateSummaryCounters();
         }}
@@ -1959,23 +2487,17 @@ def apply_review_decisions(json_source: Optional[str] = None) -> None:
             data = json.loads(Path(raw).read_text(encoding="utf-8"))
 
     if data is None:
-        # 1. Try pulling live review state from Firestore (saved from iPhone/web dashboard!)
-        cloud_data = fetch_cloud_review_state()
-        if cloud_data and cloud_data.get("batches"):
-            data = cloud_data
-            print("Loaded live review decisions from Firebase Cloud Sync (cosplaydad_sync/review_state)!")
-        else:
-            candidates = [
-                REVIEW_JSON_PATH,
-                Path.home() / "Downloads" / "review_decisions.json",
-            ]
-            found = next((p for p in candidates if p.exists()), None)
-            if not found:
-                raise FileNotFoundError(
-                    "No cloud review state in Firestore and no review_decisions.json found locally."
-                )
-            data = json.loads(found.read_text(encoding="utf-8"))
-            print(f"Loaded review decisions from {found}")
+        candidates = [
+            REVIEW_JSON_PATH,
+            Path.home() / "Downloads" / "review_decisions.json",
+        ]
+        found = next((p for p in candidates if p.exists()), None)
+        if not found:
+            raise FileNotFoundError(
+                f"No review_decisions.json found at {REVIEW_JSON_PATH} or Downloads."
+            )
+        data = json.loads(found.read_text(encoding="utf-8"))
+        print(f"Loaded local review decisions from {found}")
 
     batches_map = data.get("batches", {})
     for folder_name, b_rev in batches_map.items():
@@ -1998,6 +2520,7 @@ def apply_review_decisions(json_source: Optional[str] = None) -> None:
             "ig_posted_date",
             "mw_posted_date",
             "posted_platforms",
+            "bottom_rank",
         ):
             if field in b_rev:
                 meta[field] = b_rev[field]
@@ -2070,20 +2593,16 @@ def apply_review_decisions(json_source: Optional[str] = None) -> None:
             shutil.move(str(batch_dir), str(dst))
             print(f"[{folder_name}] Restored to 02_Ready_To_Post/")
 
-    clear_cloud_review_state()
     build_tracker_and_dashboard()
-    publish_dashboard_to_firebase(deploy=True)
-    print("Applied human review & archive decisions, rebuilt dashboard, and deployed to Firebase!")
+    print("Applied human review & archive decisions and rebuilt local dashboard!")
 
 
 def publish_dashboard_to_firebase(deploy: bool = True) -> str:
-    """Stage and deploy the dashboard + web-optimized media to https://myairotica.web.app/cosplaydad/."""
+    """Rebuild local TRACKER.md and CosplayDad_Dashboard.html (myairotica cloud sync retired)."""
     ensure_directories()
     build_tracker_and_dashboard()
-    ready_batches = collect_batches(READY_DIR, "Ready to Post")
-    posted_batches = collect_batches(ARCHIVE_DIR, "Posted")
-    mw_models = collect_mw_models()
-    return stage_and_deploy_firebase(ready_batches, posted_batches, mw_models, deploy=deploy)
+    print(f"[Local Desktop Hub] Updated {DASHBOARD_PATH} (use Launch_Command_Center.bat for live desktop pipeline).")
+    return str(DASHBOARD_PATH)
 
 
 def mark_batch_posted(
@@ -2184,6 +2703,16 @@ def convert_inbox_media() -> None:
             f"-> Target: {meta['target_subfolder']}/"
         )
 
+    # Inspect any EmberStage Studio_* capture folders in 01_Inbox_Drop + sync Pi 5 catalog
+    export_pi_model_catalog()
+    studio_shoots = scan_inbox_studio_shoots()
+    for s in studio_shoots:
+        sug = s["suggested_target"]["id"] if s["suggested_target"] else "UNMATCHED"
+        print(
+            f"[EmberStage Shoot] {s['folder']}: {s['image_count']} imgs "
+            f"(luma={s['subject_luma']}, glare={s['glare_pct']}%) -> Suggested: {sug}"
+        )
+
     videos = [
         p for p in sorted(INBOX_DIR.iterdir()) if p.is_file() and p.suffix.lower() in VIDEO_EXTS
     ]
@@ -2191,8 +2720,8 @@ def convert_inbox_media() -> None:
         sheet = INBOX_DIR / f"_video_preview_{v.stem}.jpg"
         extract_video_Sheet_for_inspection(v, sheet)
         print(f"Created video inspection sheet for {v.name} -> {sheet.name}")
-    if deleted_heics == 0 and not videos:
-        print("Inbox checked: no .HEIC or new video previews needed.")
+    if deleted_heics == 0 and not videos and not studio_shoots:
+        print("Inbox checked: no .HEIC, Studio shoots, or new video previews needed.")
 
 
 def main() -> None:

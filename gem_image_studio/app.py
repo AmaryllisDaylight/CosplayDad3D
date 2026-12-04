@@ -33,8 +33,11 @@ except Exception:
 
 UNIFIED_INBOX_DIR = os.path.join(DRIVE_ROOT, "01_Inbox_Drop")
 MW_MODELS_DIR = os.path.join(DRIVE_ROOT, "04_MakerWorld_Models")
+STUDIO_CONCEPTS_ROOT = os.path.join(
+    DRIVE_ROOT, "05_Concept_Vault_And_Lookbooks", "04_Gem_Image_Studio_And_Turnarounds"
+)
 
-DEFAULT_FOLDER = os.path.join(BASE_DIR, "Fantasy_Weapons_and_Bracer")
+DEFAULT_FOLDER = os.path.join(STUDIO_CONCEPTS_ROOT, "Fantasy_Weapons_and_Bracer")
 OUTPUT_STL_DIR = os.path.join(BASE_DIR, "output_stl")
 STAGING_DIR = os.path.join(BASE_DIR, "Tripo_Web_Staging")
 JOBS_FILE = os.path.join(BASE_DIR, "tripo_jobs.json")
@@ -118,37 +121,43 @@ def get_bookmarks():
             "name": "Embercore Armor",
             "subtitle": "Cuirass, Pauldrons, Bracers & Tassets",
             "icon": "shield",
-            "path": os.path.join(BASE_DIR, "Embercore Armor"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Embercore Armor"),
+        },
+        {
+            "name": "Embercore Weapons",
+            "subtitle": "Glowing Blades, Hammers & Props",
+            "icon": "sparkles",
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Embercore Weapons"),
         },
         {
             "name": "Filigree Staff",
             "subtitle": "Heads, Shafts, Finales & LED Tubes",
             "icon": "sparkles",
-            "path": os.path.join(BASE_DIR, "filigree staff"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "filigree staff"),
         },
         {
             "name": "Fantasy Weapons & Bracer",
             "subtitle": "Warhammer, Celestial Staff & Weapons",
             "icon": "sparkles",
-            "path": os.path.join(BASE_DIR, "Fantasy_Weapons_and_Bracer"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Fantasy_Weapons_and_Bracer"),
         },
         {
             "name": "Holiday Ornaments",
             "subtitle": "14 Openwork & Relief Tree Baubles",
             "icon": "sun",
-            "path": os.path.join(BASE_DIR, "Holiday_Ornaments"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Holiday_Ornaments"),
         },
         {
             "name": "Trending Hero Props",
             "subtitle": "5 AI-to-3D Print Concepts for Tripo",
             "icon": "sparkles",
-            "path": os.path.join(BASE_DIR, "Trending_Hero_Props"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Trending_Hero_Props"),
         },
         {
             "name": "Cosplay Portfolio & Builds",
             "subtitle": "Workshop Photos & Concepts",
             "icon": "folder",
-            "path": os.path.join(BASE_DIR, "Cosplay Portfolio & Builds"),
+            "path": os.path.join(STUDIO_CONCEPTS_ROOT, "Cosplay Portfolio & Builds"),
         },
         {
             "name": "Tripo Web Staging",
@@ -708,25 +717,12 @@ def _run_tripo_pipeline(job_id):
 
         ext_lower = export_format.lower()
         stl_filename = f"{safe_stem}_{timestamp_tag}.{ext_lower}"
-        stl_local = os.path.join(OUTPUT_STL_DIR, stl_filename)
+        target_save_dir = UNIFIED_INBOX_DIR if os.path.isdir(UNIFIED_INBOX_DIR) else OUTPUT_STL_DIR
+        stl_local = os.path.join(target_save_dir, stl_filename)
 
         update_job(status="downloading", status_label=f"Downloading .{export_format}...", progress=96)
         tripo_client.download_file(stl_url, stl_local)
-
-        # Also copy into the source image folder's stl/ subdirectory AND Unified Inbox Drop
-        source_folder = job.get("source_folder")
         project_stl_copy = None
-        if source_folder and os.path.isdir(source_folder):
-            proj_stl_dir = os.path.join(source_folder, "stl_models")
-            os.makedirs(proj_stl_dir, exist_ok=True)
-            project_stl_copy = os.path.join(proj_stl_dir, stl_filename)
-            shutil.copyfile(stl_local, project_stl_copy)
-
-        if os.path.isdir(UNIFIED_INBOX_DIR):
-            try:
-                shutil.copyfile(stl_local, os.path.join(UNIFIED_INBOX_DIR, stl_filename))
-            except Exception as e:
-                print(f"Inbox copy warning: {e}")
 
         update_job(
             status="success",

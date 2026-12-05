@@ -44,15 +44,29 @@ READY_DIR = DRIVE_ROOT / "02_Ready_To_Post"
 STUDIO_BACKUP_DIR = DRIVE_ROOT / "99_Raw_Originals_Backup" / "Studio_Captures"
 
 
-def list_all_project_targets() -> List[Dict[str, str]]:
-    """Collect all valid MakerWorld & Parametric targets for matching and Pi 5 dropdown export."""
-    targets: List[Dict[str, str]] = []
+def list_all_project_targets() -> List[Dict[str, object]]:
+    """Collect all valid MakerWorld & Parametric targets with STL/photo readiness for Pi 5 Start Screen."""
+    targets: List[Dict[str, object]] = []
+    img_exts = {".jpg", ".jpeg", ".png", ".webp"}
+
     if MW_MODELS_DIR.exists():
         for d in sorted(MW_MODELS_DIR.iterdir()):
             if d.is_dir() and d.name.startswith("MW_"):
                 parts = d.name.split("_", 2)
                 code = f"{parts[0]}_{parts[1]}" if len(parts) >= 2 else d.name
                 label = parts[2].replace("_", " ") if len(parts) >= 3 else d.name
+                stl_dir = d / "05_Final_STL_Under500k"
+                stl_count = len(list(stl_dir.glob("*.stl"))) if stl_dir.exists() else 0
+                rp_dir = d / "07_Real_Print_Photos"
+                real_photos = []
+                has_emberstage_shot = False
+                if rp_dir.exists():
+                    for p in rp_dir.iterdir():
+                        if p.is_file() and p.suffix.lower() in img_exts:
+                            if "emberstage" in p.name.lower():
+                                has_emberstage_shot = True
+                            if "MatCap_Clay_Render" not in p.name and not p.name.startswith(("08_", "09_")):
+                                real_photos.append(p)
                 targets.append(
                     {
                         "id": d.name,
@@ -61,12 +75,19 @@ def list_all_project_targets() -> List[Dict[str, str]]:
                         "group": "MakerWorld Models",
                         "rel_path": f"04_MakerWorld_Models/{d.name}",
                         "photos_rel": f"04_MakerWorld_Models/{d.name}/07_Real_Print_Photos",
+                        "stl_ready": stl_count > 0,
+                        "stl_count": stl_count,
+                        "real_photo_count": len(real_photos),
+                        "shot_on_emberstage": has_emberstage_shot,
+                        "needs_shoot": (stl_count > 0) and (not has_emberstage_shot),
                     }
                 )
 
     if TABLETOP_DIR.exists():
         for d in sorted(TABLETOP_DIR.iterdir()):
             if d.is_dir() and re.match(r"^\d{2}_", d.name) and not d.name.startswith("00_"):
+                rp_dir = d / "Real_Print_Photos"
+                has_es = rp_dir.exists() and any("emberstage" in p.name.lower() for p in rp_dir.iterdir() if p.is_file())
                 targets.append(
                     {
                         "id": f"Tabletop_{d.name}",
@@ -75,6 +96,11 @@ def list_all_project_targets() -> List[Dict[str, str]]:
                         "group": "Tabletop Suite",
                         "rel_path": f"07_Universal_Tabletop_Base_And_Tray_Suite/{d.name}",
                         "photos_rel": f"07_Universal_Tabletop_Base_And_Tray_Suite/{d.name}/Real_Print_Photos",
+                        "stl_ready": True,
+                        "stl_count": len(list(d.rglob("*.stl"))) + len(list(d.rglob("*.scad"))),
+                        "real_photo_count": 1,
+                        "shot_on_emberstage": has_es,
+                        "needs_shoot": not has_es,
                     }
                 )
 
@@ -87,6 +113,11 @@ def list_all_project_targets() -> List[Dict[str, str]]:
                 "group": "Studio Hardware",
                 "rel_path": "09_EmberStage_Studio_Lighting_Rig",
                 "photos_rel": "09_EmberStage_Studio_Lighting_Rig/02_CAD_Renders_And_Diagrams",
+                "stl_ready": True,
+                "stl_count": len(list((EMBERSTAGE_DIR / "01_Printable_STLs").rglob("*.stl"))) if (EMBERSTAGE_DIR / "01_Printable_STLs").exists() else 4,
+                "real_photo_count": 1,
+                "shot_on_emberstage": False,
+                "needs_shoot": True,
             }
         )
     return targets

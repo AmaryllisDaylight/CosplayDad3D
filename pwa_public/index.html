@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@CosplayDad3D — Builder Support &amp; Q&amp;A Hub</title>
+  <title>@CosplayDad3D — Workshop Showcase &amp; Builder Support Hub</title>
   <meta name="description" content="Official build support, sizing guides, ESP32 LED wiring, slicer settings, and Q&A forum for @CosplayDad3D 3D printable armor, props, OpenSCAD customizers, and EmberStage studio kits." />
   <meta name="theme-color" content="#0b1324" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="@CosplayDad3D — Builder Support &amp; Q&amp;A Forum" />
+  <meta property="og:title" content="@CosplayDad3D — Workshop Showcase &amp; Builder Support Hub" />
   <meta property="og:description" content="Ask build, sizing, ESP32 LED wiring, or Bambu slicer questions on any @CosplayDad3D model and browse solved engineering guides." />
-  <meta property="og:image" content="https://cosplaydad3d.web.app/icons/icon-512.png" />
+  <meta property="og:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
 
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
@@ -37,32 +39,66 @@
   </header>
 
   <main class="container">
+    <!-- Split Visual Workshop Hero -->
     <section class="hero">
       <div class="hero-card">
         <div>
-          <span class="eyebrow">🛠️ Official Builder Help &amp; Knowledge Base</span>
-          <h1>Need Help Printing, Sizing, or Wiring a Build?</h1>
+          <span class="eyebrow">🛠️ Official Workshop Showcase &amp; Builder Help</span>
+          <h1>Engineered to Print Clean, <span class="hl">Wire Easy &amp; Glow Bright.</span></h1>
           <p>
-            Post your question (and attach a slicer or wiring photo if helpful!) for any <b>@CosplayDad3D</b> cosplay armor piece,
-            <b>MW_60 Flinn's Lantern</b>, <b>EmberCore LED stack</b>, <b>EmberStage Pi 5 Rig</b>, or <b>Parametric OpenSCAD</b> generator.
+            Need wrist-scaling math for a cosplay bracer, <b>Sparkle Motion Mini ESP32</b> wiring help for
+            <b>Flinn's Lantern</b> or <b>EmberStage</b>, or Bambu Studio slicer tips? Browse solved build guides below or post a photo of your print for direct help from <b>@CosplayDad3D</b>.
           </p>
+          <div class="hero-specs">
+            <span class="spec-pill">🛡️ Wearable Armor &amp; 1" Strap Rigs</span>
+            <span class="spec-pill">🔥 EmberCore 3-Layer LED Diffusion</span>
+            <span class="spec-pill">💡 Pi 5 + OAK-D EmberStage Rig</span>
+            <span class="spec-pill">🎲 Parametric OpenSCAD Suites</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="openAskModal()">➕ Ask a Build Question</button>
+            <a href="#forum-section" class="btn">💬 Browse Q&amp;A Threads</a>
+          </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="openAskModal()">➕ Start a Question Thread</button>
-          <button class="btn" onclick="loadThreads(true)">↻ Refresh</button>
+
+        <div class="hero-stage">
+          <div class="hero-main-frame" onclick="openLightbox(document.getElementById('heroMainImg').src)">
+            <img id="heroMainImg" src="/images/showcase_grenade_glow.jpg" alt="@CosplayDad3D Featured Build" />
+            <div class="hero-caption" id="heroMainCaption">
+              EmberCore Illuminated Holy Hand Grenade — Internal Spiral RGB Core + Openwork Filigree Shell
+            </div>
+          </div>
+          <div class="hero-thumbs" id="heroThumbs"></div>
         </div>
       </div>
     </section>
 
-    <section class="controls-bar">
-      <div class="search-row">
-        <input id="searchInput" type="search" class="search-input" placeholder="Search questions &amp; guides (e.g. MW_60 XL, 1-inch webbing, diffuser infill, Sparkle Motion Mini, magnet size)..." oninput="renderThreads()" />
+    <!-- Visual Build Series Cards -->
+    <section>
+      <div class="section-head">
+        <h2>Explore Workshop Series &amp; Build Support</h2>
+        <span>Click any build family to filter guides or ask a targeted question</span>
       </div>
-      <div class="cat-pills" id="catPills"></div>
+      <div class="showcase-grid" id="seriesGrid"></div>
     </section>
 
-    <section class="thread-list" id="threadList">
-      <div style="padding:32px;text-align:center;color:var(--muted);">Loading community questions &amp; guides...</div>
+    <!-- Q&A Forum & Knowledge Base -->
+    <section id="forum-section">
+      <div class="section-head">
+        <h2>💬 Builder Q&amp;A Forum &amp; Pinned Engineering Guides</h2>
+        <button class="btn btn-sm" onclick="loadThreads(true)">↻ Refresh Feed</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-row">
+          <input id="searchInput" type="search" class="search-input" placeholder="Search questions &amp; guides (e.g. MW_60 XL, 1-inch webbing, diffuser infill, Sparkle Motion Mini, magnet size)..." oninput="renderThreads()" />
+        </div>
+        <div class="cat-pills" id="catPills"></div>
+      </div>
+
+      <div class="thread-list" id="threadList">
+        <div style="padding:32px;text-align:center;color:var(--muted);">Loading community questions &amp; guides...</div>
+      </div>
     </section>
   </main>
 
@@ -132,6 +168,11 @@
   <!-- Thread View Modal -->
   <div class="modal-backdrop" id="threadModal" onclick="if(event.target===this)closeThreadModal()">
     <div class="modal" id="threadModalBody"></div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Full resolution preview" />
   </div>
 
   <div class="toast" id="toast"></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cosplaydad3d-support-v2";
+const CACHE_NAME = "cosplaydad3d-support-v3";
 const SHELL_ASSETS = ["/", "/styles.css", "/app.js", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

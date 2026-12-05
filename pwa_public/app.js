@@ -1,6 +1,99 @@
 const PROJECT_ID = "myairotica";
 const DB_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
+const HERO_SLIDES = [
+  {
+    src: "/images/showcase_grenade_glow.jpg",
+    caption: "EmberCore Illuminated Holy Hand Grenade — Internal Spiral RGB Core + Openwork Filigree Shell",
+  },
+  {
+    src: "/images/showcase_lantern_family.jpg",
+    caption: "MW_60 Flinn's Lantern Ecosystem — 13.1\" Standard, 19.0\" Grand XL & Slide-Lock Wall Sconce",
+  },
+  {
+    src: "/images/showcase_kraken_bracer.jpg",
+    caption: "MW_46 Kraken Tentacle Bracer — Raw Bambu Print with Hidden 1-Inch Diamond Strap Slots",
+  },
+  {
+    src: "/images/showcase_emberstage_rig.jpg",
+    caption: "EmberStage Automated Photo Rig — Raspberry Pi 5 Touch Console, OAK-D & Wireless SK6812 DMA Lights",
+  },
+  {
+    src: "/images/showcase_elven_bracer.jpg",
+    caption: "EmberCore Elven Openwork Gem Bracer — True Light-Passthrough Filigree + Stage Halo Sync",
+  },
+];
+
+const SERIES_CARDS = [
+  {
+    badge: "3-KIT PROP ECOSYSTEM",
+    title: "MW_60 Flinn's Lantern (Std, XL & Hook)",
+    desc: "13.1\" handheld con carry, 19\" Grand Hero XL, and hidden-cleat wall sconce with 1.64mm zero-grid diffusers & USB-C pass-through.",
+    img: "/images/showcase_lantern_family.jpg",
+    category: "Flinn's Lantern (MW_60)",
+    modelHint: "MW_60 Flinn's Lantern",
+  },
+  {
+    badge: "WEARABLE COSPLAY ARMOR",
+    title: "Forearm Bracers & Shoulder Pauldrons",
+    desc: "Watertight 5mm+ anatomical shells, flared wrist cuffs, recessed 1-inch bracer strap slots, and 3-point pauldron footman bridges.",
+    img: "/images/showcase_kraken_bracer.jpg",
+    category: "Armor Sizing & Straps",
+    modelHint: "MW_38–MW_62 Armor",
+  },
+  {
+    badge: "ILLUMINATED PROPS",
+    title: "EmberCore 3-Layer LED Armor & Relics",
+    desc: "Millimeter-matched outer openwork shell + 0.8mm snap diffuser + 10mm optical air-gap backplate synced via ESP-NOW.",
+    img: "/images/showcase_grenade_glow.jpg",
+    category: "EmberCore LED Armor",
+    modelHint: "EmberCore LED Series",
+  },
+  {
+    badge: "STUDIO HARDWARE",
+    title: "EmberStage Pi 5 + OAK-D Photo Rig",
+    desc: "3D-printed SK6812 RGBNW softboxes, weighted barn-door rim towers, Pi 5 7\" tripod console, and Sparkle Motion Mini #6160 DMA code.",
+    img: "/images/showcase_emberstage_rig.jpg",
+    category: "EmberStage Studio Rig",
+    modelHint: "EmberStage Rig",
+  },
+  {
+    badge: "PARAMETRIC WARGAMING",
+    title: "Universal Tabletop Bases, Trays & Plinths",
+    desc: "Customizable OpenSCAD miniature bases, staggered movement trays, size converters, and display plinths with magnet & coin pockets.",
+    img: "/images/showcase_tabletop_plinths.jpg",
+    category: "Tabletop & OpenSCAD",
+    modelHint: "Universal Tabletop Suite",
+  },
+  {
+    badge: "SNAP-FIT & PRINT-IN-PLACE",
+    title: "Hype Chains, Dwarven Maille & Snowflakes",
+    desc: "Zero-support 2-color Bambu AMS snap-fit team links, articulated octagonal 4-in-1 chainmail sheets, and filigree ornaments.",
+    img: "/images/showcase_hype_chains.jpg",
+    category: "Custom & Slicer Help",
+    modelHint: "Hype Chain / Chainmail",
+  },
+];
+
+// Built-in visual diagrams attached automatically to the seeded Knowledge Base guides
+const GUIDE_MEDIA_MAP = {
+  kb_mw60_flinns_lantern_guide: [
+    "/images/showcase_lantern_family.jpg",
+    "/images/showcase_lantern_xray.jpg",
+  ],
+  kb_bracer_pauldron_sizing_straps: [
+    "/images/showcase_kraken_bracer.jpg",
+    "/images/showcase_elven_bracer.jpg",
+  ],
+  kb_emberstage_studio_rig_overview: [
+    "/images/showcase_emberstage_rig.jpg",
+  ],
+  kb_openscad_parametric_suites: [
+    "/images/showcase_tabletop_plinths.jpg",
+    "/images/showcase_hype_chains.jpg",
+  ],
+};
+
 const CATEGORIES = [
   ["all", "All Topics"],
   ["open_only", "⏳ Open Questions"],
@@ -15,6 +108,7 @@ const CATEGORIES = [
 
 let THREADS = [];
 let activeCat = "all";
+let activeHeroIdx = 0;
 let stagedImageData = "";
 let deferredInstallPrompt = null;
 
@@ -34,6 +128,64 @@ window.addEventListener("beforeinstallprompt", (e) => {
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+function setHeroSlide(idx) {
+  activeHeroIdx = idx;
+  const s = HERO_SLIDES[idx];
+  document.getElementById("heroMainImg").src = s.src;
+  document.getElementById("heroMainCaption").textContent = s.caption;
+  document.querySelectorAll(".hero-thumb").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+}
+
+function renderHeroAndSeries() {
+  const thumbsEl = document.getElementById("heroThumbs");
+  thumbsEl.innerHTML = HERO_SLIDES.map((s, i) => `
+    <div class="hero-thumb ${i === 0 ? "active" : ""}" onclick="setHeroSlide(${i})">
+      <img src="${s.src}" alt="Build preview ${i + 1}" />
+    </div>
+  `).join("");
+
+  const gridEl = document.getElementById("seriesGrid");
+  gridEl.innerHTML = SERIES_CARDS.map((c, idx) => `
+    <article class="series-card">
+      <div class="series-media" onclick="openLightbox('${c.img}')">
+        <span class="series-badge">${escapeHtml(c.badge)}</span>
+        <img src="${c.img}" alt="${escapeHtml(c.title)}" loading="lazy" />
+      </div>
+      <div class="series-body">
+        <h3>${escapeHtml(c.title)}</h3>
+        <p>${escapeHtml(c.desc)}</p>
+        <div class="series-actions">
+          <button class="btn btn-sm" onclick="filterToSeries(${idx})">📖 Guides &amp; Q&amp;A</button>
+          <button class="btn btn-primary btn-sm" onclick="askForSeries(${idx})">➕ Ask Question</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function filterToSeries(idx) {
+  const c = SERIES_CARDS[idx];
+  setCategory(c.category);
+  document.getElementById("forum-section").scrollIntoView({ behavior: "smooth" });
+}
+
+function askForSeries(idx) {
+  const c = SERIES_CARDS[idx];
+  openAskModal(c.category, c.modelHint);
 }
 
 function showToast(msg) {
@@ -127,6 +279,12 @@ function statusPillHtml(t) {
   return `<span class="pill pill-open">⏳ Open Question</span>`;
 }
 
+function getThreadPreviewImg(t) {
+  if (t.image_data) return t.image_data;
+  const g = GUIDE_MEDIA_MAP[t.id];
+  return g && g.length ? g[0] : "";
+}
+
 function renderThreads() {
   const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
   const filtered = THREADS.filter((t) => {
@@ -146,34 +304,45 @@ function renderThreads() {
       <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:34px;text-align:center;">
         <h3 style="margin:0 0 8px;">No matching threads yet</h3>
         <p style="color:var(--muted);margin:0 0 16px;">Have a question on this topic? Start a thread and @CosplayDad3D will reply with exact CAD/slicer specs.</p>
-        <button class="btn btn-primary" onclick="openAskModal()">➕ Ask a Question</button>
+        <button class="btn btn-primary" onclick="openAskModal('${escapeHtml(activeCat)}')">➕ Ask a Question</button>
       </div>`;
     return;
   }
 
-  listEl.innerHTML = filtered.map((t) => `
+  listEl.innerHTML = filtered.map((t) => {
+    const thumb = getThreadPreviewImg(t);
+    return `
     <article class="thread-card ${t.pinned ? "pinned" : ""}" onclick="openThread('${escapeHtml(t.id)}')">
-      <div class="thread-meta-top">
-        <div class="tag-group">
-          ${t.pinned ? `<span class="pill pill-pin">📌 Pinned Guide</span>` : ""}
-          <span class="pill pill-cat">${escapeHtml(t.category || "General")}</span>
-          ${t.model_ref ? `<span class="pill" style="background:rgba(255,255,255,0.06);color:var(--muted);">${escapeHtml(t.model_ref)}</span>` : ""}
+      <div class="thread-main">
+        <div class="thread-meta-top">
+          <div class="tag-group">
+            ${t.pinned ? `<span class="pill pill-pin">📌 Pinned Guide</span>` : ""}
+            <span class="pill pill-cat">${escapeHtml(t.category || "General")}</span>
+            ${t.model_ref ? `<span class="pill" style="background:rgba(255,255,255,0.06);color:var(--muted);">${escapeHtml(t.model_ref)}</span>` : ""}
+          </div>
+          ${statusPillHtml(t)}
         </div>
-        ${statusPillHtml(t)}
+        <h3 class="thread-title">${escapeHtml(t.title)}</h3>
+        <p class="thread-excerpt">${escapeHtml(t.body)}</p>
+        <div class="thread-footer">
+          <span>Posted by <b>${escapeHtml(t.author_name || "Builder")}</b> • ${formatDate(t.created_at)}</span>
+          <span>${thumb ? "🖼️ Diagram/Photo • " : ""}💬 ${t.reply_count || 0} ${(t.reply_count === 1) ? "reply" : "replies"}</span>
+        </div>
       </div>
-      <h3 class="thread-title">${escapeHtml(t.title)}</h3>
-      <p class="thread-excerpt">${escapeHtml(t.body)}</p>
-      <div class="thread-footer">
-        <span>Posted by <b>${escapeHtml(t.author_name || "Builder")}</b> • ${formatDate(t.created_at)}</span>
-        <span>${t.image_data ? "📷 Photo • " : ""}💬 ${t.reply_count || 0} ${(t.reply_count === 1) ? "reply" : "replies"}</span>
-      </div>
-    </article>
-  `).join("");
+      ${thumb ? `<div class="thread-thumb"><img src="${thumb}" alt="Preview" loading="lazy" /></div>` : ""}
+    </article>`;
+  }).join("");
 }
 
-function openAskModal() {
+function openAskModal(prefillCat = "", prefillModel = "") {
   const savedName = localStorage.getItem("cd3d_author_name") || "";
   if (savedName) document.getElementById("qAuthor").value = savedName;
+  if (prefillCat && !["all", "open_only", "solved_only"].includes(prefillCat)) {
+    document.getElementById("qCategory").value = prefillCat;
+  }
+  if (prefillModel) {
+    document.getElementById("qModelRef").value = prefillModel;
+  }
   document.getElementById("askModal").classList.add("open");
 }
 
@@ -286,6 +455,7 @@ async function openThread(threadId) {
   replies.sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
 
   const savedName = localStorage.getItem("cd3d_author_name") || "";
+  const extraImgs = GUIDE_MEDIA_MAP[t.id] || [];
 
   bodyEl.innerHTML = `
     <div class="modal-header">
@@ -305,7 +475,8 @@ async function openThread(threadId) {
 
     <div class="post-body">
       ${formatRichText(t.body)}
-      ${t.image_data ? `<div><img src="${t.image_data}" class="attached-img" alt="Attached build photo" /></div>` : ""}
+      ${t.image_data ? `<div style="margin-top:12px;"><img src="${t.image_data}" class="attached-img" onclick="openLightbox(this.src)" alt="Attached build photo" /></div>` : ""}
+      ${extraImgs.length ? `<div class="guide-gallery">${extraImgs.map((u) => `<img src="${u}" onclick="openLightbox('${u}')" alt="Reference diagram" />`).join("")}</div>` : ""}
     </div>
 
     <h3 style="font-size:0.95rem;margin:20px 0 10px;color:var(--muted);">
@@ -375,7 +546,6 @@ async function submitFollowupReply(event, threadId) {
     });
     if (!r1.ok) throw new Error(await r1.text());
 
-    // Bump thread reply_count & flag needs_followup so "check support" alerts @CosplayDad3D
     const t = THREADS.find((x) => x.id === threadId);
     if (t) {
       const nextCount = (parseInt(t.reply_count, 10) || 0) + 1;
@@ -407,5 +577,6 @@ async function submitFollowupReply(event, threadId) {
   }
 }
 
+renderHeroAndSeries();
 renderCategoryPills();
 loadThreads();

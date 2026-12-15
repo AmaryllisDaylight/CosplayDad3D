@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T22:46:25+00:00",
+  "updated_at": "2026-12-15T23:12:17+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -259,7 +259,7 @@
         "Hidden Rigging: 3-point underside Footman-Bridge loops (26.0 × 3.6mm) for 1-inch (25.4mm) nylon webbing or elastic.",
         "Clean Variant: Includes both _StrapBridges_mm.stl (ready to rig) and _Clean_mm.stl (for custom Velcro/snap harnesses)."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_06",
@@ -331,7 +331,7 @@
         "Wrist & Forearm Fit: 215mm tall with flared ≥62–65mm clear inner wrist opening and hidden 1-inch strap slots.",
         "Electronics: Designed for 5V addressable WS2812B/SK6812 strips + Sparkle Motion Mini (#6160) or coin/USB power pack."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_100",
@@ -1519,7 +1519,7 @@
         "Wrist & Forearm Fit: 215mm tall with flared ≥62–65mm clear inner wrist opening and hidden 1-inch strap slots.",
         "Electronics: Designed for 5V addressable WS2812B/SK6812 strips + Sparkle Motion Mini (#6160) or coin/USB power pack."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_33",
@@ -1798,8 +1798,8 @@
       "display": "MW_50 — Cyberpunk Sci-Fi Circuit Conduit Bracer",
       "category": "Armor Sizing & Straps",
       "archetype": "bracer",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3813829-cyberpunk-circuit-cosplay-bracer",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_bracer_pauldron_sizing_straps",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2124,8 +2124,8 @@
       "display": "MW_64 — Dragon Shield Door Knocker",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3815138-medieval-dragon-door-knocker-hidden-wall-cleat",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2499,7 +2499,7 @@
         "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
         "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_85",
@@ -2589,7 +2589,7 @@
         "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
         "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_90",
@@ -2760,8 +2760,8 @@
       "display": "MW_99 — Baroque Diamond Filigree Ponytail Crest",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3815404-vodyanitsas-ponytail-hair-crest-filigree-genshin",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [

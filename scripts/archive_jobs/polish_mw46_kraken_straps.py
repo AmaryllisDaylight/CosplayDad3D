@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Zero-Interference Recessed Rim-Parallel Strap-Slot Builder for `MW_46A`
 =======================================================================
@@ -23,6 +22,7 @@ How this surgical pass preserves 100.0% of the exterior starfish, shells, and te
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import hashlib
 import json

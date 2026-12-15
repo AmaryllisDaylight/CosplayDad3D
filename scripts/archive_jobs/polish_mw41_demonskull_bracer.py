@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Zero-Hole 360-Deg KDTree-Guarded Monolithic Builder + Recessed Flange Straps for `MW_41`
 ========================================================================================
@@ -25,6 +24,7 @@ How this monolithic pass guarantees ZERO holes and ZERO peelable skim coats:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

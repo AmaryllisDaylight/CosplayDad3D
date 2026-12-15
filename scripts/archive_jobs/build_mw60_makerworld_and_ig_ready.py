@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 """
 Stage-1 Complete `MakerWorld_Ready/` + Native `1440x1800` (4:5) `Instagram_Ready/` Package Builder
@@ -15,8 +17,6 @@ Explicitly implements Two-Stage Honesty (`MAKERWORLD_READY_PLAYBOOK.md`):
     native `1440x1800` (4:5) Instagram Carousel Slides (`02_–06_`) + `00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx`!
 """
 
-from __future__ import annotations
-
 import shutil
 import sys
 from pathlib import Path
@@ -30,8 +30,9 @@ from docx.shared import Inches, Pt, RGBColor
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from path_config import find_drive_root
 
@@ -727,7 +728,7 @@ def write_ig_instructions_docx(docx_path: Path, *, is_xl: bool, is_hook: bool = 
 def stage_lantern_project(mw_dir: Path, is_xl: bool) -> None:
     proj = mw_dir / ("MW_60_Flinns_Lantern_XL_19in" if is_xl else "MW_60_Flinns_Lantern")
     pic_d = proj / "07_Real_Print_Photos"
-    doc_d = proj / "08_Build_Guide_And_Firmware"
+    doc_d = proj / "08_Build_Guide"
     mwr_d = proj / "MakerWorld_Ready"
     igr_d = proj / "Instagram_Ready"
     mwr_d.mkdir(parents=True, exist_ok=True)
@@ -812,7 +813,7 @@ def stage_lantern_project(mw_dir: Path, is_xl: bool) -> None:
 def stage_wall_hook_project(mw_dir: Path) -> None:
     proj = mw_dir / "MW_60_Flins_Lantern_Wall_Hook"
     pic_d = proj / "07_Real_Print_Photos"
-    doc_d = proj / "08_Build_Guide_And_Firmware"
+    doc_d = proj / "08_Build_Guide"
     mwr_d = proj / "MakerWorld_Ready"
     igr_d = proj / "Instagram_Ready"
     mwr_d.mkdir(parents=True, exist_ok=True)

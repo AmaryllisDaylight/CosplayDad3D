@@ -1,11 +1,11 @@
 {
-  "name": "@CosplayDad3D Builder Support & Q&A Hub",
-  "short_name": "CosplayDad3D Help",
-  "description": "Official build help, sizing calculators, ESP32 LED wiring, slicer settings, and Q&A for @CosplayDad3D 3D printable armor, props, and EmberStage studio kits.",
+  "name": "@CosplayDad3D Build Guides, Support & Model Requests",
+  "short_name": "CosplayDad3D",
+  "description": "Official PDF build guides, armor & mask fit calculator, ESP32 LED wiring help, Q&A forum, and community model requests for @CosplayDad3D.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080d17",
-  "theme_color": "#0b1324",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "icons": [
     {
       "src": "/icons/icon-192.png",

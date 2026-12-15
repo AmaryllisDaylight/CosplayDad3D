@@ -34,8 +34,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from batch_slim_all_bracers import (  # noqa: E402
     parse_mw_folder_number,

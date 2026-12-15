@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Build Wearable `MW_62_Dottore_Mask` (Visor-Tuck Lip + Eye Holes + Hidden Temple Strap-Bridges + 1:1 Unfolded Visor)
 ===================================================================================================================
@@ -26,6 +25,7 @@ modeled after the Dottore tinted-visor construction:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

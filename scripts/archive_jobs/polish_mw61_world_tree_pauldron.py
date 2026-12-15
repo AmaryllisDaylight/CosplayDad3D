@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Polish & 3-Point Hidden Underside Buckle Rig for `MW_61_World_Tree_Pauldron`
 ============================================================================
@@ -18,6 +17,7 @@ Polish & 3-Point Hidden Underside Buckle Rig for `MW_61_World_Tree_Pauldron`
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

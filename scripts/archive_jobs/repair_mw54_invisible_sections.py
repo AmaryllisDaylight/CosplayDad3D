@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Intact-Skull + Zero-Clear-Section Manifold Builder for `MW_54AL_Necromancer_Human_Skull_Spine_Bracer`
 ====================================================================================================
@@ -20,6 +19,7 @@ gold master `Necromancer_Human_Skull_Spine_Bracer_v1.stl` with:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib
@@ -37,8 +37,9 @@ import uuid
 import zipfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 BLENDER_EXE = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 BAMBU_EXE = Path(r"C:\Program Files\Bambu Studio\bambu-studio.exe")

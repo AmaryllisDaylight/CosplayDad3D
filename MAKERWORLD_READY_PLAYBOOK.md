@@ -6,33 +6,46 @@
 > - Studio photo retouching & MakerWorld typography: `c:\P\CosplayDad3D\scripts\polish_makerworld_bases_images.py` & `scripts\build_movement_trays_makerworld_ready.py`
 > - Multi-part Exploded, X-Ray & Mechanical CAD Story Slides (`4:3`): `c:\P\CosplayDad3D\scripts\render_mw60_makerworld_story_suite.py`
 > - Illustrated Word + PDF Build Guides, BOMs & Pure-ASCII Code PDFs: `c:\P\CosplayDad3D\scripts\build_mw35_docs_and_zip.py`
-> - Companion Native `4:5` (`1440×1800`) `Instagram_Ready/` Carousels & Ad Guides: `c:\P\CosplayDad3D\scripts\build_instagram_ad_campaigns.py`
+> - Companion Native `4:5` (`1440×1800`) `Instagram_Ready/` Carousels & Ad Guides: `c:\P\CosplayDad3D\scripts\archive_jobs\build_instagram_ad_campaigns.py`
+- Clean Un-Annotated `Facebook_And_Community_Ready/` Brag Kits: `c:\P\CosplayDad3D\scripts\build_facebook_community_ready.py`
+- Post-Publish Live MakerWorld URL Stamper (FB + IG + Bio Hub + JSON): `c:\P\CosplayDad3D\scripts\stamp_makerworld_url.py`
 
 ---
 
-## 1. Two-Folder Standard (`MakerWorld_Ready/` + `Instagram_Ready/`) & Two-Stage Workflow
+## 1. Three-Folder Standard (`MakerWorld_Ready/` + `Instagram_Ready/` + `Facebook_And_Community_Ready/`) & Two-Stage Workflow
 
-**NEVER split outputs into `4x3/` and `3x4/` subfolders, and NEVER make the user hunt in `../images/`, `../07_Real_Print_Photos/`, or `../08_Build_Guide_And_Firmware/` during upload!**
+**NEVER split outputs into `4x3/` and `3x4/` subfolders, and NEVER make the user hunt in `../images/`, `../07_Real_Print_Photos/`, or `../08_Build_Guide/` during upload!**
 
-Every project gets up to **TWO** flat, sequentially numbered sibling folders inside `<Target_Model_Folder>/`:
+Every project gets **THREE** flat, sequentially numbered sibling folders inside `<Target_Model_Folder>/`:
 1. **`<Target_Model_Folder>/MakerWorld_Ready/`** — Every file needed for MakerWorld (`00_MAKERWORLD_UPLOAD_ANSWERS.docx`, `01_`–`02_` covers, `03_`–`05_` un-annotated real photos, `06_+` `2400×1800` `4:3` Exploded/X-Ray/Callout story slides, AND `DOC_*.pdf` Build Guide / BOM / Code PDFs for MakerWorld's `Documentation` upload slot!).
 2. **`<Target_Model_Folder>/Instagram_Ready/`** — Native **`1440×1800` (`4:5`)** vertical Instagram carousel slides (`01_IG_Hero_...` through `06_IG_MakerWorld_Download_CTA_4x5_1440x1800.jpg` + `00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx`), never letterboxed or side-clipped `4:3` crops!
+3. **`<Target_Model_Folder>/Facebook_And_Community_Ready/`** — Built automatically via `python c:\P\CosplayDad3D\scripts\build_facebook_community_ready.py <MODEL_ID> [--archetype cosplay_led|holiday_gag|utility_parametric]`. Contains **ONLY** clean, un-annotated physical print photos (`01_FB_Hero_RealPrint.jpg`, `02_FB_Bambu_PEI_BuildPlate.jpg`, `03_FB_Context_Or_WIP_Detail.jpg`), optional clean text-free video (`04_FB_Clean_Video.mp4`), and `00_FACEBOOK_GROUP_BRAG_GUIDE.docx` (smart group/subreddit routing table, anti-throttle checklist, and 3 `--- START COPY ---` / `--- END COPY ---` variants with **zero external URLs** in any main post body!).
 
 ### Two-Stage Workflow (When Real Print / Painted Photos Are Not Uploaded Yet):
-- **Stage 1 (Pre-Photo Engineering, CAD Story & Docs Prep)**: If CAD/STLs are finished before physical print/paint/wiring photos arrive, **DO NOT fake `01_–05_` covers with CAD renders** (MakerWorld moderators reject CAD covers!). Instead, build & stage `00_MAKERWORLD_UPLOAD_ANSWERS.docx` (marked `STAGE 1: AWAITING REAL PRINT PHOTOS FOR SLOTS 01–05`), all `06_+` Exploded/X-Ray/Plate CAD Story Slides (`2400×1800`), all `DOC_*.pdf` Build Guide / BOM / Firmware PDFs, and `Instagram_Ready/` Slides `02_–06_` (`1440×1800`) + `.docx` instructions with a crisp shot list for the remaining build photos.
-- **Stage 2 (Final Real-Photo & Paint Polish)**: As soon as physical build / painted photos land in `01_Inbox_Drop/`, retouch and populate `01_Cover_Web_4x3`, `02_Cover_App_3x4`, `03_–05_RealLife`, and `Instagram_Ready/01_IG_Hero_4x5` (+ `9:16` Reel if video included).
+- **Stage 1 (Pre-Photo Engineering, CAD Story & Docs Prep)**: If CAD/STLs are finished before physical print/paint/wiring photos arrive, **DO NOT fake `01_–05_` covers with CAD renders** (MakerWorld moderators reject CAD covers, and Facebook group mods reject commercial graphics/CAD renders!). Instead:
+  - Build & stage `MakerWorld_Ready/00_MAKERWORLD_UPLOAD_ANSWERS.docx` (marked `STAGE 1: AWAITING REAL PRINT PHOTOS FOR SLOTS 01–05`), all `06_+` Exploded/X-Ray/Plate CAD Story Slides (`2400×1800`), and all `DOC_*.pdf` Build Guide / BOM / Firmware PDFs.
+  - Build `Instagram_Ready/` Slides `02_–06_` (`1440×1800`) + `.docx` instructions holding Slide `01` open.
+  - Run `python scripts/build_facebook_community_ready.py <MODEL_ID>` — it automatically detects zero real-print photos, generates `Facebook_And_Community_Ready/00_FACEBOOK_GROUP_BRAG_GUIDE.docx` in **`STAGE 1 — PENDING REAL PRINT PHOTOS`** status with a crisp shot list, and leaves all media slots empty (zero CAD renders or story slides copied!).
+- **Stage 2 (Final Real-Photo, Paint Polish & Live URL Stamping)**:
+  - As soon as physical build / painted photos land in `01_Inbox_Drop/`, retouch and populate `MakerWorld_Ready/01_–05_`, `Instagram_Ready/01_IG_Hero_4x5`, and re-run `python scripts/build_facebook_community_ready.py <MODEL_ID>` to populate `01_FB_`–`04_FB_` clean media.
+  - Right after hitting **Publish** on MakerWorld, stamp the live `/en/models/...` URL across `Facebook_And_Community_Ready/`, `Instagram_Ready/`, `MakerWorld_Bio_Link_Hub_Preview.html` (+ `pwa_public/links.html`), and `live_makerworld_links.json` via:
+    ```powershell
+    python c:\P\CosplayDad3D\scripts\stamp_makerworld_url.py <MODEL_FOLDER_OR_ID> <LIVE_MAKERWORLD_MODEL_URL> --dm-keyword <KEYWORD>
+    ```
 
 | File Name in `MakerWorld_Ready/` | Where the User Uploads / Uses It on MakerWorld | Text Allowed? |
 | :--- | :--- | :--- |
 | **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** | Open side-by-side in Word — copy-paste answers for Steps 1, 2, Documentation, BOM, Boost Me & Step 3 | Rich Word Doc |
-| **`01_Cover_Web_4x3_2400x1800.jpg`** | **Step 2 -> Model Covers -> `* Web/App cover 4:3`** (`2400×1800` horizontal on real print!) | **YES** (Hero Title + Pill Badge) |
-| **`02_Cover_App_3x4_1800x2400.jpg`** | **Step 2 -> Model Covers -> `App cover 3:4`** (`1800×2400` vertical for Bambu Handy on real print!) | **YES** (Hero Title + Pill Badge) |
-| **`03_RealLife_1_HeroAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #1)** — Retouched real print View 1 (`2400×1800`) | **NO TEXT / NO LINES** |
-| **`04_RealLife_2_DetailAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #2)** — Retouched real print View 2 (`2400×1800`) | **NO TEXT / NO LINES** |
-| **`05_RealLife_3_BuildPlate_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #3)** **AND** **Step 3 -> Print Profile Cover** | **NO TEXT / NO LINES** |
-| **`06_Gallery_1_Exploded_Or_Callouts_4x3.jpg`** | **Step 2 -> `Model Pictures` (#1)** — Exploded multi-part engineering OR real-print callout diagram (`2400×1800`) | **YES** (Callout Diagram) |
-| **`07_Gallery_2_XRay_Or_Specs_4x3.jpg`** | **Step 2 -> `Model Pictures` (#2)** — Internal X-Ray cutaway / electronics / specs banner (`2400×1800`) | **YES** (Story Infographic) |
-| **`08_Gallery_3_..._4x3.jpg` (+ `09_`–`11_`)** | **Step 2 -> `Model Pictures` (#3+)** — Moving mechanics, magnetic access, Bambu PEI plate layout & prop family (`2400×1800`) | **YES** (Story Infographics) |
+| **`01_Cover_Web_4x3_2400x1800.jpg`** | **Step 2 -> Model Covers -> `* Web/App cover 4:3`** — Real studio print cover (`2400×1800`) | **YES** (Hero Title + Pill Badge) |
+| **`01b_Cover_Web_Bookshelf_4x3_2400x1800.jpg`** | **Alternate `* Web/App cover 4:3`** — **FDM-Layer-Preserving `img-to-img`** themed cover (retains real printer layer marks!) | **YES** (Hero Title + Pill Badge) |
+| **`02_Cover_App_3x4_1800x2400.jpg`** | **Step 2 -> Model Covers -> `App cover 3:4`** — Real studio print vertical cover (`1800×2400`) | **YES** (Hero Title + Pill Badge) |
+| **`02b_Cover_App_Bookshelf_3x4_1800x2400.jpg`** | **Alternate `App cover 3:4`** — **FDM-Layer-Preserving `img-to-img`** vertical cover (`1800×2400`) | **YES** (Hero Title + Pill Badge) |
+| **`03_RealLife_1_HeroAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #1)** — Un-composited real camera View 1 (`2400×1800`) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`04_RealLife_2_DetailAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #2)** — Un-composited real camera View 2 (`2400×1800`) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`05_RealLife_3_BuildPlate_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #3)** **AND** **Step 3 -> Print Profile Cover** (on Bambu PEI plate!) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`06_Gallery_1_Lifestyle_Context_4x3.jpg`** (+ `06b_`) | **Step 2 -> `Model Pictures` (#2/#3 swipe slide!)** — FDM-Layer-Preserving `img-to-img` lifestyle scene (badged `06_` + clean `06b_`) | **YES** (`06_`) / **Clean** (`06b_`) |
+| **`07_Gallery_2_Exploded_Or_Callouts_4x3.jpg`** | **Step 2 -> `Model Pictures`** — Exploded multi-part engineering OR radial non-crossing callout diagram (`2400×1800`) | **YES** (Callout Diagram) |
+| **`08_Gallery_3_..._4x3.jpg` (+ `09_`–`11_`)** | **Step 2 -> `Model Pictures`** — Raw-to-Painted showcase, X-Ray/mechanics, CAD 4-view, & 360° camera spin GIF (`2400×1800`) | **YES** (Story Infographics) |
 | **`12_DOC_Build_Guide_And_BOM.pdf`** *(Multi-part/LED)* | **Step 2 -> `Documentation` (`Assembly Guide`)** — Illustrated step-by-step PDF manual w/ BOM & wiring | Illustrated PDF |
 | **`13_DOC_CopyPaste_Arduino_Code.pdf`** *(ESP32/LED)* | **Step 2 -> `Documentation`** — Pure-ASCII Courier code PDF (zero page numbers so `Ctrl+A -> Ctrl+C` compiles!) | Pure-ASCII Code PDF |
 
@@ -61,7 +74,21 @@ MakerWorld **bans** pure CAD renders as the primary cover and **bans** altering 
    - Apply gentle highlight roll-off (`4–8%` pull above `lum = 175`) + subtle `UnsharpMask(radius=1.3, percent=42, threshold=3)` so Textured PEI grain and layer bevels look razor-sharp.
 3. **Seamless Upper Studio Horizon (For Text Covers)**:
    - Smoothly fade distracting upper background clutter (wrinkled backdrop curtains, table corners, bench mess) above the print horizon into a rich dark charcoal-slate studio backdrop (`#101318` -> `#181E26`) so top header text has 100% contrast.
-   - On **`02_Cover_App_3x4_1800x2400.jpg`**, zoom in (`1.35x–1.50x`) so the physical print fills the lower `60–65%` of the vertical mobile frame with **zero giant empty black gap** in the middle!
+   - On **`02_Cover_App_3x4_1800x2400.jpg`**, frame so the entire physical print fits comfortably inside the vertical mobile frame with clean dark studio margins (never clip outer edges horizontally, and leave zero giant empty gap!).
+4. **MANDATORY — MakerWorld Cover Background Replacement via FDM-Layer-Preserving `img-to-img` (NEVER Naive Cutout-Paste!)**:
+   - **BANNED**: NEVER use `rembg`/`ISNet`/chroma cutout-and-paste to slap a studio print onto a separate background! Cutout matting eats dark bronze/shadow crevices, strips dark book covers, and creates terrible floating "MS Paint sticker" lighting/perspective mismatches.
+   - **Rule A — Main Covers (`01_`/`02_` Dark Studio & `01b_`/`02b_` FDM-Layer-Preserving `img-to-img` Context Cover)**:
+     - Always provide `01_Cover_Web_4x3` / `02_Cover_App_3x4` (retouched genuine studio camera photo, cleaning stray lint specks, bookmark tabs, or foreground cradle wedges outside the print).
+     - For themed/lifestyle covers & #2/#3 gallery slides (`01b_`/`02b_`, `06_`/`06b_`, and `Instagram_Ready/` `01b_`/`02_`), use **strict FDM-Layer-Preserving `img-to-img`** anchored directly on the real hero print photo: explicitly prompt the image generator to **retain 100% of visible 0.16 mm FDM horizontal layer ridges, concentric top-dome stair-stepping rings, and real spray-paint/filament grain without smoothing or altering the sculpt**, replacing only the studio turntable/backdrop with a naturally lit, perspective-matched scene (e.g., level walnut bookshelf).
+   - **Rule B — Direct Main-Agent `read_file` Visual QA (NEVER Blindly Trust a `flash` Subagent on Final Covers!)**:
+     - The main agent **MUST personally call `read_file`** on every final generated cover (`01_`, `01b_`, `02_`, `02b_`) and callout diagram (`07_`) before delivering to the user! Never delegate final cover sign-off solely to a `flash` subagent (`evaluate-shoot` zero-bloat subagent grading is strictly for raw `01_Inbox_Drop` multi-shoot camera bursts, NOT for skipping direct visual inspection of finished `MakerWorld_Ready` deliverables!).
+   - **Rule C — `* Real life photos` (`03_`–`05_`) & Step 3 `.3mf` Print Profile Cover (`05_`)**:
+     - Must ALWAYS be **100% un-composited, un-annotated genuine camera photographs** (including `05_` showing the physical print on the Bambu Textured PEI build plate / with supports attached). Never put background-swapped or `img-to-img` files in `03_`–`05_` or `Facebook_And_Community_Ready/`.
+   - **Rule D — Mandatory 360° Video & GIF Timeline Audit (Zero Flat Backs, Zero Riser Blocks, Zero Stalls)**:
+     - **NEVER blindly cut `-ss 0.5 -t 9.0` from a turntable `.mp4`!** Always extract a `0.5s` timestamped contact sheet of the `.mp4` first and audit every frame:
+       1. Confirm the clip shows the **final painted/finished print** (never an older raw-PLA prototype on a cardboard box, and never a stalled platter).
+       2. For front-oriented sculpts (book nooks, reliefs, book holders with a rear prop-up riser block or commercial book spine), isolate ONLY the clean front show-face `[t_start, t_end]` arc and build an optical-flow (`minterpolate=fps=60`) **sinusoidal ease-in/ease-out pendulum cycle** opening on Frame 1 (`t=0.0s`) dead-center on the Hero view (`1` seamless ~6.4–7.2s cycle for MakerWorld `.gif` `< 14 MB`, `2` cycles = ~13–14s `30 fps` H.264 `.mp4` for MakerWorld / IG / FB).
+       3. If a shelf-overhanging print stalled the turntable, build a subpixel FFT-registered **multi-light directional studio relighting + breathing macro zoom sweep** across the `0deg` multi-light captures so every frame is razor-sharp!
 
 ---
 
@@ -121,7 +148,9 @@ Generate **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** inside `MakerWorld_Ready/` usin
    - *Allow sharing or redistributing of your work or its derivatives?* -> **`No`**
    - *Is this model supported only for printing through Bambu Handy?* -> **`No`** *(CRITICAL: must be `No` so PC Bambu Studio & Web Customizer users can slice/print!)*
 5. **`* Visibility`**: **`Public`**
-6. **Exclusive Model Program Note**: Note that once eligible, toggling on **Join the Exclusive Model Program** grants **+10%–25% extra points & cash rewards** (requires `Standard Digital File License`, `Open Source` unchecked, and model published exclusively on MakerWorld).
+6. **CRITICAL — Exclusive Model Program vs. AIGC (Tripo / AI-Assisted Mesh) Point-Clawback Guardrail**:
+   - **Hand-Coded Parametric / Native CAD Models (`*.scad`, `build123d`, from-scratch Blender CAD — NO `03_Tripo_Raw_90MB/` mesh)**: Eligible for **Join the Exclusive Model Program -> `ON`** (+10%–25% bonus points & cash rewards when published exclusively on MakerWorld with `Standard Digital File License` and `Open Source` unchecked).
+   - **Tripo / Meshy / AI-Assisted 3D Sculpts (`03_Tripo_Raw_90MB/` present, even after heavy Blender engineering & physical test printing)**: MakerWorld's Exclusive Program Agreement explicitly excludes any mesh *"generated in whole or in part using artificial intelligence"* and claws back points if enrolled. In `00_MAKERWORLD_UPLOAD_ANSWERS.docx`, **ALWAYS instruct the user to leave `Join Exclusive Model Program` -> `OFF` / Unchecked, and check `AI-Generated (AIGC)` -> `Yes` if prompted**—standard Public uploads with real print photos + `.3mf` profiles are 100% welcomed and earn full normal download & Boost points safely with zero clawback risk!
 
 ### Section 4 — Rich-Text Copy-Paste `* Description` + `Boost Me` Popup Copy
 - Format Section 4 inside the `.docx` using **real Word `Heading 2` / `Heading 3` styles, bold bullet runs, and a clean Word `Table Grid` reference table** between `--- START COPY ---` and `--- END COPY ---` so when the user copies from Word into MakerWorld's rich-text editor, all bolding, bullets, and tables paste cleanly!
@@ -145,7 +174,41 @@ Whenever preparing a multi-part assembly, articulated prop, magnet-locked kit, o
    - **Internal X-Ray / Cutaway Slide**: Semi-transparent cutaway showing internal diffusion air gap, microcontroller/battery bays, USB-C routing, or concealed wall-cleat locks.
    - **Bambu `256×256 mm` Multi-Plate Layout Slide**: Shows makers at a glance that even `19"` XL props fit standard Bambu printers with zero AMS required.
 2. **Always Generate & Advertise the Illustrated Build Guide + BOM + Firmware PDFs**:
-   - Build an editable Word `.docx` + exported `.pdf` (`via Word COM`) in `08_Build_Guide_And_Firmware/` AND copy the `.pdf`(s) directly into `MakerWorld_Ready/` (`12_DOC_...pdf`, `13_DOC_...pdf`).
+   - Build an editable Word `.docx` + exported `.pdf` (`via Word COM`) in `08_Build_Guide/` AND copy the `.pdf`(s) directly into `MakerWorld_Ready/` (`12_DOC_...pdf`, `13_DOC_...pdf`).
    - Include a **100% Non-Affiliate BOM Table** (exact DigiKey / Amazon search strings, magnet sizes & counts, LED strip voltage & cut length, and red `DC 5V ONLY / NEVER CONNECT LIPO + USB-C TOGETHER` safety callouts).
    - Because MakerWorld blocks `.ino` uploads, export ESP32 sketches as a **pure 7-bit ASCII `Courier` PDF with zero headers, footers, or page numbers** so makers can `Ctrl+A -> Ctrl+C` straight into Arduino IDE!
    - **Sell the Convenience Everywhere**: Put **`PDF BUILD GUIDE • FULL BOM • ESP32 CODE INCLUDED`** in cover pill badges, gallery callouts, Instagram carousel slides, and the very first paragraph of the MakerWorld Description!
+
+---
+
+## 6. `Facebook_And_Community_Ready/` Brag Kit & Post-Publish URL Stamper
+
+Every `makerworld_ready` execution **MUST** also run `scripts/build_facebook_community_ready.py` to generate `<Target_Model_Folder>/Facebook_And_Community_Ready/`:
+
+```powershell
+python c:\P\CosplayDad3D\scripts\build_facebook_community_ready.py <MODEL_FOLDER_OR_ID> [--archetype cosplay_led|holiday_gag|utility_parametric]
+```
+
+### A. Strict Guardrails for Facebook Groups & Reddit Communities
+1. **ZERO Automated Posting / ZERO Bots**: Never use browser automation, scrapers, or API auto-posters. Always package a manual 1-folder copy-paste kit (`00_FACEBOOK_GROUP_BRAG_GUIDE.docx` + pre-numbered clean media).
+2. **Clean Un-Annotated Real-Print Media ONLY**:
+   - Copy **ONLY** clean physical print photos (`01_FB_Hero_RealPrint.jpg`, `02_FB_Bambu_PEI_BuildPlate.jpg`, `03_FB_Context_Or_WIP_Detail.jpg`) and clean text-free video (`04_FB_Clean_Video.mp4`).
+   - **NEVER** copy `01_Cover_Web`, `02_Cover_App`, `06_+` annotated Gallery/Story slides, `01_IG_Hero_Cover`, `06_IG_MakerWorld_Download_CTA`, or CAD/MatCap/Verify renders—group moderators reject commercial graphics.
+   - If real physical print photos have not landed yet (Stage 1, e.g. `MW_60`), `build_facebook_community_ready.py` leaves the media slots empty and marks `00_FACEBOOK_GROUP_BRAG_GUIDE.docx` **`STAGE 1 — PENDING REAL PRINT PHOTOS`**.
+3. **ZERO External URLs in Main Post Bodies (Anti-Throttle Rule)**:
+   - Never place `http://`, `https://`, `makerworld.com`, or `instagram.com` inside Variant A, B, or C main post bodies.
+   - Variant A & B pair a URL-free main post body with an immediate **`1ST COMMENT BLOCK`** (including the mobile *"Tap Collect / Save on MakerWorld so it's waiting in Bambu Studio on your PC"* reminder).
+   - Variant C is 100% link-free anywhere (post + comments) for strict no-link groups and Reddit, pointing makers to `@CosplayDad3D` and the exact `<= 50`-char MakerWorld model title.
+
+### B. Post-Publish Live MakerWorld URL Stamping (`stamp_makerworld_url.py`)
+Right after hitting **Publish** on MakerWorld, run:
+
+```powershell
+python c:\P\CosplayDad3D\scripts\stamp_makerworld_url.py <MODEL_FOLDER_OR_ID> https://makerworld.com/en/models/<ID>-<slug> [--dm-keyword KEYWORD]
+```
+
+This idempotently:
+1. Validates the URL is a MakerWorld model page (`/models/...`, never a raw `.scad`/`.stl` download).
+2. Updates `Facebook_And_Community_Ready/00_FACEBOOK_GROUP_BRAG_GUIDE.docx` (Variant A & B 1st-comment blocks).
+3. Adds/updates the **`"$5/Day Desktop Meta Ads Manager & Story Checklist"`** table inside `Instagram_Ready/00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx` (PC Meta Ads Manager `Learn More` destination URL avoiding the 30% iOS Boost fee, Story Link Sticker URL + label, and Comment-to-DM keyword + mobile `Collect / Save` reply).
+4. Prepends/updates the model card at the top of `08_Instagram_Advertising_And_MakerWorld_Funnel/MakerWorld_Bio_Link_Hub_Preview.html` (and mirrors to `c:\P\CosplayDad3D\pwa_public\links.html`) and records the URL in `08_Instagram_Advertising_And_MakerWorld_Funnel/live_makerworld_links.json`.

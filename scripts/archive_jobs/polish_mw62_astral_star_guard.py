@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Polish & Hidden Underside `1-Inch` Footman-Bridge Rig for `MW_62_Astral_Star_Crest_Armor_Guard`
 ===============================================================================================
@@ -15,6 +14,7 @@ Polish & Hidden Underside `1-Inch` Footman-Bridge Rig for `MW_62_Astral_Star_Cre
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

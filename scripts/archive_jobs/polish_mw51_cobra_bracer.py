@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Wrist-Only Monolithic Carve + Intact Upper Rib-Coil Builder for `MW_51A_Striking_Fanged_Cobra_Serpent_Bracer`
 =============================================================================================================
@@ -23,6 +22,7 @@ Exact Non-Destructive Fix:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import hashlib
 import json

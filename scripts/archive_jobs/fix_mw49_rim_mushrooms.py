@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Non-Destructive Mushroom Rim Transplant for `MW_49AL_Druid_Living_Bark_Mushroom_Vine_Bracer`
 ============================================================================================
@@ -23,6 +22,7 @@ Geometric Fixes:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

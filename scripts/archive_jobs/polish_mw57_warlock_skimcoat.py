@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 100% Fused, Zero-Gap, Non-Peelable Solid Inner Skim-Coat Builder for `MW_57`
 ============================================================================
@@ -26,6 +25,7 @@ Rebuilds `MW_57_Warlock_Horned_Ram_And_Trophy_Skulls_Bracer` from `v1.stl` with:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import hashlib
 import json

@@ -4,7 +4,7 @@ Generate `1:1` Laser-Cutting Files (`.svg`, `.dxf`) + Printable `1:1` Templates 
 for `MW_62_Dottore_Mask`
 ===============================================================================================================
 Reads the exact unfolded 3D visor coordinates from `04_Blender_Working/visor_2d_1to1.json`, aligns & enforces
-exact `0.001 mm` bilateral mirror symmetry, and generates in `08_Visor_LaserCut_And_Templates/`:
+exact `0.001 mm` bilateral mirror symmetry, and generates in `08_Build_Guide/`:
   1. `Dottore_Mask_Visor_LaserCut_CutOnly_1to1.svg`    — Pure single-path 1:1 mm outer cut vector (Glowforge/Cricut/xTool/LightBurn ready)
   2. `Dottore_Mask_Visor_LaserCut_WithGuides_1to1.svg` — 1:1 mm cut path (#FF0000) + non-cut alignment guides & 100mm scale bar (#0055FF)
   3. `Dottore_Mask_Visor_LaserCut_1to1.dxf`            — R2010 mm CAD file (`CUT_OUTER` closed LWPOLYLINE + `REF_GUIDES_DO_NOT_CUT` layer)
@@ -695,7 +695,7 @@ def build_markdown_instructions(data: dict, out_dir: Path) -> Path:
   - `Dottore_Mask_Visor_StrapBridges_mm.stl` — **Recommended**: True wearable adult mask frame (`{md['outer_temple_width_mm']} × {md['height_mm']} mm`, `{md['clear_inner_temple_width_mm']} mm` clear inner temple width) featuring the **`{md['tuck_slot_depth_mm']} × {md['tuck_slot_gap_mm']} mm` Undercut V-Crest Visor Tuck-Lip**, **Angled Cosplay Eye Holes**, **3.2 mm Metallic-Blue Lower Cheek Trim Ledge**, and **2× Hidden Inner Temple Strap Bridges**.
   - `Dottore_Mask_Visor_Clean_mm.stl` — Identical visor-lip & eye-hole mask frame with smooth inner temples (for glue-on strap clips).
   - `Dottore_Mask_v1.stl` — Original solid sculptural mesh (locked reference).
-- **`08_Visor_LaserCut_And_Templates/`**
+- **`08_Build_Guide/`**
   - `Dottore_Mask_Visor_LaserCut_CutOnly_1to1.svg` — Pure single-path `1:1` laser/plotter cut vector (`{fs['width_mm']} × {fs['height_mm']} mm`).
   - `Dottore_Mask_Visor_LaserCut_WithGuides_1to1.svg` — `1:1` SVG with separate `#FF0000` cut layer + `#0055FF` lip-tuck & eye alignment guides + `100.0 mm` scale bar.
   - `Dottore_Mask_Visor_LaserCut_1to1.dxf` — Metric (`mm`) CAD DXF with `CUT_OUTER` and `REF_GUIDES_DO_NOT_CUT` layers.
@@ -732,7 +732,7 @@ def build_markdown_instructions(data: dict, out_dir: Path) -> Path:
 def main() -> None:
     mw_dir = Path(r"G:\My Drive\!cosplaydad3d\04_MakerWorld_Models\MW_62_Dottore_Mask")
     visor_json = mw_dir / "04_Blender_Working" / "visor_2d_1to1.json"
-    out_dir = mw_dir / "08_Visor_LaserCut_And_Templates"
+    out_dir = mw_dir / "08_Build_Guide"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     raw_data = json.loads(visor_json.read_text(encoding="utf-8"))

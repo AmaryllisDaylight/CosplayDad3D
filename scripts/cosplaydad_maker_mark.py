@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
 """
-`@cosplaydad3d` Two-Mark Foundry Stamp Generator (`cosplaydad_maker_mark.py`)
-=============================================================================
+`@cosplaydad3d` Full Shield Foundry Stamp Generator (`cosplaydad_maker_mark.py`)
+===============================================================================
 Reusable production module for embedding the official `@cosplaydad3d` debossed
-`45°` Self-Supporting V-Groove Maker's Marks into 3D-printable STL models:
+`45°` Self-Supporting V-Groove Maker's Mark into 3D-printable STL models:
 
-  1. **Primary Armorer's Shield (`kind="full"`, default `30.0 × 27.0 mm`)**:
-     - Chamfered 10-vertex heater-hex shield with top EmberCore diamond + wing bars,
-       stacked **`COSPLAY` / `DAD 3D`** DIN-Bold lockup, and bottom chevron accent.
-     - Use on Shoulder Pauldrons, Forearm Bracers, EmberCore Backplates, Chest/Tasset
-       Armor, `50mm+` Bases, Wall Cleats, and large Prop cavities (`>= 24 mm` clear width).
-
-  2. **Matching Mini Touchmark (`kind="mini"`, default `16.0 × 14.5 mm`)**:
-     - Identical chamfered heater-hex shield + top EmberCore diamond with chunky
-       **`CD3D`** lettering (`>= 0.95 mm` stroke width = `2+` perimeters on `0.4 mm` nozzle).
-     - Use on `25–40 mm` Wargaming Bases, Lantern Socket Floors, Prop Collars, and
-       compact Electronics Bays (`13–23 mm` clear width).
+  - **Primary Armorer's Shield (`kind="full"`, `20.0–30.0 mm` width, default `30.0 × 27.0 mm`)**:
+    - Chamfered 10-vertex heater-hex shield with top EmberCore diamond + wing bars,
+      stacked **`COSPLAY` / `DAD 3D`** DIN-Bold lockup, and bottom chevron accent.
+    - **STRICT POLICY**: Only the full `COSPLAY / DAD 3D` Primary Shield is permitted
+      (`>= 20.0 mm` shield width, requiring clear flat inscribed radius `>= 13.4 mm`).
+      The legacy `CD3D` mini touchmark is **permanently retired** — if the full shield
+      does not fit cleanly, leave the part unmarked.
 
 Why Transverse SDF `45°` V-Groove Cutters Never Break Booleans:
   - Inside strokes (`sdf > 0`), the cutter protrudes into the solid by `min(depth_mm, sdf * slope)`.
@@ -198,7 +194,7 @@ def make_mini_stamp_mask(px_per_mm: float = 75.0) -> tuple[Image.Image, float, f
 
 def write_vgroove_cutter_stl(
     out_stl: Path,
-    kind: str = "mini",
+    kind: str = "full",
     shield_width_mm: float | None = None,
     max_depth_mm: float = 0.72,
     grid_step_mm: float = 0.11,
@@ -218,12 +214,11 @@ def write_vgroove_cutter_stl(
     scale = (float(shield_width_mm) / base_shield_w) if shield_width_mm is not None else 1.0
 
     px_mm = 75.0
-    if kind == "full":
-        mask_img, cw_base, ch_base = make_full_stamp_mask(px_mm)
-    elif kind == "mini":
-        mask_img, cw_base, ch_base = make_mini_stamp_mask(px_mm)
-    else:
-        raise ValueError(f"Unknown maker mark kind: {kind!r}")
+    if kind != "full":
+        raise ValueError(
+            "The 'CD3D' mini touchmark is permanently retired. Fit the full 'COSPLAY / DAD 3D' shield (kind='full', >= 20.0 mm) or leave the part unmarked."
+        )
+    mask_img, cw_base, ch_base = make_full_stamp_mask(px_mm)
 
     cw_mm = cw_base * scale
     ch_mm = ch_base * scale
@@ -321,8 +316,8 @@ def write_stamped_cylindrical_cup_stl(
     cup_radius_mm: float,
     z0_mm: float,
     z1_mm: float,
-    kind: str = "mini",
-    shield_width_mm: float = 12.4,
+    kind: str = "full",
+    shield_width_mm: float = 22.0,
     max_depth_mm: float = 0.72,
     grid_step_mm: float = 0.14,
 ) -> dict:
@@ -337,10 +332,12 @@ def write_stamped_cylindrical_cup_stl(
         Blender `"EXACT"` `DIFFERENCE` has **zero triangle-triangle intersections** across the entire
         Maker's Mark — executing in `< 0.2s` with `flipped_edges == 0` and razor-sharp `+Z` grooves!
     """
-    base_shield_w = 30.0 if kind == "full" else 16.0
+    if kind != "full":
+        raise ValueError("The 'CD3D' mini touchmark is permanently retired. Use kind='full' (>= 20.0 mm) or leave unmarked.")
+    base_shield_w = 30.0
     scale = float(shield_width_mm) / base_shield_w
     px_mm = 75.0
-    mask_img, cw_base, ch_base = make_full_stamp_mask(px_mm) if kind == "full" else make_mini_stamp_mask(px_mm)
+    mask_img, cw_base, ch_base = make_full_stamp_mask(px_mm)
 
     cw_mm = cw_base * scale
     ch_mm = ch_base * scale
@@ -443,8 +440,6 @@ def write_stamped_cylindrical_cup_stl(
 if __name__ == "__main__":
     import tempfile
 
-    tmp = Path(tempfile.mkdtemp(prefix="cd3d_mark_test_"))
+    tmp = Path(tempfile.mkdtemp(prefix="cosplaydad_mark_test_"))
     r1 = write_vgroove_cutter_stl(tmp / "cutter_full_30mm.stl", kind="full", shield_width_mm=30.0, max_depth_mm=0.75)
-    r2 = write_vgroove_cutter_stl(tmp / "cutter_mini_14mm.stl", kind="mini", shield_width_mm=14.2, max_depth_mm=0.68)
     print("Built full cutter:", r1)
-    print("Built mini cutter:", r2)

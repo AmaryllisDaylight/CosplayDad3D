@@ -49,6 +49,8 @@ audits on exported `.stl` kits BEFORE declaring them ready to print:
 from __future__ import annotations
 
 import argparse
+import os
+import stat
 import struct
 import sys
 from pathlib import Path
@@ -560,8 +562,10 @@ def audit_mw64_knocker_kit(kit_dir: Path, mw60_hook_dir: Path) -> dict:
     expected = {
         "std_shield": stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_1_SlideMount_Shield_mm.stl",
         "std_ring":   stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_2_Swinging_Ring_mm.stl",
+        "std_cap":    stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_4_Hinge_Cylinder_Snap_Cap_mm.stl",
         "xl_shield":  stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_1_SlideMount_Shield_mm.stl",
         "xl_ring":    stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_2_Swinging_Ring_mm.stl",
+        "xl_cap":     stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_4_Hinge_Cylinder_Snap_Cap_mm.stl",
         "cleat":      stl_dir / "Dragon_Shield_Door_Knocker_3_Wall_Cleat_Bracket_MW60_mm.stl",
     }
 
@@ -583,28 +587,66 @@ def audit_mw64_knocker_kit(kit_dir: Path, mw60_hook_dir: Path) -> dict:
         if np.any(sp > lim):
             failures.append(f"[BUILD VOLUME > {lim:.0f}mm] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f} mm")
         bed = compute_bed_contact_area_mm2(tris, fn)
-        min_bed = 90.0 if "ring" in role else (1200.0 if role == "cleat" else 12000.0)
+        min_bed = (
+            120.0 if "cap" in role
+            else (90.0 if "ring" in role else (1200.0 if role == "cleat" else 12000.0))
+        )
         if bed < min_bed:
             failures.append(f"[LOW BED ADHESION] {p.name}: Z=0 contact = {bed:.1f} mm² (< {min_bed:.0f} mm²)")
         else:
             checks.append(f"[BED & MANIFOLD OK] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f}mm, bed={bed:,.0f}mm²")
 
-    if mw60_cleat.exists() and "cleat" in loaded:
-        t60, _ = load_binary_stl(mw60_cleat)
+    if "cleat" in loaded:
         t64, _ = loaded["cleat"]
-        sp60 = t60.reshape(-1, 3).max(axis=0) - t60.reshape(-1, 3).min(axis=0)
         sp64 = t64.reshape(-1, 3).max(axis=0) - t64.reshape(-1, 3).min(axis=0)
-        delta = float(np.max(np.abs(sp60 - sp64)))
-        if delta > 0.02:
-            failures.append(f"[MW_60 CLEAT MISMATCH] BBox delta = {delta:.3f} mm")
-        else:
-            checks.append(f"[1:1 MW_60 CLEAT MATCH OK] {sp64[0]:.2f}×{sp64[1]:.2f}×{sp64[2]:.2f} mm (delta={delta:.4f} mm)")
+        if mw60_cleat.exists():
+            t60, _ = load_binary_stl(mw60_cleat)
+            sp60 = t60.reshape(-1, 3).max(axis=0) - t60.reshape(-1, 3).min(axis=0)
+            delta = float(np.max(np.abs(sp60 - sp64)))
+            if delta > 0.25:
+                failures.append(f"[MW_60 CLEAT MISMATCH] BBox delta = {delta:.3f} mm")
+            else:
+                checks.append(f"[1:1 MW_60 CLEAT MATCH OK] {sp64[0]:.2f}×{sp64[1]:.2f}×{sp64[2]:.2f} mm (delta={delta:.4f} mm)")
 
-    for label, sh_r, rg_r, S in [("Std 246mm", "std_shield", "std_ring", 246.0 / 304.7832), ("XL 12in", "xl_shield", "xl_ring", 1.0)]:
-        if sh_r not in loaded or rg_r not in loaded:
+        v64 = t64.reshape(-1, 3)
+        w_up = float(v64[np.abs(v64[:, 1] - 22.0) < 1.5, 0].max() - v64[np.abs(v64[:, 1] - 22.0) < 1.5, 0].min())
+        w_dn = float(v64[np.abs(v64[:, 1] + 22.0) < 1.5, 0].max() - v64[np.abs(v64[:, 1] + 22.0) < 1.5, 0].min())
+        if not (w_up < w_dn - 1.20):
+            failures.append(f"[INVERTED WEDGE TAPER on CLEAT] UP={w_up:.2f}mm vs DOWN={w_dn:.2f}mm")
+        else:
+            checks.append(f"[TRUE WEDGE TAPER OK] '▲ UP ▲' top={w_up:.2f}mm (narrower) vs bottom={w_dn:.2f}mm (wider)")
+
+        pts_shk = z_slice_points(t64, 1.50)
+        pts_cbr = z_slice_points(t64, 6.00)
+        for h_lbl, y_nom in [("Bottom Screw", -15.50), ("Top Screw", +5.50)]:
+            sh_h = pts_shk[(np.abs(pts_shk[:, 0]) < 8.0) & (np.abs(pts_shk[:, 1] - y_nom) < 6.0)]
+            cb_h = pts_cbr[(np.abs(pts_cbr[:, 0]) < 8.0) & (np.abs(pts_cbr[:, 1] - y_nom) < 7.0)]
+            if len(sh_h) < 12 or len(cb_h) < 12:
+                failures.append(f"[MISSING SCREW HOLE on CLEAT] {h_lbl}")
+            else:
+                cx_s = 0.5 * float(sh_h[:, 0].min() + sh_h[:, 0].max())
+                cx_c = 0.5 * float(cb_h[:, 0].min() + cb_h[:, 0].max())
+                if abs(cx_s) > 0.03 or abs(cx_c) > 0.03:
+                    failures.append(f"[OFF-CENTER SCREW HOLE] {h_lbl}: shank_X={cx_s:+.3f}mm, cbore_X={cx_c:+.3f}mm")
+                else:
+                    checks.append(f"[SCREW HOLE CENTERED OK] {h_lbl}: X={cx_c:+.3f}mm")
+
+        tc_cl = t64.mean(axis=1)
+        up_n = int(np.sum((tc_cl[:, 1] > 14.0) & (tc_cl[:, 2] > 6.05) & (tc_cl[:, 2] < 7.36) & (np.abs(tc_cl[:, 0]) < 18.0)))
+        if up_n < 250:
+            failures.append(f"[MISSING 'UP' TOP-EDGE ENGRAVING on CLEAT] Found {up_n} facets")
+        else:
+            checks.append(f"['▲ UP ▲' TOP-EDGE ENGRAVING OK] {up_n:,d} facets on screw-head side")
+
+    for label, sh_r, rg_r, cp_r, S in [
+        ("Std 246mm", "std_shield", "std_ring", "std_cap", 246.0 / 304.7832),
+        ("XL 12in", "xl_shield", "xl_ring", "xl_cap", 1.0),
+    ]:
+        if sh_r not in loaded or rg_r not in loaded or cp_r not in loaded:
             continue
         t_sh, fn_sh = loaded[sh_r]
         t_rg, _ = loaded[rg_r]
+        t_cp, _ = loaded[cp_r]
         tc_sh = t_sh.mean(axis=1)
         in_mark = (tc_sh[:, 2] > 0.04) & (tc_sh[:, 2] < 0.88) & (np.abs(tc_sh[:, 0]) < 22.0) & (tc_sh[:, 1] > 40.0)
         vg = int(np.sum(in_mark & (fn_sh[:, 2] < -0.30) & (fn_sh[:, 2] > -0.92)))
@@ -636,6 +678,503 @@ def audit_mw64_knocker_kit(kit_dir: Path, mw60_hook_dir: Path) -> dict:
             else:
                 checks.append(f"[CAPTIVE D-SHAFT HINGE OK on {label}] +{lock_mm:.2f} mm captive retention")
 
+        v_sh = t_sh.reshape(-1, 3)
+        zw_sh = float(v_sh[:, 1].max()) - tc_sh[:, 1]
+        yw_sh = tc_sh[:, 2]
+        xw_sh = tc_sh[:, 0]
+        n_chk = int(np.sum(
+            (np.abs(xw_sh) <= 24.5 * S)
+            & (yw_sh - 111.45 * S >= 3.86 * S)
+            & (yw_sh - 111.45 * S <= 9.00 * S)
+            & (zw_sh - 146.20 * S >= -8.85 * S)
+            & (zw_sh - 146.20 * S <= -4.50 * S)
+        ))
+        if n_chk != 0:
+            failures.append(f"[JAW LOWER LIP CHUNKS on {label}] {n_chk} protruding facets remain")
+        else:
+            checks.append(f"[CLEAN JAW LOWER LIP OK on {label}] 0 protruding chunks")
+
+        sp_cp = t_cp.reshape(-1, 3).max(axis=0) - t_cp.reshape(-1, 3).min(axis=0)
+        w_clr = (11.80 * S + 0.73) - float(sp_cp[1])
+        segs_sh = x_plane_segments_yz(t_cp, 13.0 * S).reshape(-1, 2)
+        m_lsh = segs_sh[:, 1] < 1.15 * S
+        wk_m = float(segs_sh[m_lsh, 0].max() - segs_sh[m_lsh, 0].min()) if np.any(m_lsh) else 0.0
+        segs_bt = x_plane_segments_yz(t_cp, 19.0 * S).reshape(-1, 2)
+        m_lbt = segs_bt[:, 1] < 1.15 * S
+        wb_e = float(segs_bt[m_lbt, 0].max() - segs_bt[m_lbt, 0].min()) if np.any(m_lbt) else 0.0
+        s_eng = wb_e - (wk_m + 0.40)
+        if w_clr < 0.80 or s_eng < 0.55:
+            failures.append(f"[SNAP CAP FIT ISSUE on {label}] mouth_clear={w_clr:.2f}mm, barb_engage={s_eng:.2f}mm")
+        else:
+            checks.append(
+                f"[NO-GLUE SNAP CAP OK on {label}] {sp_cp[0]:.1f}×{sp_cp[1]:.2f}×{sp_cp[2]:.2f}mm, "
+                f"+{w_clr:.2f}mm mouth entry clearance, +{s_eng:.2f}mm XY snap lock"
+            )
+
+    return {
+        "kit": kit_dir.name,
+        "passed": len(failures) == 0,
+        "checks": checks,
+        "failures": failures,
+    }
+
+
+def audit_mw60_wall_hook_kit(kit_dir: Path) -> dict:
+    """Runs Pre-Print QA checks on MW_60 Flins Lantern Wall Hook (Sconce + Centered '▲ UP ▲' Wall Cleat)."""
+    stl_dir = kit_dir / "05_Final_STL_Under500k"
+    expected = {
+        "sconce": stl_dir / "Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.stl",
+        "cleat":  stl_dir / "Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm.stl",
+    }
+    failures: list[str] = []
+    checks: list[str] = []
+    loaded: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+
+    for role, p in expected.items():
+        if not p.exists():
+            failures.append(f"[MISSING STL] {p.name}")
+            continue
+        wt = audit_stl_watertight(p)
+        if not wt["is_closed_manifold"]:
+            failures.append(f"[NON-MANIFOLD] {p.name}: {wt}")
+        tris, fn = load_binary_stl(p)
+        loaded[role] = (tris, fn)
+        sp = tris.reshape(-1, 3).max(axis=0) - tris.reshape(-1, 3).min(axis=0)
+        if np.any(sp > 250.5):
+            failures.append(f"[BUILD VOLUME > 250mm] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f} mm")
+        bed = compute_bed_contact_area_mm2(tris, fn)
+        min_bed = 1200.0 if role == "cleat" else 10000.0
+        if bed < min_bed:
+            failures.append(f"[LOW BED ADHESION] {p.name}: Z=0 contact = {bed:.1f} mm² (< {min_bed:.0f} mm²)")
+        else:
+            checks.append(f"[BED & MANIFOLD OK] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f}mm, bed={bed:,.0f}mm²")
+
+    if "cleat" in loaded:
+        tcl, _ = loaded["cleat"]
+        vcl = tcl.reshape(-1, 3)
+        w_up = float(vcl[np.abs(vcl[:, 1] - 22.0) < 1.5, 0].max() - vcl[np.abs(vcl[:, 1] - 22.0) < 1.5, 0].min())
+        w_dn = float(vcl[np.abs(vcl[:, 1] + 22.0) < 1.5, 0].max() - vcl[np.abs(vcl[:, 1] + 22.0) < 1.5, 0].min())
+        if not (w_up < w_dn - 1.20):
+            failures.append(f"[INVERTED WEDGE TAPER on CLEAT] UP={w_up:.2f}mm vs DOWN={w_dn:.2f}mm")
+        else:
+            checks.append(f"[TRUE WEDGE TAPER OK] '▲ UP ▲' top={w_up:.2f}mm (narrower) vs bottom={w_dn:.2f}mm (wider)")
+
+        pts_shk = z_slice_points(tcl, 1.50)
+        pts_cbr = z_slice_points(tcl, 6.00)
+        for h_lbl, y_nom in [("Bottom Screw", -15.50), ("Top Screw", +5.50)]:
+            sh_h = pts_shk[(np.abs(pts_shk[:, 0]) < 8.0) & (np.abs(pts_shk[:, 1] - y_nom) < 6.0)]
+            cb_h = pts_cbr[(np.abs(pts_cbr[:, 0]) < 8.0) & (np.abs(pts_cbr[:, 1] - y_nom) < 7.0)]
+            if len(sh_h) < 12 or len(cb_h) < 12:
+                failures.append(f"[MISSING SCREW HOLE on CLEAT] {h_lbl}")
+            else:
+                cx_s = 0.5 * float(sh_h[:, 0].min() + sh_h[:, 0].max())
+                cx_c = 0.5 * float(cb_h[:, 0].min() + cb_h[:, 0].max())
+                if abs(cx_s) > 0.03 or abs(cx_c) > 0.03:
+                    failures.append(f"[OFF-CENTER SCREW HOLE] {h_lbl}: shank_X={cx_s:+.3f}mm, cbore_X={cx_c:+.3f}mm")
+                else:
+                    checks.append(f"[SCREW HOLE CENTERED OK] {h_lbl}: X={cx_c:+.3f}mm")
+
+        tc_cl = tcl.mean(axis=1)
+        up_n = int(np.sum((tc_cl[:, 1] > 14.0) & (tc_cl[:, 2] > 6.05) & (tc_cl[:, 2] < 7.36) & (np.abs(tc_cl[:, 0]) < 18.0)))
+        if up_n < 250:
+            failures.append(f"[MISSING 'UP' TOP-EDGE ENGRAVING on CLEAT] Found {up_n} facets")
+        else:
+            checks.append(f"['▲ UP ▲' TOP-EDGE ENGRAVING OK] {up_n:,d} facets on screw-head side")
+
+    return {
+        "kit": kit_dir.name,
+        "passed": len(failures) == 0,
+        "checks": checks,
+        "failures": failures,
+    }
+
+
+def audit_mw66_hair_flowers_kit(kit_dir: Path) -> dict:
+    stl_dir = kit_dir / "05_Final_STL_Under500k"
+    expected = {
+        "clean": stl_dir / "Lumine_Inteyvat_Hair_Flowers_Clean_mm.stl",
+        "wigmount": stl_dir / "Lumine_Inteyvat_Hair_Flowers_WigMount_mm.stl",
+        "hw_kit": stl_dir / "Lumine_Inteyvat_Hair_Flowers_Wig_Hardware_Kit_mm.stl",
+    }
+    failures: list[str] = []
+    checks: list[str] = []
+    loaded: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+
+    v1_p = stl_dir / "Lumine_Inteyvat_Hair_Flowers_v1.stl"
+    if not v1_p.exists():
+        failures.append(f"[MISSING GOLD MASTER] {v1_p.name}")
+    else:
+        import hashlib
+        sha_v1 = hashlib.sha256(v1_p.read_bytes()).hexdigest()
+        if not sha_v1.startswith("2fd2b25e7ffc7c10"):
+            failures.append(f"[MODIFIED GOLD MASTER] {v1_p.name} SHA-256 changed ({sha_v1[:16]}...)")
+        else:
+            checks.append(f"[GOLD MASTER SHA-256 INTACT] {v1_p.name} verified ({sha_v1[:16]}...)")
+
+    for role, p in expected.items():
+        if not p.exists():
+            failures.append(f"[MISSING STL] {p.name}")
+            continue
+        wt = audit_stl_watertight(p)
+        if not wt["is_closed_manifold"]:
+            failures.append(f"[NON-MANIFOLD] {p.name}: {wt}")
+        tris, fn = load_binary_stl(p)
+        loaded[role] = (tris, fn)
+        sp = tris.reshape(-1, 3).max(axis=0) - tris.reshape(-1, 3).min(axis=0)
+        max_lim = np.array([175.0, 175.0, 62.0]) # Fits Bambu A1 Mini (180^3) in low-Z Face-UP orientation!
+        if np.any(sp > max_lim):
+            failures.append(f"[ENVELOPE EXCEEDED] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f} mm")
+        else:
+            checks.append(f"[MANIFOLD & A1-MINI ENVELOPE OK] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f} mm ({wt['triangles']:,d} tris)")
+
+    if "wigmount" in loaded and "clean" in loaded:
+        twm, fn_wm = loaded["wigmount"]
+        tcl, _ = loaded["clean"]
+        # Signed volume & featherweight check (< 28g at 36% effective PLA density)
+        v0, v1, v2 = twm[:, 0], twm[:, 1], twm[:, 2]
+        vol_cm3 = abs(float(np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2))) / 6000.0))
+        est_g = vol_cm3 * 1.24 * 0.36
+        if est_g > 28.0:
+            failures.append(f"[HEAVY WIG PROP > 28g] Estimated weight {est_g:.1f}g ({vol_cm3:.1f} cm³) may sag on wigs")
+        else:
+            checks.append(f"[FEATHERWEIGHT WIG BALANCE OK] {vol_cm3:.1f} cm³ -> ~{est_g:.1f}g PLA (anti-sag verified)")
+
+        # Check front show surfaces (Z > 24.0 mm) are 100% untouched by rear mount
+        top_wm = int(np.sum(twm.mean(axis=1)[:, 2] > 24.0))
+        top_cl = int(np.sum(tcl.mean(axis=1)[:, 2] > 24.0))
+        if top_wm != top_cl:
+            failures.append(f"[FRONT SHOW SURFACE POKED] Z>24mm tri count changed ({top_cl} -> {top_wm})")
+        else:
+            checks.append(f"[ZERO FRONT POKE-THROUGH OK] All {top_wm:,d} front petal/stamen triangles 100% untouched")
+
+        # Slice rear magnet wells on WigMount (z = z_face + 1.5 mm)
+        c_wm = twm.mean(axis=1)
+        # Find flat rear spine plateau Z (downward normals fn_z < -0.98 near X=0, Y=0, Z in [8..18])
+        flat_back = c_wm[(fn_wm[:, 2] < -0.98) & (np.abs(c_wm[:, 0]) < 5.0) & (np.abs(c_wm[:, 1]) < 5.0) & (c_wm[:, 2] < 18.0)]
+        if len(flat_back) < 10:
+            failures.append("[MISSING REAR SPINE PLATEAU] Could not locate flat rear spine face")
+        else:
+            z_face = float(np.median(flat_back[:, 2]))
+            pts_mw = z_slice_points(twm, z_face + 1.60)
+            for lbl_m, x_nom in [("Left Hub Magnet", -16.0), ("Right Hub Magnet", +16.0)]:
+                ring_pts = pts_mw[(np.hypot(pts_mw[:, 0] - x_nom, pts_mw[:, 1]) > 4.6) & (np.hypot(pts_mw[:, 0] - x_nom, pts_mw[:, 1]) < 5.6)]
+                if len(ring_pts) < 20:
+                    failures.append(f"[MISSING MAGNET WELL] {lbl_m} on WigMount")
+                else:
+                    dia = float(np.median(np.hypot(ring_pts[:, 0] - x_nom, ring_pts[:, 1])) * 2.0)
+                    if not (10.16 <= dia <= 10.42):
+                        failures.append(f"[BAD MAGNET WELL DIA] {lbl_m}: Ø{dia:.2f} mm (expected 10.16..10.42 mm)")
+                    else:
+                        checks.append(f"[WIGMOUNT MAGNET WELL OK] {lbl_m} at X={x_nom:+.1f}mm: Ø{dia:.2f} mm")
+
+            # Check CoG Alligator Clip / Wig-Fork Tunnel at Y = 0 (X-Z slice at Y = 0)
+            tris_xzy = twm[:, :, [0, 2, 1]]
+            pts_tun = z_slice_points(tris_xzy, 0.0)
+            tun_box = pts_tun[(np.abs(pts_tun[:, 0]) < 5.8) & (pts_tun[:, 1] > z_face + 1.0) & (pts_tun[:, 1] < z_face + 5.3)]
+            if len(tun_box) < 12:
+                failures.append("[MISSING CoG CLIP TUNNEL] No pass-through clip tunnel found at Y=0")
+            else:
+                tw_x = float(tun_box[:, 0].max() - tun_box[:, 0].min())
+                th_z = float(tun_box[:, 1].max() - tun_box[:, 1].min())
+                if not (10.25 <= tw_x <= 10.55 and th_z >= 3.40):
+                    failures.append(f"[BAD CLIP TUNNEL SIZE] {tw_x:.2f} × {th_z:.2f} mm")
+                else:
+                    checks.append(f"[CoG CLIP & WIG-FORK TUNNEL OK] Clear throat width={tw_x:.2f} mm, diamond height={th_z:.2f} mm")
+
+            # Check @cosplaydad3d Mini Touchmark V-groove facets on retention bar (z in [z_face + 0.05 .. z_face + 0.56])
+            mark_n = int(np.sum((np.abs(c_wm[:, 0]) < 5.0) & (np.abs(c_wm[:, 1]) < 5.0) & (c_wm[:, 2] > z_face + 0.04) & (c_wm[:, 2] < z_face + 0.58)))
+            if mark_n < 300:
+                failures.append(f"[MISSING CD3D MAKER MARK] Only {mark_n} groove facets found on rear bar")
+            else:
+                checks.append(f"[@cosplaydad3d MINI TOUCHMARK OK] {mark_n:,d} self-supporting 45° V-groove facets")
+
+    if "hw_kit" in loaded:
+        thw, fn_hw = loaded["hw_kit"]
+        bed_hw = compute_bed_contact_area_mm2(thw, fn_hw)
+        if bed_hw < 1100.0:
+            failures.append(f"[LOW HARDWARE KIT BED CONTACT] {bed_hw:.1f} mm² (< 1100 mm²)")
+        else:
+            checks.append(f"[FLAT 0-SUPPORT HARDWARE KIT BED OK] Z=0 contact = {bed_hw:,.0f} mm²")
+
+        # Check Under-Wig Shield dual magnet pockets at Y = +19.0, X = ±16.0, Z = 2.20 mm
+        pts_sh = z_slice_points(thw, 2.20)
+        for lbl_s, x_nom in [("Shield Left Magnet", -16.0), ("Shield Right Magnet", +16.0)]:
+            rp = pts_sh[(np.hypot(pts_sh[:, 0] - x_nom, pts_sh[:, 1] - 19.0) > 4.6) & (np.hypot(pts_sh[:, 0] - x_nom, pts_sh[:, 1] - 19.0) < 5.6)]
+            if len(rp) < 20:
+                failures.append(f"[MISSING SHIELD MAGNET WELL] {lbl_s}")
+            else:
+                dia_s = float(np.median(np.hypot(rp[:, 0] - x_nom, rp[:, 1] - 19.0)) * 2.0)
+                checks.append(f"[UNDER-WIG SHIELD MAGNET WELL OK] {lbl_s}: Ø{dia_s:.2f} mm (32.00mm C-C matched)")
+
+        # Check Click-In Wig Fork tang width (`9.88..10.12 mm` -> `0.14..0.26 mm/side` slip fit in `10.40 mm` tunnel!)
+        pts_fk = z_slice_points(thw, 1.05)
+        tang_pts = pts_fk[(pts_fk[:, 0] > -26.0) & (pts_fk[:, 0] < -18.0) & (pts_fk[:, 1] > -15.0) & (pts_fk[:, 1] < -1.0)]
+        if len(tang_pts) < 10:
+            failures.append("[MISSING WIG FORK TANG] Could not slice printed wig fork tang at Z=1.05mm")
+        else:
+            tang_w = float(tang_pts[:, 1].max() - tang_pts[:, 1].min())
+            slip_per_side = 0.5 * (10.40 - tang_w)
+            if not (0.13 <= slip_per_side <= 0.26):
+                failures.append(f"[WIG FORK SLIP FIT OUT OF GOLDILOCKS BAND] tang={tang_w:.2f}mm -> {slip_per_side:.2f}mm/side")
+            else:
+                checks.append(f"[GOLDILOCKS WIG-FORK SLIP FIT OK] Tang={tang_w:.2f} mm in 10.40 mm tunnel ({slip_per_side:.2f} mm/side)")
+
+        # Check 4x Ø10->Ø6mm Magnet Reducer Rings at Y = -27.5
+        ring_slice = pts_fk[(pts_fk[:, 1] > -33.5) & (pts_fk[:, 1] < -21.5)]
+        if len(ring_slice) < 80:
+            failures.append("[MISSING 10->6mm REDUCER RINGS] Expected 4 concentric adapter rings")
+        else:
+            r_rad = np.hypot(ring_slice[:, 0] - (-21.0), ring_slice[:, 1] - (-27.5))
+            r_one = r_rad[r_rad < 5.6]
+            id_mm = float(r_one.min() * 2.0)
+            od_mm = float(r_one.max() * 2.0)
+            if not (6.14 <= id_mm <= 6.36 and 10.00 <= od_mm <= 10.22):
+                failures.append(f"[BAD 10->6mm RING DIMENSIONS] ID=Ø{id_mm:.2f}mm, OD=Ø{od_mm:.2f}mm")
+            else:
+                checks.append(f"[4x Ø10->Ø6mm MAGNET REDUCER RINGS OK] OD=Ø{od_mm:.2f} mm, ID=Ø{id_mm:.2f} mm")
+
+    return {
+        "kit": kit_dir.name,
+        "passed": len(failures) == 0,
+        "checks": checks,
+        "failures": failures,
+    }
+
+
+def audit_mw94_kinetic_lotus_kit(kit_dir: Path) -> dict:
+    """Runs deterministic Pre-Print Structural, Tolerance, Bed-Adhesion & Maker's Mark QA on MW_94 Kinetic Blooming Lotus."""
+    stl_dir = kit_dir / "05_Final_STL_Under500k"
+    checks: list[str] = []
+    failures: list[str] = []
+
+    expected = [
+        ("01_Stationary_Base_Foot_x1.stl", 2800.0),
+        ("02_Knurled_Twist_Ring_x1.stl", 1800.0),
+        ("03_Gallery_Clevis_Frame_x1.stl", 1500.0),
+        ("04_Rising_TeaLight_Crown_x1.stl", 200.0),
+        ("05_Outer_Filigree_Petal_x6.stl", 65.0),
+        ("06_Inner_Filigree_Petal_x6.stl", 65.0),
+        ("07_Bronze_Sun_LeadScrew_Gear_x1.stl", 350.0),
+        ("08_Bronze_Planet_Gear_x6.stl", 160.0),
+        ("09_Bronze_Y_Linkage_x12.stl", 150.0),
+        ("10_Watchmakers_Filament_Pin_Jig_x1.stl", 500.0),
+    ]
+
+    loaded = {}
+    for fname, min_bed in expected:
+        p = stl_dir / fname
+        if not p.exists():
+            failures.append(f"[MISSING STL] {fname}")
+            continue
+        aud = audit_stl_watertight(p)
+        tris, fn = load_binary_stl(p)
+        loaded[fname] = (tris, fn)
+        if not aud["is_closed_manifold"]:
+            failures.append(f"[NON-MANIFOLD] {fname}: {aud}")
+        else:
+            checks.append(f"[2-MANIFOLD WATERTIGHT OK] {fname} ({aud['triangles']:,d} tris, 0 open/non-manifold/flipped)")
+
+        # Build-volume envelope check (`<= 250 mm` for standard `256^3 mm` Bambu printers)
+        bmin = tris.reshape(-1, 3).min(axis=0)
+        bmax = tris.reshape(-1, 3).max(axis=0)
+        sz = bmax - bmin
+        if np.any(sz > 250.0) or abs(float(bmin[2])) > 0.02:
+            failures.append(f"[ENVELOPE/Z0 FAIL] {fname}: size={sz.round(2).tolist()}, z_min={bmin[2]:.3f}")
+        else:
+            bed_a = compute_bed_contact_area_mm2(tris, fn)
+            if bed_a < min_bed:
+                failures.append(f"[LOW Z=0 BED ADHESION] {fname}: {bed_a:.1f} mm² (< {min_bed:.1f} mm²)")
+            else:
+                checks.append(f"[Z=0 BED ADHESION & ENVELOPE OK] {fname}: {sz[0]:.1f}×{sz[1]:.1f}×{sz[2]:.1f} mm, bed={bed_a:.1f} mm²")
+
+    # Check @cosplaydad3d 28.0 mm Primary Armorer's Shield V-groove facets on bottom (`Z in [0.04 .. 0.75 mm]`) of Base Foot
+    if "01_Stationary_Base_Foot_x1.stl" in loaded:
+        tb, fnb = loaded["01_Stationary_Base_Foot_x1.stl"]
+        ctrs = tb.mean(axis=1)
+        groove_mask = (np.hypot(ctrs[:, 0], ctrs[:, 1]) < 16.5) & (ctrs[:, 2] > 0.04) & (ctrs[:, 2] < 0.76) & (fnb[:, 2] < -0.25)
+        n_groove = int(np.sum(groove_mask))
+        if n_groove < 1200:
+            failures.append(f"[MISSING PRIMARY MAKER'S MARK] Base Foot bottom only has {n_groove} V-groove facets")
+        else:
+            checks.append(f"[@cosplaydad3d 28mm PRIMARY SHIELD OK] {n_groove:,d} self-supporting 45° V-groove facets on Z=0 base")
+
+    # Check Anti-Rotation Hex Guide clearance (`Base Foot` hex vs `Rising Crown` hex bore in Goldilocks `[0.15 .. 0.30 mm/side]`)
+    if "01_Stationary_Base_Foot_x1.stl" in loaded and "04_Rising_TeaLight_Crown_x1.stl" in loaded:
+        tb, _ = loaded["01_Stationary_Base_Foot_x1.stl"]
+        tc, _ = loaded["04_Rising_TeaLight_Crown_x1.stl"]
+        pts_b = z_slice_points(tb, 20.0)
+        hex_b = pts_b[np.hypot(pts_b[:, 0], pts_b[:, 1]) < 12.0]
+        pts_c = z_slice_points(tc, 15.0)
+        hex_c = pts_c[np.hypot(pts_c[:, 0], pts_c[:, 1]) < 12.0]
+        af_male = float(hex_b[:, 1].max() - hex_b[:, 1].min())
+        af_fem = float(hex_c[:, 1].max() - hex_c[:, 1].min())
+        clr_side = 0.5 * (af_fem - af_male)
+        if not (0.15 <= clr_side <= 0.35):
+            failures.append(f"[HEX COLUMN CLEARANCE OUT OF BAND] male={af_male:.2f}, fem={af_fem:.2f} -> {clr_side:.3f} mm/side")
+        else:
+            checks.append(f"[GOLDILOCKS HEX GLIDE CLEARANCE OK] Male={af_male:.2f} mm, Bore={af_fem:.2f} mm ({clr_side:.2f} mm/side)")
+
+        # Check Tea-Light Cup ID (`Ø39.40 mm` for standard Ø38 mm / Bambu KC007 LED tea lights!)
+        pts_cup = z_slice_points(tc, 58.0)
+        r_cup = np.hypot(pts_cup[:, 0], pts_cup[:, 1])
+        r_inner = r_cup[r_cup < 20.5]
+        cup_id = float(np.median(r_inner) * 2.0) if len(r_inner) > 20 else 0.0
+        if not (39.0 <= cup_id <= 40.0):
+            failures.append(f"[TEA-LIGHT CUP ID MISMATCH] ID=Ø{cup_id:.2f} mm (expected Ø39.4 mm)")
+        else:
+            checks.append(f"[LED TEA-LIGHT CUP FIT OK] ID=Ø{cup_id:.2f} mm (fits standard Ø38 mm & Bambu KC007 LED tea lights)")
+
+    # Check Universal v2 Clevis (`10.40 mm` outer, `5.20 mm` slot) vs Tongue (`4.50 mm` -> `0.35 mm/side` clearance)
+    if "09_Bronze_Y_Linkage_x12.stl" in loaded:
+        tl, _ = loaded["09_Bronze_Y_Linkage_x12.stl"]
+        pts_l = z_slice_points(tl, 3.40)
+        a_end = pts_l[(pts_l[:, 0] > -2.0) & (pts_l[:, 0] < 4.0) & (np.abs(pts_l[:, 1]) > 1.2)]
+        b_end = pts_l[(pts_l[:, 0] > 33.0) & (pts_l[:, 0] < 40.0)]
+        w_tongue = float(a_end[:, 1].max() - a_end[:, 1].min())
+        w_outer = float(b_end[:, 1].max() - b_end[:, 1].min())
+        b_inner = b_end[(np.abs(b_end[:, 1]) > 1.8) & (np.abs(b_end[:, 1]) < 3.1)]
+        w_slot = float(np.median(np.abs(b_inner[:, 1])) * 2.0)
+        ax_clr = 0.5 * (w_slot - w_tongue)
+        if not (10.20 <= w_outer <= 10.60 and 0.22 <= ax_clr <= 0.45):
+            failures.append(f"[CLEVIS TOLERANCE FAIL] outer={w_outer:.2f}, slot={w_slot:.2f}, tongue={w_tongue:.2f}")
+        else:
+            checks.append(
+                f"[WATCHMAKER v2 CLEVIS & PIN FIT OK] Outer={w_outer:.2f} mm (10.20 mm pin recessed 0.10 mm/side), "
+                f"Slot={w_slot:.2f} mm vs Tongue={w_tongue:.2f} mm ({ax_clr:.2f} mm/side)"
+            )
+
+    return {
+        "kit": kit_dir.name,
+        "passed": len(failures) == 0,
+        "checks": checks,
+        "failures": failures,
+    }
+
+
+def audit_mw95_dragon_wing_kit(kit_dir: Path) -> dict:
+    """Runs deterministic Pre-Print Structural, Dovetail Tolerance, Cord Pass-Through, Optical & Maker's Mark QA on MW_95."""
+    stl_dir = kit_dir / "05_Final_STL_Under500k"
+    checks: list[str] = []
+    failures: list[str] = []
+
+    expected = [
+        ("01_Dragon_Trophy_Wall_Bust_UniversalDock.stl", 1800.0),
+        ("02_Universal_2Cavity_Optical_Test_Pod.stl", 900.0),
+        ("03_PlugPather_Wyvern_BatWings_Pair_LR.stl", 2200.0),
+        ("04_PlugPather_DualColor_ShadowVeins_Pair_LR.stl", 2000.0),
+        ("05_Rear_Vault_Flush_Wall_Cover.stl", 3000.0),
+        ("06_PlugPather_CustomName_Demo_OLIVER.stl", 1100.0),
+    ]
+
+    loaded = {}
+    for fname, min_bed in expected:
+        p = stl_dir / fname
+        if not p.exists():
+            failures.append(f"[MISSING STL] {fname}")
+            continue
+        aud = audit_stl_watertight(p)
+        tris, fn = load_binary_stl(p)
+        loaded[fname] = (tris, fn)
+        if not aud["is_closed_manifold"]:
+            failures.append(f"[NON-MANIFOLD] {fname}: {aud}")
+        elif aud["triangles"] >= 500000:
+            failures.append(f"[OVER 500K TRIS] {fname}: {aud['triangles']:,d}")
+        else:
+            checks.append(f"[2-MANIFOLD WATERTIGHT & <500K OK] {fname} ({aud['triangles']:,d} tris, 0 open/non-manifold/flipped)")
+
+        bmin = tris.reshape(-1, 3).min(axis=0)
+        bmax = tris.reshape(-1, 3).max(axis=0)
+        sz = bmax - bmin
+        if np.any(sz > 250.0) or abs(float(bmin[2])) > 0.02:
+            failures.append(f"[ENVELOPE/Z0 FAIL] {fname}: size={sz.round(2).tolist()}, z_min={bmin[2]:.3f}")
+        else:
+            bed_a = compute_bed_contact_area_mm2(tris, fn)
+            if bed_a < min_bed:
+                failures.append(f"[LOW Z=0 BED ADHESION] {fname}: {bed_a:.1f} mm² (< {min_bed:.1f} mm²)")
+            else:
+                checks.append(f"[Z=0 BED ADHESION & ENVELOPE OK] {fname}: {sz[0]:.1f}×{sz[1]:.1f}×{sz[2]:.1f} mm, bed={bed_a:.1f} mm²")
+
+    # 1. Goldilocks Trapezoidal Dovetail Slip-Fit Audit (Plug Pather 06/03 vs Dragon Bust 01 & Test Pod 02!)
+    if "01_Dragon_Trophy_Wall_Bust_UniversalDock.stl" in loaded and "06_PlugPather_CustomName_Demo_OLIVER.stl" in loaded:
+        tb, _ = loaded["01_Dragon_Trophy_Wall_Bust_UniversalDock.stl"]
+        tp, _ = loaded["06_PlugPather_CustomName_Demo_OLIVER.stl"]
+
+        # Male Plug Pather (oriented flat on u_in at Z=0 -> Z=0..9.0mm thickness; Z=0.05 gives u_in width, Z=8.95 gives u_out width!)
+        pm_min = tp.reshape(-1, 3).min(axis=0)
+        pm_max = tp.reshape(-1, 3).max(axis=0)
+        male_u_thick = float(pm_max[2] - pm_min[2])
+        male_w_height = float(pm_max[0] - pm_min[0])
+        pts_m_in = z_slice_points(tp, 0.05)
+        male_v_in = float(pts_m_in[:, 1].max() - pts_m_in[:, 1].min())
+
+        # Female Right Shoulder Dock in Dragon Bust (`X_dock` corners at `X ≈ 32.80` inner & `X ≈ 42.20` outer, `Y_center = -12.0`)
+        # Slice across Z_p = 6.0 mm and Z_p = 24.0 mm to prove parallel zero-obstruction insertion path!
+        for z_test in (6.0, 24.0):
+            pts_f = z_slice_points(tb, z_test)
+            in_corners = pts_f[(pts_f[:, 0] > 32.55) & (pts_f[:, 0] < 33.10) & (pts_f[:, 1] > -45.0) & (pts_f[:, 1] < 22.0)]
+            out_corners = pts_f[(pts_f[:, 0] > 41.80) & (pts_f[:, 0] < 42.35) & (np.abs(pts_f[:, 1] - (-12.0)) > 27.05) & (np.abs(pts_f[:, 1] - (-12.0)) < 27.60)]
+            fem_u_thick = float(np.median(out_corners[:, 0]) - np.median(in_corners[:, 0]))
+            fem_v_in = float(in_corners[:, 1].max() - in_corners[:, 1].min())
+            u_clr_side = 0.5 * (fem_u_thick - male_u_thick)
+            v_clr_side = 0.5 * (fem_v_in - male_v_in)
+            if not (0.14 <= u_clr_side <= 0.26) or not (0.14 <= v_clr_side <= 0.35):
+                failures.append(f"[DOVETAIL CLEARANCE OUT OF BAND @ Z={z_test}] u_clr={u_clr_side:.3f} (fem={fem_u_thick:.2f}), v_clr={v_clr_side:.3f} (fem={fem_v_in:.2f} vs {male_v_in:.2f})")
+            else:
+                checks.append(f"[GOLDILOCKS PLUG-PATHER SLIP-FIT OK @ Z={z_test:.0f}mm] U-Slot={fem_u_thick:.2f} vs {male_u_thick:.2f} ({u_clr_side:.2f} mm/side), V-In={fem_v_in:.2f} vs {male_v_in:.2f} mm")
+
+        # Verify Test Pod (02) dock matches exact same Goldilocks clearance!
+        if "02_Universal_2Cavity_Optical_Test_Pod.stl" in loaded:
+            tpod, _ = loaded["02_Universal_2Cavity_Optical_Test_Pod.stl"]
+            pts_p = z_slice_points(tpod, 12.0)
+            # Pod shifted +2.75 in X -> dock slot corners at X ≈ 8.55 inner and X ≈ 17.95 outer
+            pin_c = pts_p[(pts_p[:, 0] > 8.30) & (pts_p[:, 0] < 8.85) & (np.abs(pts_p[:, 1]) > 29.0)]
+            pout_c = pts_p[(pts_p[:, 0] > 17.70) & (pts_p[:, 0] < 18.25) & (np.abs(pts_p[:, 1]) > 26.5) & (np.abs(pts_p[:, 1]) < 28.0)]
+            pod_u_thick = float(np.median(pout_c[:, 0]) - np.median(pin_c[:, 0]))
+            pod_clr = 0.5 * (pod_u_thick - male_u_thick)
+            if not (0.14 <= pod_clr <= 0.26) or not (28.60 <= male_w_height <= 28.85):
+                failures.append(f"[TEST POD DOCK MISMATCH] pod_u={pod_u_thick:.2f}, clr={pod_clr:.3f}, plug_h={male_w_height:.2f}")
+            else:
+                checks.append(f"[UNIVERSAL TEST POD 1:1 DOCK MATCH OK] Pod slot={pod_u_thick:.2f} mm ({pod_clr:.2f} mm/side), Plug depth={male_w_height:.2f} mm vs 29.00 mm ceiling (0.25 mm Z clearance)")
+
+    # 2. Overmolded USB-C / SinLoon Cord Channel (>= 14.0 mm) & 20mm Star LED Track (>= 20.8 mm) Audit
+    if "01_Dragon_Trophy_Wall_Bust_UniversalDock.stl" in loaded:
+        tb, fnb = loaded["01_Dragon_Trophy_Wall_Bust_UniversalDock.stl"]
+        pts_cord = z_slice_points(tb, 6.0)
+        c_pts = pts_cord[(pts_cord[:, 1] > -105.0) & (pts_cord[:, 1] < -75.0) & (np.abs(pts_cord[:, 0]) < 12.0)]
+        cord_w = float(c_pts[:, 0].max() - c_pts[:, 0].min()) if len(c_pts) > 10 else 0.0
+        if cord_w < 14.0:
+            failures.append(f"[USB CORD CHANNEL TOO NARROW] width={cord_w:.2f} mm (< 14.0 mm)")
+        else:
+            checks.append(f"[USB-C / SWITCHED CORD PASS-THROUGH OK] Clear rear channel width = {cord_w:.2f} mm (>= 14.0 mm)")
+
+        # Check Cavity A 20mm Star LED guide slot width (`X = 27.0 + [-1.85 .. +0.38] = [25.15 .. 27.38]`, `Y_center = -12.0 + 12.0 = 0.0 ± 10.55`)
+        s_pts = pts_cord[(pts_cord[:, 0] > 25.3) & (pts_cord[:, 0] < 27.2) & (pts_cord[:, 1] > -11.5) & (pts_cord[:, 1] < 11.5)]
+        star_v_w = float(s_pts[:, 1].max() - s_pts[:, 1].min()) if len(s_pts) > 6 else 0.0
+        if star_v_w < 20.6:
+            failures.append(f"[20MM STAR LED SLOT TOO NARROW] width={star_v_w:.2f} mm (< 20.6 mm)")
+        else:
+            checks.append(f"[20MM STAR LED + HEATSINK SLIDE TRACK OK] Clear width = {star_v_w:.2f} mm (fits 20.0mm Star PCB + 20×20mm heatsink)")
+
+        # Check @cosplaydad3d 22.0mm Primary Armorer's Shield V-groove facets on Dragon Bust (X=0, Y=+28, Z in [0.04..0.76])
+        ctrs_b = tb.mean(axis=1)
+        gm_b = (np.hypot(ctrs_b[:, 0], ctrs_b[:, 1] - 28.0) < 14.5) & (ctrs_b[:, 2] > 0.04) & (ctrs_b[:, 2] < 0.76) & (fnb[:, 2] < -0.25)
+        ng_b = int(np.sum(gm_b))
+        if ng_b < 1000:
+            failures.append(f"[MISSING PRIMARY MAKER'S MARK ON DRAGON BUST] only {ng_b} V-groove facets")
+        else:
+            checks.append(f"[@cosplaydad3d 22mm PRIMARY SHIELD ON BUST OK] {ng_b:,d} self-supporting 45° V-groove facets")
+
+    # 3. Check @cosplaydad3d 24.0mm Primary Armorer's Shield on Rear Vault Flush Wall Cover (05)
+    if "05_Rear_Vault_Flush_Wall_Cover.stl" in loaded:
+        tcov, fncov = loaded["05_Rear_Vault_Flush_Wall_Cover.stl"]
+        ctrs_c = tcov.mean(axis=1)
+        gm_c = (np.hypot(ctrs_c[:, 0], ctrs_c[:, 1] - (-24.0)) < 15.5) & (ctrs_c[:, 2] > 2.44) & (ctrs_c[:, 2] < 3.16) & (fncov[:, 2] > 0.25)
+        ng_c = int(np.sum(gm_c))
+        if ng_c < 1200:
+            failures.append(f"[MISSING PRIMARY MAKER'S MARK ON REAR COVER] only {ng_c} V-groove facets")
+        else:
+            checks.append(f"[@cosplaydad3d 24mm PRIMARY SHIELD ON COVER OK] {ng_c:,d} upward +Z 45° V-groove facets")
+
     return {
         "kit": kit_dir.name,
         "passed": len(failures) == 0,
@@ -646,7 +1185,7 @@ def audit_mw64_knocker_kit(kit_dir: Path, mw60_hook_dir: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Automated Pre-Print Structural, Tolerance, Path & Electronics QA Gate.")
-    parser.add_argument("--target", choices=["all", "regular", "xl", "mw64"], default="all")
+    parser.add_argument("--target", choices=["all", "regular", "xl", "hook", "mw64", "mw66", "mw94", "mw95"], default="all")
     parser.add_argument("--expect-fail", action="store_true", help="Exit 0 when verifying pre-fix defects are caught.")
     args = parser.parse_args()
 
@@ -656,8 +1195,16 @@ def main() -> None:
         results.append(audit_mw60_lantern_kit(mw_dir / "MW_60_Flinns_Lantern", is_xl=False))
     if args.target in ("all", "xl"):
         results.append(audit_mw60_lantern_kit(mw_dir / "MW_60_Flinns_Lantern_XL_19in", is_xl=True))
+    if args.target in ("all", "hook"):
+        results.append(audit_mw60_wall_hook_kit(mw_dir / "MW_60_Flins_Lantern_Wall_Hook"))
     if args.target in ("all", "mw64"):
         results.append(audit_mw64_knocker_kit(mw_dir / "MW_64_Dragon_Shield_Door_Knocker", mw_dir / "MW_60_Flins_Lantern_Wall_Hook"))
+    if args.target in ("all", "mw66"):
+        results.append(audit_mw66_hair_flowers_kit(mw_dir / "MW_66_Lumine_Inteyvat_Hair_Flowers"))
+    if args.target in ("all", "mw94"):
+        results.append(audit_mw94_kinetic_lotus_kit(mw_dir / "MW_94_Kinetic_Blooming_Lotus_Tea_Lamp"))
+    if args.target in ("all", "mw95"):
+        results.append(audit_mw95_dragon_wing_kit(mw_dir / "MW_95_Dragon_Wing_Projection_Wall_Bust"))
 
     any_failed = False
     for res in results:

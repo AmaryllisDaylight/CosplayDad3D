@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 MW_60 Flinn's Lantern V3 (Regular 13.1" / 333.0 mm & XL 19.0" / 482.6 mm)
 QA-Verified Complete Kit Builder + Embedded `@cosplaydad3d` Foundry Marks
@@ -42,6 +41,7 @@ passing all 8 checks in `scripts/preprint_qa_gate.py` with **0 failures**:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import argparse
 import json
@@ -53,8 +53,9 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 # ============================================================================
@@ -846,36 +847,84 @@ def run_inside_blender(cfg_path: str) -> None:
     seal_obj_inplace(bail_obj)
 
     L_SHAFT = (17.02 - 9.35) * S
-    R_HEAD = 2.15 * S
-    H_HEAD = 1.28 * S
+    R_HEAD = 2.34 * S
+    H_HEAD = 5.60 if is_xl else 3.90
 
-    def make_single_gothic_rivet_pin(name: str, y_offset: float):
-        shaft_o = make_frustum_profile_x(
-            f"{name}_Shaft",
-            [H_HEAD - 0.4, H_HEAD + L_SHAFT - 0.85, H_HEAD + L_SHAFT],
-            [R_PIN, R_PIN, R_PIN - 0.70],
-            cy=y_offset,
-            cz=0.0,
-            segs=64,
-        )
-        head_o = make_frustum_profile_x(
-            f"{name}_OctHead",
-            [0.0, 0.45 * H_HEAD, H_HEAD],
-            [0.48 * R_HEAD, R_HEAD, R_HEAD],
-            cy=y_offset,
-            cz=0.0,
-            segs=8,
-        )
-        bool_op(shaft_o, head_o, "UNION")
-        bpy.data.objects.remove(head_o, do_unlink=True)
-        z_flat = -0.76 * R_PIN
-        flat_cut = make_box(f"{name}_FlatBed", -5.0, H_HEAD + L_SHAFT + 5.0, y_offset - 25.0, y_offset + 25.0, -30.0, z_flat)
-        bool_op(shaft_o, flat_cut, "DIFFERENCE")
-        bpy.data.objects.remove(flat_cut, do_unlink=True)
-        shaft_o.name = name
-        return shaft_o
+    def make_single_gothic_rivet_pin(name: str, x_offset: float):
+        rj = 3.53 if is_xl else 2.43
+        s_jlen = 17.85 if is_xl else 12.30
+        rt_base = 3.46 if is_xl else 2.37
+        rt_peak = 3.62 if is_xl else 2.52
+        ch_tip = 0.42 if is_xl else 0.20
+        rel_d = 0.32 if is_xl else 0.24
+        z_spline_top = L_SHAFT - (s_jlen + 0.55)
+        z_journal_bot = L_SHAFT - s_jlen
 
-    pin_spacing = 2.6 * R_HEAD
+        n_ang = 128
+        angs = np.linspace(0.0, 2.0 * math.pi, n_ang, endpoint=False)
+        oct_sector = ((angs + math.pi / 8.0) % (math.pi / 4.0)) - (math.pi / 8.0)
+        r_oct_unit = (math.cos(math.pi / 8.0) / np.cos(oct_sector))
+        r_oct_unit /= float(r_oct_unit.max())
+        u_oct = 0.94 * r_oct_unit + 0.06 * np.ones_like(r_oct_unit)
+        lobe_45 = np.clip(-np.cos(4.0 * angs), 0.0, 1.0) ** 1.6
+
+        def r_circ(rv: float) -> np.ndarray:
+            return np.full(n_ang, float(rv), dtype=np.float64)
+
+        def r_oct(rc: float, rmix: float = 0.0) -> np.ndarray:
+            return float(rc) * ((1.0 - rmix) * u_oct + rmix)
+
+        def r_spl(zv: float) -> np.ndarray:
+            if zv <= ch_tip:
+                tc = max(0.0, zv / ch_tip)
+                return ((rt_base - ch_tip) + tc * ch_tip) + (rt_peak - rt_base) * (tc ** 1.5) * 0.35 * lobe_45
+            if zv >= z_spline_top:
+                return r_circ(rt_base)
+            amp = (rt_peak - rt_base) * min(min(1.0, (z_spline_top - zv) / 0.85), min(1.0, (zv - ch_tip) / 0.65))
+            return rt_base + amp * lobe_45
+
+        stations = [(0.00, r_circ(rt_base - ch_tip))]
+        for zs in np.linspace(ch_tip * 0.5, z_spline_top, 14):
+            stations.append((float(zs), r_spl(float(zs))))
+        stations.append((z_journal_bot, r_circ(rj)))
+        for zj in np.linspace(z_journal_bot + 1.5, L_SHAFT - 0.14, 10):
+            stations.append((float(zj), r_circ(rj)))
+        r_rel_in = rj + (0.52 if is_xl else 0.38)
+        r_rim_in = R_HEAD * 0.67
+        for af in (0.25, 0.55, 0.85, 1.00):
+            stations.append(((L_SHAFT - 0.12) + (rel_d + 0.12) * math.sin(0.5 * math.pi * af), r_circ(rj + (r_rel_in - rj) * (1.0 - math.cos(0.5 * math.pi * af)))))
+        ch_back = 0.26 if is_xl else 0.20
+        stations.extend([
+            (L_SHAFT + rel_d, r_oct(r_rim_in - 0.30, 0.50)),
+            (L_SHAFT,         r_oct(r_rim_in, 0.15)),
+            (L_SHAFT,         r_oct(R_HEAD - ch_back, 0.0)),
+            (L_SHAFT + ch_back,       r_oct(R_HEAD, 0.0)),
+            (L_SHAFT + 0.42 * H_HEAD, r_oct(R_HEAD, 0.0)),
+            (L_SHAFT + 0.73 * H_HEAD, r_oct(R_HEAD * 0.73, 0.04)),
+            (L_SHAFT + 0.79 * H_HEAD, r_oct(R_HEAD * 0.63, 0.12)),
+        ])
+        for kd in range(1, 10):
+            td = kd / 10.0
+            zd = L_SHAFT + 0.79 * H_HEAD + 0.21 * H_HEAD * math.sin(0.5 * math.pi * td)
+            rd = (R_HEAD * 0.63) * math.cos(0.5 * math.pi * td * 0.94)
+            stations.append((zd, r_oct(max(0.35, rd), min(1.0, 0.20 + 0.80 * td))))
+
+        bm_p = bmesh.new()
+        ca, sa = np.cos(angs), np.sin(angs)
+        rings = [[bm_p.verts.new((x_offset + float(ra[j] * ca[j]), float(ra[j] * sa[j]), float(zv))) for j in range(n_ang)] for zv, ra in stations]
+        vb = bm_p.verts.new((x_offset, 0.0, 0.0))
+        vt = bm_p.verts.new((x_offset, 0.0, float(L_SHAFT + H_HEAD)))
+        for j in range(n_ang):
+            jn = (j + 1) % n_ang
+            bm_p.faces.new([rings[0][jn], rings[0][j], vb])
+            bm_p.faces.new([rings[-1][j], rings[-1][jn], vt])
+        for iz in range(len(rings) - 1):
+            for j in range(n_ang):
+                jn = (j + 1) % n_ang
+                bm_p.faces.new([rings[iz][j], rings[iz][jn], rings[iz + 1][jn], rings[iz + 1][j]])
+        return make_obj_from_bmesh(bm_p, name)
+
+    pin_spacing = 25.00 if is_xl else 18.00
     pins_pair_obj = make_single_gothic_rivet_pin("Pin_A", -0.5 * pin_spacing)
     pin_b = make_single_gothic_rivet_pin("Pin_B", +0.5 * pin_spacing)
     bool_op(pins_pair_obj, pin_b, "UNION")

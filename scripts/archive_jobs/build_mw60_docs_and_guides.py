@@ -26,8 +26,9 @@ from docx.shared import Inches, Pt, RGBColor
 from PIL import Image, ImageOps
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from path_config import find_drive_root, find_workspace_root
 
@@ -249,7 +250,7 @@ def render_pure_ascii_code_pdf(ino_path: Path, txt_out: Path, pdf_out: Path, doc
 def build_lantern_guide(mw_dir: Path, ws_root: Path, is_xl: bool) -> tuple[Path, Path]:
     proj_name = "MW_60_Flinns_Lantern_XL_19in" if is_xl else "MW_60_Flinns_Lantern"
     proj_dir = mw_dir / proj_name
-    out_dir = proj_dir / "08_Build_Guide_And_Firmware"
+    out_dir = proj_dir / "08_Build_Guide"
     photos_dir = proj_dir / "07_Real_Print_Photos"
     img_cache = out_dir / "_doc_images"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -340,9 +341,9 @@ def build_lantern_guide(mw_dir: Path, ws_root: Path, is_xl: bool) -> tuple[Path,
         plate_rows = [
             [
                 "Plate 01\n(Opaque Metal Frame)",
-                "• LED_1_Main_Body_Frame (245.5mm tall!)\n• LED_2_Rear_Magnetic_Cage_Door\n• LED_8_Rotating_Bail_Handle\n• LED_9_Bail_Hinge_Pins_x2 (0 supports)",
+                "• LED_1_Main_Body_Frame (245.5mm tall!)\n• LED_2_Rear_Magnetic_Cage_Door\n• LED_8_Rotating_Bail_Handle\n• LED_9_Bail_Hinge_Pins_x2 (full 360° head!)",
                 "Matte Grey / Charcoal PLA or PETG (ideal for metallic painting)",
-                "• 0.16–0.20mm layers, 3 walls, 15% Gyroid infill\n• Organic Tree Supports ON (Build Plate Only, 0.20mm Top Z-distance) for Frame, Door & Handle arch.",
+                "• 0.16–0.20mm layers, 3–4 walls (4–5 walls on Pins!), 15% Gyroid infill\n• Organic Tree Supports ON (Build Plate Only, 0.20mm Top Z-distance) for Frame, Door, Handle & hidden underside of Pin heads.",
             ],
             [
                 "Plate 02\n(Zero-Support Hardware & Core)",
@@ -363,7 +364,7 @@ def build_lantern_guide(mw_dir: Path, ws_root: Path, is_xl: bool) -> tuple[Path,
                 "Plate 01\n(Opaque Metal & Core)",
                 "• LED_1_Main_Frame (201.7mm 1-piece!)\n• LED_2_Rear_Magnetic_Cage_Door\n• LED_3A_Shackle & LED_3B_Vertical_Finial\n• LED_6_Spiral_Core, LED_7_Handle & LED_8_Pins",
                 "Matte Grey / Charcoal PLA or PETG (ideal for metallic painting)",
-                "• 0.16–0.20mm layers, 3 walls, 15% Gyroid infill\n• Organic Tree Supports ON (Build Plate Only). Spiral Core, Shackle, Vertical Finial & Pins need 0 supports!",
+                "• 0.16–0.20mm layers, 3–4 walls (4–5 walls on Pins!), 15% Gyroid infill\n• Organic Tree Supports ON (Build Plate Only) for Frame, Door, Handle & hidden underside of Pin heads. Spiral Core, Shackle & Vertical Finial need 0 supports!",
             ],
             [
                 "Plate 02\n(Clear Optical Diffusers)",
@@ -592,7 +593,7 @@ def build_lantern_guide(mw_dir: Path, ws_root: Path, is_xl: bool) -> tuple[Path,
 
 def build_wall_hook_guide(mw_dir: Path) -> Path:
     hook_dir = mw_dir / "MW_60_Flins_Lantern_Wall_Hook"
-    out_dir = hook_dir / "08_Build_Guide_And_Firmware"
+    out_dir = hook_dir / "08_Build_Guide"
     photos_dir = hook_dir / "07_Real_Print_Photos"
     img_cache = out_dir / "_doc_images"
     out_dir.mkdir(parents=True, exist_ok=True)

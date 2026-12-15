@@ -21,6 +21,27 @@ service cloud.firestore {
       );
     }
 
+    // Prevent unverified users from impersonating @CosplayDad3D
+    function isNonSpoofedAuthor(name) {
+      return name is string &&
+        name.size() >= 1 &&
+        name.size() <= 60 &&
+        !name.lower().matches('.*cosplaydad.*');
+    }
+
+    function isValidOptionalImage(data) {
+      return !('image_data' in data) || (
+        data.image_data is string &&
+        data.image_data.size() <= 400000
+      );
+    }
+
+    function isValidOptionalUid(data) {
+      return !('author_uid' in data) ||
+        data.author_uid == "" ||
+        (request.auth != null && data.author_uid == request.auth.uid);
+    }
+
     match /stories/{storyId} {
       allow read, write: if isWhitelisted();
 
@@ -42,11 +63,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // @CosplayDad3D Builder Support & Q&A Forum (https://cosplaydad3d.web.app)
+    // 1. @CosplayDad3D File & Build Help Q&A Forum (Zero-friction posting; optional auth binding)
     match /cosplaydad_support/{threadId} {
       allow read: if true;
 
-      allow create: if
+      allow create: if hasValidAdminSig(threadId) || (
         request.resource.data.title is string &&
         request.resource.data.title.size() >= 3 &&
         request.resource.data.title.size() <= 180 &&
@@ -54,44 +75,115 @@ service cloud.firestore {
         request.resource.data.body.size() >= 6 &&
         request.resource.data.body.size() <= 12000 &&
         request.resource.data.category is string &&
-        request.resource.data.author_name is string &&
-        request.resource.data.author_name.size() >= 1 &&
-        request.resource.data.author_name.size() <= 60 &&
-        (!('image_data' in request.resource.data) || (
-          request.resource.data.image_data is string &&
-          request.resource.data.image_data.size() <= 400000
-        )) &&
-        (request.resource.data.get('pinned', false) == false || hasValidAdminSig(threadId));
+        isNonSpoofedAuthor(request.resource.data.author_name) &&
+        isValidOptionalUid(request.resource.data) &&
+        isValidOptionalImage(request.resource.data) &&
+        request.resource.data.get('pinned', false) == false &&
+        request.resource.data.get('has_official_reply', false) == false &&
+        request.resource.data.get('status', 'open') == 'open' &&
+        request.resource.data.get('reply_count', 0) == 0
+      );
 
-      // Public replies may bump reply_count & updated_at without altering question title/body;
-      // status/pinned/official flags require verified @CosplayDad3D admin proof.
+      // Public follow-up replies may increment reply_count by +1, set updated_at, and mark a
+      // non-pinned thread 'needs_followup' without wiping has_official_reply or altering content.
       allow update: if hasValidAdminSig(threadId) || (
         request.resource.data.title == resource.data.title &&
         request.resource.data.body == resource.data.body &&
         request.resource.data.author_name == resource.data.author_name &&
         request.resource.data.category == resource.data.category &&
-        request.resource.data.get('pinned', false) == resource.data.get('pinned', false)
+        request.resource.data.get('model_ref', '') == resource.data.get('model_ref', '') &&
+        request.resource.data.get('model_code', '') == resource.data.get('model_code', '') &&
+        request.resource.data.get('author_uid', '') == resource.data.get('author_uid', '') &&
+        request.resource.data.get('created_at', '') == resource.data.get('created_at', '') &&
+        request.resource.data.get('image_data', '') == resource.data.get('image_data', '') &&
+        request.resource.data.get('pinned', false) == resource.data.get('pinned', false) &&
+        request.resource.data.get('has_official_reply', false) == resource.data.get('has_official_reply', false) &&
+        request.resource.data.get('reply_count', 0) == resource.data.get('reply_count', 0) + 1 &&
+        (
+          request.resource.data.get('status', 'open') == resource.data.get('status', 'open') ||
+          (!resource.data.get('pinned', false) && request.resource.data.get('status', '') == 'needs_followup')
+        )
       );
 
-      allow delete: if isWhitelisted();
+      allow delete: if hasValidAdminSig(threadId);
 
       match /replies/{replyId} {
         allow read: if true;
-        allow create: if
+        allow create: if hasValidAdminSig(replyId) || (
           request.resource.data.body is string &&
           request.resource.data.body.size() >= 2 &&
           request.resource.data.body.size() <= 15000 &&
-          request.resource.data.author_name is string &&
-          request.resource.data.author_name.size() >= 1 &&
-          request.resource.data.author_name.size() <= 60 &&
-          (request.resource.data.get('is_official', false) == false || hasValidAdminSig(replyId));
+          isNonSpoofedAuthor(request.resource.data.author_name) &&
+          isValidOptionalUid(request.resource.data) &&
+          isValidOptionalImage(request.resource.data) &&
+          request.resource.data.get('is_official', false) == false
+        );
         allow update, delete: if hasValidAdminSig(replyId);
       }
     }
 
-    // Legacy sync doc
+    // 2. @CosplayDad3D Model & Prop Request Board (Publicly readable; requires Sign-In to post or upvote)
+    match /cosplaydad_requests/{reqId} {
+      allow read: if true;
+
+      allow create: if hasValidAdminSig(reqId) || (
+        request.auth != null &&
+        request.resource.data.author_uid == request.auth.uid &&
+        isNonSpoofedAuthor(request.resource.data.author_name) &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() >= 4 &&
+        request.resource.data.title.size() <= 160 &&
+        request.resource.data.body is string &&
+        request.resource.data.body.size() >= 8 &&
+        request.resource.data.body.size() <= 6000 &&
+        request.resource.data.request_type is string &&
+        isValidOptionalImage(request.resource.data) &&
+        request.resource.data.get('status', 'open') == 'open' &&
+        request.resource.data.get('vote_count', 1) == 1 &&
+        request.resource.data.get('official_note', '') == '' &&
+        request.resource.data.get('makerworld_url', '') == ''
+      );
+
+      // Admin/CLI can update status, official_note & makerworld_url;
+      // Signed-in users can atomically toggle their 1-per-account upvote in the same batch.
+      allow update: if hasValidAdminSig(reqId) || (
+        request.auth != null &&
+        request.resource.data.title == resource.data.title &&
+        request.resource.data.body == resource.data.body &&
+        request.resource.data.request_type == resource.data.request_type &&
+        request.resource.data.author_name == resource.data.author_name &&
+        request.resource.data.author_uid == resource.data.author_uid &&
+        request.resource.data.get('created_at', '') == resource.data.get('created_at', '') &&
+        request.resource.data.get('image_data', '') == resource.data.get('image_data', '') &&
+        request.resource.data.get('status', 'open') == resource.data.get('status', 'open') &&
+        request.resource.data.get('official_note', '') == resource.data.get('official_note', '') &&
+        request.resource.data.get('makerworld_url', '') == resource.data.get('makerworld_url', '') &&
+        (
+          (
+            !exists(/databases/$(database)/documents/cosplaydad_requests/$(reqId)/votes/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/cosplaydad_requests/$(reqId)/votes/$(request.auth.uid)) &&
+            request.resource.data.vote_count == resource.data.get('vote_count', 0) + 1
+          ) ||
+          (
+            exists(/databases/$(database)/documents/cosplaydad_requests/$(reqId)/votes/$(request.auth.uid)) &&
+            !existsAfter(/databases/$(database)/documents/cosplaydad_requests/$(reqId)/votes/$(request.auth.uid)) &&
+            request.resource.data.vote_count == resource.data.get('vote_count', 1) - 1
+          )
+        )
+      );
+
+      allow delete: if hasValidAdminSig(reqId);
+
+      match /votes/{voterUid} {
+        allow read: if true;
+        allow create: if hasValidAdminSig(reqId) || (request.auth != null && request.auth.uid == voterUid);
+        allow delete: if hasValidAdminSig(reqId) || (request.auth != null && request.auth.uid == voterUid);
+      }
+    }
+
+    // Legacy sync doc (locked down from public writes)
     match /cosplaydad_sync/{docId} {
-      allow read, write: if true;
+      allow read, write: if isWhitelisted() || hasValidAdminSig(docId);
     }
 
     // Default: block all unauthorized access

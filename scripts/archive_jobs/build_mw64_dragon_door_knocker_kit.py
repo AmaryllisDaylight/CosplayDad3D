@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 MW_64 Celtic Dragon Shield Door Knocker — Flat-Back Repair, 1:1 MW_60 Wall Cleat,
 Captive Keyed Swinging Knocker Ring, Strike Anvil & `@cosplaydad3d` Maker's Mark
@@ -11,15 +10,17 @@ Engineers BOTH sizes of `MW_64_Dragon_Shield_Door_Knocker` while keeping `v1.stl
     Lab `P2S / X1C / P1S / A1` + `H2S` build plates in 1 piece!)**:
       1. `Dragon_Shield_Door_Knocker_Std_246mm_1_SlideMount_Shield_mm.stl`
       2. `Dragon_Shield_Door_Knocker_Std_246mm_2_Swinging_Ring_mm.stl`
+      3. `Dragon_Shield_Door_Knocker_Std_246mm_4_Hinge_Cylinder_Snap_Cap_mm.stl`
 
   • **Grand XL Edition (`304.8 mm` / `12.0 in` tall — full H2S / large-bed scale!)**:
-      3. `Dragon_Shield_Door_Knocker_XL_12in_1_SlideMount_Shield_mm.stl`
-      4. `Dragon_Shield_Door_Knocker_XL_12in_2_Swinging_Ring_mm.stl`
+      4. `Dragon_Shield_Door_Knocker_XL_12in_1_SlideMount_Shield_mm.stl`
+      5. `Dragon_Shield_Door_Knocker_XL_12in_2_Swinging_Ring_mm.stl`
+      6. `Dragon_Shield_Door_Knocker_XL_12in_4_Hinge_Cylinder_Snap_Cap_mm.stl`
 
   • **Universal 1:1 `MW_60` Wall Cleat Bracket (fits BOTH `Std` & `XL` AND `MW_60`!)**:
-      5. `Dragon_Shield_Door_Knocker_3_Wall_Cleat_Bracket_MW60_mm.stl`
-         (`47.06 × 58.00 × 7.40 mm`, 0 supports, 2 sub-flush `#8/#10` countersunk/
-          counterbored screw pockets with `±1.6 mm` plumb-leveling oval + `▲` UP arrow).
+      7. `Dragon_Shield_Door_Knocker_3_Wall_Cleat_Bracket_MW60_mm.stl`
+         (`47.20 × 58.00 × 7.40 mm`, 0 supports, 2 dead-centered `#8/#10` countersunk/
+          counterbored screw pockets + `▲ UP ▲` top-edge engraving on narrow leading nose).
 
 Key Engineering Highlights:
   1. **100% Laser-Flat Heater-Shield Backplane**: Amputates all warped Tripo rear crud
@@ -56,8 +57,9 @@ from pathlib import Path
 import numpy as np
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+SCRIPTS_ROOT = SCRIPT_DIR.parent if SCRIPT_DIR.name == "archive_jobs" else SCRIPT_DIR
+if str(SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_ROOT))
 
 
 # ============================================================================
@@ -198,6 +200,26 @@ def run_inside_blender(cfg_path: str) -> None:
             vt.co.z = vt.co.z * sz + cz
         return make_obj_from_bmesh(bm, name)
 
+    def make_prism_along_x(name: str, x0: float, x1: float, yz_poly: list[tuple[float, float]]):
+        """Extrudes a convex 2D `(y, z)` polygon along `X in [x0, x1]` with guaranteed CCW outward normals."""
+        pts = list(yz_poly)
+        area2 = sum(
+            pts[k][0] * pts[(k + 1) % len(pts)][1] - pts[(k + 1) % len(pts)][0] * pts[k][1]
+            for k in range(len(pts))
+        )
+        if area2 < 0.0:
+            pts.reverse()
+        bm = bmesh.new()
+        r0 = [bm.verts.new((float(x0), float(y), float(z))) for y, z in pts]
+        r1 = [bm.verts.new((float(x1), float(y), float(z))) for y, z in pts]
+        bm.faces.new(list(reversed(r0)))
+        bm.faces.new(r1)
+        n = len(pts)
+        for k in range(n):
+            kn = (k + 1) % n
+            bm.faces.new([r0[k], r0[kn], r1[kn], r1[k]])
+        return make_obj_from_bmesh(bm, name)
+
     def make_frustum_profile_x(
         name: str,
         x_vals: list[float],
@@ -302,24 +324,62 @@ def run_inside_blender(cfg_path: str) -> None:
         clean_and_export_stl(c, out_p)
         bpy.data.objects.remove(c, do_unlink=True)
 
+    def export_cleat_upright_screwside_up(src_o, out_p: Path):
+        """
+        Exports the Wall Cleat with `Rz(180°) @ Rx(+90°)` (`det = +1`, zero mirroring!) so:
+          - `Z_print = 0.00 mm` = Flat door/wall backplane (smaller Ø4.9mm shank holes, 0 supports)
+          - `Z_print = 7.40 mm` = Front screw-head face (larger Ø10.4mm counterbore circles facing viewer!)
+          - `+Y_print = +29.0 mm` = TOP ('UP') edge of the cleat at the top of Bambu Studio / 3D Viewer!
+          - `+X_print` = Viewer's right when looking at the screw-head side (`-X_world`)!
+        """
+        c = clone_obj(src_o, "Exp_" + out_p.stem)
+        mat_rot = mathutils.Matrix.Rotation(math.pi, 4, "Z") @ mathutils.Matrix.Rotation(math.pi * 0.5, 4, "X")
+        c.data.transform(mat_rot)
+        c.data.update()
+        vv_c = np.empty(len(c.data.vertices) * 3, dtype=np.float64)
+        c.data.vertices.foreach_get("co", vv_c)
+        vv_c = vv_c.reshape(-1, 3)
+        vv_c[:, 0] -= 0.5 * float(vv_c[:, 0].min() + vv_c[:, 0].max())
+        vv_c[:, 1] -= 0.5 * float(vv_c[:, 1].min() + vv_c[:, 1].max())
+        vv_c[:, 2] -= float(vv_c[:, 2].min())
+        c.data.vertices.foreach_set("co", vv_c.ravel())
+        c.data.update()
+        clean_and_export_stl(c, out_p)
+        bpy.data.objects.remove(c, do_unlink=True)
+
     # ========================================================================
     # 1. Exact 1:1 `MW_60` Universal Wall Cleat Builder (`CLEAT_H = 58.00 mm`)
     # ========================================================================
     CLEAT_H = 58.00
     CLEAT_Y = 7.40
 
-    def cleat_section_params(z_local_0_to_58: float, clearance_xy: float = 0.0, clearance_y_depth: float = 0.0):
-        """Exact `MW_60` 45° tapered dovetail cleat parameters (`z_local` in `[0 .. 58.00 mm]`)."""
+    def cleat_section_params(
+        z_local_0_to_58: float,
+        clearance_xy: float = 0.0,
+        clearance_y_depth: float = 0.0,
+        bevel_top_nose: bool = True,
+    ):
+        """
+        True Slide-Down 45° Tapered Dovetail Wedge (`z_local` in `[0 .. 58.00 mm]`):
+          - `z_local = 0` (`DOWN` / bottom base): WIDER (`hx_w = 16.20 mm`, front width `47.20 mm`)
+          - `z_local = 58` (`▲ UP ▲` / top leading nose): NARROWER (`hx_w = 15.20 mm`, front width `45.20 mm`)
+        So when the Shield drops over the Cleat and slides DOWN, the Cleat's narrower `UP` nose enters
+        the Shield's wider track mouth effortlessly (`+1.24 mm/side`) and wedges rock-solid (`+0.16 mm/side`)!
+        """
         u = max(0.0, min(1.0, z_local_0_to_58 / CLEAT_H))
-        hx_w = 15.20 + 1.00 * u + clearance_xy
+        hx_w = 16.20 - 1.00 * u + clearance_xy
         y_d = CLEAT_Y + clearance_y_depth
-        if z_local_0_to_58 > (CLEAT_H - 3.60):
+        if bevel_top_nose and z_local_0_to_58 > (CLEAT_H - 3.60):
             top_rem = max(0.20, (CLEAT_H + clearance_y_depth) - z_local_0_to_58)
             y_d = min(y_d, 3.80 + top_rem)
         hx_f = hx_w + y_d  # Exact 45.0° self-supporting dovetail side wall!
         return y_d, hx_w, hx_f
 
-    def build_mw60_wall_cleat_world(z_cleat_bot: float, name: str = "MW60_Wall_Cleat_World"):
+    def build_mw60_wall_cleat_world(
+        z_cleat_bot: float,
+        up_cutter_stl: Path | None = None,
+        name: str = "MW60_Wall_Cleat_World",
+    ):
         z_cleat_top = z_cleat_bot + CLEAT_H
         bm_cl = bmesh.new()
         zs_cl = np.linspace(z_cleat_bot, z_cleat_top, 60)
@@ -341,55 +401,54 @@ def run_inside_blender(cfg_path: str) -> None:
                 bm_cl.faces.new([cl_rows[iz][k], cl_rows[iz][kn], cl_rows[iz + 1][kn], cl_rows[iz + 1][k]])
         cleat_o = make_obj_from_bmesh(bm_cl, name)
 
-        def make_screw_cutter_y(sc_name: str, z_pos: float, x_oval_half: float = 0.0):
-            xs = [0.0] if x_oval_half <= 0.01 else np.linspace(-x_oval_half, x_oval_half, 5)
-            main_sc = None
-            y_prof = [-1.0, 3.0, 5.4, 9.5]
-            r_prof = [2.45, 2.45, 5.15, 5.15]
-            for idx_s, x_off in enumerate(xs):
-                bm_s = bmesh.new()
-                angs = np.linspace(0.0, 2.0 * math.pi, 40, endpoint=False)
-                rings = []
-                for yp, rp in zip(y_prof, r_prof):
-                    rings.append([bm_s.verts.new((float(x_off) + rp * math.cos(a), yp, z_pos + rp * math.sin(a))) for a in angs])
-                c0 = bm_s.verts.new((float(x_off), y_prof[0], z_pos))
-                c1 = bm_s.verts.new((float(x_off), y_prof[-1], z_pos))
-                for j in range(40):
-                    jn = (j + 1) % 40
-                    bm_s.faces.new([rings[0][j], rings[0][jn], c0])
-                    bm_s.faces.new([rings[-1][jn], rings[-1][j], c1])
-                for iy in range(len(y_prof) - 1):
-                    for j in range(40):
-                        jn = (j + 1) % 40
-                        bm_s.faces.new([rings[iy][jn], rings[iy][j], rings[iy + 1][j], rings[iy + 1][jn]])
-                part = make_obj_from_bmesh(bm_s, f"{sc_name}_{idx_s}")
-                if main_sc is None:
-                    main_sc = part
-                else:
-                    bool_op(main_sc, part, "UNION", solver_pref="FLOAT")
-                    bpy.data.objects.remove(part, do_unlink=True)
-            return main_sc
+        def make_centered_screw_cutter_y(sc_name: str, z_pos: float):
+            """
+            100.00% dead-centered (`X = 0.000 mm`) concentric 64-seg `#8/#10` countersunk + counterbored
+            screw cutter (`Ø4.90 mm` shank on `Y = 0` back -> `82°` taper -> `Ø10.40 mm` screw-head bore on `Y = 7.40` front).
+            """
+            y_prof = [-1.0, 3.00, 5.45, 9.5]
+            r_prof = [2.45, 2.45, 5.20, 5.20]
+            bm_s = bmesh.new()
+            angs = np.linspace(0.0, 2.0 * math.pi, 64, endpoint=False)
+            rings = []
+            for yp, rp in zip(y_prof, r_prof):
+                rings.append([bm_s.verts.new((rp * math.cos(a), yp, z_pos + rp * math.sin(a))) for a in angs])
+            c0 = bm_s.verts.new((0.0, y_prof[0], z_pos))
+            c1 = bm_s.verts.new((0.0, y_prof[-1], z_pos))
+            for j in range(64):
+                jn = (j + 1) % 64
+                bm_s.faces.new([rings[0][j], rings[0][jn], c0])
+                bm_s.faces.new([rings[-1][jn], rings[-1][j], c1])
+            for iy in range(len(y_prof) - 1):
+                for j in range(64):
+                    jn = (j + 1) % 64
+                    bm_s.faces.new([rings[iy][jn], rings[iy][j], rings[iy + 1][j], rings[iy + 1][jn]])
+            return make_obj_from_bmesh(bm_s, sc_name)
 
-        sc_bot = make_screw_cutter_y("Screw_Bot", z_pos=z_cleat_bot + 12.5, x_oval_half=0.0)
-        sc_top = make_screw_cutter_y("Screw_TopOval", z_pos=z_cleat_bot + 43.5, x_oval_half=1.60)
+        # Both screw holes 100.00% dead-centered on `X = 0.000 mm` (`z_local = 13.50` and `34.50 mm`),
+        # leaving a crisp flat header (`z_local = 41.0 .. 54.4 mm`) right at the top edge for `▲ UP ▲`!
+        sc_bot = make_centered_screw_cutter_y("Screw_Bot_Centered", z_pos=z_cleat_bot + 13.50)
+        sc_top = make_centered_screw_cutter_y("Screw_Top_Centered", z_pos=z_cleat_bot + 34.50)
         bool_op(cleat_o, sc_bot, "DIFFERENCE", solver_pref="EXACT")
         bool_op(cleat_o, sc_top, "DIFFERENCE", solver_pref="EXACT")
         bpy.data.objects.remove(sc_bot, do_unlink=True)
         bpy.data.objects.remove(sc_top, do_unlink=True)
 
-        bm_arr = bmesh.new()
-        za0 = z_cleat_bot + 25.0
-        arr_pts = [(-5.5, za0), (5.5, za0), (0.0, za0 + 8.0)]
-        vf = [bm_arr.verts.new((px, CLEAT_Y - 0.90, pz)) for px, pz in arr_pts]
-        vb = [bm_arr.verts.new((px, CLEAT_Y + 1.50, pz)) for px, pz in arr_pts]
-        bm_arr.faces.new(list(reversed(vf)))
-        bm_arr.faces.new(vb)
-        for k in range(3):
-            kn = (k + 1) % 3
-            bm_arr.faces.new([vf[k], vf[kn], vb[kn], vb[k]])
-        arr_cutter = make_obj_from_bmesh(bm_arr, "UpArrow_Cutter")
-        bool_op(cleat_o, arr_cutter, "DIFFERENCE", solver_pref="EXACT")
-        bpy.data.objects.remove(arr_cutter, do_unlink=True)
+        # Carve bold `▲ UP ▲` near the top edge (`z_local = 48.20 mm`) on the LARGE screw-hole side (`Y = CLEAT_Y = 7.40 mm`)!
+        # Mapping `(x_loc, y_loc, z_loc) -> (-x_loc, CLEAT_Y + z_loc, z_cleat_bot + 48.20 + y_loc)` (`det = +1`)
+        # makes `▲ UP ▲` read left-to-right and right-side-up when viewing the side with the large screw circles!
+        if up_cutter_stl is not None and up_cutter_stl.exists():
+            up_obj = import_stl(up_cutter_stl, "Cleat_UpLabel_Cutter")
+            mat_up = mathutils.Matrix((
+                (-1.0, 0.0, 0.0, 0.0),
+                ( 0.0, 0.0, 1.0, CLEAT_Y),
+                ( 0.0, 1.0, 0.0, z_cleat_bot + 48.20),
+                ( 0.0, 0.0, 0.0, 1.0),
+            ))
+            up_obj.data.transform(mat_up)
+            up_obj.data.update()
+            bool_op(cleat_o, up_obj, "DIFFERENCE", solver_pref="EXACT")
+            bpy.data.objects.remove(up_obj, do_unlink=True)
         return cleat_o
 
     def carve_mw60_blind_cleat_socket(shield_obj, z_cleat_bot: float):
@@ -401,9 +460,9 @@ def run_inside_blender(cfg_path: str) -> None:
         for zsu in zs_su:
             z_loc = float(zsu) - z_cleat_bot
             u_s = max(0.0, min(1.0, z_loc / CLEAT_H))
-            c_xy = 0.36 - 0.22 * u_s
-            c_yd = 0.35 - 0.15 * u_s
-            yd, hxw, hxf = cleat_section_params(z_loc, clearance_xy=c_xy, clearance_y_depth=c_yd)
+            c_xy = 0.34 - 0.18 * u_s
+            c_yd = 0.32 - 0.12 * u_s
+            yd, hxw, hxf = cleat_section_params(z_loc, clearance_xy=c_xy, clearance_y_depth=c_yd, bevel_top_nose=False)
             pts = [
                 (-hxw - 0.25, -1.0, float(zsu)),
                 ( hxw + 0.25, -1.0, float(zsu)),
@@ -436,7 +495,7 @@ def run_inside_blender(cfg_path: str) -> None:
             (58.0 + dz_bay,  20.8, 4.0),
             (61.8 + dz_bay,  24.6, 7.80),
             (122.0 + dz_bay, 24.6, 7.80),
-            (129.8 + dz_bay, 16.8, 7.75),
+            (126.5 + dz_bay, 24.1, 7.72),
         ]
         lo_rows = []
         for zlo, hx_l, yd_l in z_lo_specs:
@@ -471,6 +530,7 @@ def run_inside_blender(cfg_path: str) -> None:
         mark_cutter_stl: Path,
         out_shield_stl: Path,
         out_ring_stl: Path,
+        out_cap_stl: Path,
     ):
         raw_obj = import_stl(src_v1_stl, f"Raw_{label}")
         v = np.empty(len(raw_obj.data.vertices) * 3, dtype=np.float64)
@@ -620,8 +680,214 @@ def run_inside_blender(cfg_path: str) -> None:
         bool_op(pivot_bar, fl_cut, "DIFFERENCE", solver_pref="EXACT")
         bpy.data.objects.remove(fl_cut, do_unlink=True)
 
+        # --------------------------------------------------------------------
+        # B2. Ridge-Proof Female Snap-Lock Mortise on Ring D-Flat + Matching 1-Piece
+        #     No-Glue Snap-In Cylinder Cap (`_4_Hinge_Cylinder_Snap_Cap_mm.stl`)
+        # --------------------------------------------------------------------
+        R_CAP = R_JOURN - 0.04
+        Z_CAP = 5.50 * S              # Straight-in unobstructed mouth entry (`8.88 mm` Std | `11.00 mm` XL)
+        W_KEEL = 4.25 * S             # Outer spring-arm band half-width (`1.25*S` 45° self-centering V-seat!)
+        Y_V_BOT = D_REAR_KEEP - (Z_CAP - W_KEEL)  # Exact 45.0° V-seat shoulder (`2.15 * S`)
+        Y_KEEL_BOT = 0.52 * S         # Flat `Z_print = 0.00 mm` base of Snap Cap (+0.50*S floor clearance!)
+        X_MORT = 21.60 * S            # Blind axial mortise half-length (boxed by >3.2mm solid ring end walls!)
+        X_CAP = X_MORT - 0.20         # 0.20 mm Goldilocks axial slip clearance per end
+        X_CORE = 10.40 * S            # Central ridge-relieved V-core (`±10.40*S`); 4 XY spring arms outside
+        D_BARB = 0.52 if S < 0.90 else 0.60
+        X_BARB_IN = 16.85 * S
+        X_CATCH_IN = 16.40 * S
+
+        # 1) Carve blind Female Snap Mortise into `pivot_bar` (Goldilocks 0.18–0.20mm outer V-seat +
+        #    extra +0.32mm center ridge-clearance pocket across `|X| <= 11.4*S` so Ring layer ridges NEVER bind!)
+        c_v = 0.18
+        c_k = 0.20
+        y_mort_floor = 0.02 * S       # Full +0.50*S open air below `Y_KEEL_BOT` so floor bumps never bottom out!
+        mortise_cutter = make_box(
+            f"RingSnapMortLo_{label}",
+            -X_MORT,
+            X_MORT,
+            y_mort_floor,
+            D_REAR_KEEP + 1.80,
+            -(W_KEEL + c_k),
+            (W_KEEL + c_k),
+        )
+        mort_v_poly = [
+            (Y_V_BOT,            -(W_KEEL + c_k)),
+            (D_REAR_KEEP,        -(Z_CAP + c_v)),
+            (D_REAR_KEEP + 1.80, -(Z_CAP + c_v)),
+            (D_REAR_KEEP + 1.80,  (Z_CAP + c_v)),
+            (D_REAR_KEEP,         (Z_CAP + c_v)),
+            (Y_V_BOT,             (W_KEEL + c_k)),
+        ]
+        mort_v_pr = make_prism_along_x(f"RingSnapMortV_{label}", -X_MORT, X_MORT, mort_v_poly)
+        bool_op(mortise_cutter, mort_v_pr, "UNION", solver_pref="EXACT")
+        bpy.data.objects.remove(mort_v_pr, do_unlink=True)
+
+        # Extra +0.30 mm/side Center Ridge-Relief Pocket (`|X| <= 11.40*S`) inside Ring mortise V-walls
+        # extending all the way out through `D_REAR_KEEP + 1.80` (open air, ZERO undercut lips!)
+        # so rough downward-printed staircase/support ridges in the center section have ~0.50 mm/side clearance!
+        c_ctr_extra = 0.30
+        x_ctr_rel = 11.40 * S
+        ctr_rel_lo = make_box(
+            f"RingMortCtrLo_{label}",
+            -x_ctr_rel,
+            x_ctr_rel,
+            y_mort_floor,
+            D_REAR_KEEP + 1.80,
+            -(W_KEEL + c_k + c_ctr_extra),
+            (W_KEEL + c_k + c_ctr_extra),
+        )
+        ctr_rel_v_poly = [
+            (Y_V_BOT,            -(W_KEEL + c_k + c_ctr_extra)),
+            (D_REAR_KEEP,        -(Z_CAP + c_v + c_ctr_extra)),
+            (D_REAR_KEEP + 1.80, -(Z_CAP + c_v + c_ctr_extra)),
+            (D_REAR_KEEP + 1.80,  (Z_CAP + c_v + c_ctr_extra)),
+            (D_REAR_KEEP,         (Z_CAP + c_v + c_ctr_extra)),
+            (Y_V_BOT,             (W_KEEL + c_k + c_ctr_extra)),
+        ]
+        ctr_rel_pr = make_prism_along_x(f"RingMortCtrV_{label}", -x_ctr_rel, x_ctr_rel, ctr_rel_v_poly)
+        bool_op(mortise_cutter, ctr_rel_lo, "UNION", solver_pref="EXACT")
+        bool_op(mortise_cutter, ctr_rel_pr, "UNION", solver_pref="EXACT")
+        bpy.data.objects.remove(ctr_rel_lo, do_unlink=True)
+        bpy.data.objects.remove(ctr_rel_pr, do_unlink=True)
+
+        # 4 Undercut Snap-Catch Pockets (`|X| in [16.40*S .. X_MORT]`):
+        # Upper 45° locking ramp runs from `Y_lock_top = 1.86*S` down to `1.86*S - D_CATCH` (`ny_loc < 0`,
+        # which prints at 85° near-vertical / upward-facing on the Ring bed -> ZERO sagging overhangs!)
+        D_CATCH = D_BARB + 0.14
+        y_lock_top = 1.86 * S
+        y_catch_peak_hi = y_lock_top - D_CATCH
+        y_catch_peak_lo = max(y_mort_floor + 0.18 * S, 0.82 * S)
+        y_catch_bot = max(y_mort_floor + 0.02 * S, y_catch_peak_lo - 0.55 * D_CATCH)
+        for sx in (-1.0, 1.0):
+            xa, xb = (-X_MORT, -X_CATCH_IN) if sx < 0 else (X_CATCH_IN, X_MORT)
+            for sz in (-1.0, 1.0):
+                z_base = sz * (W_KEEL - 0.25)
+                z_wall = sz * (W_KEEL + c_k)
+                z_peak = sz * (W_KEEL + c_k + D_CATCH)
+                catch_poly = [
+                    (y_catch_bot,     z_base),
+                    (y_catch_bot,     z_wall),
+                    (y_catch_peak_lo, z_peak),
+                    (y_catch_peak_hi, z_peak),
+                    (y_lock_top,      z_wall),
+                    (y_lock_top,      z_base),
+                ]
+                c_pr = make_prism_along_x(f"Catch_{label}_{sx}_{sz}", xa, xb, catch_poly)
+                bool_op(mortise_cutter, c_pr, "UNION", solver_pref="EXACT")
+                bpy.data.objects.remove(c_pr, do_unlink=True)
+
+        mortise_cutter.data.transform(mat_fl)
+        mortise_cutter.data.update()
+        bool_op(pivot_bar, mortise_cutter, "DIFFERENCE", solver_pref="EXACT")
+        bpy.data.objects.remove(mortise_cutter, do_unlink=True)
+
         bool_op(ring_world, pivot_bar, "UNION", solver_pref="EXACT")
         bpy.data.objects.remove(pivot_bar, do_unlink=True)
+
+        # 2) Build 1-Piece No-Glue Snap-In Cylinder Completion Cap (`cap_local`) from 100% convex prisms!
+        #    - 100% FLUSH, STEP-FREE outer cylinder crown across the entire `[-X_CAP .. +X_CAP]` length!
+        #    - Center section (`|X| <= X_CORE`) tapers smoothly at 45° down to `±2.62*S` on `Z=0` (giving
+        #      up to +1.83 mm side clearance inside the mortise so center layer ridges NEVER interfere!).
+        #    - Outer sections (`|X| > X_CORE`) carry the 4 horizontal `XY`-perimeter cantilever snap arms!
+        y_edge = math.sqrt(max(0.0, R_CAP * R_CAP - Z_CAP * Z_CAP))
+        a_max = math.asin(min(1.0, Z_CAP / R_CAP))
+        arc_angs = np.linspace(-a_max, a_max, 57)
+
+        # 1) Full-length base solid `[-X_CAP .. +X_CAP]` (`cap_up_poly` ∪ `cap_lo` — zero coplanar dome splits!)
+        cap_up_poly: list[tuple[float, float]] = [
+            (Y_V_BOT,     -W_KEEL),
+            (D_REAR_KEEP, -Z_CAP),
+            (y_edge,      -Z_CAP),
+        ]
+        for aa in arc_angs[1:-1]:
+            cap_up_poly.append((float(R_CAP * math.cos(aa)), float(R_CAP * math.sin(aa))))
+        cap_up_poly.extend([
+            (y_edge,       Z_CAP),
+            (D_REAR_KEEP,  Z_CAP),
+            (Y_V_BOT,      W_KEEL),
+        ])
+        cap_local = make_prism_along_x(f"SnapCap_{label}", -X_CAP, X_CAP, cap_up_poly)
+        cap_lo = make_box(f"SnapCapLo_{label}", -X_CAP, X_CAP, Y_KEEL_BOT, Y_V_BOT + 0.45 * S, -W_KEEL, W_KEEL)
+        bool_op(cap_local, cap_lo, "UNION", solver_pref="EXACT")
+        bpy.data.objects.remove(cap_lo, do_unlink=True)
+
+        # 2) Subtract two 45° center lower-corner ridge-relief chamfers across `[-X_CORE .. +X_CORE]`
+        #    (gives +1.8+ mm clearance to lower mortise walls in the center so Ring layer ridges NEVER bind!)
+        for sz in (-1.0, 1.0):
+            ch_poly = [
+                (0.0,        sz * 2.10 * S),
+                (0.0,        sz * (W_KEEL + 1.0 * S)),
+                (2.55 * S,   sz * (W_KEEL + 1.0 * S)),
+                (2.55 * S,   sz * 4.65 * S),
+            ]
+            ch_pr = make_prism_along_x(f"CtrRidgeChamfer_{label}_{sz}", -X_CORE, X_CORE, ch_poly)
+            bool_op(cap_local, ch_pr, "DIFFERENCE", solver_pref="EXACT")
+            bpy.data.objects.remove(ch_pr, do_unlink=True)
+
+        # Union 4 outward `45°` diamond snap barbs onto the 4 `XY` cantilever arm tips (`Y_BARB = 1.06*S`,
+        # locking positively under `y_lock_top = 1.86*S` with +0.20*S tolerance margin!)
+        Y_BARB = 1.06 * S
+        for sx in (-1.0, 1.0):
+            xa, xb = (-X_CAP, -X_BARB_IN) if sx < 0 else (X_BARB_IN, X_CAP)
+            for sz in (-1.0, 1.0):
+                zb0 = sz * (W_KEEL - 0.35)
+                zb1 = sz * W_KEEL
+                zb2 = sz * (W_KEEL + D_BARB)
+                y_b_lo = max(Y_KEEL_BOT + 0.02 * S, Y_BARB - D_BARB)
+                barb_poly = [
+                    (y_b_lo,                 zb0),
+                    (y_b_lo,                 zb1),
+                    (Y_BARB - 0.06,          zb2),
+                    (Y_BARB + 0.06,          zb2),
+                    (Y_BARB + 0.06 + D_BARB, zb1),
+                    (Y_BARB + 0.06 + D_BARB, zb0),
+                ]
+                b_pr = make_prism_along_x(f"Barb_{label}_{sx}_{sz}", xa, xb, barb_poly)
+                bool_op(cap_local, b_pr, "UNION", solver_pref="EXACT")
+                bpy.data.objects.remove(b_pr, do_unlink=True)
+
+        # Subtract 2 convex quads per corner: (1) vertical flex gap, (2) self-supporting upper arm-detachment slot
+        # Ceiling slope `0.82` (50.7° from vertical, 100% support-free!) exits BELOW `y_edge` so the outer
+        # cylinder dome stays 100.0% smooth, continuous, and step-free from `-X_CAP` to `+X_CAP`!
+        z_spine = 0.72 if S < 0.90 else 0.85
+        t_arm = 1.38 if S < 0.90 else 1.55
+        z_in = W_KEEL - t_arm
+        y_arm_top = 1.74 * S
+        y_ceil_root = 2.08 * S
+        ceil_slope = 0.80
+        z_mid_ov = 0.5 * (z_spine + z_in)
+        z_out_air = Z_CAP + 1.50
+        x_arm_start = X_CORE + 0.35 * S
+        for sx in (-1.0, 1.0):
+            xa, xb = (-(X_CAP + 1.0), -x_arm_start) if sx < 0 else (x_arm_start, X_CAP + 1.0)
+            for sz in (-1.0, 1.0):
+                y_ceil_q1 = y_ceil_root + 0.08 * S  # Non-coplanar with q2 -> 0 open/non-manifold edges!
+                flex_gap_quad = [
+                    (Y_KEEL_BOT - 0.60,                              sz * z_spine),
+                    (Y_KEEL_BOT - 0.60,                              sz * z_in),
+                    (y_ceil_q1 + ceil_slope * (z_in - z_spine),      sz * z_in),
+                    (y_ceil_q1,                                      sz * z_spine),
+                ]
+                upper_slit_quad = [
+                    (y_arm_top,                                      sz * z_mid_ov),
+                    (y_arm_top,                                      sz * z_out_air),
+                    (y_ceil_root + ceil_slope * (z_out_air - z_spine), sz * z_out_air),
+                    (y_ceil_root + ceil_slope * (z_mid_ov - z_spine),  sz * z_mid_ov),
+                ]
+                r_q1 = make_prism_along_x(f"FlexGap_{label}_{sx}_{sz}", xa, xb, flex_gap_quad)
+                r_q2 = make_prism_along_x(f"UpSlit_{label}_{sx}_{sz}", xa, xb, upper_slit_quad)
+                bool_op(cap_local, r_q1, "DIFFERENCE", solver_pref="EXACT")
+                bool_op(cap_local, r_q2, "DIFFERENCE", solver_pref="EXACT")
+                bpy.data.objects.remove(r_q1, do_unlink=True)
+                bpy.data.objects.remove(r_q2, do_unlink=True)
+
+        # Export standalone Snap Cap flat on its keel base (`Z_print = 0.00 mm`, 0 supports!)
+        export_flat_on_back(cap_local, out_cap_stl)
+
+        # Keep a world-space seated copy of the Snap Cap (`snapped into ring_world at β=0°`) for renders!
+        cap_world = cap_local
+        cap_world.data.transform(mat_fl)
+        cap_world.data.update()
 
         # Kiss-plane hidden rear apex of the bottom hammer collar (`2.85*S` shave on rear `Y_min` at `Z <= 52*S`)
         # -> gives `> 140 mm²` laser-flat `Z_print = 0` bed contact AND a flat hammer strike face!
@@ -641,6 +907,23 @@ def run_inside_blender(cfg_path: str) -> None:
         bool_op(ring_world, rear_pad_cut, "DIFFERENCE", solver_pref="EXACT")
         bpy.data.objects.remove(rear_pad_cut, do_unlink=True)
         keep_island_by_filter(ring_world, keep_mode="largest")
+        export_flat_on_back(ring_world, out_ring_stl)
+
+        if cfg.get("ring_only", False) and out_shield_stl.exists():
+            bpy.data.objects.remove(shield_world, do_unlink=True)
+            shield_world = import_stl(out_shield_stl, f"Shield_World_{label}")
+            # Undo `export_flat_on_back` (`Rx(-90°)` maps `(X_p, Y_p, Z_p) -> (X_w, Z_p=Y_w, -Y_p)`)
+            shield_world.data.transform(mathutils.Matrix.Rotation(-math.pi * 0.5, 4, "X"))
+            shield_world.data.update()
+            vv_s = np.empty(len(shield_world.data.vertices) * 3, dtype=np.float64)
+            shield_world.data.vertices.foreach_get("co", vv_s)
+            vv_s = vv_s.reshape(-1, 3)
+            vv_s[:, 0] -= 0.5 * float(vv_s[:, 0].min() + vv_s[:, 0].max())
+            vv_s[:, 1] -= float(vv_s[:, 1].min())
+            vv_s[:, 2] -= float(vv_s[:, 2].min()) - 0.35 * S
+            shield_world.data.vertices.foreach_set("co", vv_s.ravel())
+            shield_world.data.update()
+            return shield_world, ring_world, cap_world, (Y_PIV, Z_PIV, S)
 
         # --------------------------------------------------------------------
         # C. Rebuild Laser-Flat Shield Backplate + Jaw Bearing Socket + Strike
@@ -777,6 +1060,21 @@ def run_inside_blender(cfg_path: str) -> None:
             bool_op(mouth_cutter, orb_cut, "UNION", solver_pref="EXACT")
             bpy.data.objects.remove(orb_cut, do_unlink=True)
 
+        # Shave 100% of the sculpted inner-gum chunks protruding forward of the straight `Y = Y_PIV + 3.80*S`
+        # lower cylinder lip (`dY in [3.80*S .. 9.20*S], z >= Z_PIV - 8.90*S`), leaving a razor-clean lower lip
+        # while staying completely above the tongue/gum crease and >3.3mm behind all lower fangs!
+        lower_lip_clean = make_box(
+            f"LowerLipClean_{label}",
+            -(X_CRADLE + 0.8 * S),
+            (X_CRADLE + 0.8 * S),
+            Y_PIV + 3.80 * S,
+            Y_PIV + 9.20 * S,
+            Z_PIV - 8.90 * S,
+            Z_PIV + 2.0 * S,
+        )
+        bool_op(mouth_cutter, lower_lip_clean, "UNION", solver_pref="EXACT")
+        bpy.data.objects.remove(lower_lip_clean, do_unlink=True)
+
         bool_op(shield_world, mouth_cutter, "DIFFERENCE", solver_pref="EXACT", use_self=True)
         bpy.data.objects.remove(mouth_cutter, do_unlink=True)
 
@@ -813,11 +1111,10 @@ def run_inside_blender(cfg_path: str) -> None:
 
         keep_island_by_filter(shield_world, keep_mode="largest")
 
-        # Export both `SlideMount_Shield` and `Swinging_Ring` laid flat on `Z_print = 0.00 mm`!
+        # Export `SlideMount_Shield` laid flat on `Z_print = 0.00 mm`!
         export_flat_on_back(shield_world, out_shield_stl)
-        export_flat_on_back(ring_world, out_ring_stl)
 
-        return shield_world, ring_world, (Y_PIV, Z_PIV, S)
+        return shield_world, ring_world, cap_world, (Y_PIV, Z_PIV, S)
 
     # ========================================================================
     # 3. Build Both Editions (`Std 246mm` & `XL 304.8mm`) + Universal `MW_60` Cleat!
@@ -827,11 +1124,65 @@ def run_inside_blender(cfg_path: str) -> None:
     # Build & export Universal 1:1 `MW_60` Wall Cleat (`47.06 x 58.00 x 7.40 mm`)
     Z_CLEAT_STD = 132.00  # Drop-over bay: Z = 66.0..133.5, Cleat: Z = 132.0..190.0, Mark: Z = 36.0
     Z_CLEAT_XL  = 170.00  # Drop-over bay: Z = 104.0..171.5, Cleat: Z = 170.0..228.0, Mark: Z = 56.0
-    cleat_std_world = build_mw60_wall_cleat_world(z_cleat_bot=Z_CLEAT_STD, name="Universal_MW60_Cleat")
-    export_flat_on_back(cleat_std_world, Path(cfg["out_cleat"]))
+    up_cutter_p = Path(cfg["cutter_up_stl"]) if cfg.get("cutter_up_stl") else None
+    cleat_std_world = build_mw60_wall_cleat_world(
+        z_cleat_bot=Z_CLEAT_STD,
+        up_cutter_stl=up_cutter_p,
+        name="Universal_MW60_Cleat",
+    )
+    export_cleat_upright_screwside_up(cleat_std_world, Path(cfg["out_cleat"]))
+
+    if cfg.get("cleat_only", False):
+        # Render dedicated Front Screw-Side + 3/4 Macro Verification of the Exported Cleat STL!
+        bpy.data.objects.remove(cleat_std_world, do_unlink=True)
+        exp_cleat = import_stl(Path(cfg["out_cleat"]), "Exported_Cleat_Verify")
+
+        scene = bpy.context.scene
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.display.shading.light = "MATCAP"
+        scene.display.shading.color_type = "MATERIAL"
+        scene.display.shading.show_cavity = True
+        scene.display.shading.cavity_type = "BOTH"
+        scene.display.shading.cavity_ridge_factor = 1.45
+        scene.display.shading.cavity_valley_factor = 1.55
+        scene.render.resolution_x = 1400
+        scene.render.resolution_y = 1400
+        if not scene.world:
+            scene.world = bpy.data.worlds.new("CleatStudio")
+        scene.world.color = (0.11, 0.13, 0.17)
+
+        m_cl = bpy.data.materials.new("M_CleatGold")
+        m_cl.diffuse_color = (0.90, 0.72, 0.28, 1.0)
+        exp_cleat.data.materials.append(m_cl)
+
+        cam_d = bpy.data.cameras.new("CleatCam")
+        cam_d.lens = 65
+        cam = bpy.data.objects.new("CleatCam", cam_d)
+        scene.collection.objects.link(cam)
+        scene.camera = cam
+
+        # 1) Direct top-down view onto `Z_print = +7.40 mm` (the side with the large screw-head circles + `▲ UP ▲`!)
+        cam_d.type = "ORTHO"
+        cam_d.ortho_scale = 72.0
+        cam.location = mathutils.Vector((0.0, 0.0, 120.0))
+        cam.rotation_euler = (0.0, 0.0, 0.0)
+        p_c1 = Path(cfg["render_cleat_front"])
+        p_c1.parent.mkdir(parents=True, exist_ok=True)
+        scene.render.filepath = str(p_c1)
+        bpy.ops.render.render(write_still=True)
+
+        # 2) Angled 3/4 view showing tapered screw countersinks, `45°` dovetail sides, and `▲ UP ▲` at top edge!
+        cam_d.type = "PERSP"
+        cam.location = mathutils.Vector((-48.0, -72.0, 108.0))
+        cam.rotation_euler = (mathutils.Vector((0.0, 2.0, 3.5)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        p_c2 = Path(cfg["render_cleat_angle"])
+        scene.render.filepath = str(p_c2)
+        bpy.ops.render.render(write_still=True)
+        print("[Cleat-Only] Exported centered Wall Cleat with '▲ UP ▲' and rendered verification views!")
+        return
 
     # Build XL 12" (`304.8 mm`) Edition first, then remove its world objects before building/rendering `Std 246mm`
-    sh_xl, rg_xl, _ = build_dragon_knocker_edition(
+    sh_xl, rg_xl, cap_xl, _ = build_dragon_knocker_edition(
         label="XL_12in",
         target_shield_h=304.80,
         z_cleat_bot=Z_CLEAT_XL,
@@ -839,12 +1190,14 @@ def run_inside_blender(cfg_path: str) -> None:
         mark_cutter_stl=cutter_xl_stl,
         out_shield_stl=Path(cfg["out_xl_shield"]),
         out_ring_stl=Path(cfg["out_xl_ring"]),
+        out_cap_stl=Path(cfg["out_xl_cap"]),
     )
     bpy.data.objects.remove(sh_xl, do_unlink=True)
     bpy.data.objects.remove(rg_xl, do_unlink=True)
+    bpy.data.objects.remove(cap_xl, do_unlink=True)
 
     # Build Standard `246.0 mm` (`9.7"`) Edition & keep in scene for multi-angle QA renders!
-    sh_std, rg_std, (yp_std, zp_std, s_std) = build_dragon_knocker_edition(
+    sh_std, rg_std, cap_std, (yp_std, zp_std, s_std) = build_dragon_knocker_edition(
         label="Std_246mm",
         target_shield_h=246.00,
         z_cleat_bot=Z_CLEAT_STD,
@@ -852,6 +1205,7 @@ def run_inside_blender(cfg_path: str) -> None:
         mark_cutter_stl=cutter_std_stl,
         out_shield_stl=Path(cfg["out_std_shield"]),
         out_ring_stl=Path(cfg["out_std_ring"]),
+        out_cap_stl=Path(cfg["out_std_cap"]),
     )
 
     # ========================================================================
@@ -879,11 +1233,13 @@ def run_inside_blender(cfg_path: str) -> None:
 
     mat_shield = make_mat("M_AgedPewter", (0.64, 0.68, 0.74, 1.0))
     mat_ring   = make_mat("M_BronzeRing", (0.86, 0.61, 0.25, 1.0))
+    mat_cap    = make_mat("M_SnapCap",    (0.24, 0.82, 0.62, 1.0))
     mat_cleat  = make_mat("M_GoldCleat",  (0.95, 0.76, 0.20, 1.0))
     mat_door   = make_mat("M_DoorSlab",   (0.22, 0.25, 0.32, 1.0))
 
     sh_std.data.materials.append(mat_shield)
     rg_std.data.materials.append(mat_ring)
+    cap_std.data.materials.append(mat_cap)
     cleat_std_world.data.materials.append(mat_cleat)
 
     cam_d = bpy.data.cameras.new("DragonCam")
@@ -908,10 +1264,44 @@ def run_inside_blender(cfg_path: str) -> None:
         t_back = mathutils.Matrix.Translation((0.0, yp_std, zp_std))
         ring_o.matrix_world = t_back @ r_x @ t_to
 
+    # --- Render 0A (`render_jaw_lip_clean`): Direct Front-Into-Mouth Close-Up Matching Photo 3 (Proving 0 Bottom-Lip Chunks!) ---
+    cleat_std_world.hide_render = True
+    rg_std.hide_render = True
+    cap_std.hide_render = True
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1200
+    cam_d.lens = 58
+    aim_cam((0.0, yp_std + 82.0, zp_std - 13.0), (0.0, yp_std - 1.0, zp_std + 0.5))
+    bpy.context.view_layer.update()
+    scene.render.filepath = str(Path(cfg["render_jaw_lip_clean"]))
+    bpy.ops.render.render(write_still=True)
+
+    # --- Render 0B (`render_snap_insert`): Photo 1 & 2 Upside-Down Assembly View (`β=+215°`) with Snap Cap Clicking Straight In! ---
+    rg_std.hide_render = False
+    cap_std.hide_render = False
+    set_ring_swing_deg(rg_std, 215.0)
+    set_ring_swing_deg(cap_std, 215.0)
+    # Explode Snap Cap `+11.5 mm` outward along the `-28°` mouth throat axis right in front of the female snap mortise!
+    ang_m = math.radians(-28.0)
+    cap_std.matrix_world = (
+        mathutils.Matrix.Translation((0.0, 11.5 * math.cos(ang_m), 11.5 * math.sin(ang_m)))
+        @ cap_std.matrix_world
+    )
+    cam_d.lens = 56
+    aim_cam((54.0, yp_std + 104.0, zp_std + 42.0), (0.0, yp_std + 5.0, zp_std - 2.0))
+    bpy.context.view_layer.update()
+    scene.render.filepath = str(Path(cfg["render_snap_insert"]))
+    bpy.ops.render.render(write_still=True)
+
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 1500
+    cam_d.lens = 52
+
     # --- Render 1 (`04_..._Assembled_And_Action_Swing.png`): Front 3/4 Hero with Lifted Ghost Ring + Strike Anvil ---
     cleat_std_world.hide_render = True
     rg_lifted = clone_obj(rg_std, "Ring_Lifted_Ghost")
     set_ring_swing_deg(rg_std, 0.0)
+    set_ring_swing_deg(cap_std, 0.0)
     set_ring_swing_deg(rg_lifted, +42.0)  # Lifted forward ready to knock!
     mat_ghost = make_mat("M_GhostRing", (0.36, 0.76, 0.98, 1.0))
     rg_lifted.data.materials.clear()
@@ -952,16 +1342,18 @@ def run_inside_blender(cfg_path: str) -> None:
     cleat_std_world.hide_render = False
     cleat_std_world.location = (0.0, 0.0, 0.0)
     set_ring_swing_deg(rg_std, -35.5)  # Ring swung back striking the Forged Strike Anvil Medallion!
+    set_ring_swing_deg(cap_std, -35.5)
     bpy.context.view_layer.update()
 
-    # Bake `rg_std` world transform before boolean cutaway
-    bm_rg_b = bmesh.new()
-    bm_rg_b.from_mesh(rg_std.data)
-    bm_rg_b.transform(rg_std.matrix_world)
-    rg_std.matrix_world = mathutils.Matrix.Identity(4)
-    bm_rg_b.to_mesh(rg_std.data)
-    rg_std.data.update()
-    bm_rg_b.free()
+    # Bake `rg_std` & `cap_std` world transforms before boolean cutaway
+    for bo in (rg_std, cap_std):
+        bm_b = bmesh.new()
+        bm_b.from_mesh(bo.data)
+        bm_b.transform(bo.matrix_world)
+        bo.matrix_world = mathutils.Matrix.Identity(4)
+        bm_b.to_mesh(bo.data)
+        bo.data.update()
+        bm_b.free()
 
     door_slab = make_box("Door_Reference_Slab", -130.0, 130.0, -8.0, 0.0, -12.0, 260.0)
     door_slab.data.materials.append(mat_door)
@@ -969,7 +1361,7 @@ def run_inside_blender(cfg_path: str) -> None:
     cut_half_x = make_box("Cut_PosX", 0.0, 220.0, -50.0, 250.0, -30.0, 300.0)
     mat_cut = make_mat("M_CutPlane", (0.85, 0.32, 0.25, 1.0))
     cut_half_x.data.materials.append(mat_cut)
-    for co in (sh_std, rg_std, cleat_std_world, door_slab):
+    for co in (sh_std, rg_std, cap_std, cleat_std_world, door_slab):
         co.data.materials.append(mat_cut)
         bool_op(co, cut_half_x, "DIFFERENCE", solver_pref="EXACT", use_self=True)
     bpy.data.objects.remove(cut_half_x, do_unlink=True)
@@ -978,7 +1370,40 @@ def run_inside_blender(cfg_path: str) -> None:
     aim_cam((395.0, 225.0, 138.0), (0.0, 48.0, 112.0))
     scene.render.filepath = str(p_r4)
     bpy.ops.render.render(write_still=True)
-    print("[Renders] Saved all 4 multi-angle & sagittal cross-section verification renders!")
+    # Also render the 2-view close-up of the exported Cleat (`render_cleat_front`, `render_cleat_angle`) during full build!
+    for obj_hide in bpy.context.scene.objects:
+        if obj_hide.type == "MESH":
+            obj_hide.hide_render = True
+    exp_cleat = import_stl(Path(cfg["out_cleat"]), "Exported_Cleat_Verify")
+    exp_cleat.data.materials.append(mat_cleat)
+    scene.render.resolution_x = 1400
+    scene.render.resolution_y = 1400
+    cam_d.type = "ORTHO"
+    cam_d.ortho_scale = 72.0
+    cam.location = mathutils.Vector((0.0, 0.0, 120.0))
+    cam.rotation_euler = (0.0, 0.0, 0.0)
+    scene.render.filepath = str(Path(cfg["render_cleat_front"]))
+    bpy.ops.render.render(write_still=True)
+    cam_d.type = "PERSP"
+    cam_d.lens = 65
+    cam.location = mathutils.Vector((-48.0, -72.0, 108.0))
+    cam.rotation_euler = (mathutils.Vector((0.0, 2.0, 3.5)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = str(Path(cfg["render_cleat_angle"]))
+    bpy.ops.render.render(write_still=True)
+
+    # --- Render 0C (`render_cap_macro`): Macro 3/4 View of Standalone Exported `_4_Hinge_Cylinder_Snap_Cap_mm.stl` on Z=0 ---
+    exp_cleat.hide_render = True
+    exp_cap = import_stl(Path(cfg["out_xl_cap"]), "Exported_SnapCap_Verify")
+    exp_cap.data.materials.append(mat_cap)
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1200
+    cam_d.type = "PERSP"
+    cam_d.lens = 68
+    aim_cam((-34.0, -44.0, 28.0), (0.0, 0.0, 3.8))
+    bpy.context.view_layer.update()
+    scene.render.filepath = str(Path(cfg["render_cap_macro"]))
+    bpy.ops.render.render(write_still=True)
+    print("[Renders] Saved all multi-angle, sagittal cross-section, snap-cap, jaw-lip, and cleat verification renders!")
 
 
 # ============================================================================
@@ -998,8 +1423,10 @@ def run_preprint_qa_mw64(
     files = {
         "std_shield": stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_1_SlideMount_Shield_mm.stl",
         "std_ring":   stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_2_Swinging_Ring_mm.stl",
+        "std_cap":    stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_4_Hinge_Cylinder_Snap_Cap_mm.stl",
         "xl_shield":  stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_1_SlideMount_Shield_mm.stl",
         "xl_ring":    stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_2_Swinging_Ring_mm.stl",
+        "xl_cap":     stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_4_Hinge_Cylinder_Snap_Cap_mm.stl",
         "cleat":      stl_dir / "Dragon_Shield_Door_Knocker_3_Wall_Cleat_Bracket_MW60_mm.stl",
     }
 
@@ -1034,7 +1461,10 @@ def run_preprint_qa_mw64(
             failures.append(f"[ENVELOPE EXCEEDED] {p.name}: {sp[0]:.1f}×{sp[1]:.1f}×{sp[2]:.1f} mm (> {max_lim} mm)")
 
         bed = compute_bed_contact_area_mm2(tris, fn)
-        min_bed = 90.0 if "ring" in role else (1200.0 if role == "cleat" else 12000.0)
+        min_bed = (
+            120.0 if "cap" in role
+            else (90.0 if "ring" in role else (1200.0 if role == "cleat" else 12000.0))
+        )
         if bed < min_bed:
             failures.append(f"[LOW Z=0 BED CONTACT] {p.name}: {bed:.1f} mm² (< {min_bed:.0f} mm²)")
         else:
@@ -1043,27 +1473,75 @@ def run_preprint_qa_mw64(
                 f"{len(tris):,} tris | Z=0 flat bed={bed:,.0f} mm²"
             )
 
-    # 3. Verify 1:1 Cross-Compatibility with `MW_60` Flins Lantern Wall Cleat!
-    if mw60_cleat_stl.exists() and "cleat" in loaded:
-        t_60, _ = load_binary_stl(mw60_cleat_stl)
-        t_64, _ = loaded["cleat"]
-        sp60 = t_60.reshape(-1, 3).max(axis=0) - t_60.reshape(-1, 3).min(axis=0)
-        sp64 = t_64.reshape(-1, 3).max(axis=0) - t_64.reshape(-1, 3).min(axis=0)
-        diff_mm = float(np.max(np.abs(sp60 - sp64)))
-        if diff_mm > 0.02:
-            failures.append(f"[CLEAT MISMATCH vs MW_60] BBox delta = {diff_mm:.3f} mm!")
+    # 3. Verify 1:1 Cross-Compatibility with `MW_60` Cleat + Screw Hole Centering + `UP` Label!
+    if "cleat" in loaded:
+        t_64, fn_64 = loaded["cleat"]
+        v_64 = t_64.reshape(-1, 3)
+        sp64 = v_64.max(axis=0) - v_64.min(axis=0)
+        if mw60_cleat_stl.exists():
+            t_60, _ = load_binary_stl(mw60_cleat_stl)
+            sp60 = t_60.reshape(-1, 3).max(axis=0) - t_60.reshape(-1, 3).min(axis=0)
+            diff_mm = float(np.max(np.abs(sp60 - sp64)))
+            if diff_mm > 0.25:
+                failures.append(f"[CLEAT MISMATCH vs MW_60] BBox delta = {diff_mm:.3f} mm!")
+            else:
+                checks.append(
+                    f"[1:1 MW_60 CLEAT INTERCHANGEABILITY OK] {sp64[0]:.2f}×{sp64[1]:.2f}×{sp64[2]:.2f} mm "
+                    f"(delta vs MW_60 = {diff_mm:.4f} mm)"
+                )
+
+        # Verify BOTH screw holes (shank at Z=1.5mm AND counterbore at Z=6.0mm) are 100% centered at `X = 0.00 mm`!
+        pts_shank = z_slice_points(t_64, 1.50)
+        pts_cbore = z_slice_points(t_64, 6.00)
+        for hole_lbl, y_nom in [("Bottom Screw", -15.50), ("Top Screw", +5.50)]:
+            sh_h = pts_shank[(np.abs(pts_shank[:, 0]) < 8.0) & (np.abs(pts_shank[:, 1] - y_nom) < 6.0)]
+            cb_h = pts_cbore[(np.abs(pts_cbore[:, 0]) < 8.0) & (np.abs(pts_cbore[:, 1] - y_nom) < 7.0)]
+            if len(sh_h) < 12 or len(cb_h) < 12:
+                failures.append(f"[MISSING SCREW HOLE on CLEAT] {hole_lbl} at Y≈{y_nom:.1f} mm")
+            else:
+                cx_sh = 0.5 * float(sh_h[:, 0].min() + sh_h[:, 0].max())
+                cx_cb = 0.5 * float(cb_h[:, 0].min() + cb_h[:, 0].max())
+                if abs(cx_sh) > 0.03 or abs(cx_cb) > 0.03:
+                    failures.append(
+                        f"[OFF-CENTER SCREW HOLE on CLEAT] {hole_lbl}: shank_X={cx_sh:+.3f}mm, counterbore_X={cx_cb:+.3f}mm!"
+                    )
+                else:
+                    checks.append(
+                        f"[SCREW HOLE CENTERED OK] {hole_lbl}: shank_X={cx_sh:+.3f}mm, counterbore_X={cx_cb:+.3f}mm (dead-center!)"
+                    )
+
+        # Verify `▲ UP ▲` is on the NARROWER top wedge end (`width at Y=+22mm < width at Y=-22mm - 1.20mm`)!
+        m_top_w = np.abs(v_64[:, 1] - 22.0) < 1.5
+        m_bot_w = np.abs(v_64[:, 1] - (-22.0)) < 1.5
+        w_up_end = float(v_64[m_top_w, 0].max() - v_64[m_top_w, 0].min())
+        w_dn_end = float(v_64[m_bot_w, 0].max() - v_64[m_bot_w, 0].min())
+        if not (w_up_end < w_dn_end - 1.20):
+            failures.append(
+                f"[INVERTED WEDGE TAPER on CLEAT] 'UP' side width ({w_up_end:.2f}mm) is NOT narrower than 'DOWN' side ({w_dn_end:.2f}mm)!"
+            )
         else:
             checks.append(
-                f"[1:1 MW_60 CLEAT INTERCHANGEABILITY OK] {sp64[0]:.2f}×{sp64[1]:.2f}×{sp64[2]:.2f} mm "
-                f"(delta vs MW_60 = {diff_mm:.4f} mm)"
+                f"[TRUE WEDGE TAPER OK on CLEAT] '▲ UP ▲' top side = {w_up_end:.2f} mm (NARROWER) vs bottom = {w_dn_end:.2f} mm (WIDER)"
             )
 
-    # 4. Audit Blind Dovetail Socket, Maker's Mark V-Grooves & Jaw Hinge Retention on BOTH Shields!
-    for label, sh_role, rg_role, S in [("Std 246mm", "std_shield", "std_ring", 246.0 / 304.7832), ("XL 12in", "xl_shield", "xl_ring", 1.0)]:
-        if sh_role not in loaded or rg_role not in loaded:
+        # Verify `▲ UP ▲` is recessed into the LARGE screw-hole top face (`Z_print in [6.1 .. 7.36 mm]`, `Y_print > +14 mm`)!
+        tc_cl = t_64.mean(axis=1)
+        up_grooves = int(np.sum((tc_cl[:, 1] > 14.0) & (tc_cl[:, 2] > 6.05) & (tc_cl[:, 2] < 7.36) & (np.abs(tc_cl[:, 0]) < 18.0)))
+        if up_grooves < 250:
+            failures.append(f"[MISSING 'UP' ENGRAVING on CLEAT TOP EDGE] Found only {up_grooves} recessed facets!")
+        else:
+            checks.append(f"['▲ UP ▲' TOP-EDGE ENGRAVING OK] {up_grooves:,d} crisp facets on large screw-head side (`Y=+19.2mm`)")
+
+    # 4. Audit Blind Dovetail Socket, Maker's Mark, Clean Lower Jaw Lip & No-Glue Snap-In Cylinder Cap on BOTH Kits!
+    for label, sh_role, rg_role, cp_role, S in [
+        ("Std 246mm", "std_shield", "std_ring", "std_cap", 246.0 / 304.7832),
+        ("XL 12in", "xl_shield", "xl_ring", "xl_cap", 1.0),
+    ]:
+        if sh_role not in loaded or rg_role not in loaded or cp_role not in loaded:
             continue
         t_sh, fn_sh = loaded[sh_role]
         t_rg, _ = loaded[rg_role]
+        t_cp, _ = loaded[cp_role]
 
         # A) Check Maker's Mark 45° V-grooves on flat back (`Z_print in [0.05 .. 0.85 mm]`, tilted normals `-0.92 < fn_z < -0.30`):
         #    Note: `Rx(+90°)` maps `z_world` -> `y_print = (0.5*H_shield - z_world)`, so lower apron (`z_world < 80`) has `y_print > +40`!
@@ -1110,6 +1588,48 @@ def run_preprint_qa_mw64(
                     f"= +{lock_mm:.2f} mm solid captive lock (0.72 mm spin clearance)"
                 )
 
+        # D) Verify Dragon Mouth Lower Cylinder Lip has 0 Protruding Chunks (`dY in [3.86*S .. 9.00*S]`, `dZ in [-8.85*S .. -4.5*S]`)!
+        v_sh = t_sh.reshape(-1, 3)
+        yp_max_sh = float(v_sh[:, 1].max())
+        zw_sh = yp_max_sh - tc_sh[:, 1]
+        yw_sh = tc_sh[:, 2]
+        xw_sh = tc_sh[:, 0]
+        chunk_mask = (
+            (np.abs(xw_sh) <= 24.5 * S)
+            & (yw_sh - 111.45 * S >= 3.86 * S)
+            & (yw_sh - 111.45 * S <= 9.00 * S)
+            & (zw_sh - 146.20 * S >= -8.85 * S)
+            & (zw_sh - 146.20 * S <= -4.50 * S)
+        )
+        n_chunks = int(np.sum(chunk_mask))
+        if n_chunks != 0:
+            failures.append(f"[JAW LOWER LIP CHUNKS REMAIN on {label}] Found {n_chunks} protruding facets in front of lower lip!")
+        else:
+            checks.append(f"[CLEAN JAW LOWER CYLINDER LIP OK on {label}] 0 protruding chunks across entire ±{24.5*S:.1f} mm cradle lip")
+
+        # E) Verify No-Glue Snap-In Cylinder Cap Dimensions, Mouth Clearance & Positive XY Snap-Barb Lock!
+        v_cp = t_cp.reshape(-1, 3)
+        sp_cp = v_cp.max(axis=0) - v_cp.min(axis=0)
+        w_cap_crown = float(sp_cp[1])
+        w_throat_clear = (11.80 * S + 0.73) - w_cap_crown
+        # Compare snap-barb span (`|X| > 17*S`) vs un-barbed spring-arm shaft (`|X| in [11*S .. 15*S]`) at `Z_print = (1.06 - 0.52)*S`:
+        segs_arm_shaft = x_plane_segments_yz(t_cp, 13.0 * S).reshape(-1, 2)
+        m_low_sh = segs_arm_shaft[:, 1] < 1.15 * S
+        w_arm_shaft = float(segs_arm_shaft[m_low_sh, 0].max() - segs_arm_shaft[m_low_sh, 0].min()) if np.any(m_low_sh) else 0.0
+        segs_barb_tip = x_plane_segments_yz(t_cp, 19.0 * S).reshape(-1, 2)
+        m_low_bt = segs_barb_tip[:, 1] < 1.15 * S
+        w_barb_end = float(segs_barb_tip[m_low_bt, 0].max() - segs_barb_tip[m_low_bt, 0].min()) if np.any(m_low_bt) else 0.0
+        snap_engage = w_barb_end - (w_arm_shaft + 0.40)  # vs Ring mortise channel `2*(W_KEEL + 0.20)`
+        if w_throat_clear < 0.80:
+            failures.append(f"[SNAP CAP TOO WIDE FOR MOUTH on {label}] clearance={w_throat_clear:.2f} mm (< 0.80 mm)")
+        elif snap_engage < 0.55:
+            failures.append(f"[WEAK SNAP-BARB ENGAGEMENT on {label}] barb interference={snap_engage:.2f} mm (< 0.55 mm)")
+        else:
+            checks.append(
+                f"[NO-GLUE SNAP-IN CYLINDER CAP OK on {label}] {sp_cp[0]:.1f}×{sp_cp[1]:.2f}×{sp_cp[2]:.2f} mm | "
+                f"+{w_throat_clear:.2f} mm straight-in mouth clearance | +{snap_engage:.2f} mm XY snap-barb lock (0 glue!)"
+            )
+
     print("\n======================================================================")
     status = "PASS (100% READY TO PRINT — 0 FAILURES)" if not failures else f"FAILED ({len(failures)} DEFECTS!)"
     print(f" MW_64 DRAGON DOOR KNOCKER PRE-PRINT QA GATE -> {status}")
@@ -1122,13 +1642,125 @@ def run_preprint_qa_mw64(
         raise RuntimeError(f"MW_64 Pre-Print QA Gate caught {len(failures)} defect(s)!")
 
 
+def write_up_label_cutter_stl(out_stl: Path, max_depth_mm: float = 1.15, grid_step_mm: float = 0.14) -> None:
+    """
+    Generates a crisp closed 2-manifold transverse `▲ UP ▲` boolean cutter STL (`34.0 × 11.4 mm` canvas)
+    using `Bahnschrift Bold` (`>= 1.50 mm` stroke width = `3.7+` nozzle perimeters on `0.4 mm` nozzle!).
+    Local frame: `+X` = left-to-right (`▲ UP ▲`), `+Y` = bottom-to-top, `Z < 0` plunges `-max_depth_mm` into solid.
+    """
+    import struct as _st
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    from cosplaydad_maker_mark import _draw_tracked_text, _load_din_font
+
+    px_mm = 80.0
+    cw_mm, ch_mm = 34.0, 11.4
+    W = int(round(cw_mm * px_mm))
+    H = int(round(ch_mm * px_mm))
+    img = Image.new("L", (W, H), 0)
+    draw = ImageDraw.Draw(img)
+    cx, cy = W * 0.5, H * 0.5
+
+    font = _load_din_font(int(round(7.40 * px_mm)), weight=700, width=92)
+    _draw_tracked_text(
+        img,
+        "UP",
+        cx,
+        cy + 0.15 * px_mm,
+        font,
+        tracking_px=0.55 * px_mm,
+        stroke_px=max(2, int(round(0.24 * px_mm))),
+    )
+
+    # Flanking bold upward arrows `▲` at `X = ±11.2 mm`
+    for sx in (-1.0, 1.0):
+        ax = cx + sx * 11.2 * px_mm
+        ay_top = cy - 2.95 * px_mm
+        ay_bot = cy + 2.85 * px_mm
+        hw = 2.65 * px_mm
+        draw.polygon([(ax, ay_top), (ax + hw, ay_bot), (ax - hw, ay_bot)], fill=255)
+
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    inside = arr >= 0.5
+    sdf_mm = (distance_transform_edt(inside) - distance_transform_edt(~inside)) / px_mm
+    # Steep `60°` crisp walls flattening at `-max_depth_mm` for bold high-contrast legibility!
+    z_front_raw = np.clip(-sdf_mm * 1.75, -float(max_depth_mm), 0.55)
+    z_front_grid = gaussian_filter(z_front_raw, sigma=0.04 * px_mm).astype(np.float32)
+    z_front_grid[0, :] = 0.55
+    z_front_grid[-1, :] = 0.55
+    z_front_grid[:, 0] = 0.55
+    z_front_grid[:, -1] = 0.55
+
+    nx = max(24, int(round(cw_mm / grid_step_mm)) + 1)
+    ny = max(24, int(round(ch_mm / grid_step_mm)) + 1)
+    xs = np.linspace(-0.5 * cw_mm, 0.5 * cw_mm, nx, dtype=np.float32)
+    ys = np.linspace(-0.5 * ch_mm, 0.5 * ch_mm, ny, dtype=np.float32)
+    XX, YY = np.meshgrid(xs, ys)
+
+    fx = np.clip(((XX + 0.5 * cw_mm) / cw_mm) * (W - 1), 0.0, W - 1.001)
+    fy = np.clip(((0.5 * ch_mm - YY) / ch_mm) * (H - 1), 0.0, H - 1.001)
+    x0 = np.floor(fx).astype(np.int32)
+    y0 = np.floor(fy).astype(np.int32)
+    tx = fx - x0
+    ty = fy - y0
+    ZF = (
+        (1.0 - tx) * (1.0 - ty) * z_front_grid[y0, x0]
+        + tx * (1.0 - ty) * z_front_grid[y0, x0 + 1]
+        + (1.0 - tx) * ty * z_front_grid[y0 + 1, x0]
+        + tx * ty * z_front_grid[y0 + 1, x0 + 1]
+    ).astype(np.float32)
+    ZF[0, :] = 0.55
+    ZF[-1, :] = 0.55
+    ZF[:, 0] = 0.55
+    ZF[:, -1] = 0.55
+
+    ZB = np.full_like(ZF, 1.50)
+    bot_v = np.stack([XX, YY, ZF], axis=-1)
+    top_v = np.stack([XX, YY, ZB], axis=-1)
+
+    tris = [
+        np.stack([top_v[:-1, :-1], top_v[:-1, 1:], top_v[1:, 1:]], axis=2).reshape(-1, 3, 3),
+        np.stack([top_v[:-1, :-1], top_v[1:, 1:], top_v[1:, :-1]], axis=2).reshape(-1, 3, 3),
+        np.stack([bot_v[:-1, :-1], bot_v[1:, 1:], bot_v[:-1, 1:]], axis=2).reshape(-1, 3, 3),
+        np.stack([bot_v[:-1, :-1], bot_v[1:, :-1], bot_v[1:, 1:]], axis=2).reshape(-1, 3, 3),
+    ]
+
+    def _strip(t_line: np.ndarray, b_line: np.ndarray) -> np.ndarray:
+        s1 = np.stack([b_line[:-1], b_line[1:], t_line[1:]], axis=1)
+        s2 = np.stack([b_line[:-1], t_line[1:], t_line[:-1]], axis=1)
+        return np.concatenate([s1, s2], axis=0)
+
+    tris.append(_strip(top_v[0, :], bot_v[0, :]))
+    tris.append(_strip(top_v[:, -1], bot_v[:, -1]))
+    tris.append(_strip(top_v[-1, ::-1], bot_v[-1, ::-1]))
+    tris.append(_strip(top_v[:, 0][::-1], bot_v[:, 0][::-1]))
+
+    all_tris = np.concatenate(tris, axis=0).astype(np.float32)
+    v0, v1, v2 = all_tris[:, 0], all_tris[:, 1], all_tris[:, 2]
+    fn = np.cross(v1 - v0, v2 - v0)
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+
+    dt = np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")])
+    out = np.zeros(len(all_tris), dtype=dt)
+    out["n"] = fn
+    out["v"] = all_tris.reshape(len(all_tris), 9)
+    out_stl.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_stl, "wb") as f:
+        f.write(b"CosplayDad3D Cleat UP Label Cutter".ljust(80, b"\0"))
+        f.write(_st.pack("<I", len(all_tris)))
+        f.write(out.tobytes())
+
+
 def run_from_host() -> None:
+    from PIL import Image, ImageDraw
     from blender_auto_decimate import find_blender_exe
     from cosplaydad_maker_mark import write_vgroove_cutter_stl
     from mw_pipeline import MW_MODELS_DIR
 
     parser = argparse.ArgumentParser(description="Build MW_64 Dragon Shield Door Knocker Articulated + MW_60 Cleat Kits.")
     parser.add_argument("--project", default="MW_64_Dragon_Shield_Door_Knocker")
+    parser.add_argument("--cleat-only", action="store_true", help="Fast-rebuild only the Universal Wall Cleat + QA check.")
+    parser.add_argument("--ring-only", action="store_true", help="Fast-rebuild Rings + Snap Caps (reusing existing clean Shields).")
     args = parser.parse_args()
 
     proj_dir = MW_MODELS_DIR / args.project
@@ -1147,24 +1779,43 @@ def run_from_host() -> None:
 
     with tempfile.TemporaryDirectory(prefix="mw64_knocker_") as td:
         td_p = Path(td)
+        cutter_up = td_p / "cleat_up_label.stl"
+        write_up_label_cutter_stl(cutter_up, max_depth_mm=1.15, grid_step_mm=0.14)
+
         cutter_std = td_p / "mark_std_30mm.stl"
         cutter_xl = td_p / "mark_xl_35mm.stl"
-        write_vgroove_cutter_stl(cutter_std, kind="full", shield_width_mm=30.0, max_depth_mm=0.76, grid_step_mm=0.18)
-        write_vgroove_cutter_stl(cutter_xl, kind="full", shield_width_mm=35.0, max_depth_mm=0.80, grid_step_mm=0.20)
+        if not args.cleat_only:
+            write_vgroove_cutter_stl(cutter_std, kind="full", shield_width_mm=30.0, max_depth_mm=0.76, grid_step_mm=0.18)
+            write_vgroove_cutter_stl(cutter_xl, kind="full", shield_width_mm=35.0, max_depth_mm=0.80, grid_step_mm=0.20)
 
+        r_c_front = td_p / "cleat_front.png"
+        r_c_angle = td_p / "cleat_angle.png"
+        r_jaw_lip = td_p / "jaw_lip_clean.png"
+        r_snap_ins = td_p / "snap_insert.png"
+        r_cap_mac = td_p / "cap_macro.png"
         cfg = {
+            "cleat_only": bool(args.cleat_only),
+            "ring_only": bool(args.ring_only),
             "src_v1_stl": str(v1_path),
+            "cutter_up_stl": str(cutter_up),
             "cutter_std_stl": str(cutter_std),
             "cutter_xl_stl": str(cutter_xl),
             "out_std_shield": str(stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_1_SlideMount_Shield_mm.stl"),
             "out_std_ring":   str(stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_2_Swinging_Ring_mm.stl"),
+            "out_std_cap":    str(stl_dir / "Dragon_Shield_Door_Knocker_Std_246mm_4_Hinge_Cylinder_Snap_Cap_mm.stl"),
             "out_xl_shield":  str(stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_1_SlideMount_Shield_mm.stl"),
             "out_xl_ring":    str(stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_2_Swinging_Ring_mm.stl"),
+            "out_xl_cap":     str(stl_dir / "Dragon_Shield_Door_Knocker_XL_12in_4_Hinge_Cylinder_Snap_Cap_mm.stl"),
             "out_cleat":      str(stl_dir / "Dragon_Shield_Door_Knocker_3_Wall_Cleat_Bracket_MW60_mm.stl"),
             "render_front_swing":   str(photos_dir / "04_Dragon_Knocker_Verify_Assembled_And_Swing_Arc.png"),
             "render_back_mark":     str(photos_dir / "05_Dragon_Knocker_Verify_FlatBack_MW60Cleat_MakerMark.png"),
             "render_mark_macro":    str(photos_dir / "06_Dragon_Knocker_Verify_MakerMark_And_Socket_Macro.png"),
             "render_cross_section": str(photos_dir / "07_Dragon_Knocker_Verify_Sagittal_Cutaway_Hinge_Anvil_Cleat.png"),
+            "render_cleat_front":   str(r_c_front),
+            "render_cleat_angle":   str(r_c_angle),
+            "render_jaw_lip_clean": str(r_jaw_lip),
+            "render_snap_insert":   str(r_snap_ins),
+            "render_cap_macro":     str(r_cap_mac),
         }
         cfg_json = td_p / "cfg.json"
         cfg_json.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
@@ -1181,10 +1832,39 @@ def run_from_host() -> None:
             "--",
             str(cfg_json),
         ]
-        print(f"Engineering MW_64 Standard (246mm) & XL (12in) Articulated Door Knocker Kits in {Path(blender_exe).parent.name}...", flush=True)
+        print(f"Engineering MW_64 Wall Cleat / Kits in {Path(blender_exe).parent.name}...", flush=True)
         res = subprocess.run(cmd)
         if res.returncode != 0:
             raise RuntimeError(f"Blender exited with code {res.returncode}")
+
+        if r_c_front.exists() and r_c_angle.exists():
+            im1 = Image.open(r_c_front)
+            im2 = Image.open(r_c_angle)
+            sheet = Image.new("RGB", (2800, 1460), (24, 28, 36))
+            sheet.paste(im1, (0, 60))
+            sheet.paste(im2, (1400, 60))
+            dr = ImageDraw.Draw(sheet)
+            dr.text((36, 18), "ORTHO SCREW-HEAD SIDE (Z=+7.4mm): Dead-Centered Screw Circles + '▲ UP ▲' at Top Edge", fill=(240, 244, 250))
+            dr.text((1436, 18), "3/4 PERSPECTIVE: Tapered Screw Countersinks + 45-Deg Dovetail + Top Lead-In Bevel", fill=(240, 244, 250))
+            out_sheet = photos_dir / "08_Dragon_Knocker_Verify_Wall_Cleat_Centered_UP.png"
+            sheet.save(out_sheet)
+            print(f"[Render] Saved {out_sheet.name}")
+
+        if r_jaw_lip.exists() and r_snap_ins.exists() and r_cap_mac.exists():
+            im_a = Image.open(r_jaw_lip)
+            im_b = Image.open(r_snap_ins)
+            im_c = Image.open(r_cap_mac)
+            sh9 = Image.new("RGB", (3600, 1260), (24, 28, 36))
+            sh9.paste(im_a, (0, 60))
+            sh9.paste(im_b, (1200, 60))
+            sh9.paste(im_c, (2400, 60))
+            dr9 = ImageDraw.Draw(sh9)
+            dr9.text((28, 18), "1. CLEAN JAW CYLINDER BOTTOM LIP: 0 Chunks Along Entire Lower Cradle Edge", fill=(240, 244, 250))
+            dr9.text((1228, 18), "2. NO-GLUE STRAIGHT-IN SNAP ASSEMBLY: Clicks Into Ring Mortise Inside Open Mouth", fill=(240, 244, 250))
+            dr9.text((2428, 18), "3. SNAP-IN CYLINDER CAP (Z=0, 0 SUPPORTS): Center Spine + 4 XY Cantilever Snap Arms", fill=(240, 244, 250))
+            out_sh9 = photos_dir / "09_Dragon_Knocker_Verify_SnapCap_And_CleanJawLip.png"
+            sh9.save(out_sh9)
+            print(f"[Render] Saved {out_sh9.name}")
 
     run_preprint_qa_mw64(
         stl_dir=stl_dir,

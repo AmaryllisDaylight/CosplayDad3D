@@ -47,31 +47,69 @@ def _scan_drive_candidates() -> Path | None:
     return None
 
 
+def _is_gdrive_running() -> bool:
+    """Return True if GoogleDriveFS.exe is already running in Windows tasklist."""
+    if os.name != "nt":
+        return False
+    try:
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        res = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq GoogleDriveFS.exe", "/FO", "CSV", "/NH"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            creationflags=creationflags,
+        )
+        return "googledrivefs.exe" in (res.stdout or "").lower()
+    except Exception:
+        # Fail safe: if tasklist itself fails, assume Drive may be running so we do NOT pop UI windows
+        return True
+
+
 def find_drive_root() -> Path:
     """
     Auto-detect the `!cosplaydad3d` Google Drive folder across any Windows drive letter
     (G:\\My Drive\\!cosplaydad3d, H:\\My Drive\\!cosplaydad3d, etc.) or user profile path,
-    or via the COSPLAYDAD_DRIVE_ROOT environment variable. Automatically launches
-    Google Drive for Desktop if it isn't running yet.
+    or via the COSPLAYDAD_DRIVE_ROOT environment variable.
+
+    NEVER invokes GoogleDriveFS.exe if `!cosplaydad3d` is already detected on any mounted
+    drive letter OR if GoogleDriveFS.exe is already running in tasklist (preventing
+    Google Drive UI window pop-ups during heavy parallel I/O).
     """
     env_override = os.environ.get("COSPLAYDAD_DRIVE_ROOT")
     if env_override:
         p = Path(env_override)
-        if p.exists():
-            return p
+        try:
+            if p.exists():
+                return p
+        except OSError:
+            pass
 
     # If running directly inside `!cosplaydad3d/00_System_Scripts_And_Repo/scripts`
     ws_root = find_workspace_root()
     if ws_root.parent.name.lower() == "!cosplaydad3d":
         return ws_root.parent
 
-    found = _scan_drive_candidates()
-    if found is not None:
-        return found
+    # Fast initial scan + brief retry for transient I/O load on mounted Google Drive FS
+    for attempt in range(3):
+        found = _scan_drive_candidates()
+        if found is not None:
+            return found
+        if attempt < 2:
+            time.sleep(0.4)
 
-    # Try auto-starting Google Drive for Desktop if installed on Windows
+    # CRITICAL: Never launch GoogleDriveFS.exe if it is already running (launching again pops UI to foreground!)
+    if _is_gdrive_running():
+        for _ in range(12):
+            time.sleep(0.5)
+            found = _scan_drive_candidates()
+            if found is not None:
+                return found
+        return Path(r"G:\My Drive\!cosplaydad3d")
+
+    # Only auto-start Google Drive for Desktop when truly not mounted AND not running
     gdfs_dir = Path(r"C:\Program Files\Google\Drive File Stream")
-    if gdfs_dir.exists():
+    if gdfs_dir.exists() and os.environ.get("COSPLAYDAD_NO_AUTOSTART_DRIVE") != "1":
         exes = sorted(gdfs_dir.glob("*/GoogleDriveFS.exe"), reverse=True)
         if exes:
             try:
@@ -118,3 +156,18 @@ def find_dp_project_root() -> Path:
             continue
 
     return Path(r"c:\P\DP")
+
+
+def find_mannequins_dir() -> Path:
+    """
+    Return the directory containing adult cosplay head & bust mannequin STLs.
+    Prefers fast local `assets/mannequins/` when populated, falling back to
+    `DRIVE_ROOT/00_Shared_Assets/Mannequins` so fresh laptop clones work seamlessly.
+    """
+    local_dir = find_workspace_root() / "assets" / "mannequins"
+    if local_dir.is_dir() and any(local_dir.glob("*.stl")):
+        return local_dir
+    drive_dir = find_drive_root() / "00_Shared_Assets" / "Mannequins"
+    if drive_dir.is_dir():
+        return drive_dir
+    return local_dir

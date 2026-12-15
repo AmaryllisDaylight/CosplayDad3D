@@ -186,7 +186,7 @@ def main() -> None:
     ws_root = find_workspace_root()
 
     mw35_dir = drive_root / "04_MakerWorld_Models" / "MW_35_EmberCore_Holy_Hand_Grenade"
-    out_dir = mw35_dir / "08_Build_Guide_And_Firmware"
+    out_dir = mw35_dir / "08_Build_Guide"
     img_cache = out_dir / "_doc_images"
     out_dir.mkdir(parents=True, exist_ok=True)
     img_cache.mkdir(parents=True, exist_ok=True)

@@ -41,8 +41,9 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 # ============================================================================
@@ -366,18 +367,43 @@ def run_inside_blender(cfg_path: str) -> None:
                 crown.data.update()
                 crown.data.materials.append(mats["iron"])
 
-            # Gold Octagonal Gothic Rivet Pins at `(±X_LUG_SPOT, 0, Z_PIV_TOP)`
-            r_pin = 3.60 if is_xl else 2.50
-            r_hd  = 2.15 * S
-            h_hd  = 1.28 * S
-            x_sp  = 17.02 * S
-            l_sh  = (17.02 - 9.35) * S
-            pin_r = make_cyl("PinR_Head", r_hd, h_hd, (x_sp + 0.5 * h_hd, 0.0, Z_PIV_TOP), (0.0, math.pi * 0.5, 0.0), segs=8)
-            pin_rs = make_cyl("PinR_Shaft", r_pin, l_sh, (x_sp - 0.5 * l_sh, 0.0, Z_PIV_TOP), (0.0, math.pi * 0.5, 0.0), segs=32)
-            pin_l = make_cyl("PinL_Head", r_hd, h_hd, (-(x_sp + 0.5 * h_hd), 0.0, Z_PIV_TOP), (0.0, math.pi * 0.5, 0.0), segs=8)
-            pin_ls = make_cyl("PinL_Shaft", r_pin, l_sh, (-(x_sp - 0.5 * l_sh), 0.0, Z_PIV_TOP), (0.0, math.pi * 0.5, 0.0), segs=32)
-            for po in (pin_r, pin_rs, pin_l, pin_ls):
-                po.data.materials.append(mats["gold"])
+            # Gold Full-Head 360° Forged Gothic Rivet Pins imported directly from actual pin STL!
+            p_pins = stl_d / ("Flinns_Lantern_XL_19in_LED_9_Bail_Hinge_Pins_x2_mm.stl" if is_xl else "Flinns_Lantern_LED_8_Bail_Hinge_Pins_x2_mm.stl")
+            pin_pair_tmp = import_stl(p_pins, "TmpPinPair")
+            bm_p = bmesh.new()
+            bm_p.from_mesh(pin_pair_tmp.data)
+            rem_v = [v for v in bm_p.verts if v.co.x < 0.0]
+            bmesh.ops.delete(bm_p, geom=rem_v, context="VERTS")
+            xs_p = [v.co.x for v in bm_p.verts]
+            cx_p = 0.5 * (min(xs_p) + max(xs_p))
+            l_sh = (17.02 - 9.35) * S
+            for v in bm_p.verts:
+                v.co.x -= cx_p
+                v.co.z -= l_sh  # Now Z=0 is the exact seating plane, +Z is crown, -Z is shaft!
+            me_pin_r = bpy.data.meshes.new("RealGothicPin_R")
+            bm_p.to_mesh(me_pin_r)
+            me_pin_r.transform(mathutils.Matrix.Rotation(math.pi * 0.5, 4, "Y"))
+            me_pin_r.update()
+            me_pin_l = me_pin_r.copy()
+            me_pin_l.transform(mathutils.Matrix.Rotation(math.pi, 4, "Z"))
+            me_pin_l.update()
+            bm_p.free()
+            bpy.data.objects.remove(pin_pair_tmp, do_unlink=True)
+
+            x_sp = 17.02 * S
+            pin_r = bpy.data.objects.new("PinR_Head", me_pin_r)
+            scene.collection.objects.link(pin_r)
+            pin_r.data.materials.append(mats["gold"])
+            pin_r.matrix_world = mathutils.Matrix.Translation((x_sp, 0.0, Z_PIV_TOP))
+            pin_rs = make_cyl("PinR_Dummy", 0.1, 0.1, (x_sp, 0.0, Z_PIV_TOP))
+            pin_rs.hide_render = True
+
+            pin_l = bpy.data.objects.new("PinL_Head", me_pin_l)
+            scene.collection.objects.link(pin_l)
+            pin_l.data.materials.append(mats["gold"])
+            pin_l.matrix_world = mathutils.Matrix.Translation((-x_sp, 0.0, Z_PIV_TOP))
+            pin_ls = make_cyl("PinL_Dummy", 0.1, 0.1, (-x_sp, 0.0, Z_PIV_TOP))
+            pin_ls.hide_render = True
 
             # Mock Electronics inside Spiral Core (`ESP32` + `1S LiPo` + `USB-C` Cord)
             z_pcb0 = (156.50 + 36.0) if is_xl else (108.00 + 26.0)
@@ -431,10 +457,8 @@ def run_inside_blender(cfg_path: str) -> None:
             z_pin_lift  =  0.0 * S
 
         k["bail"].location = (0.0, y_frame, z_bail_lift)
-        for pr in (k["pin_r"], k["pin_rs"]):
-            pr.location = (15.0 * S, y_frame, z_pin_lift)
-        for pl in (k["pin_l"], k["pin_ls"]):
-            pl.location = (-15.0 * S, y_frame, z_pin_lift)
+        k["pin_r"].location = (17.02 * S + 15.0 * S, y_frame, k["Z_PIV_TOP"] + z_pin_lift)
+        k["pin_l"].location = (-(17.02 * S + 15.0 * S), y_frame, k["Z_PIV_TOP"] + z_pin_lift)
 
         k["fd"].location = (0.0, y_fdiff - 6.0 * S, 0.0)
         k["sp"].location = (0.0, y_core, 0.0)
@@ -559,8 +583,7 @@ def run_inside_blender(cfg_path: str) -> None:
         # Macro Inset 3A: Top Double-Shear Rivet Pin Clevis (with left gold rivet pin pulled halfway out `-X`!)
         scene.render.resolution_x = 900
         scene.render.resolution_y = 640
-        k["pin_l"].location = (-10.0 * S, 0.0, 0.0)
-        k["pin_ls"].location = (-10.0 * S, 0.0, 0.0)
+        k["pin_l"].location = (-(17.02 * S + 10.0 * S), 0.0, k["Z_PIV_TOP"])
         cam.data.lens = 75
         cam.location = mathutils.Vector((-72.0 * S, -58.0 * S, k["Z_PIV_TOP"] + 14.0 * S))
         cam.rotation_euler = (mathutils.Vector((-14.0 * S, 0.0, k["Z_PIV_TOP"] + 2.0 * S)) - cam.location).to_track_quat("-Z", "Y").to_euler()
@@ -1284,7 +1307,7 @@ def compose_kit_slides(manifest_path: Path, photos_dir: Path, is_xl: bool) -> li
     f_card_t = load_din(30, 700, 86)
     f_card_s = load_din(24, 500, 88)
     for idx_m, (m_key, cy_top, c_hdr, c_sub, acc_rgb) in enumerate([
-        ("macro_top", 345,  "DOUBLE-SHEAR GOTHIC RIVET PIN", "Press-fits into blind inner collar • Zero visible screws", (234, 182, 76)),
+        ("macro_top", 345,  "FULL-HEAD 360° GOTHIC RIVET PIN", "Sculpted 8-faceted crown • Blind press-fit • Zero screws", (234, 182, 76)),
         ("macro_bot", 985,  "THUMB-SNAP WISHBONE TRUNNIONS", "Spread tips ~1.5mm to click onto 45° cones • Swings ±80°", (20, 202, 118)),
     ]):
         m_im = enhance_studio_bg(Path(s3[m_key]), acc_rgb).resize((790, 520), Image.Resampling.LANCZOS).convert("RGBA")
@@ -1366,7 +1389,7 @@ def compose_kit_slides(manifest_path: Path, photos_dir: Path, is_xl: bool) -> li
     if not is_xl:
         c5 = [
             {"target": p5["p1"],       "box": (465, 1510), "title": "PLATE 01: OPAQUE METAL PARTS",   "sub": "Pre-oriented at Z=0 • Vertical finial = 0 PEI/layer marks!", "accent": "gold"},
-            {"target": p5["fin_flat"], "box": (995,  450), "title": "ZERO-SUPPORT VERTICAL HARDWARE", "sub": "Spiral Core, Vertical Finial, Shackle & Pins = 0 supports!", "accent": "emerald"},
+            {"target": p5["fin_flat"], "box": (995,  450), "title": "ZERO-SUPPORT VERTICAL HARDWARE", "sub": "Spiral Core, Vertical Finial & Shackle = 0 supports!", "accent": "emerald"},
             {"target": p5["diff_up"],  "box": (1895, 450), "title": "1.64mm 4-WALL OPTICAL DIFFUSERS","sub": "Print in Clear PETG/PLA (4 walls / 0% infill = zero lattice!)", "accent": "cyan"},
             {"target": p5["p2"],       "box": (1915,1510), "title": "PLATE 02: TRANSLUCENT GLASS",    "sub": "Zero AMS purge waste • Zero masking tape when painting!", "accent": "cyan"},
         ]
@@ -1386,7 +1409,7 @@ def compose_kit_slides(manifest_path: Path, photos_dir: Path, is_xl: bool) -> li
         title=t5,
         subtitle="EVERY PART PRE-ORIENTED FOR MAX STRENGTH, CLEAN BEVELS & ZERO MASKING",
         callouts=c5,
-        bottom_pills=["FITS BAMBU P1S • P2S • X1C • A1 • H2D", "SEPARATED BY COLOR FOR EASY PAINTING", "7–8 SUPPORT-FREE PARTS"],
+        bottom_pills=["FITS BAMBU P1S • P2S • X1C • A1 • H2D", "SEPARATED BY COLOR FOR EASY PAINTING", "FULL-HEAD 360° GOTHIC RIVET PINS"],
         badge_color=(20, 202, 118),
     )
     out5 = photos_dir / ("24_MW_Story_5_MultiPlate_Bambu_PEI_Layout_4x3.jpg" if is_xl else "24_MW_Story_5_TwoPlate_Bambu_PEI_Layout_4x3.jpg")

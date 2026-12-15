@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@CosplayDad3D — Universal Cosplay Hardware, Mounting &amp; Finishing Field Guide</title>
+  <meta name="description" content="Illustrated cosplay 3D print mounting & finishing field guide by @CosplayDad3D: magnetic fabric sandwiching, E6000 pin backs, invisible wig-safe floating halos, 60°C PLA heat-forming, Bambu P2S print settings & interactive hardware calculator." />
+  <meta name="theme-color" content="#070b14" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="@CosplayDad3D — Universal Cosplay Hardware, Mounting &amp; Finishing Field Guide" />
+  <meta property="og:description" content="Zero-hole magnet sandwiching, 25mm pin backs, invisible acrylic-rod floating halos, 60°C warm-water PLA heat-forming, Bambu P2S print recipes & interactive BOM calculator." />
+  <meta property="og:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1628;
+      --card: rgba(18, 29, 51, 0.88);
+      --card-hover: rgba(23, 38, 66, 0.96);
+      --border: #233554;
+      --border-gold: rgba(245, 180, 65, 0.42);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f5b441;
+      --gold-soft: #fde68a;
+      --ember: #f97316;
+      --green: #14ca76;
+      --emerald: #10b981;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 42% at 50% -6%, rgba(245, 180, 65, 0.16) 0%, rgba(19, 38, 74, 0.45) 42%, transparent 74%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Sticky Topbar (exact match with accessories.html) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.06rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .brand .accent { color: var(--gold); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
+      color: #160c02;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-gold:hover {
+      color: #160c02;
+      filter: brightness(1.07);
+    }
+
+    .btn-mw {
+      background: linear-gradient(135deg, #14ca76 0%, #059669 100%);
+      color: #031a10;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-mw:hover {
+      color: #031a10;
+      filter: brightness(1.07);
+    }
+
+    .btn-active {
+      border-color: var(--gold);
+      background: rgba(245, 180, 65, 0.16);
+      color: var(--gold-soft);
+    }
+
+    /* Hero Banner */
+    .hero-shell {
+      margin: 18px 0 18px;
+      background: linear-gradient(145deg, rgba(18, 29, 51, 0.94) 0%, rgba(11, 17, 32, 0.96) 65%, rgba(28, 21, 12, 0.85) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(253, 230, 138, 0.12);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      background: rgba(245, 180, 65, 0.14);
+      border: 1px solid rgba(245, 180, 65, 0.42);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .hero-shell h1 {
+      margin: 9px 0 7px;
+      font-size: clamp(1.42rem, 2.8vw, 2.08rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.16;
+    }
+
+    .hero-shell h1 .gold {
+      background: linear-gradient(120deg, #fde68a 0%, #f5b441 55%, #fb923c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      max-width: 780px;
+    }
+
+    /* Quick Jump Pills */
+    .jump-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(35, 53, 84, 0.85);
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.78);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .jump-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .jump-pill .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(245, 180, 65, 0.22);
+      color: var(--gold-soft);
+      font-size: 0.7rem;
+      font-weight: 900;
+    }
+
+    /* Guide Section Cards */
+    .guide-section {
+      margin: 0 0 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+      scroll-margin-top: 76px;
+    }
+
+    .guide-section.highlight-card {
+      border-color: var(--border-gold);
+      background: linear-gradient(155deg, rgba(18, 29, 51, 0.94) 0%, rgba(12, 18, 34, 0.96) 72%, rgba(30, 21, 11, 0.88) 100%);
+    }
+
+    .sec-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(35, 53, 84, 0.8);
+    }
+
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+
+    .sec-badge.gold {
+      background: rgba(245, 180, 65, 0.14);
+      border-color: rgba(245, 180, 65, 0.42);
+      color: var(--gold-soft);
+    }
+
+    .sec-badge.green {
+      background: rgba(20, 202, 118, 0.14);
+      border-color: rgba(20, 202, 118, 0.38);
+      color: #6ee7b7;
+    }
+
+    .sec-header h2 {
+      margin: 0;
+      font-size: clamp(1.16rem, 2.2vw, 1.46rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .sec-lead {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .spec-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .spec-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(7, 11, 20, 0.82);
+      border: 1px solid rgba(245, 180, 65, 0.3);
+      color: var(--gold-soft);
+      white-space: nowrap;
+    }
+
+    .spec-pill.cyan {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .spec-pill.green {
+      border-color: rgba(20, 202, 118, 0.35);
+      color: #6ee7b7;
+    }
+
+    /* Two-column Diagram + Steps Layout */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+
+    .diagram-box {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-cap {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      background: rgba(7, 11, 20, 0.7);
+      border: 1px solid rgba(35, 53, 84, 0.85);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+      color: #160c02;
+      font-weight: 900;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    .step-text strong {
+      color: #ffffff;
+    }
+
+    .step-text code {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-family: "Consolas", "SFMono-Regular", ui-monospace, monospace;
+    }
+
+    .pro-tip {
+      margin-top: 12px;
+      background: rgba(245, 180, 65, 0.1);
+      border: 1px solid rgba(245, 180, 65, 0.42);
+      border-left: 4px solid var(--gold);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      color: #fef3c7;
+    }
+
+    .pro-tip strong { color: var(--gold-soft); }
+
+    .warn-tip {
+      margin-top: 12px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.42);
+      border-left: 4px solid var(--ember);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      color: #ffedd5;
+    }
+
+    /* Comparison / Spec Tables */
+    .spec-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: rgba(7, 11, 20, 0.78);
+    }
+
+    table.spec-table th {
+      text-align: left;
+      padding: 9px 11px;
+      background: rgba(15, 25, 45, 0.96);
+      color: var(--gold-soft);
+      font-weight: 800;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.spec-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(35, 53, 84, 0.65);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+
+    table.spec-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-cards grid for Print & Finishing */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .cards-3 { grid-template-columns: 1fr; }
+    }
+
+    .mini-card {
+      background: rgba(7, 11, 20, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+    }
+
+    .mini-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold-soft);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    /* Interactive Hardware Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    .calc-controls {
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-soft);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1222;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 180, 65, 0.2);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    .calc-output {
+      background: rgba(7, 11, 20, 0.86);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .calc-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .calc-kpi-row { grid-template-columns: 1fr; }
+    }
+
+    .calc-kpi {
+      background: rgba(16, 26, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .calc-kpi .k-lbl {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .calc-kpi .k-val {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      margin-top: 2px;
+    }
+
+    .calc-kpi .k-val.cyan { color: var(--accent); }
+    .calc-kpi .k-val.green { color: #34d399; }
+
+    .calc-bom-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .calc-bom-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(18, 29, 51, 0.65);
+      border: 1px solid rgba(35, 53, 84, 0.78);
+      font-size: 0.83rem;
+    }
+
+    .calc-bom-list .qty-tag {
+      font-weight: 900;
+      color: var(--gold-soft);
+      white-space: nowrap;
+    }
+
+    .calc-note {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 120;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(12, 24, 38, 0.96);
+      border: 1px solid var(--green);
+      color: #d1fae5;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 34px;
+      margin-top: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="/icons/icon-192.png" alt="@CosplayDad3D" />
+        <span>@CosplayDad<span class="accent">3D</span> Mounting Guide</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="accessories.html" class="btn">✨ Cosplay Catalog (497)</a>
+        <a href="guide.html" class="btn btn-active" aria-current="page">🧲 Mounting Guide</a>
+        <a href="index.html" class="btn">🛠️ Build Help &amp; Q&amp;A</a>
+        <a href="links.html" class="btn">🔗 Quick Links</a>
+        <a href="https://makerworld.com/en/@CosplayDad3D" target="_blank" rel="noopener" class="btn btn-mw">🟢 MakerWorld ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section class="hero-shell">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">🛠️ Universal Cosplay Workbench Manual · Zero Hot-Glue Disasters</span>
+          <h1>Universal Cosplay <span class="gold">Hardware, Mounting &amp; Finishing Guide</span></h1>
+          <p class="hero-sub">
+            Every <code>@CosplayDad3D</code> parametric STL is engineered with concealed rear mounting geometry — recessed magnet pockets, bar-pin bays, wig-safe bridges, and acrylic rod sockets. Use this bench reference to mount, heat-form, and finish any kit for all-day convention wear.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="#sec-calc" class="btn btn-gold">🧮 Hardware Calculator</a>
+          <a href="accessories.html" class="btn">✨ Browse 497 Kits</a>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="Guide Sections">
+        <a href="#sec-magnets" class="jump-pill"><span class="num">1</span> Magnetic Fabric Sandwich</a>
+        <a href="#sec-pins" class="jump-pill"><span class="num">2</span> Pin-Back &amp; Clasp Mounting</a>
+        <a href="#sec-halos" class="jump-pill"><span class="num">3</span> Wig-Safe Floating Halo Rig</a>
+        <a href="#sec-clips" class="jump-pill"><span class="num">4</span> Hairpins, Eyewear &amp; 60°C Forming</a>
+        <a href="#sec-finish" class="jump-pill"><span class="num">5</span> Bambu P2S &amp; Metallic Finish</a>
+        <a href="#sec-calc" class="jump-pill"><span class="num">6</span> Interactive BOM Calculator</a>
+      </nav>
+    </section>
+
+    <!-- ==================== SECTION 1: MAGNETIC FABRIC SANDWICHING ==================== -->
+    <section id="sec-magnets" class="guide-section">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge gold">Section 01 · Zero-Hole Fabric Attachment</span>
+          <h2>Magnetic Fabric Sandwiching (Ø6×2mm &amp; Ø8×2mm N52 Neodymium)</h2>
+          <p class="sec-lead">Attach brooches, crests, and collar badges through delicate satin, silk, or faux-leather without ever poking a single pin hole.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill">Ø6×2mm N52 (Trims &lt;25g)</span>
+          <span class="spec-pill cyan">Ø8×2mm N52 (Brooches 25–110g)</span>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="diagram-box">
+          <svg viewBox="0 0 540 285" role="img" aria-label="Cross-section diagram of magnetic fabric sandwiching using flush N52 neodymium magnets">
+            <defs>
+              <linearGradient id="plaGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="55%" stop-color="#f5b441" />
+                <stop offset="100%" stop-color="#c27803" />
+              </linearGradient>
+              <linearGradient id="magSteel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#64748b" />
+              </linearGradient>
+              <linearGradient id="fabricGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1e3a5f" />
+                <stop offset="50%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#1e3a5f" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="540" height="285" rx="10" fill="#080d1a" />
+            <text x="270" y="24" fill="#fde68a" font-size="13" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">CROSS-SECTION: ZERO-HOLE MAGNETIC FABRIC SANDWICH</text>
+
+            <!-- 3D Printed PLA Brooch with recessed pocket -->
+            <path d="M115,52 L425,52 L442,74 L442,118 L344,118 L344,88 L196,88 L196,118 L98,118 L98,74 Z" fill="url(#plaGold)" stroke="#fef3c7" stroke-width="1.5" />
+            <text x="270" y="74" fill="#160c02" font-size="12" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">3D PRINTED PLA BROOCH (SCULPTED FRONT FACE UP)</text>
+
+            <!-- Glue line inside pocket -->
+            <rect x="200" y="88" width="140" height="6" fill="#38bdf8" opacity="0.85" />
+            <text x="454" y="92" fill="#7dd3fc" font-size="10.5" font-weight="700" font-family="Inter, Segoe UI, sans-serif">CA Gel / E6000</text>
+            <line x1="342" y1="91" x2="448" y2="91" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2" />
+
+            <!-- Flush Seated Magnet #1 -->
+            <rect x="202" y="94" width="136" height="24" rx="3" fill="url(#magSteel)" stroke="#f8fafc" stroke-width="1.2" />
+            <text x="270" y="110" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">N52 MAGNET #1 (N ▼)  Ø6×2 / Ø8×2</text>
+
+            <!-- Pocket clearance callout -->
+            <line x1="196" y1="124" x2="196" y2="132" stroke="#f5b441" stroke-width="1.2" />
+            <line x1="344" y1="124" x2="344" y2="132" stroke="#f5b441" stroke-width="1.2" />
+            <text x="115" y="135" fill="#fde68a" font-size="10" font-weight="700" font-family="Inter, Segoe UI, sans-serif">Flush Pocket (Ø6.2 / Ø8.2mm)</text>
+
+            <!-- Cosplay Fabric Layer (Unpierced!) -->
+            <path d="M55,152 Q160,146 270,152 T485,152 L485,172 Q380,178 270,172 T55,172 Z" fill="url(#fabricGrad)" stroke="#60a5fa" stroke-width="1.4" />
+            <text x="270" y="166" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">COSPLAY FABRIC — SATIN / PLEATHER / CAPE (ZERO PIN HOLES!)</text>
+
+            <!-- Magnetic flux attraction arrows -->
+            <path d="M235,122 L235,146 M230,140 L235,147 L240,140" stroke="#14ca76" stroke-width="2" fill="none" />
+            <path d="M305,122 L305,146 M300,140 L305,147 L310,140" stroke="#14ca76" stroke-width="2" fill="none" />
+            <path d="M235,204 L235,178 M230,184 L235,177 L240,184" stroke="#14ca76" stroke-width="2" fill="none" />
+            <path d="M305,204 L305,178 M300,184 L305,177 L310,184" stroke="#14ca76" stroke-width="2" fill="none" />
+
+            <!-- Loose Backing Magnet #2 -->
+            <rect x="202" y="206" width="136" height="24" rx="3" fill="url(#magSteel)" stroke="#14ca76" stroke-width="1.6" />
+            <text x="270" y="222" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">BACKING MAGNET #2 (S ▲) — INSIDE</text>
+
+            <!-- Bottom note -->
+            <rect x="70" y="246" width="400" height="26" rx="7" fill="#0f1b33" stroke="#14ca76" stroke-width="1" />
+            <text x="270" y="263" fill="#6ee7b7" font-size="10.8" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">TIP: Mark top face of every magnet stack with a Sharpie dot for 100% matching polarity!</text>
+          </svg>
+          <div class="diagram-cap">Flush rear pockets (<code>Ø6.2mm</code> or <code>Ø8.2mm</code>, <code>2.2mm</code> deep) keep magnets zero-protrusion against garment seams.</div>
+        </div>
+
+        <div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text"><strong>Mark Polarity First:</strong> Keep your N52 magnets in one long stick. Draw a black Sharpie dot on the exposed top face, peel it off, dot the next face, and repeat. Always glue <strong>dot-side DOWN</strong> into the PLA pocket so every badge shares uniform polarity.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text"><strong>Dry-Fit &amp; Key the Pocket:</strong> Test-drop your <code>Ø6×2mm</code> or <code>Ø8×2mm</code> magnet into the recessed bay. Scrape the bottom of the pocket lightly with a hobby blade tip or <code>220</code>-grit paper so adhesive locks mechanically.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text"><strong>Glue Flush (CA Gel vs. E6000):</strong> Apply <strong>1 tiny drop of Gel CA superglue</strong> (sets in 30s) or a thin smear of <strong>E6000</strong> (flexes if dropped; cure 24h). Press magnet flush with a wooden craft stick — never a steel screwdriver!</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text"><strong>Sandwich Through Fabric:</strong> Once fully cured, hold the prop on the outside of your satin/pleather costume and snap a loose backing magnet (or thin steel washer + backing N52) on the underside. Zero fabric punctures, instant removal for laundry!</div>
+            </li>
+          </ol>
+          <div class="pro-tip">
+            <strong>Heavy Cloak / Double-Layer Wool Tip:</strong> Upgrade to <code>Ø8×2mm</code> N52 magnets (or stack 2× backing magnets inside the garment) for brooches over <code>35 g</code> or thick velvet capes so nothing slides during convention crowds.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: PIN-BACK & SAFETY CLASP MOUNTING ==================== -->
+    <section id="sec-pins" class="guide-section">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge gold">Section 02 · High-Shear Brooch &amp; Badge Mounting</span>
+          <h2>Pin-Back &amp; Safety Clasp Mounting (25mm–32mm Locking Bar Pins)</h2>
+          <p class="sec-lead">Metal-to-PLA bonds fail ONLY when glued onto shiny, unscuffed plastic. Prep the surface right and your bar pin will outlast the costume.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill">25mm / 32mm Locking Bar Pins</span>
+          <span class="spec-pill green">220-Grit Scuff + E6000 (24h)</span>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="diagram-box">
+          <svg viewBox="0 0 540 280" role="img" aria-label="Diagram of 25mm flat-back brooch bar pin mounting on roughened PLA backplane">
+            <rect x="0" y="0" width="540" height="280" rx="10" fill="#080d1a" />
+            <text x="270" y="24" fill="#fde68a" font-size="13" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">REAR VIEW: 25–32mm LOCKING BAR PIN MECHANICAL BOND</text>
+
+            <!-- Rear of PLA Badge -->
+            <rect x="92" y="46" width="356" height="132" rx="18" fill="#18253e" stroke="#f5b441" stroke-width="2" />
+            <!-- Recessed Pin Bay -->
+            <rect x="135" y="78" width="270" height="68" rx="9" fill="#0c1426" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 3" />
+            <!-- Cross-hatch 220-grit scuff marks -->
+            <g stroke="#f5b441" stroke-width="1" opacity="0.45">
+              <line x1="150" y1="84" x2="178" y2="140" />
+              <line x1="175" y1="84" x2="203" y2="140" />
+              <line x1="200" y1="84" x2="228" y2="140" />
+              <line x1="320" y1="84" x2="348" y2="140" />
+              <line x1="345" y1="84" x2="373" y2="140" />
+              <line x1="150" y1="140" x2="178" y2="84" />
+              <line x1="345" y1="140" x2="373" y2="84" />
+            </g>
+
+            <!-- E6000 / CA+Baking Soda Fillet Halo -->
+            <rect x="156" y="92" width="228" height="40" rx="8" fill="#38bdf8" opacity="0.28" stroke="#38bdf8" stroke-width="1.2" />
+
+            <!-- Metal Bar Pin Backplate -->
+            <rect x="166" y="98" width="208" height="28" rx="5" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.5" />
+            <!-- Anchor Holes Filled with Adhesive Mushroom Rivets -->
+            <circle cx="212" cy="112" r="7" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="328" cy="112" r="7" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+            <!-- Hinge + Pin Needle + Rotary Safety Clasp -->
+            <rect x="174" y="105" width="16" height="14" rx="2" fill="#475569" />
+            <line x1="190" y1="112" x2="352" y2="112" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="358" cy="112" r="9" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6" />
+            <path d="M354,108 L362,116 M362,108 L354,116" stroke="#0f172a" stroke-width="1.6" />
+
+            <!-- Callout lines -->
+            <line x1="212" y1="119" x2="165" y2="204" stroke="#7dd3fc" stroke-width="1.2" />
+            <text x="158" y="218" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Adhesive mushrooms through</text>
+            <text x="158" y="232" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">2× pin holes = mechanical rivet!</text>
+
+            <line x1="358" y1="121" x2="398" y2="204" stroke="#fde68a" stroke-width="1.2" />
+            <text x="404" y="218" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Rotary safety clasp</text>
+            <text x="404" y="232" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">(never pops open in crowds)</text>
+
+            <text x="270" y="66" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">CROSS-HATCH SCUFF BOTH PLA BAY &amp; NICKEL BAR WITH 220-GRIT SANDPAPER</text>
+            <rect x="65" y="247" width="410" height="24" rx="6" fill="#141e33" stroke="#f5b441" stroke-width="1" />
+            <text x="270" y="263" fill="#fde68a" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">MOUNT ORIENTATION: Glue pin horizontally 1/3 down from top edge so badge never flops forward!</text>
+          </svg>
+          <div class="diagram-cap">Placing the bar pin in the upper third shifts the center of gravity below the needle so heavy brooches hang completely flat.</div>
+        </div>
+
+        <div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text"><strong>Scuff Both Surfaces (`220`-Grit):</strong> Sand the recessed rear PLA bay AND the flat underside of your <code>25mm</code>–<code>32mm</code> nickel bar pin in a cross-hatch pattern. Wipe both clean with <code>91%</code> isopropyl alcohol so finger oils don't ruin adhesion.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text"><strong>Choose Your Adhesive Method:</strong> Use <strong>E6000 (`24h` cure)</strong> for permanent convention durability, OR <strong>`5-min` Gel CA + Baking Soda</strong> for emergency night-before-con repairs.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text"><strong>Mushroom the Anchor Holes:</strong> Press the pin firmly into the adhesive bed so a small bead squeezes <em>up through the 2 mounting holes</em> in the bar backplate (staying clear of the hinge and rotary lock!). That cured bead acts like a physical rivet.</div>
+            </li>
+          </ol>
+
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Adhesive Method</th>
+                  <th>Cure Time</th>
+                  <th>Best Use Case</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>E6000 Industrial Craft</strong></td>
+                  <td><code>24 hours</code> full cure (clamp/weight 2h)</td>
+                  <td><strong>Gold Standard:</strong> Slight rubbery flex absorbs drops &amp; suitcase impacts without snapping brittle bonds.</td>
+                </tr>
+                <tr>
+                  <td><strong>5-Min Gel CA + Baking Soda</strong></td>
+                  <td><code>10 sec</code> lock / <code>5 min</code> wear</td>
+                  <td><strong>Con-Crunch Emergency:</strong> Squeeze gel CA through the 2 bar-pin holes &amp; dust with a pinch of baking soda for an instant rock-hard acrylic rivet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: INVISIBLE WIG-SAFE FLOATING HALO RIG ==================== -->
+    <section id="sec-halos" class="guide-section">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge">Section 03 · Blue Archive, HSR &amp; Sankta Halos</span>
+          <h2>Invisible Wig-Safe Floating Halo Rig (Clear Acrylic Rod System)</h2>
+          <p class="sec-lead">Make any 3D-printed halo genuinely float behind your crown with zero visible wires, zero wig tangling, and rock-solid photo angles.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill cyan">Ø5.0mm Rod (5.2mm Heavy Socket)</span>
+          <span class="spec-pill">Ø3.0mm Rod (3.25mm Standard Kit Socket)</span>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="diagram-box">
+          <svg viewBox="0 0 540 300" role="img" aria-label="Side profile diagram of invisible wig-safe floating halo rig using clear acrylic rod and headband under wig parting">
+            <rect x="0" y="0" width="540" height="300" rx="10" fill="#080d1a" />
+            <text x="270" y="24" fill="#7dd3fc" font-size="13" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">SIDE PROFILE: INVISIBLE WIG-SAFE FLOATING HALO RIG</text>
+
+            <!-- Wig & Head Silhouette -->
+            <ellipse cx="220" cy="212" rx="76" ry="74" fill="#162138" stroke="#334155" stroke-width="1.5" />
+            <path d="M144,218 C142,148 188,124 232,128 C278,132 308,162 302,230 C296,262 282,276 268,284 L260,248 C264,205 248,168 206,166 C176,165 156,184 150,224 Z" fill="#253657" stroke="#64748b" stroke-width="1.5" />
+            <text x="196" y="226" fill="#94a3b8" font-size="11" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">COSPLAYER</text>
+            <text x="196" y="241" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">HEAD + WIG</text>
+
+            <!-- Wig Parting Line & Hidden Thin Headband -->
+            <path d="M180,145 Q222,126 256,154" fill="none" stroke="#f5b441" stroke-width="5" stroke-linecap="round" />
+            <rect x="220" y="130" width="26" height="16" rx="4" fill="#f5b441" stroke="#fef3c7" stroke-width="1.2" />
+            <!-- Bobby pins criss-cross -->
+            <line x1="196" y1="138" x2="218" y2="148" stroke="#14ca76" stroke-width="2" />
+            <line x1="202" y1="150" x2="218" y2="136" stroke="#14ca76" stroke-width="2" />
+
+            <!-- Clear Acrylic Rod (Heat-Bent Gentle S-Curve) -->
+            <path d="M236,133 C252,110 278,108 308,82" fill="none" stroke="#bae6fd" stroke-width="7" stroke-linecap="round" opacity="0.45" />
+            <path d="M236,133 C252,110 278,108 308,82" fill="none" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="8 3" />
+
+            <!-- Floating Halo Ring + Socket -->
+            <g transform="translate(335, 68) rotate(-14)">
+              <ellipse cx="0" cy="0" rx="76" ry="20" fill="none" stroke="#38bdf8" stroke-width="7" />
+              <ellipse cx="0" cy="0" rx="76" ry="20" fill="none" stroke="#e0f2fe" stroke-width="1.8" />
+              <!-- Integrated bottom socket -->
+              <rect x="-32" y="14" width="22" height="16" rx="3" fill="#f5b441" stroke="#fef3c7" stroke-width="1.2" />
+            </g>
+
+            <!-- Callouts -->
+            <line x1="335" y1="95" x2="424" y2="122" stroke="#fde68a" stroke-width="1.2" />
+            <text x="430" y="120" fill="#fde68a" font-size="10.5" font-weight="800" font-family="Inter, Segoe UI, sans-serif">Halo Socket Bore</text>
+            <text x="430" y="134" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">Ø5.2mm (heavy 5mm rod)</text>
+            <text x="430" y="147" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">or Ø3.25mm (3mm kit rod)</text>
+
+            <line x1="274" y1="106" x2="365" y2="180" stroke="#7dd3fc" stroke-width="1.2" />
+            <text x="372" y="182" fill="#7dd3fc" font-size="10.5" font-weight="800" font-family="Inter, Segoe UI, sans-serif">Clear Acrylic Rod</text>
+            <text x="372" y="196" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">Warm heat-gun bend</text>
+            <text x="372" y="209" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">tucks cleanly behind crown</text>
+
+            <line x1="210" y1="138" x2="105" y2="90" stroke="#6ee7b7" stroke-width="1.2" />
+            <text x="20" y="76" fill="#6ee7b7" font-size="10.5" font-weight="800" font-family="Inter, Segoe UI, sans-serif">Hidden Under Wig Parting</text>
+            <text x="20" y="90" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">Thin 10–12mm black headband</text>
+            <text x="20" y="103" fill="#cbd5e1" font-size="9.6" font-family="Inter, Segoe UI, sans-serif">+ X-crossed bobby pins</text>
+
+            <rect x="44" y="264" width="452" height="24" rx="6" fill="#0f1b33" stroke="#38bdf8" stroke-width="1" />
+            <text x="270" y="280" fill="#bae6fd" font-size="10.3" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">PRINT HALOS AT 100% INFILL / 4 WALLS (PLA+ OR PETG) FOR MAXIMUM SOCKET STRENGTH</text>
+          </svg>
+          <div class="diagram-cap">Both standard <code>Ø3.0mm</code> (<code>3.25mm</code> kit socket) and heavy <code>Ø5.0mm</code> (<code>5.2mm</code> custom socket) clear acrylic rods vanish in camera flashes!</div>
+        </div>
+
+        <div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text"><strong>Match Rod to Socket Bore:</strong> Check your kit's socket diameter — heavy/XL halos use a <code>5.2mm</code> bore for a stiff <code>Ø5.0mm</code> clear acrylic rod; lightweight Blue Archive / HSR kits use a <code>3.25mm</code> bore for a featherweight <code>Ø3.0mm</code> rod. Cut rod to <code>140–180mm</code> with a fine hacksaw.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text"><strong>Scuff &amp; Epoxy the Socket:</strong> Lightly sand the bottom <code>10mm</code> of the acrylic rod tip so glue grips cleanly. Dab <strong>2-part clear epoxy</strong> or thick CA gel into the <code>5.2mm</code> / <code>3.25mm</code> halo socket and insert straight. Let cure upright.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text"><strong>Warm Heat-Gun Micro-Bend:</strong> Wearing thin gloves, warm the lower third of the acrylic rod evenly on a low heat-gun setting (<code>~120°C</code> for 15–20s, keeping the gun moving!) and curve it gently forward to match your headband socket angle.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text"><strong>Hide Beneath Wig Parting:</strong> Snap the printed C-clip onto a thin matte-black <code>10–12mm</code> metal headband. Part a horizontal row across the back crown of your wig, nestle the headband against the wig cap, lock it with X-crossed bobby pins through the clip eyelets, and comb top fibers right over the stem!</div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: HAIRPINS, EAR CLIPS, EYEWEAR & 60°C FORMING ==================== -->
+    <section id="sec-clips" class="guide-section">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge gold">Section 04 · Hair Hardware, Open Eyewear &amp; Custom Fit</span>
+          <h2>Hairpins, Ear Clips, Open Eyewear &amp; the 60°C Warm-Water Forming Trick</h2>
+          <p class="sec-lead">Zero-glue slide-in wig clips, all-day comfortable IPD64 eyewear, and the 20-second hot-water technique to custom-mold PLA curves to your exact head or wrist.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill">3.2mm Clip Slot (3mm Alligator)</span>
+          <span class="spec-pill cyan">60°C / 140°F PLA Forming</span>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="diagram-box">
+          <svg viewBox="0 0 540 285" role="img" aria-label="Two-panel diagram showing slide-in alligator clip and eyewear foam on left and 60 degree C warm water PLA heat forming on right">
+            <rect x="0" y="0" width="540" height="285" rx="10" fill="#080d1a" />
+            <!-- Divider -->
+            <line x1="270" y1="16" x2="270" y2="270" stroke="#233554" stroke-width="1.5" stroke-dasharray="4 4" />
+
+            <!-- LEFT PANEL: Hair Clip Slot & Eyewear Comfort -->
+            <text x="135" y="28" fill="#fde68a" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">A. ZERO-GLUE CLIP SLOT + EYEWEAR</text>
+
+            <!-- Hairpiece Rear Bridge -->
+            <rect x="34" y="46" width="202" height="44" rx="10" fill="#1a2944" stroke="#f5b441" stroke-width="1.6" />
+            <rect x="86" y="57" width="98" height="22" rx="4" fill="#080d1a" stroke="#38bdf8" stroke-width="1.4" />
+            <!-- Alligator Clip sliding in -->
+            <path d="M52,68 L178,68 L170,60 L58,60 Z" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1" />
+            <path d="M58,76 L170,76 L178,70 L52,70 Z" fill="#94a3b8" />
+            <path d="M188,68 L220,68 M212,63 L221,68 L212,73" stroke="#14ca76" stroke-width="2" fill="none" />
+            <text x="135" y="108" fill="#cbd5e1" font-size="9.8" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Slide 3mm alligator clip / hair comb into</text>
+            <text x="135" y="121" fill="#7dd3fc" font-size="9.8" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">3.2mm slot or 10.4mm wig-safe bridge</text>
+
+            <!-- Open-Aperture Eyewear Diagram -->
+            <path d="M36,160 L108,160 L124,182 L146,182 L162,160 L234,160 L226,214 L158,214 L144,194 L126,194 L112,214 L44,214 Z" fill="none" stroke="#f5b441" stroke-width="4" stroke-linejoin="round" />
+            <!-- Open Aperture Cross Labels -->
+            <text x="80" y="191" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">OPEN</text>
+            <text x="190" y="191" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">OPEN</text>
+            <!-- 2mm EVA Foam Pads on Nose Bridge -->
+            <rect x="115" y="182" width="10" height="18" rx="3" fill="#f97316" stroke="#ffedd5" stroke-width="1" />
+            <rect x="145" y="182" width="10" height="18" rx="3" fill="#f97316" stroke="#ffedd5" stroke-width="1" />
+            <line x1="135" y1="202" x2="135" y2="234" stroke="#f97316" stroke-width="1.3" />
+            <text x="135" y="248" fill="#fed7aa" font-size="9.8" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">2mm Adhesive EVA Nose-Bridge Foam</text>
+            <text x="135" y="262" fill="#94a3b8" font-size="9.2" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">(Zero nose pinch + slip-proof IPD64 fit)</text>
+
+            <!-- RIGHT PANEL: 60°C Warm-Water PLA Heat-Forming -->
+            <text x="405" y="28" fill="#7dd3fc" font-size="11.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">B. 60°C (140°F) WARM-WATER FORMING</text>
+
+            <!-- Bowl of 60°C Water -->
+            <path d="M306,122 L504,122 L486,204 Q405,218 324,204 Z" fill="#0f2544" stroke="#38bdf8" stroke-width="2" />
+            <path d="M312,138 Q358,131 405,138 T498,138 L484,200 Q405,213 326,200 Z" fill="#0ea5e9" opacity="0.32" />
+            <!-- Submerged Curved Tiara / Bracer Arc -->
+            <path d="M342,174 Q405,142 468,174" fill="none" stroke="#f5b441" stroke-width="8" stroke-linecap="round" />
+            <path d="M342,174 Q405,142 468,174" fill="none" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Flex arrows -->
+            <path d="M346,184 Q360,196 376,192" fill="none" stroke="#14ca76" stroke-width="2" />
+            <path d="M464,184 Q450,196 434,192" fill="none" stroke="#14ca76" stroke-width="2" />
+
+            <!-- Thermometer Badge -->
+            <rect x="348" y="54" width="114" height="52" rx="10" fill="#162138" stroke="#f97316" stroke-width="1.6" />
+            <text x="405" y="76" fill="#fde68a" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">60°C / 140°F</text>
+            <text x="405" y="94" fill="#fdba74" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">12–20 SEC DIP ONLY</text>
+
+            <text x="405" y="232" fill="#e2e8f0" font-size="9.8" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Flex curved tiara/bracer over thin towel</text>
+            <text x="405" y="247" fill="#6ee7b7" font-size="9.8" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Hold 20 sec while cooling → permanent fit!</text>
+            <text x="405" y="264" fill="#fda4af" font-size="9.3" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">NEVER use boiling 100°C water (warps filigree)</text>
+          </svg>
+          <div class="diagram-cap">PLA softens gently right at its <code>60°C</code> glass-transition threshold without losing crisp surface bevels.</div>
+        </div>
+
+        <div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text"><strong>Hairpins &amp; French Combs:</strong> Slide standard <code>3mm</code> flat-top alligator clips, salon bobby pins, or narrow French hair combs directly through the printed <code>3.2mm</code> clip slot or <code>10.4mm</code> underside wig-safe bridge. Zero glue needed — swap clips anytime!</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text"><strong>Clip-On Ear Cuffs &amp; Earrings:</strong> Attach <code>6–8mm</code> jump rings to the integrated ear bail, or bend a small <code>12mm</code> silicone-padded clip-on earring converter straight onto the rear tab for zero-piercing wear.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text"><strong>Open-Aperture Eyewear Comfort:</strong> Stick two tiny strips of <code>2mm</code> adhesive EVA craft foam onto the inner nose bridge and brow pads. Thread <code>10–12mm</code> flat black elastic (or heat-formed printed ear arms) through the concealed temple bridges.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text"><strong>The <code>60°C</code> Warm-Water PLA Heat-Forming Trick:</strong> Need a tiara, crown arc, eyewear bridge, or bracer cuff <code>5–10%</code> wider or narrower? Mix hot tap + kettle water to exactly <strong><code>60°C</code> (`140°F`)</strong>, dip the curved section for <code>12–20 seconds</code> until lightly pliable, press gently onto your forehead/wrist over a thin washcloth, and hold 20 seconds until cool!</div>
+            </li>
+          </ol>
+          <div class="warn-tip">
+            <strong>Safety Check:</strong> Always test water temperature with a kitchen thermometer before dipping painted or finely sculpted PLA. Above <code>70°C</code>, thin filigree tips can curl; keep it strictly at <code>58–62°C</code>!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: BAMBU P2S PRINT & METALLIC FINISHING RECIPE ==================== -->
+    <section id="sec-finish" class="guide-section">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge green">Section 05 · Slicer Profile &amp; Pro Metallic Paint Stack</span>
+          <h2>Bambu P2S Print Settings &amp; Rub 'n Buff Metallic Finishing Recipe</h2>
+          <p class="sec-lead">Engineered for crisp zero-support flat plates on Bambu Lab P2S / X1C / P1S / A1 — choose Silk PLA direct-from-plate or our 4-coat Rub 'n Buff museum metal stack.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill green">0.16mm HQ · 3 Walls · 15% Gyroid</span>
+          <span class="spec-pill">Zero-Support Flat Orientation</span>
+        </div>
+      </div>
+
+      <div class="diagram-box" style="margin-bottom:14px;">
+        <svg viewBox="0 0 920 158" role="img" aria-label="Horizontal 5-stage finishing pipeline from Bambu P2S 0.16mm PLA print to Rub n Buff metallic finish">
+          <rect x="0" y="0" width="920" height="158" rx="10" fill="#080d1a" />
+          <text x="460" y="24" fill="#fde68a" font-size="13" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">PRO METALLIC FINISHING STACK (OR SKIP TO STAGE 5 WITH SILK GOLD / SILVER PLA!)</text>
+
+          <!-- Stage 1 -->
+          <rect x="18" y="42" width="156" height="96" rx="11" fill="#121e36" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="96" y="64" fill="#7dd3fc" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">1. BAMBU P2S PRINT</text>
+          <text x="96" y="84" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">0.16mm HQ · 3 Walls</text>
+          <text x="96" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">15% Gyroid · Arachne</text>
+          <text x="96" y="118" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Flat Z=0: 0 Supports</text>
+
+          <path d="M178,90 L198,90 M192,84 L199,90 L192,96" stroke="#f5b441" stroke-width="2" fill="none" />
+
+          <!-- Stage 2 -->
+          <rect x="202" y="42" width="156" height="96" rx="11" fill="#182235" stroke="#94a3b8" stroke-width="1.5" />
+          <text x="280" y="64" fill="#e2e8f0" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">2. FILLER PRIMER</text>
+          <text x="280" y="84" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">2× Light Mist Coats</text>
+          <text x="280" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Wet sand 400 → 600 grit</text>
+          <text x="280" y="118" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Keep V-grooves crisp!</text>
+
+          <path d="M362,90 L382,90 M376,84 L383,90 L376,96" stroke="#f5b441" stroke-width="2" fill="none" />
+
+          <!-- Stage 3 -->
+          <rect x="386" y="42" width="156" height="96" rx="11" fill="#0d111a" stroke="#64748b" stroke-width="1.6" />
+          <text x="464" y="64" fill="#f8fafc" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">3. GLOSS BLACK BASE</text>
+          <text x="464" y="84" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Smooth Enamel Coat</text>
+          <text x="464" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Cure 12h before buffing</text>
+          <text x="464" y="118" fill="#fde68a" font-size="9.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Creates deep bevel shade</text>
+
+          <path d="M546,90 L566,90 M560,84 L567,90 L560,96" stroke="#f5b441" stroke-width="2" fill="none" />
+
+          <!-- Stage 4 -->
+          <rect x="570" y="42" width="156" height="96" rx="11" fill="#291e0e" stroke="#f5b441" stroke-width="1.8" />
+          <text x="648" y="64" fill="#fde68a" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">4. RUB 'N BUFF WAX</text>
+          <text x="648" y="84" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Antique Gold / Silver Leaf</text>
+          <text x="648" y="100" fill="#fef3c7" font-size="10" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Micro-dab w/ gloved finger</text>
+          <text x="648" y="118" fill="#f5b441" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Buff w/ microfiber cloth</text>
+
+          <path d="M730,90 L750,90 M744,84 L751,90 L744,96" stroke="#14ca76" stroke-width="2" fill="none" />
+
+          <!-- Stage 5 -->
+          <rect x="754" y="42" width="148" height="96" rx="11" fill="#0d261d" stroke="#14ca76" stroke-width="1.6" />
+          <text x="828" y="64" fill="#6ee7b7" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">5. SEAL &amp; WASH</text>
+          <text x="828" y="84" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Acrylic V-Groove Wash</text>
+          <text x="828" y="100" fill="#d1fae5" font-size="10" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Water-based Satin Clear</text>
+          <text x="828" y="118" fill="#6ee7b7" font-size="9.5" font-weight="800" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif">Zero rub-off on wigs!</text>
+        </svg>
+      </div>
+
+      <div class="cards-3">
+        <div class="mini-card">
+          <h3>🖨️ Bambu P2S / Studio Baseline</h3>
+          <p><strong>0.16 mm High Quality</strong> (drop to <code>0.12 mm</code> for delicate filigree brooches), <strong>3 wall loops</strong> (Arachne generator), <strong>15% Gyroid</strong> infill, Textured PEI at <code>55°C</code>. Print flat Z=0 pieces with <strong>Supports OFF</strong>; curved heroes Face-UP with <strong>Tree (Auto) · On build plate only</strong>.</p>
+        </div>
+        <div class="mini-card">
+          <h3>✨ Zero-Paint Silk PLA Shortcut</h3>
+          <p>Short on time? Print directly in <strong>Bambu Silk Gold</strong> or <strong>Silk Silver</strong> at slow outer wall speed (<code>50 mm/s</code>) for mirror-smooth sheen straight off the plate, then swipe thinned black/burnt-umber acrylic paint into our sculpted V-grooves and wipe the raised bevels clean!</p>
+        </div>
+        <div class="mini-card">
+          <h3>🛡️ Sealer Rule for Rub 'n Buff</h3>
+          <p>Always seal carnauba wax metallics (Rub 'n Buff) with a <strong>water-based acrylic clear coat</strong> (e.g., Pledge/polyurethane acrylic or Vallejo Matte/Satin Varnish) — solvent lacquers can dull the metallic sheen. Sealing stops gold wax from smudging white satin sleeves!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: INTERACTIVE HARDWARE CALCULATOR ==================== -->
+    <section id="sec-calc" class="guide-section highlight-card">
+      <div class="sec-header">
+        <div>
+          <span class="sec-badge gold">Section 06 · Interactive Bench Estimator</span>
+          <h2>Quick Cosplay Hardware &amp; Adhesive Calculator</h2>
+          <p class="sec-lead">Select your accessory archetype, quantity, and attachment style to get exact magnet/pin/rod specs, socket clearances, and cure times.</p>
+        </div>
+        <div class="spec-pill-row">
+          <span class="spec-pill green">100% Offline Vanilla JS</span>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-controls">
+          <div>
+            <label for="hwType" class="field-label">1. Accessory Archetype</label>
+            <select id="hwType" class="field-select">
+              <option value="brooch">Chest Brooch / Heavy Medallion (25–110g)</option>
+              <option value="trim">Collar Tip / Small Accent Badge (&lt;25g)</option>
+              <option value="halo_std">Floating Cosplay Halo — Standard Kit (3.25mm Socket)</option>
+              <option value="halo_xl">Floating Cosplay Halo — Heavy / XL Custom (5.2mm Socket)</option>
+              <option value="mask">Wearable Ergonomic Cosplay Mask (IPD64)</option>
+              <option value="eyewear">Open-Aperture Cosplay Eyewear / Goggles</option>
+              <option value="hair">Hairpin / Hair Flower / Tiara Accent</option>
+              <option value="armor">Curved Shoulder Pauldron / Forearm Bracer</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="hwQty" class="field-label">2. Number of Pieces / Kits</label>
+            <div class="qty-row">
+              <button type="button" id="qtyDecBtn" class="qty-btn" aria-label="Decrease quantity">−</button>
+              <input id="hwQty" type="number" class="field-input" value="2" min="1" max="50" style="text-align:center;" />
+              <button type="button" id="qtyIncBtn" class="qty-btn" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="hwMount" class="field-label">3. Preferred Mounting Style</label>
+            <select id="hwMount" class="field-select">
+              <option value="recommended">Kit Default (Recommended)</option>
+              <option value="magnet_sandwich">Fabric Sandwich Magnets (Zero Pin Holes!)</option>
+              <option value="pin_back">Locking Brooch Bar Pin (25–32mm)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="hwGlue" class="field-label">4. Adhesive / Timeline</label>
+            <select id="hwGlue" class="field-select">
+              <option value="e6000">Maximum Durability — E6000 (24h Full Cure)</option>
+              <option value="ca_fast">Con-Crunch Speed — Gel CA + Baking Soda (5 Min)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-output" aria-live="polite">
+          <div>
+            <div class="calc-kpi-row">
+              <div class="calc-kpi">
+                <div class="k-lbl">Socket / Bay Fit</div>
+                <div class="k-val" id="outTolerance">Ø8.2mm Pocket</div>
+              </div>
+              <div class="calc-kpi">
+                <div class="k-lbl">Cure Time</div>
+                <div class="k-val cyan" id="outCure">24h Full Cure</div>
+              </div>
+              <div class="calc-kpi">
+                <div class="k-lbl">Bambu P2S Spec</div>
+                <div class="k-val green" id="outPrint">0.16mm · 3W · 15%</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div class="field-label" style="margin-bottom:7px;">Exact Recommended Hardware Shopping List</div>
+              <ul class="calc-bom-list" id="outBomList"></ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="calc-note" id="outTip"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" id="copyBomBtn" class="btn btn-gold" style="flex:1;">📋 Copy Shopping Note</button>
+              <a href="accessories.html" class="btn" style="flex:1;">✨ Open 497-Kit Catalog</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Engineered by <b>@CosplayDad3D</b> (Kevin McKinney) • 100% Parametric FDM Cosplay Hardware •
+      <a href="accessories.html">Cosplay Catalog (497)</a> •
+      <a href="guide.html">Mounting Guide</a> •
+      <a href="index.html">Support Forum</a> •
+      <a href="links.html">Quick Links</a> •
+      <a href="https://makerworld.com/en/@CosplayDad3D" target="_blank" rel="noopener">MakerWorld</a>
+    </div>
+  </footer>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        brooch: {
+          label: "Chest Brooch / Heavy Medallion",
+          defaultMount: "magnet_sandwich",
+          tolerance: "Ø8.2mm / 32mm Bay",
+          printSpec: "0.16mm · 3W · 15%",
+          tip: "For heavy medallions (>35g) on smooth satin, use twin Ø8×2mm N52 magnets (sandwich pair) OR scuff + E6000 a 32mm locking bar pin in the upper third.",
+          buildBom: function (qty, mount) {
+            if (mount === "pin_back") {
+              return [
+                { item: "32mm Flat-Back Locking Brooch Bar Pins", qty: qty + " pcs (+1 spare)" },
+                { item: "220-Grit Sandpaper + 91% IPA Prep", qty: "1 strip" }
+              ];
+            }
+            return [
+              { item: "Ø8×2mm N52 Neodymium Disc Magnets (Sandwich Pairs)", qty: (qty * 2) + " pcs (" + qty + " glued + " + qty + " backing)" },
+              { item: "Optional 32mm Locking Bar Pin (Backup)", qty: qty + " pcs" }
+            ];
+          }
+        },
+        trim: {
+          label: "Collar Tip / Small Accent Badge",
+          defaultMount: "magnet_sandwich",
+          tolerance: "Ø6.2mm / 25mm Bay",
+          printSpec: "0.16mm · 3W · 15%",
+          tip: "Light collar badges (<25g) hold effortlessly with Ø6×2mm N52 fabric-sandwich pairs — mark stack polarity with a Sharpie dot before gluing!",
+          buildBom: function (qty, mount) {
+            if (mount === "pin_back") {
+              return [
+                { item: "25mm Flat-Back Locking Brooch Bar Pins", qty: qty + " pcs (+1 spare)" },
+                { item: "220-Grit Sandpaper + 91% IPA Prep", qty: "1 strip" }
+              ];
+            }
+            return [
+              { item: "Ø6×2mm N52 Neodymium Disc Magnets (Sandwich Pairs)", qty: (qty * 2) + " pcs (" + qty + " glued + " + qty + " backing)" },
+              { item: "Optional 25mm Locking Bar Pin", qty: qty + " pcs" }
+            ];
+          }
+        },
+        halo_std: {
+          label: "Floating Cosplay Halo (Standard 3.25mm Socket)",
+          defaultMount: "recommended",
+          tolerance: "Ø3.25mm Rod Socket",
+          printSpec: "0.16mm · 4W · 100%",
+          tip: "Print halo & headband C-clip at 100% infill (PLA+ or PETG). Scuff rod tips, lock with clear epoxy/CA gel, and anchor thin headband under wig parting with X-crossed bobby pins.",
+          buildBom: function (qty) {
+            return [
+              { item: "Ø3.0mm Clear Cast Acrylic Rods (cut 140–180mm)", qty: qty + " rod(s)" },
+              { item: "Thin Matte-Black Metal Headband (10–12mm wide)", qty: qty + " pc(s)" },
+              { item: "Heavy Salon Bobby Pins (Wig-Cap Anchor)", qty: (qty * 4) + " pcs" }
+            ];
+          }
+        },
+        halo_xl: {
+          label: "Floating Cosplay Halo (Heavy 5.2mm Socket)",
+          defaultMount: "recommended",
+          tolerance: "Ø5.2mm Heavy Socket",
+          printSpec: "0.16mm · 4W · 100%",
+          tip: "Heavy/XL halos use a rigid Ø5.0mm clear acrylic rod inside a 5.2mm socket. Warm the rod gently (~120°C heat gun, 15s) to curve behind the wig crown cleanly.",
+          buildBom: function (qty) {
+            return [
+              { item: "Ø5.0mm Clear Cast Acrylic Rods (cut 160–220mm)", qty: qty + " rod(s)" },
+              { item: "Sturdy 12mm Matte-Black Metal Headband", qty: qty + " pc(s)" },
+              { item: "Heavy Salon Bobby Pins (Wig-Cap Anchor)", qty: (qty * 6) + " pcs" }
+            ];
+          }
+        },
+        mask: {
+          label: "Wearable Ergonomic Cosplay Mask (IPD64)",
+          defaultMount: "recommended",
+          tolerance: "12mm Temple Bridges",
+          printSpec: "0.16mm · Face-UP Tree",
+          tip: "Print mask Face-UP (+Z) with Tree Auto build-plate-only supports so ZERO marks touch the show face. Line brow & nose bridge with 2mm adhesive EVA foam!",
+          buildBom: function (qty) {
+            return [
+              { item: "10–15mm Soft Braided Elastic Mask Strap (~55cm ea)", qty: (qty * 0.6).toFixed(1) + " m" },
+              { item: "2mm Adhesive EVA Comfort Foam (Brow & Nose Pads)", qty: qty + " strip(s)" },
+              { item: "Optional 15mm Plastic Strap Adjuster Slider", qty: qty + " pc(s)" }
+            ];
+          }
+        },
+        eyewear: {
+          label: "Open-Aperture Cosplay Eyewear / Goggles",
+          defaultMount: "recommended",
+          tolerance: "10–14mm Temple Slot",
+          printSpec: "0.16mm · 4W · 100%",
+          tip: "Open-aperture frames print zero-fog! Add 2mm EVA nose-bridge foam pads and dip ONLY the bridge in 60°C (140°F) water for 15s if you need a wider/narrower nose fit.",
+          buildBom: function (qty) {
+            return [
+              { item: "2mm Adhesive EVA Nose-Bridge Comfort Pads", qty: (qty * 2) + " pads" },
+              { item: "10–12mm Thin Black Elastic Band (or Ear Arms)", qty: (qty * 0.5).toFixed(1) + " m" }
+            ];
+          }
+        },
+        hair: {
+          label: "Hairpin / Hair Flower / Tiara Accent",
+          defaultMount: "recommended",
+          tolerance: "3.2mm / 10.4mm Slot",
+          printSpec: "0.16mm · 3W · 0 Sup",
+          tip: "Slide 3mm alligator clips or narrow French hair combs directly into the recessed rear slot — zero glue! Micro-tune curved tiaras with a 15-second 60°C warm-water dip.",
+          buildBom: function (qty) {
+            return [
+              { item: "45mm Flat-Top Alligator Hair Clips (3mm blade)", qty: (qty * 2) + " pcs" },
+              { item: "Optional French Hair Comb / Heavy Bobby Pins", qty: (qty * 2) + " pcs" }
+            ];
+          }
+        },
+        armor: {
+          label: "Curved Shoulder Pauldron / Forearm Bracer",
+          defaultMount: "recommended",
+          tolerance: "26–27.8mm Strap Slot",
+          printSpec: "0.16mm · 3W · 15%",
+          tip: "Thread 1-inch (25mm) nylon webbing through the recessed underside footman bridges / diamond strap slots. Use a 60°C warm-water dip (15–20s) to fine-tune cuff oval curvature.",
+          buildBom: function (qty) {
+            return [
+              { item: "1-Inch (25mm) Black Nylon Webbing (~0.8m/piece)", qty: (qty * 0.8).toFixed(1) + " m" },
+              { item: "1-Inch (25mm) Side-Release Buckles or Hook-&-Loop", qty: (qty * 2) + " sets" },
+              { item: "3mm Adhesive EVA Foam Interior Comfort Liner", qty: qty + " strip(s)" }
+            ];
+          }
+        }
+      };
+
+      const hwType = document.getElementById("hwType");
+      const hwQty = document.getElementById("hwQty");
+      const hwMount = document.getElementById("hwMount");
+      const hwGlue = document.getElementById("hwGlue");
+      const outTolerance = document.getElementById("outTolerance");
+      const outCure = document.getElementById("outCure");
+      const outPrint = document.getElementById("outPrint");
+      const outBomList = document.getElementById("outBomList");
+      const outTip = document.getElementById("outTip");
+      const copyBomBtn = document.getElementById("copyBomBtn");
+      const toastBanner = document.getElementById("toastBanner");
+
+      let lastSummaryText = "";
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBanner.classList.remove("show");
+        }, 2200);
+      }
+
+      function renderCalc() {
+        const key = hwType.value;
+        const preset = PRESETS[key] || PRESETS.brooch;
+        const qty = Math.max(1, Math.min(50, parseInt(hwQty.value, 10) || 1));
+        hwQty.value = String(qty);
+
+        const chosenMount = hwMount.value === "recommended" ? preset.defaultMount : hwMount.value;
+        const isE6000 = hwGlue.value === "e6000";
+        const glueName = isE6000 ? "E6000 Industrial Craft Glue" : "Gel CA Superglue + Baking Soda";
+        const cureLabel = isE6000 ? "24h Full Cure" : "5 Min (10s Lock)";
+
+        const rows = preset.buildBom(qty, chosenMount).concat([
+          { item: "Adhesive: " + glueName, qty: cureLabel }
+        ]);
+
+        outTolerance.textContent = preset.tolerance;
+        outCure.textContent = cureLabel;
+        outPrint.textContent = preset.printSpec;
+        outTip.innerHTML = "<strong>Workbench Note:</strong> " + preset.tip;
+
+        outBomList.innerHTML = "";
+        rows.forEach(function (r) {
+          const li = document.createElement("li");
+          const left = document.createElement("span");
+          left.textContent = r.item;
+          const right = document.createElement("span");
+          right.className = "qty-tag";
+          right.textContent = r.qty;
+          li.appendChild(left);
+          li.appendChild(right);
+          outBomList.appendChild(li);
+        });
+
+        lastSummaryText = [
+          "@CosplayDad3D Hardware List — " + preset.label + " (x" + qty + ")",
+          "Socket/Bay Fit: " + preset.tolerance + " | Bambu P2S: " + preset.printSpec,
+          ""
+        ].concat(
+          rows.map(function (r) { return "- " + r.item + ": " + r.qty; })
+        ).concat([
+          "",
+          "Guide: https://cosplaydad3d.web.app/guide.html"
+        ]).join("\n");
+      }
+
+      document.getElementById("qtyDecBtn").addEventListener("click", function () {
+        hwQty.value = String(Math.max(1, (parseInt(hwQty.value, 10) || 1) - 1));
+        renderCalc();
+      });
+      document.getElementById("qtyIncBtn").addEventListener("click", function () {
+        hwQty.value = String(Math.min(50, (parseInt(hwQty.value, 10) || 1) + 1));
+        renderCalc();
+      });
+
+      [hwType, hwQty, hwMount, hwGlue].forEach(function (el) {
+        el.addEventListener("change", renderCalc);
+        el.addEventListener("input", renderCalc);
+      });
+
+      copyBomBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastSummaryText).then(function () {
+            showToast("✓ Hardware shopping list copied!");
+          }).catch(function () {
+            showToast("Select & copy from checklist");
+          });
+        } else {
+          showToast("Clipboard unavailable in this context");
+        }
+      });
+
+      renderCalc();
+    })();
+  </script>
+</body>
+</html>

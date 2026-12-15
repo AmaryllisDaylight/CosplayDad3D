@@ -298,55 +298,6 @@ Print & Slicer Recommendations:
 Tags: embercore, cosplay, armor, pauldron, shoulder, filigree, fantasy, wearable, rpg""",
     },
     {
-        "folder": "MW_03_Dragon_Skull_Crossbow",
-        "title": "Dragon-Bone Horned Skull Hand Crossbow Prop",
-        "category": "Cosplay Weapons • Fantasy Bone Armory",
-        "status": "In Progress (Needs .STL & .3MF Drop)",
-        "tags": "cosplay, crossbow, dragon, skull, weapon, prop, fantasy, rpg, dnd",
-        "photos": [
-            "03_dragon_skull_crossbow_prop.jpg",
-        ],
-        "concepts": [],
-        "description": """Fantasy hand crossbow sculpted from dragon bone motifs—horned dragon skull prod with recurved horns and a spinal vertebrae stock with runic bolt track.
-
-Print Settings:
-• Printer: Bambu Lab P2S / H2S
-• Layer Height: 0.16mm - 0.20mm, 3 walls, 12% gyroid infill, Organic Tree Supports""",
-    },
-    {
-        "folder": "MW_04_Primal_Beast_Skull_Helm",
-        "title": "Wearable Primal Saber-Tooth Beast Skull Helmet",
-        "category": "Cosplay Helmets • Creature Skulls",
-        "status": "In Progress (Needs .STL & .3MF Drop)",
-        "tags": "cosplay, helmet, skull, mask, shaman, monsterhunter, primal, wearable, fantasy",
-        "photos": [
-            "20_primal_tusk_skull_headdresses_and_armor.jpg",
-            "21_primal_tusk_skull_masks_stacked.jpg",
-        ],
-        "concepts": [],
-        "description": """Full-scale wearable prehistoric saber-tooth beast skull helmet with cranium sutures, deep eye sockets, and tie-down ports for faux fur manes and cord wraps.
-
-Print Settings:
-• Printer: Bambu Lab H2S / P2S (fits in one piece on 320x340 class beds)
-• Layer Height: 0.20mm (leave light 220-grit texture for realistic porous bone washes), 3 walls, 10% gyroid infill""",
-    },
-    {
-        "folder": "MW_05_Frozen_Throne_Ice_Pedestal",
-        "title": "Hexagonal Frozen Throne / Icecrown Citadel Sword Display Pedestal",
-        "category": "Display Base & Scenic Prop",
-        "status": "In Progress (Needs .STL & .3MF Drop)",
-        "tags": "frostmourne, lichking, worldofwarcraft, pedestal, display, cosplay, prop, led",
-        "photos": [
-            "30_frozen_throne_ice_spire_pedestal.jpg",
-        ],
-        "concepts": [],
-        "description": """Multi-tiered hexagonal display plinth with skull pillars, runic walls, perimeter ice fangs, and hollow center ice spires designed for translucent blue filament + LED lighting.
-
-Print Settings:
-• Base Plinth: Matte grey PLA, 0.20mm layers, 3 walls, 10% gyroid infill
-• Ice Spires: Translucent blue PLA/PETG, 2 walls, 0% infill for internal LED diffusion""",
-    },
-    {
         "folder": "MW_06_EmberCore_Mage_Filigree_Greave",
         "title": "Fantasy Mage Filigree Shin Greave / Lower Leg Armor - Cosplay Armor [EmberCore Series]",
         "category": "EmberCore Series • Wearable Cosplay Armor",
@@ -490,7 +441,7 @@ def initialize_mw_library_and_vault() -> None:
         "01_Unsorted_Concept_Drop",
         "02_EmberCore_Paint_And_Glow_Concepts",
         "03_Weapon_And_Prop_Concepts",
-        "04_4Pose_Character_Sheets",
+        "07_4Pose_Character_Sheets",
     ]:
         (CONCEPT_VAULT_DIR / sub).mkdir(parents=True, exist_ok=True)
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 MW_60 Flinn's Lantern (Regular 13.1" / 333.0 mm & XL 19.0" / 482.6 mm)
 Foil-Free Cage + Wafer-Free Shackle Mount + Conformal TightFit Diffuser Builder
@@ -31,6 +30,7 @@ Fixes all three slicer/print geometry issues reported by the user across BOTH sc
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import argparse
 import json
@@ -41,8 +41,9 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+for _p in (SCRIPT_DIR, SCRIPT_DIR.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 def run_inside_blender(cfg_path: str) -> None:

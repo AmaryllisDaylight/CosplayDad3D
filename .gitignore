@@ -16,6 +16,8 @@ venv/
 .firebase/
 
 # Staging & temporary caches
+_local_blitz_staging/
+result.json
 gem_image_studio/output_stl/*
 !gem_image_studio/output_stl/.gitkeep
 gem_image_studio/Tripo_Web_Staging/*

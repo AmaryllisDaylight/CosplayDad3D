@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Intact-Lower-Border + Unclipped-Apex + Recessed-Straps Builder for `MW_44` (`Void Walker`)
 ==========================================================================================
@@ -31,6 +30,7 @@ How this builder keeps 100.0% of the lower border & smoke curls untouched and ro
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

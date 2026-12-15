@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 MW_60 Flins's Lantern Gothic Wall Hook — Flat-Back Repair, 1:1 Lantern Scaling & Hidden Slide-Down Wall Cleat
 =============================================================================================================
@@ -44,6 +43,9 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+SCRIPTS_ROOT = SCRIPT_DIR.parent if SCRIPT_DIR.name == "archive_jobs" else SCRIPT_DIR
+if str(SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_ROOT))
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
@@ -351,19 +353,42 @@ def run_inside_blender(cfg_path: str) -> None:
     #       drops right into this lower entry bay!), then slide the sconce straight DOWN `62 mm` until it wedges
     #       home onto the `45°` top roof stop!
 
+    def export_cleat_upright_screwside_up(src_o, out_p: Path):
+        c = clone_obj(src_o, "Exp_" + out_p.stem)
+        mat_rot = mathutils.Matrix.Rotation(math.pi, 4, "Z") @ mathutils.Matrix.Rotation(math.pi * 0.5, 4, "X")
+        c.data.transform(mat_rot)
+        c.data.update()
+        vv_c = np.empty(len(c.data.vertices) * 3, dtype=np.float64)
+        c.data.vertices.foreach_get("co", vv_c)
+        vv_c = vv_c.reshape(-1, 3)
+        vv_c[:, 0] -= 0.5 * float(vv_c[:, 0].min() + vv_c[:, 0].max())
+        vv_c[:, 1] -= 0.5 * float(vv_c[:, 1].min() + vv_c[:, 1].max())
+        vv_c[:, 2] -= float(vv_c[:, 2].min())
+        c.data.vertices.foreach_set("co", vv_c.ravel())
+        c.data.update()
+        clean_and_export_stl(c, out_p)
+        bpy.data.objects.remove(c, do_unlink=True)
+
     Z_CLEAT_BOT = 124.00
     Z_CLEAT_TOP = 182.00
     CLEAT_H     = Z_CLEAT_TOP - Z_CLEAT_BOT  # 58.00 mm
     CLEAT_Y     = 7.40
 
-    def cleat_section_params(z_w: float, clearance_xy: float = 0.0, clearance_y_depth: float = 0.0):
-        """Returns `(y_depth, hx_wall, hx_front)` at world height `z_w` in `[Z_CLEAT_BOT .. Z_CLEAT_TOP]`."""
+    def cleat_section_params(
+        z_w: float,
+        clearance_xy: float = 0.0,
+        clearance_y_depth: float = 0.0,
+        bevel_top_nose: bool = True,
+    ):
+        """
+        True Slide-Down 45° Tapered Dovetail Wedge (`z_w` in `[Z_CLEAT_BOT .. Z_CLEAT_TOP]`):
+          - Bottom (`u = 0`): WIDER (`hx_w = 16.20 mm`, front width `47.20 mm`)
+          - Top `'▲ UP ▲'` (`u = 1`): NARROWER (`hx_w = 15.20 mm`, front width `45.20 mm`)
+        """
         u = max(0.0, min(1.0, (z_w - Z_CLEAT_BOT) / CLEAT_H))
-        # Subtle 1.0mm per-side lateral wedge from bottom (`15.2 mm`) to top (`16.2 mm`)
-        hx_w = 15.20 + 1.00 * u + clearance_xy
-        # Depth in Y: constant 7.40 mm (with gentle 45° top lead-in bevel across top 3.5 mm `Z = 178.5..182.0`!)
+        hx_w = 16.20 - 1.00 * u + clearance_xy
         y_d = CLEAT_Y + clearance_y_depth
-        if z_w > (Z_CLEAT_TOP - 3.60):
+        if bevel_top_nose and z_w > (Z_CLEAT_TOP - 3.60):
             top_rem = max(0.20, (Z_CLEAT_TOP + clearance_y_depth) - z_w)
             y_d = min(y_d, 3.80 + top_rem)
         hx_f = hx_w + y_d  # Exact 45.0° dovetail side wall!
@@ -374,10 +399,7 @@ def run_inside_blender(cfg_path: str) -> None:
     zs_cl = np.linspace(Z_CLEAT_BOT, Z_CLEAT_TOP, 60)
     cl_rows = []
     for zc in zs_cl:
-        yd, hxw, hxf = cleat_section_params(float(zc), clearance_xy=0.0, clearance_y_depth=0.0)
-        # 4-point trapezoid in (X, Y): wall back `Y=0` (`-hxw -> +hxw`), front `Y=yd` (`+hxf -> -hxf`)
-        # Check CCW order in (X, Y) so extruded +Z faces point OUTWARD:
-        # (-hxw, 0) -> (+hxw, 0) [bottom edge along -Y], (+hxw, 0) -> (+hxf, yd) [+X/+Y], (+hxf, yd) -> (-hxf, yd) [+Y], (-hxf, yd) -> (-hxw, 0) [-X] -> YES, CCW!
+        yd, hxw, hxf = cleat_section_params(float(zc), clearance_xy=0.0, clearance_y_depth=0.0, bevel_top_nose=True)
         pts = [
             (-hxw, 0.0, float(zc)),
             ( hxw, 0.0, float(zc)),
@@ -395,85 +417,56 @@ def run_inside_blender(cfg_path: str) -> None:
 
     cleat_world = make_obj_from_bmesh(bm_cl, "LED_Cleat_World")
 
-    # Carve 2 Deep Sub-Flush Countersunk + Counterbored Screw Pockets (`#8` / `#10` screws, spaced `34.0 mm` apart):
-    #   - Bottom Round Screw Hole at `(X = 0.0, Z = Z_CLEAT_BOT + 12.0 = 136.0 mm)`
-    #   - Top Horizontal Leveling Oval (`±1.6 mm` in X!) at `(X = 0.0, Z = Z_CLEAT_BOT + 44.0 = 168.0 mm)`
-    # Profile along Y (`Y = 0` against drywall -> `Y = 7.4` facing room):
-    #   - `Y = -1.0 .. 3.0 mm`: Ø4.8 mm screw shank bore (`r = 2.45 mm`, `3.0 mm` thick solid clamping web!)
-    #   - `Y = 3.0 .. 5.4 mm`:  82° conical countersink widening from `r = 2.45 mm` to `r = 5.10 mm` (`Ø10.2 mm`)
-    #   - `Y = 5.4 .. 9.0 mm`:  Ø10.2 mm cylindrical counterbore so pan-head AND bugle-head screws sit >= 2.0 mm recessed!
-    def make_screw_cutter_y(name: str, z_pos: float, x_oval_half: float = 0.0):
-        # Build union of 1 (if round) or 3 (if oval) revolved Y-cones
-        xs = [0.0] if x_oval_half <= 0.01 else np.linspace(-x_oval_half, x_oval_half, 5)
-        main_sc = None
-        y_prof = [-1.0, 3.0, 5.4, 9.5]
-        r_prof = [2.45, 2.45, 5.15, 5.15]
-        for idx_s, x_off in enumerate(xs):
-            bm_s = bmesh.new()
-            angs = np.linspace(0.0, 2.0 * math.pi, 40, endpoint=False)
-            rings = []
-            for yp, rp in zip(y_prof, r_prof):
-                rings.append([bm_s.verts.new((float(x_off) + rp * math.cos(a), yp, z_pos + rp * math.sin(a))) for a in angs])
-            c0 = bm_s.verts.new((float(x_off), y_prof[0], z_pos))
-            c1 = bm_s.verts.new((float(x_off), y_prof[-1], z_pos))
-            for j in range(40):
-                jn = (j + 1) % 40
-                bm_s.faces.new([rings[0][j], rings[0][jn], c0])
-                bm_s.faces.new([rings[-1][jn], rings[-1][j], c1])
-            for iy in range(len(y_prof) - 1):
-                for j in range(40):
-                    jn = (j + 1) % 40
-                    bm_s.faces.new([rings[iy][jn], rings[iy][j], rings[iy + 1][j], rings[iy + 1][jn]])
-            part = make_obj_from_bmesh(bm_s, f"{name}_{idx_s}")
-            if main_sc is None:
-                main_sc = part
-            else:
-                bool_op(main_sc, part, "UNION", solver_pref="FLOAT")
-                bpy.data.objects.remove(part, do_unlink=True)
-        return main_sc
+    def make_centered_screw_cutter_y(sc_name: str, z_pos: float):
+        y_prof = [-1.0, 3.00, 5.45, 9.5]
+        r_prof = [2.45, 2.45, 5.20, 5.20]
+        bm_s = bmesh.new()
+        angs = np.linspace(0.0, 2.0 * math.pi, 64, endpoint=False)
+        rings = []
+        for yp, rp in zip(y_prof, r_prof):
+            rings.append([bm_s.verts.new((rp * math.cos(a), yp, z_pos + rp * math.sin(a))) for a in angs])
+        c0 = bm_s.verts.new((0.0, y_prof[0], z_pos))
+        c1 = bm_s.verts.new((0.0, y_prof[-1], z_pos))
+        for j in range(64):
+            jn = (j + 1) % 64
+            bm_s.faces.new([rings[0][j], rings[0][jn], c0])
+            bm_s.faces.new([rings[-1][jn], rings[-1][j], c1])
+        for iy in range(len(y_prof) - 1):
+            for j in range(64):
+                jn = (j + 1) % 64
+                bm_s.faces.new([rings[iy][jn], rings[iy][j], rings[iy + 1][j], rings[iy + 1][jn]])
+        return make_obj_from_bmesh(bm_s, sc_name)
 
-    sc_bot = make_screw_cutter_y("Screw_Bot", z_pos=Z_CLEAT_BOT + 12.5, x_oval_half=0.0)
-    sc_top = make_screw_cutter_y("Screw_TopOval", z_pos=Z_CLEAT_BOT + 43.5, x_oval_half=1.60)
+    sc_bot = make_centered_screw_cutter_y("Screw_Bot_Centered", z_pos=Z_CLEAT_BOT + 13.50)
+    sc_top = make_centered_screw_cutter_y("Screw_Top_Centered", z_pos=Z_CLEAT_BOT + 34.50)
     bool_op(cleat_world, sc_bot, "DIFFERENCE", solver_pref="EXACT")
     bool_op(cleat_world, sc_top, "DIFFERENCE", solver_pref="EXACT")
     bpy.data.objects.remove(sc_bot, do_unlink=True)
     bpy.data.objects.remove(sc_top, do_unlink=True)
 
-    # Carve a crisp `0.9 mm`-deep Recessed Directional Arrow (`▲`) on the front face of `cleat_world`
-    # right between the two screw holes (`Z = Z_CLEAT_BOT + 25.0 .. 33.5 mm`) so "THIS SIDE UP" is unmistakable!
-    bm_arr = bmesh.new()
-    za0 = Z_CLEAT_BOT + 25.0
-    arr_pts = [(-5.5, za0), (5.5, za0), (0.0, za0 + 8.0)]
-    vf = [bm_arr.verts.new((px, CLEAT_Y - 0.90, pz)) for px, pz in arr_pts]
-    vb = [bm_arr.verts.new((px, CLEAT_Y + 1.50, pz)) for px, pz in arr_pts]
-    bm_arr.faces.new(list(reversed(vf)))
-    bm_arr.faces.new(vb)
-    for k in range(3):
-        kn = (k + 1) % 3
-        bm_arr.faces.new([vf[k], vf[kn], vb[kn], vb[k]])
-    arr_cutter = make_obj_from_bmesh(bm_arr, "UpArrow_Cutter")
-    bool_op(cleat_world, arr_cutter, "DIFFERENCE", solver_pref="EXACT")
-    bpy.data.objects.remove(arr_cutter, do_unlink=True)
+    up_cutter_p = Path(cfg["cutter_up_stl"]) if cfg.get("cutter_up_stl") else None
+    if up_cutter_p is not None and up_cutter_p.exists():
+        up_obj = import_stl(up_cutter_p, "Cleat_UpLabel_Cutter")
+        mat_up = mathutils.Matrix((
+            (-1.0, 0.0, 0.0, 0.0),
+            ( 0.0, 0.0, 1.0, CLEAT_Y),
+            ( 0.0, 1.0, 0.0, Z_CLEAT_BOT + 48.20),
+            ( 0.0, 0.0, 0.0, 1.0),
+        ))
+        up_obj.data.transform(mat_up)
+        up_obj.data.update()
+        bool_op(cleat_world, up_obj, "DIFFERENCE", solver_pref="EXACT")
+        bpy.data.objects.remove(up_obj, do_unlink=True)
 
     # --- B. Carve Blind Drop-Over + Tapered Slide-Down Socket into `sconce_world`! ---
-    # Check clearances carefully:
-    #   1. Upper Female Dovetail Track (`Z = 123.0 .. 182.35 mm`):
-    #      - At bottom of track (`Z = 123.0 mm`, first engagement): `clearance_xy = 0.35 mm` (easy lead-in!)
-    #      - At top of track (`Z = 182.35 mm`, fully seated home!): `clearance_xy = 0.12 mm`, `clearance_y = 0.15 mm`
-    #        (snug precision slip-wedge fit with zero rattle on Bambu PEI prints!)
-    #      - Roof at `Z = 182.35 .. 190.0 mm`: tapers inward to a 45° gable peak in X & Y so ZERO overhang supports
-    #        are needed when printed upright!
-    #   2. Lower Drop-Over Entry Pocket (`Z = 58.0 .. 125.0 mm`, `67.0 mm` tall > `58.0 mm` cleat height!):
-    #      - Rectangular/chamfered blind entry bay (`hx = 24.60 mm` -> `49.20 mm` wide > `47.40 mm` widest cleat front!
-    #        depth `Y = -0.8 .. 7.80 mm`, with 45° side/bottom chamfers so ZERO supports are needed upright!).
     bm_sock_up = bmesh.new()
     zs_su = np.linspace(Z_CLEAT_BOT - 2.0, Z_CLEAT_TOP + 0.30, 56)
     su_rows = []
     for zsu in zs_su:
         u_s = max(0.0, min(1.0, (float(zsu) - Z_CLEAT_BOT) / CLEAT_H))
-        c_xy = 0.36 - 0.22 * u_s   # Gently tightens from +0.36 mm loose entry to +0.14 mm precision lock!
-        c_yd = 0.35 - 0.15 * u_s   # Tightens in Y depth from 7.75 mm -> 7.60 mm at final seat!
-        yd, hxw, hxf = cleat_section_params(float(zsu), clearance_xy=c_xy, clearance_y_depth=c_yd)
+        c_xy = 0.34 - 0.18 * u_s
+        c_yd = 0.32 - 0.12 * u_s
+        yd, hxw, hxf = cleat_section_params(float(zsu), clearance_xy=c_xy, clearance_y_depth=c_yd, bevel_top_nose=False)
         pts = [
             (-hxw - 0.25, -1.0, float(zsu)),
             ( hxw + 0.25, -1.0, float(zsu)),
@@ -482,7 +475,6 @@ def run_inside_blender(cfg_path: str) -> None:
         ]
         su_rows.append([bm_sock_up.verts.new(p) for p in pts])
 
-    # Add a 45° support-free gable peak above `Z_CLEAT_TOP + 0.30` up to `Z_CLEAT_TOP + 7.8` so upright printing has 0 horizontal roof!
     z_roof_top = Z_CLEAT_TOP + 7.80
     roof_pts = [
         (-8.0, -1.0, z_roof_top),
@@ -500,13 +492,12 @@ def run_inside_blender(cfg_path: str) -> None:
             bm_sock_up.faces.new([su_rows[iz][k], su_rows[iz][kn], su_rows[iz + 1][kn], su_rows[iz + 1][k]])
     sock_up_cutter = make_obj_from_bmesh(bm_sock_up, "Socket_UpperDovetail")
 
-    # Lower Drop-Over Entry Bay (`Z = 58.0 .. 125.5 mm`, `hx = 24.60 mm`, `y = -1.0 .. 7.80 mm`, with 45° top transition into dovetail!)
     bm_sock_lo = bmesh.new()
     z_lo_specs = [
-        (58.0,  20.8, 4.0),   # 45° chamfered bottom floor
-        (61.8,  24.6, 7.80),  # Full 49.2mm wide x 7.80mm deep drop-over bay (clears 47.4 x 58.0mm cleat effortlessly!)
-        (122.0, 24.6, 7.80),  # Top of drop-over bay (`60.2 mm` full-width window + chamfers = `66 mm` total!)
-        (129.8, 16.8, 7.75),  # 45° funnel lead-in guiding the cleat straight into the Female Dovetail Track!
+        (58.0,  20.8, 4.0),
+        (61.8,  24.6, 7.80),
+        (122.0, 24.6, 7.80),
+        (126.5, 24.1, 7.72),
     ]
     lo_rows = []
     for zlo, hx_l, yd_l in z_lo_specs:
@@ -534,8 +525,8 @@ def run_inside_blender(cfg_path: str) -> None:
     # Export `Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.stl` laid flat on its laser-flat back (`Z_print = 0`)
     export_hook_flat_on_back(sconce_world, out_sconce)
 
-    # Export `Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm.stl` laid flat on its wall back (`Y = 0` -> `Z_print = 0`, ZERO supports!)
-    export_hook_flat_on_back(cleat_world, out_cleat)
+    # Export `Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm.stl` with `▲ UP ▲` at top & large screw holes facing `+Z`!
+    export_cleat_upright_screwside_up(cleat_world, out_cleat)
 
     # ========================================================================
     # 3. Import Actual `333.0 mm` `Flinns_Lantern_v1.stl` & Hang It on the Hook!
@@ -713,8 +704,103 @@ def run_inside_blender(cfg_path: str) -> None:
 # ============================================================================
 # PART B: Host CLI Entrypoint
 # ============================================================================
+def _stl_to_bambu_object_model_xml(stl_path: Path, obj_id: str, obj_uuid: str) -> tuple[str, int]:
+    """Converts a binary `.stl` into Bambu Studio centered `<model>` XML (`3D/Objects/object_XX.model`)."""
+    import struct as _st
+    import numpy as _np
+
+    raw = stl_path.read_bytes()
+    n_tri = _st.unpack("<I", raw[80:84])[0]
+    dt = _np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")])
+    verts = _np.frombuffer(raw, dtype=dt, offset=84, count=n_tri)["v"].reshape(-1, 3).astype(_np.float64)
+    center = 0.5 * (verts.min(axis=0) + verts.max(axis=0))
+    vc = verts - center
+    vq = _np.round(vc * 100000.0).astype(_np.int64)
+    _, uniq_idx, inv = _np.unique(vq, axis=0, return_index=True, return_inverse=True)
+    u_verts = vc[uniq_idx]
+    tris = inv.reshape(-1, 3)
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+        'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
+        'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">',
+        ' <metadata name="BambuStudio:3mfVersion">1</metadata>',
+        ' <resources>',
+        f'  <object id="{obj_id}" p:UUID="{obj_uuid}" type="model">',
+        '   <mesh>',
+        '    <vertices>',
+    ]
+    lines.extend(f'     <vertex x="{vx:.7g}" y="{vy:.7g}" z="{vz:.7g}"/>' for vx, vy, vz in u_verts)
+    lines.append('    </vertices>')
+    lines.append('    <triangles>')
+    lines.extend(f'     <triangle v1="{t0}" v2="{t1}" v3="{t2}"/>' for t0, t1, t2 in tris)
+    lines.extend([
+        '    </triangles>',
+        '   </mesh>',
+        '  </object>',
+        ' </resources>',
+        ' <build/>',
+        '</model>',
+        '',
+    ])
+    return "\n".join(lines), int(n_tri)
+
+
+def _sync_mw60_sconce_3mf(threemf_path: Path, sconce_stl: Path, cleat_stl: Path) -> None:
+    """Updates both mesh objects (`object_28.model` Cleat & `object_29.model` Sconce) inside `Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.3mf`."""
+    import re
+    import zipfile
+
+    if not threemf_path.exists():
+        return
+    cleat_xml, n_cleat = _stl_to_bambu_object_model_xml(cleat_stl, "1", "001c0000-81cb-4c03-9d28-80fed5dfa1dc")
+    sconce_xml, n_sconce = _stl_to_bambu_object_model_xml(sconce_stl, "3", "001d0000-81cb-4c03-9d28-80fed5dfa1dc")
+
+    tmp_3mf = threemf_path.with_suffix(".3mf.tmp")
+    with zipfile.ZipFile(threemf_path, "r") as zin, zipfile.ZipFile(tmp_3mf, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "3D/Objects/object_28.model":
+                data = cleat_xml.encode("utf-8")
+            elif item.filename == "3D/Objects/object_29.model":
+                data = sconce_xml.encode("utf-8")
+            elif item.filename == "Metadata/model_settings.config":
+                txt = data.decode("utf-8")
+                # Update face_count on object id="4" (Sconce) and object id="2" (Cleat)
+                txt = re.sub(
+                    r'(<object id="4">.*?<metadata face_count=")\d+(".*?</object>)',
+                    rf"\g<1>{n_sconce}\g<2>",
+                    txt,
+                    flags=re.DOTALL,
+                )
+                txt = re.sub(
+                    r'(source_file" value="Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm\.stl".*?<mesh_stat face_count=")\d+',
+                    rf"\g<1>{n_sconce}",
+                    txt,
+                    flags=re.DOTALL,
+                )
+                txt = re.sub(
+                    r'(<object id="2">.*?<metadata face_count=")\d+(".*?</object>)',
+                    rf"\g<1>{n_cleat}\g<2>",
+                    txt,
+                    flags=re.DOTALL,
+                )
+                txt = re.sub(
+                    r'(source_file" value="Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm\.stl".*?<mesh_stat face_count=")\d+',
+                    rf"\g<1>{n_cleat}",
+                    txt,
+                    flags=re.DOTALL,
+                )
+                data = txt.encode("utf-8")
+            zout.writestr(item, data)
+    shutil.move(str(tmp_3mf), str(threemf_path))
+    print(f"[3MF Sync] Updated {threemf_path.name} with centered '▲ UP ▲' Cleat ({n_cleat:,} tris) & Sconce ({n_sconce:,} tris)")
+
+
 def run_from_host() -> None:
     from blender_auto_decimate import find_blender_exe
+    from build_mw64_dragon_door_knocker_kit import write_up_label_cutter_stl
     from manifold_seal_utils import audit_stl_watertight
     from mw_pipeline import MW_MODELS_DIR, inspect_stl_file
 
@@ -737,42 +823,49 @@ def run_from_host() -> None:
 
     lantern_v1 = MW_MODELS_DIR / "MW_60_Flinns_Lantern" / "05_Final_STL_Under500k" / "Flinns_Lantern_v1.stl"
 
-    cfg = {
-        "src_hook_stl": str(orig_backup if orig_backup.exists() else v1_path),
-        "lantern_v1_stl": str(lantern_v1),
-        "target_hook_height_mm": args.height_mm,
-        "out_v1": str(v1_path),
-        "out_sconce": str(stl_dir / "Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.stl"),
-        "out_cleat": str(stl_dir / "Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm.stl"),
-        "render_hanging": str(photos_dir / "08_Flins_Wall_Hook_Verify_Lantern_Hanging_Fit.png"),
-        "render_back": str(photos_dir / "09_Flins_Wall_Hook_Verify_FlatBack_And_BlindSocket.png"),
-        "render_cross": str(photos_dir / "10_Flins_Wall_Hook_Verify_SlideDown_CrossSection.png"),
-        "render_cleat": str(photos_dir / "11_Flins_Wall_Hook_Verify_Wall_Cleat_CloseUp.png"),
-    }
+    with tempfile.TemporaryDirectory(prefix="mw60_hook_") as td:
+        td_p = Path(td)
+        cutter_up = td_p / "cleat_up_label.stl"
+        write_up_label_cutter_stl(cutter_up, max_depth_mm=1.15, grid_step_mm=0.14)
 
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
-        json.dump(cfg, tf, indent=2)
-        cfg_path = tf.name
+        cfg = {
+            "src_hook_stl": str(orig_backup if orig_backup.exists() else v1_path),
+            "lantern_v1_stl": str(lantern_v1),
+            "cutter_up_stl": str(cutter_up),
+            "target_hook_height_mm": args.height_mm,
+            "out_v1": str(v1_path),
+            "out_sconce": str(stl_dir / "Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.stl"),
+            "out_cleat": str(stl_dir / "Flins_Lantern_Wall_Hook_2_Wall_Cleat_Bracket_mm.stl"),
+            "render_hanging": str(photos_dir / "08_Flins_Wall_Hook_Verify_Lantern_Hanging_Fit.png"),
+            "render_back": str(photos_dir / "09_Flins_Wall_Hook_Verify_FlatBack_And_BlindSocket.png"),
+            "render_cross": str(photos_dir / "10_Flins_Wall_Hook_Verify_SlideDown_CrossSection.png"),
+            "render_cleat": str(photos_dir / "11_Flins_Wall_Hook_Verify_Wall_Cleat_CloseUp.png"),
+        }
+        cfg_path = td_p / "cfg.json"
+        cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
-    blender_exe = find_blender_exe()
-    cmd = [
-        blender_exe,
-        "--background",
-        "--factory-startup",
-        "--python-exit-code",
-        "1",
-        "--python",
-        str(Path(__file__).resolve()),
-        "--",
-        cfg_path,
-    ]
-    print(f"Engineering MW_60 Wall Hook Flat-Back & Hidden Slide-Down Cleat Kit in {Path(blender_exe).parent.name}...")
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    print(res.stdout)
-    if res.stderr:
-        print(res.stderr)
-    if res.returncode != 0:
-        raise RuntimeError(f"Blender exited with code {res.returncode}")
+        blender_exe = find_blender_exe()
+        cmd = [
+            blender_exe,
+            "--background",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(Path(__file__).resolve()),
+            "--",
+            str(cfg_path),
+        ]
+        print(f"Engineering MW_60 Wall Hook Flat-Back & Hidden Slide-Down Cleat Kit in {Path(blender_exe).parent.name}...", flush=True)
+        res = subprocess.run(cmd)
+        if res.returncode != 0:
+            raise RuntimeError(f"Blender exited with code {res.returncode}")
+
+    _sync_mw60_sconce_3mf(
+        stl_dir / "Flins_Lantern_Wall_Hook_1_SlideMount_Sconce_mm.3mf",
+        Path(cfg["out_sconce"]),
+        Path(cfg["out_cleat"]),
+    )
 
     print("\n=== FINAL 2-MANIFOLD & TRIANGLE AUDIT ===")
     for k in ("out_v1", "out_sconce", "out_cleat"):

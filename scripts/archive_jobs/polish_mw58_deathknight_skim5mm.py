@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Monolithic 5.0mm 360-BVH-Guarded Solid Builder for `MW_58A_DeathKnight_Horned_Skull_Runic_Bracer`
 =================================================================================================
@@ -19,6 +18,7 @@ Fixes TWO real-world physical print / slicer issues reported on `MW_58A`:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

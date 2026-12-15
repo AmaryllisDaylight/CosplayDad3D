@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Build 3D-Printable Wig-Safe Rear Strap Clasp & No-Sew Tri-Glide Kit for `MW_62_Dottore_Mask`
 ============================================================================================
@@ -18,6 +17,7 @@ Deliverables:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import json
 import math

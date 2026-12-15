@@ -23,30 +23,37 @@
 ## 2. Clean Architecture: Code (`c:\P\CosplayDad3D`) vs. Heavy Assets (`!cosplaydad3d`)
 
 ### A. Code Repository (`c:\P\CosplayDad3D\` — Git-Tracked, Zero Heavy Binaries)
-- **`scripts/`** — Core daily CLI & pipeline engines (`cms_manager.py`, `mw_pipeline.py`, `emberstage_ingest.py`, `command_center.py`, `support_forum.py`, `preprint_qa_gate.py`, `manifold_seal_utils.py`, `cosplaydad_maker_mark.py`, `embercore_led_layers.py`, `slim_and_unpinch_bracer.py`, `slim_shoulder_pauldron.py`, `polish_makerworld_bases_images.py`).
-  - **`scripts/archive_jobs/`** — Historical per-model surgical scripts (`polish_mw38_*`–`mw62_*`, `build_mw60_*`, etc.) archived out of the way.
-- **`generators/`** — Parametric OpenSCAD & Python CAD suites (`chainmail/`, `snowflakes/`, `hype_chains/`, `tabletop_scad_suite/`).
+- **`scripts/`** — Core daily CLI & pipeline engines (`cms_manager.py`, `mw_pipeline.py`, `emberstage_ingest.py`, `command_center.py`, `support_forum.py`, `preprint_qa_gate.py`, `manifold_seal_utils.py`, `cosplaydad_maker_mark.py`, `embercore_led_layers.py`, `slim_and_unpinch_bracer.py`, `slim_shoulder_pauldron.py`, `polish_makerworld_bases_images.py`, `build_makerworld_primed.py`, `promote_primed_to_ready.py`, `build_facebook_community_ready.py`, `stamp_makerworld_url.py`, `sync_support_catalog.py`, `sync_cosplay_catalog.py`, `path_config.py`).
+  - **`scripts/franchises/`** — Franchise cosplay accessory engines (`cosplay_series_engine.py`, `genshin_hardware_primitives.py`, `mw99_hero_sculpt_engine.py`, `mw100_motifs.py`) and batch builders (`MW_100`–`MW_117`).
+  - **`scripts/archive_jobs/`** — Historical per-model build, sculpt, and render scripts archived out of the core root.
+- **`generators/`** — Parametric OpenSCAD & Python CAD suites (`chainmail/`, `christmas_trees/`, `hype_chains/`, `mini_book_studio/`, `ornaments/`, `snowflakes/`, `tabletop_scad_suite/`, `viral_makerworld_suite/`, `wall_projection_plug_pather/`). Heavy `.stl`/`.3mf` exports go to Google Drive, never Git.
+- **`assets/mannequins/`** — Fast local cache for adult head & bust mannequin `.stl`s (canonical copies live on Drive at `00_Shared_Assets/Mannequins/`; resolve via `path_config.find_mannequins_dir()`).
 - **`arduino/`** — ESP32 firmware sketches (`Embercore_*`, `Flinns_Lantern_ESP32*`; compiled `build/` folders are gitignored).
 - **`gem_image_studio/`** — Local Flask UI (`http://127.0.0.1:5050`) reading concept folders directly from `!cosplaydad3d\05_Concept_Vault_And_Lookbooks\04_Gem_Image_Studio_And_Turnarounds\` and saving pulled Tripo `.stl` files straight to `01_Inbox_Drop\`.
-- **`pwa_public/`** — Source for the live **`@CosplayDad3D` Builder Support & Q&A Forum PWA** (`https://cosplaydad3d.web.app`).
+- **`pwa_public/`** — Source for the live **`@CosplayDad3D` Builder Support & Q&A Forum PWA** (`https://cosplaydad3d.web.app`, including `catalog.json`, `accessories.html`, `links.html`, and `guide.html`).
+- **`tests/`** — Automated test suite (`test_cosplay_pipeline_suite.py`, `test_emberstage_cosplay_bridge.py`).
 
 ### B. Google Drive (`!cosplaydad3d\`) — Auto-Detected via `scripts/path_config.py`
-- **`01_Inbox_Drop/`** — **THE SINGLE UNIFIED DROPBOX** for raw iPhone photos (`.HEIC` / `.jpg`), videos (`.MOV` / `.mp4`), Tripo `.stl` pulls, and automated **`Studio_YYYYMMDD_*`** capture folders synced from the **EmberStage** Raspberry Pi 5 + `OAK-D` lighting rig.
-- **`02_Ready_To_Post/`** — Active Instagram/MakerWorld social batches (`Batch_01_...` through `Batch_38_...`).
-- **`03_Posted_Archive/`** — Archived social batches after posting.
-- **`04_MakerWorld_Models/`** — 7-Stage Product Library (`MW_01` through `MW_69+`; note `MW_60` intentionally has 3 distinct kits: `MW_60_Flinns_Lantern`, `MW_60_Flinns_Lantern_XL_19in`, and `MW_60_Flins_Lantern_Wall_Hook`):
+> **Single Source of Truth Rule**: Repo docs (`AGENTS.md`, playbooks, scripts) live **only** in Git (`c:\P\CosplayDad3D`), never mirrored at Drive root.
+- **`00_Shared_Assets/Mannequins/`** — Canonical adult head & bust mannequin `.stl`s shared across desktop and laptop.
+- **`01_Inbox_Drop/`** — **THE SINGLE UNIFIED DROPBOX** for raw iPhone photos (`.HEIC` / `.jpg`), videos (`.MOV` / `.mp4`), Tripo `.stl` pulls, and automated **EmberStage** captures (flat `YYYYMMDD_*` masters + `_manifests/*.json` + `_culled/` or legacy `Studio_YYYYMMDD_*` folders) synced from the Raspberry Pi 5 + `OAK-D` lighting rig.
+- **`02_Ready_To_Post/`** — Active Instagram/MakerWorld social batches (`Batch_01_...` through `Batch_40+`).
+- **`03_Posted_Archive/`** — Archived social batches after posting (**zero `.HEIC`/`.JFIF` retention policy**).
+- **`04_MakerWorld_Models/`** — Product Library (`MW_01`–`MW_99` single models, `MW_100`–`MW_118` nested franchise & suncatcher collections [`537+` sub-kits], and `MW_201`–`MW_224+` viral blitz models; note `MW_60` intentionally has 3 kits: `MW_60_Flinns_Lantern`, `MW_60_Flinns_Lantern_XL_19in`, and `MW_60_Flins_Lantern_Wall_Hook`):
   - **Folder Status Suffixes (`A` vs `AL` STL Hard-Lock Rule)**:
     - `MW_XX_...` — In progress / awaiting review.
     - `MW_XXA_...` — **Approved (`A`)**.
     - `MW_XXAL_...` — **Approved & Locked STLs (`AL`)**: **STRICT AI HARD LOCK ON `.STL` / MESH FILES ONLY.** Never modify, overwrite, move, rename, decimate, or re-process any `.stl` (or `.blend`/`.glb` mesh) inside an `MW_XXAL_...` folder unless the user explicitly asks to unlock it first. **Adding real-print photos/videos (`07_Real_Print_Photos/`), paint/glow concepts (`02_Paint_And_Finish_Concepts/`), sliced `.3mf` profiles (`06_Bambu_3MF_Profile/`), `MakerWorld_Ready/`, and updating `MODEL_LISTING.md` IS allowed and expected!**
-  - Stage folders: `01_4Pose_Turnarounds/`, `02_Paint_And_Finish_Concepts/`, `03_Tripo_Raw_90MB/` (never upload), `04_Blender_Working/`, `05_Final_STL_Under500k/`, `06_Bambu_3MF_Profile/`, `07_Real_Print_Photos/`, plus optional `MakerWorld_Ready/` upload kit.
-- **`05_Concept_Vault_And_Lookbooks/`** — 2D AI concepts, 4-pose turnarounds, and `04_Gem_Image_Studio_And_Turnarounds/`.
-- **`06_Parametric_Suites/`** — Exported STL/3MF/ZIP packages for Hype Chains, Chainmail, Snowflakes, and utility models.
+  - Stage folders: `01_4Pose_Turnarounds/`, `02_Paint_And_Finish_Concepts/`, `03_Tripo_Raw_90MB/` (never upload), `04_Blender_Working/`, `05_Final_STL_Under500k/`, `06_Bambu_3MF_Profile/`, `07_Real_Print_Photos/`, `08_Build_Guide/` (canonical Stage-8 docs/firmware/BOM/templates), plus distribution kits (`MakerWorld_Primed/`, `MakerWorld_Ready/`, `Instagram_Ready/`, `Facebook_And_Community_Ready/`).
+- **`05_Concept_Vault_And_Lookbooks/`** — Cleanly numbered `01_`–`10_` concept vault (`01_Unsorted_Concept_Drop/`, `02_EmberCore_Paint_And_Glow_Concepts/`, `03_Weapon_And_Prop_Concepts/`, `04_Gem_Image_Studio_And_Turnarounds/`, `05_Trending_Hero_Props/`, `06_Suncatcher_3D_Concepts_And_Riffs/`, `07_4Pose_Character_Sheets/`, `08_Tripo_Raw_GLB_Archive/`, `09_Genshin_Accessories_References/`, `10_Bookshelf_Flair_And_Friends_Concepts/`).
+- **`06_Parametric_Suites/`** — Exported STL/3MF/ZIP packages for Hype Chains, Chainmail, Snowflakes, sample printer plates, and utility models.
 - **`07_Universal_Tabletop_Base_And_Tray_Suite/`** — 4-part OpenSCAD tabletop wargaming suite & ad campaign assets.
-- **`08_Instagram_Advertising_And_MakerWorld_Funnel/`** — Marketing & bio-link funnel docs.
+- **`08_Instagram_Advertising_And_MakerWorld_Funnel/`** — Marketing playbook, canonical `live_makerworld_links.json`, and `MakerWorld_Bio_Link_Hub_Preview.html`.
 - **`09_EmberStage_Studio_Lighting_Rig/`** — Synced target from `c:\P\Lighting` (`STLs`, `ESP32` DMA firmware, `Pi 5` server, `cosplaydad_models.json` model dropdown catalog, and Build Guides).
+- **`10_Muse_social_media_tracking/`** — Social analytics reports, tracking logs, and Muse review notes.
+- **`11_Laser_Projects/`** — Laser-cut cosplay & craft files (`.lac`, `.dxf`, `.svg`, and Blender 3D verification).
 - **`99_Raw_Originals_Backup/`** — Master photo/video & raw `Studio_Captures/` backup (**zero `.HEIC`/`.JFIF` retention policy**).
-- **`pipeline_state.json` & `TRACKER.md`** — Persistent 2-Wave MakerWorld pipeline state for `Launch_Command_Center.bat`.
+- **`pipeline_state.json`, `MAKERWORLD_STATUS_TRACKER.md` & `TRACKER.md`** — Persistent 2-Wave MakerWorld pipeline state for `Launch_Command_Center.bat`.
 
 ### C. Strict Visual Rules When Generating New 2D Concepts for Tripo 3D
 1. **Matte Grey Clay on Pure White Background ONLY (`#FFFFFF`)**: Untextured matte neutral grey 3D clay/resin model isolated on pure `#FFFFFF`.
@@ -77,7 +84,7 @@ Whenever the user says:
   python c:\P\CosplayDad3D\scripts\embercore_led_layers.py --project MW_XX_EmberCore_...
   ```
 - **`"makerworld_ready"`** (e.g., **`"makerworld_ready for <folder>"`**):
-  Read and follow **`c:\P\CosplayDad3D\MAKERWORLD_READY_PLAYBOOK.md`** (and `.agents/skills/makerworld-ready/SKILL.md`) to build `<Target_Folder>/MakerWorld_Ready/`.
+  Read and follow **`c:\P\CosplayDad3D\MAKERWORLD_READY_PLAYBOOK.md`** (and `.agents/skills/makerworld-ready/SKILL.md`) to build `<Target_Folder>/MakerWorld_Ready/`, `<Target_Folder>/Instagram_Ready/`, and `<Target_Folder>/Facebook_And_Community_Ready/` (via `python scripts/build_facebook_community_ready.py <MODEL>`), then stamp the live URL post-publish via `python scripts/stamp_makerworld_url.py <MODEL> <LIVE_URL> [--dm-keyword KEYWORD]`.
 
 ---
 
@@ -100,4 +107,11 @@ Whenever the user says:
 
 - **Structural Necks, Monolithic Hinges & USB-C Pass-Through**: `>= 4.8–5.5 mm` (`Regular`) / `>= 6.8–8.0 mm` (`XL`) mullions; uncut monolithic double-shear hinge lugs on `LED_1` (`<= 250 mm`); `360°`-unbroken vertical keyed spigot plugs (`XL LED_7`); `LED_6` USB-C/ESP32 slots `>= 13.5–17.4 mm` wide.
 - **Goldilocks Dovetails, Optical Diffusers & Vertical Show Faces**: `0.17–0.22 mm/side` XY + `0.20–0.25 mm` Z slip clearances (`Ø6×3mm` magnets); **`1.64 mm`** translucent diffusers (`4 × 0.41 mm` concentric walls, `0%` sparse infill); vertical dual-sided finials (`0` supports).
-- **`@cosplaydad3d` Foundry Maker's Mark (`scripts/cosplaydad_maker_mark.py`)**: Embed Primary Shield (`COSPLAY / DAD 3D`) or Mini Touchmark (`CD3D`) (`0.68–0.78 mm` deboss) inside a hidden non-`Z=0`, non-lit cavity.
+- **`@cosplaydad3d` Foundry Maker's Mark (`scripts/cosplaydad_maker_mark.py`)**: Embed **ONLY** the full Primary Armorer's Shield (`COSPLAY / DAD 3D`, `>= 20.0 mm` shield width where clear flat inscribed radius `>= 13.4 mm`, `0.68–0.78 mm` deboss) on a hidden flat base or non-lit cavity. **NEVER use the `CD3D` mini touchmark (permanently retired)** — either fit the full `COSPLAY / DAD 3D` shield cleanly, or leave the part unmarked.
+
+---
+
+## 6. Headless 3D Toolchain & Cosplay Mask Ergonomics (`HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md`)
+
+> **MANDATORY READING FOR MASKS, HELMETS & 3D CAD SELECTION**: Read **`c:\P\CosplayDad3D\HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md`** (and `.agents/skills/cosplay-mask-ergonomics/SKILL.md`) to pick the right installed open-source engine for each job:
+- **Blender 5.2.3 LTS** (`bmesh`, `BVHTree`/`KDTree` raycasting, $C^\infty$ Parallel-Frame face-wrapping, studio clay renders) + **`manifold3d`** (`<0.4s` guaranteed-watertight C++ 3D booleans) + **`build123d`** (OpenCascade BREP mechanical CAD, fillets, clasps, electronics chassis) + **OpenSCAD Nightly (`--backend=manifold`)** + **`PyMeshLab`** + **`Adult_Cosplay_Head_Mannequin_mm.stl`** (`assets/mannequins/`).

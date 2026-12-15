@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Surgical v5 De-Hooded + 64mm-Wrist + Wing-Free StrapSlots + Reinforced-Horns Builder for `MW_40`
 ================================================================================================
@@ -29,6 +28,7 @@ Non-destructively rebuilds `Winged_ArchDemon_Chained_Bracer` from `Winged_ArchDe
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 import hashlib
 import json

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 r"""
 Wrist-Only Monolithic Slimmer + Tangential Tunnel Blend for `MW_38A_Necromancer_Horned_Skull_Ribcage_Bracer`
 ============================================================================================================
@@ -23,6 +22,7 @@ Exact Non-Destructive Fix:
 """
 
 from __future__ import annotations
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 
 from collections import deque
 import hashlib

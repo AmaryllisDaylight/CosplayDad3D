@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@CosplayDad3D — Cosplay Accessories Finder (18 Franchises · 497 Characters)</title>
+  <meta name="description" content="Search 497 parametric 3D-printable cosplay accessory kits (3,954 watertight STLs across 18 gaming franchises) by @CosplayDad3D — 100% Parametric FDM, Zero Tripo 3D." />
+  <meta name="theme-color" content="#070b14" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="@CosplayDad3D — Cosplay Accessories Finder (497 Characters · 3,954 STLs)" />
+  <meta property="og:description" content="18 Franchises · 497 Characters · 3,954 Watertight STLs · 100% Parametric FDM · Zero Tripo 3D. Search floating halos, wearable masks, open eyewear, curved armor & modular dovetail kits." />
+  <meta property="og:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1628;
+      --card: rgba(18, 29, 51, 0.88);
+      --card-hover: rgba(23, 38, 66, 0.96);
+      --border: #233554;
+      --border-gold: rgba(245, 180, 65, 0.42);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f5b441;
+      --gold-soft: #fde68a;
+      --ember: #f97316;
+      --green: #14ca76;
+      --emerald: #10b981;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 42% at 50% -6%, rgba(245, 180, 65, 0.16) 0%, rgba(19, 38, 74, 0.45) 42%, transparent 74%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.11) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.06rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .brand .accent { color: var(--gold); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
+      color: #160c02;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-gold:hover {
+      color: #160c02;
+      filter: brightness(1.07);
+    }
+
+    .btn-mw {
+      background: linear-gradient(135deg, #14ca76 0%, #059669 100%);
+      color: #031a10;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-mw:hover {
+      color: #031a10;
+      filter: brightness(1.07);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+
+    /* Executive Hero Panel */
+    .hero-shell {
+      margin: 18px 0 16px;
+      background: linear-gradient(145deg, rgba(18, 29, 51, 0.94) 0%, rgba(11, 17, 32, 0.96) 65%, rgba(28, 21, 12, 0.85) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 22px 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(253, 230, 138, 0.12);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      background: rgba(245, 180, 65, 0.14);
+      border: 1px solid rgba(245, 180, 65, 0.42);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .hero-shell h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(1.38rem, 2.7vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    .hero-shell h1 .gold {
+      background: linear-gradient(120deg, #fde68a 0%, #f5b441 55%, #fb923c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      max-width: 780px;
+    }
+
+    /* Executive KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-pill {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(245, 180, 65, 0.25);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-val {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-val.cyan { color: var(--accent); }
+    .kpi-val.green { color: #34d399; }
+
+    .kpi-lbl {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Search & Filter Control Panel */
+    .controls-panel {
+      background: rgba(14, 22, 40, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-sort-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .search-sort-row { grid-template-columns: 1fr; }
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid #2e456d;
+      color: var(--text);
+      padding: 12px 38px 12px 15px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus, .sort-select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      padding: 4px 6px;
+    }
+
+    .sort-select {
+      background: var(--bg);
+      border: 1.5px solid #2e456d;
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      min-width: 225px;
+      cursor: pointer;
+    }
+
+    .filter-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: -5px;
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    @media (max-width: 680px) {
+      .pill-strip.scroll-mobile {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    .f-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .f-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    .f-pill.active {
+      background: linear-gradient(135deg, rgba(245, 180, 65, 0.24), rgba(249, 115, 22, 0.16));
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      box-shadow: 0 0 0 1px rgba(245, 180, 65, 0.3);
+    }
+
+    .f-pill .cnt {
+      font-size: 0.7rem;
+      font-weight: 800;
+      opacity: 0.78;
+    }
+
+    .cap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cap-chip:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .cap-chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.18));
+      border-color: var(--accent);
+      color: #f0f9ff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .cap-chip.live-chip {
+      background: rgba(20, 202, 118, 0.08);
+      border-color: rgba(20, 202, 118, 0.3);
+      color: #6ee7b7;
+    }
+
+    .cap-chip.live-chip.active {
+      background: rgba(20, 202, 118, 0.24);
+      border-color: var(--green);
+      color: #ecfdf5;
+    }
+
+    /* Results Bar */
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 13px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .results-bar b { color: var(--text); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .char-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .char-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: rgba(245, 180, 65, 0.52);
+    }
+
+    .char-card.status-published {
+      border-color: rgba(20, 202, 118, 0.55);
+      background: linear-gradient(155deg, rgba(16, 42, 34, 0.92), rgba(18, 29, 51, 0.92));
+    }
+
+    .char-card.status-ready,
+    .char-card.status-primed {
+      border-color: rgba(245, 180, 65, 0.45);
+    }
+
+    .char-card.in-cart {
+      border-color: rgba(20, 202, 118, 0.72);
+      box-shadow: 0 0 0 1px rgba(20, 202, 118, 0.25), 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .code-badge {
+      font-size: 0.71rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 180, 65, 0.14);
+      color: var(--gold-soft);
+      border: 1px solid rgba(245, 180, 65, 0.34);
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge.published {
+      background: rgba(20, 202, 118, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(20, 202, 118, 0.48);
+    }
+
+    .status-badge.ready {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .status-badge.primed {
+      background: rgba(245, 180, 65, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 180, 65, 0.45);
+    }
+
+    .status-badge.built {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+    }
+
+    .char-name {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+    }
+
+    .franchise-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: -4px;
+    }
+
+    .franchise-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ip-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ip-badge.riot {
+      background: rgba(20, 202, 118, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(20, 202, 118, 0.45);
+    }
+
+    .ip-badge.platinum {
+      background: rgba(167, 139, 250, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.42);
+    }
+
+    .ip-badge.green {
+      background: rgba(56, 189, 248, 0.1);
+      color: #93c5fd;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+    }
+
+    /* 4-Cell Spec Strip */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(35, 53, 84, 0.85);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .spec-cell .v {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .spec-cell .k {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Hardware Feature Tags */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .hw-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+    }
+
+    .hw-tag.halo {
+      background: rgba(245, 180, 65, 0.14);
+      border-color: rgba(245, 180, 65, 0.36);
+      color: #fde68a;
+    }
+
+    .hw-tag.mask {
+      background: rgba(244, 63, 94, 0.13);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+
+    .hw-tag.eyewear {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .hw-tag.wings {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+    }
+
+    .hw-tag.curved-tag {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: #6ee7b7;
+    }
+
+    /* Card CTA Row */
+    .card-cart-row {
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-cart {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+    }
+
+    .btn-cart:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #f0f9ff;
+    }
+
+    .btn-cart.in-cart {
+      background: linear-gradient(135deg, rgba(20, 202, 118, 0.24), rgba(16, 185, 129, 0.16));
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    .btn-cart.in-cart:hover {
+      background: rgba(20, 202, 118, 0.32);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 7px;
+      padding-top: 0;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+    }
+
+    /* Topbar Cart Counter Badge */
+    .btn-topbar-cart {
+      border-color: rgba(245, 180, 65, 0.42);
+      background: rgba(245, 180, 65, 0.1);
+      color: var(--gold-soft);
+    }
+
+    .btn-topbar-cart.has-items {
+      border-color: var(--green);
+      background: rgba(20, 202, 118, 0.16);
+      color: #6ee7b7;
+    }
+
+    .cart-cnt-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(245, 180, 65, 0.35);
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+    }
+
+    .btn-topbar-cart.has-items .cart-cnt-pill {
+      background: var(--green);
+      border-color: transparent;
+      color: #031a10;
+    }
+
+    /* Floating Bottom Squad Build Cart Pill */
+    body.has-cart footer {
+      padding-bottom: 92px;
+    }
+
+    .floating-cart-pill {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 85;
+      transform: translateX(-50%) translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, rgba(14, 24, 45, 0.96) 0%, rgba(25, 20, 12, 0.97) 100%);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 180, 65, 0.22);
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.15s ease;
+    }
+
+    .floating-cart-pill.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-cart-pill:hover {
+      border-color: var(--gold-soft);
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .floating-pill-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .floating-pill-cta {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 65%, #ea580c 100%);
+      color: #160c02;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .floating-cart-pill {
+        bottom: 12px;
+        padding: 9px 12px;
+        font-size: 0.78rem;
+        gap: 7px;
+      }
+      .floating-pill-cta {
+        display: none;
+      }
+    }
+
+    /* Slide-Over Cosplay Squad Estimator Drawer */
+    .cart-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 7, 15, 0.74);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .cart-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 110;
+      width: min(560px, 100vw);
+      background: linear-gradient(180deg, #0e172b 0%, #070b14 100%);
+      border-left: 1px solid var(--border-gold);
+      box-shadow: -18px 0 54px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      letter-spacing: -0.015em;
+    }
+
+    .drawer-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .est-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 460px) {
+      .est-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .est-kpi {
+      background: rgba(7, 11, 20, 0.8);
+      border: 1px solid rgba(35, 53, 84, 0.92);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .est-kpi.highlight {
+      border-color: rgba(245, 180, 65, 0.45);
+      background: linear-gradient(145deg, rgba(31, 23, 12, 0.72), rgba(7, 11, 20, 0.86));
+    }
+
+    .est-kpi .ev {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .est-kpi.highlight .ev { color: var(--gold-soft); }
+    .est-kpi .ev.cyan { color: var(--accent); }
+    .est-kpi .ev.green { color: #34d399; }
+
+    .est-kpi .ek {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .est-kpi .esub {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .drawer-sec-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bom-card {
+      background: rgba(11, 18, 33, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .bom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bom-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(35, 53, 84, 0.65);
+    }
+
+    .bom-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .bom-name {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .bom-detail {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .bom-qty {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+      font-size: 0.75rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .riot-callout {
+      background: rgba(20, 202, 118, 0.11);
+      border: 1px solid rgba(20, 202, 118, 0.36);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+      line-height: 1.4;
+    }
+
+    .squad-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .squad-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 24, 43, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .squad-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .squad-item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .squad-item-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .squad-item-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .squad-remove-btn {
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .squad-remove-btn:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #fb7185;
+      color: #fff1f2;
+    }
+
+    .drawer-empty {
+      text-align: center;
+      padding: 26px 14px;
+      background: rgba(11, 18, 33, 0.72);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.82);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 18px 15px;
+      background: rgba(7, 11, 20, 0.94);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-footer-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-footer-row .btn {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .drawer-footer-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      z-index: 130;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(12, 24, 38, 0.96);
+      border: 1px solid var(--green);
+      color: #d1fae5;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Load More & Empty States */
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 36px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 20px;
+      background: rgba(14, 22, 40, 0.75);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 34px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="/icons/icon-192.png" alt="@CosplayDad3D" />
+        <span>@CosplayDad<span class="accent">3D</span> Cosplay Finder</span>
+      </a>
+
+      <div class="topbar-actions">
+        <button id="topbarCartBtn" type="button" class="btn btn-topbar-cart" aria-label="Open Cosplay Squad Build List">
+          🧰 Build List <span class="cart-cnt-pill" id="topbarCartCount">0</span>
+        </button>
+        <a href="guide.html" class="btn">🧲 Mounting Guide</a>
+        <a href="index.html" class="btn">🛠️ Build Help &amp; Q&amp;A</a>
+        <a href="links.html" class="btn">🔗 Quick Links</a>
+        <a href="https://makerworld.com/en/@CosplayDad3D" target="_blank" rel="noopener" class="btn btn-mw">🟢 MakerWorld ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Executive Hero & KPI Strip -->
+    <section class="hero-shell">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">✨ Multi-Franchise Engineered Cosplay Hardware · MW_100–MW_117</span>
+          <h1>@CosplayDad3D <span class="gold">Cosplay Accessories Finder</span></h1>
+          <p class="hero-sub">
+            100% scratch-built parametric watertight 2-manifold FDM hardware with native multi-plate Bambu Studio <code>.3mf</code> profiles, built-in brooch/magnet/wig mounts, zero clear resin, and zero Tripo 3D.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="index.html?tab=requests" class="btn btn-gold">💡 Request Next Print</a>
+          <a href="https://makerworld.com/en/@CosplayDad3D" target="_blank" rel="noopener" class="btn">🟢 Follow @CosplayDad3D</a>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip">
+        <div class="kpi-pill">
+          <span class="kpi-val" id="kpiFranchises">18</span>
+          <span class="kpi-lbl">Franchises</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val" id="kpiChars">497</span>
+          <span class="kpi-lbl">Characters</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val cyan" id="kpiStls">3,954</span>
+          <span class="kpi-lbl">Watertight STLs</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val green">100% Parametric FDM</span>
+          <span class="kpi-lbl" id="kpiSubMeta">1,812 Heroes · 977 Curved</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-val">Zero Tripo 3D</span>
+          <span class="kpi-lbl">Native Multi-Plate .3MF</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search, Franchise Pills, Capability Chips & Sort -->
+    <section class="controls-panel" aria-label="Catalog Filters">
+      <div class="search-sort-row">
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="🔎 Search character, franchise, code, or hardware (e.g. Furina, Shiroko, Hornet, MW_108, Halo, Mask, Eyewear)..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="search-clear" type="button" title="Clear search" aria-label="Clear search">✕</button>
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Sort packs">
+          <option value="franchise">Sort: Franchise (MW_100–117)</option>
+          <option value="pla_asc">Sort: Quickest Print (Lowest PLA)</option>
+          <option value="stls_desc">Sort: Most STLs</option>
+          <option value="status">Sort: Status (Live / Primed First)</option>
+        </select>
+      </div>
+
+      <div class="filter-label-row">
+        <span>🎮 Franchise Filter</span>
+        <span id="activeFranchiseLabel" style="color:var(--gold-soft);">All 18 Franchises</span>
+      </div>
+      <div class="pill-strip scroll-mobile" id="franchisePills"></div>
+
+      <div class="filter-label-row">
+        <span>⚙️ Hardware Capability Chips</span>
+        <button id="resetFiltersBtn" type="button" class="btn btn-ghost" style="padding:3px 9px;font-size:0.72rem;display:none;">↺ Reset All Filters</button>
+      </div>
+      <div class="pill-strip" id="capabilityChips"></div>
+    </section>
+
+    <div class="results-bar">
+      <div id="resultsSummary">Loading 497 character accessory packs...</div>
+      <div id="statusSummary" style="font-size:0.78rem;"></div>
+    </div>
+
+    <!-- Character Cards Grid -->
+    <section class="cards-grid" id="cardsGrid" aria-live="polite">
+      <div class="empty-state">Loading @CosplayDad3D Cosplay Accessories Catalog...</div>
+    </section>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button id="loadMoreBtn" type="button" class="btn btn-gold">Show More Packs</button>
+      <button id="showAllBtn" type="button" class="btn">Show All Matching</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Engineered by <b>@CosplayDad3D</b> (Kevin McKinney) • All kits 100% scratch-built parametric CAD for free non-commercial cosplay printing •
+      <a href="guide.html">Mounting Guide</a> •
+      <a href="index.html">Support Forum</a> •
+      <a href="links.html">Quick Links</a> •
+      <a href="https://makerworld.com/en/@CosplayDad3D" target="_blank" rel="noopener">MakerWorld</a>
+    </div>
+  </footer>
+
+  <!-- Floating Bottom Squad Build Cart Pill -->
+  <button id="squadCartPill" type="button" class="floating-cart-pill" aria-label="Open Cosplay Squad Print and Hardware Estimator">
+    <span class="floating-pill-text" id="squadCartPillText">🧰 Build List (0) · 0.00 kg PLA · 0 Plates</span>
+    <span class="floating-pill-cta">Squad BOM ↗</span>
+  </button>
+
+  <!-- Slide-Over Cosplay Squad Print & Hardware Estimator Drawer -->
+  <div id="cartBackdrop" class="cart-backdrop" aria-hidden="true"></div>
+  <aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="cartDrawerTitle">🧰 Cosplay Squad Print &amp; Hardware Estimator</h2>
+        <p class="drawer-sub" id="cartDrawerSub">Bambu Lab P2S multi-plate PLA, spool &amp; hardware BOM planner</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="drawer-close" aria-label="Close Squad Estimator">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cartDrawerBody"></div>
+
+    <div class="drawer-footer" id="cartDrawerFooter" style="display:none;">
+      <div class="drawer-footer-row">
+        <button id="copyMarkdownBtn" type="button" class="btn btn-gold">📋 Copy Squad Build Plan (Markdown)</button>
+        <button id="shareSquadUrlBtn" type="button" class="btn btn-mw">🔗 Share Squad URL</button>
+      </div>
+      <div class="drawer-footer-sub">
+        <span id="drawerFooterNote">Includes +15% purge/support PLA buffer &amp; ~2.2 hr/plate P2S estimate.</span>
+        <button id="clearCartBtn" type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:0.72rem;">🗑️ Clear List</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    const PROFILE_URL = "https://makerworld.com/en/@CosplayDad3D";
+    const PAGE_SIZE = 48;
+    const CART_STORAGE_KEY = "cosplaydad3d_squad_cart_v1";
+    const PLA_BUFFER_MULT = 1.15;
+    const HOURS_PER_PLATE_P2S = 2.2;
+
+    const SQUAD_PRESETS = [
+      {
+        title: "✨ Blue Archive Halo Trio (Shiroko · Hoshino · Mika)",
+        sub: "3 Floating Halos + acrylic rods + dovetail wings",
+        ids: ["MW_106-C001", "MW_106-C002", "MW_106-C007"],
+      },
+      {
+        title: "🌠 HSR Penacony & Amphoreus Trio (Castorice · Sunday · Robin)",
+        sub: "3 kits · twin halos + crowns + dovetail wings",
+        ids: ["MW_101-C001", "MW_101-C005", "MW_101-C006"],
+      },
+      {
+        title: "🎭 Hollow Knight & Silksong Mask Duo (Hornet · The Knight)",
+        sub: "2 wearable ergonomic masks + cloak hardware",
+        ids: ["MW_114-C001", "MW_114-C002"],
+      },
+    ];
+
+    const CAPABILITIES = [
+      { id: "halo", label: "Floating Halos", icon: "✨", match: (p) => p.tags.includes("Floating Halo") },
+      { id: "mask", label: "Wearable Masks", icon: "🎭", match: (p) => p.tags.includes("Wearable Mask") || p.tags.includes("Eyepatch") },
+      { id: "eyewear", label: "Open Eyewear", icon: "🕶️", match: (p) => p.tags.includes("Open Eyewear") },
+      { id: "curved_armor", label: "Curved Armor", icon: "🛡️", match: (p) => p.curved > 0 || p.tags.includes("Pauldron / Armor") },
+      { id: "dovetail", label: "Modular Dovetail", icon: "🪶", match: (p) => p.tags.includes("Dovetail Wings") },
+      { id: "live_primed", label: "MakerWorld Live / Primed", icon: "🚀", isLive: true, match: (p) => p.status === "published" || p.status === "ready" || p.status === "primed" },
+    ];
+
+    const STATUS_ORDER = { published: 0, ready: 1, primed: 2, built: 3 };
+
+    const STATE = {
+      catalog: null,
+      packs: [],
+      packById: {},
+      franchises: [],
+      franchiseBySeries: {},
+      series: "all",
+      caps: new Set(),
+      query: "",
+      sort: "franchise",
+      visibleLimit: PAGE_SIZE,
+      filtered: [],
+      cart: [],
+      drawerOpen: false,
+      loadedFromSharedUrl: false,
+    };
+
+    let toastTimer = null;
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtInt(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function packIdOf(p) {
+      return `${p.series}-${p.code}`;
+    }
+
+    function shortCharName(fullName) {
+      return String(fullName || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || String(fullName || "");
+    }
+
+    function normalizeCartCode(raw) {
+      const s = String(raw || "").trim().toUpperCase();
+      if (!s) return "";
+      const m = s.match(/^MW_?(\d+)[-_](C\d+)$/);
+      if (m) return `MW_${m[1]}-${m[2]}`;
+      return s;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    async function copyTextWithFallback(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        const seen = new Set();
+        for (const item of arr) {
+          const id = normalizeCartCode(item);
+          if (id && STATE.packById[id] && !seen.has(id)) {
+            seen.add(id);
+            out.push(id);
+          }
+        }
+        return out;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCartToStorage() {
+      try {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(STATE.cart));
+      } catch (_) {}
+    }
+
+    function getCartPacks() {
+      return STATE.cart.map((id) => STATE.packById[id]).filter(Boolean);
+    }
+
+    function buildSquadShareUrl() {
+      const codes = STATE.cart.join(",");
+      try {
+        if (window.location.origin && window.location.origin !== "null") {
+          const base = `${window.location.origin}${window.location.pathname}`;
+          return codes ? `${base}?cart=${codes}` : base;
+        }
+      } catch (_) {}
+      const fallback = "https://cosplaydad3d.web.app/accessories.html";
+      return codes ? `${fallback}?cart=${codes}` : fallback;
+    }
+
+    function syncUrlCartParam() {
+      try {
+        if (!window.history || !window.history.replaceState || window.location.protocol === "file:") return;
+        const url = new URL(window.location.href);
+        if (STATE.cart.length > 0) {
+          url.searchParams.set("cart", STATE.cart.join(","));
+        } else {
+          url.searchParams.delete("cart");
+        }
+        window.history.replaceState({}, "", url.toString().replace(/%2C/gi, ","));
+      } catch (_) {}
+    }
+
+    function summarizeNames(packs, maxShow = 4) {
+      const names = packs.map((p) => shortCharName(p.character));
+      if (names.length <= maxShow) return names.join(", ");
+      return `${names.slice(0, maxShow).join(", ")} +${names.length - maxShow} more`;
+    }
+
+    function computeSquadEstimate(packs) {
+      const charCount = packs.length;
+      const franchiseSet = new Set();
+      let totalStls = 0;
+      let totalHeroes = 0;
+      let totalCurved = 0;
+      let totalPcs = 0;
+      let totalPlates = 0;
+      let rawPlaG = 0;
+      let estMagnets = 0;
+      let estBroochPins = 0;
+
+      const haloPacks = [];
+      const maskPacks = [];
+      const armorPacks = [];
+      const headpiecePacks = [];
+      const dovetailPacks = [];
+      const eyewearPacks = [];
+      let hasRiot = false;
+
+      for (const p of packs) {
+        franchiseSet.add(p.series);
+        const stls = Number(p.stls || 0);
+        const heroes = Number(p.heroes || 0);
+        const curved = Number(p.curved || 0);
+        const pcs = Number(p.pcs || 0);
+        const plates = Number(p.plates || 0);
+        const plaG = Number(p.pla_g || 0);
+        const tags = Array.isArray(p.tags) ? p.tags : [];
+
+        totalStls += stls;
+        totalHeroes += heroes;
+        totalCurved += curved;
+        totalPcs += pcs;
+        totalPlates += plates;
+        rawPlaG += plaG;
+
+        if (p.ip_tier === "GREEN_FREE_ONLY") hasRiot = true;
+
+        const hasHalo = tags.includes("Floating Halo");
+        const hasMask = tags.includes("Wearable Mask") || tags.includes("Eyepatch");
+        const hasArmor = tags.includes("Pauldron / Armor");
+        const hasCrown = tags.includes("Crown / Tiara");
+        const hasDovetail = tags.includes("Dovetail Wings");
+        const hasEyewear = tags.includes("Open Eyewear");
+
+        if (hasHalo) haloPacks.push(p);
+        if (hasMask) maskPacks.push(p);
+        if (hasArmor) armorPacks.push(p);
+        if (hasCrown || hasHalo) headpiecePacks.push(p);
+        if (hasDovetail) dovetailPacks.push(p);
+        if (hasEyewear) eyewearPacks.push(p);
+
+        estMagnets += Math.max(4, heroes * 2 + Math.max(0, stls - heroes));
+        estBroochPins += Math.max(2, Math.ceil(Math.max(heroes, 2) * 0.75) + (hasCrown ? 1 : 0));
+      }
+
+      const bufferedPlaG = rawPlaG * PLA_BUFFER_MULT;
+      const bufferedPlaKg = bufferedPlaG / 1000.0;
+      const spools1kg = bufferedPlaG > 0 ? Math.max(1, Math.ceil(bufferedPlaG / 1000.0)) : 0;
+      const estHours = totalPlates * HOURS_PER_PLATE_P2S;
+
+      const hardware = [];
+      if (charCount > 0) {
+        const magnetTotalWithSpare = estMagnets + Math.max(4, charCount * 2);
+        const magPackSuggest = magnetTotalWithSpare <= 30 ? 40 : magnetTotalWithSpare <= 60 ? 60 : Math.ceil(magnetTotalWithSpare / 50) * 50;
+        hardware.push({
+          icon: "🧲",
+          item: "Ø8×3mm N52 Neodymium Magnets",
+          qty: `~${fmtInt(magnetTotalWithSpare)} pcs`,
+          detail: `Hidden Z=0 rear pockets across ${charCount} kit${charCount > 1 ? "s" : ""} (includes spares; order a ${magPackSuggest}-pack; Ø8×2mm also fits).`,
+        });
+
+        hardware.push({
+          icon: "🧷",
+          item: "32mm Locking Brooch Bar Pins",
+          qty: `~${fmtInt(estBroochPins)} pcs`,
+          detail: `Recessed chest, cloak, collar & ribbon crest pin-backs across ${charCount} character${charCount > 1 ? "s" : ""}.`,
+        });
+
+        if (haloPacks.length > 0) {
+          hardware.push({
+            icon: "✨",
+            item: "Ø3.0mm Clear Acrylic Rods (300mm)",
+            qty: `${haloPacks.length * 2} rods`,
+            detail: `Fits Ø3.25mm headband/halo sockets (1 primary + 1 spare each) for: ${summarizeNames(haloPacks)}.`,
+          });
+        }
+
+        if (maskPacks.length > 0 || armorPacks.length > 0) {
+          const rawMeters = armorPacks.length * 1.25 + maskPacks.length * 0.5;
+          const meters = Math.max(0.5, Math.ceil(rawMeters * 2) / 2);
+          const yards = (meters * 1.0936).toFixed(1);
+          const strapChars = [...new Map([...maskPacks, ...armorPacks].map((p) => [packIdOf(p), p])).values()];
+          hardware.push({
+            icon: "🪢",
+            item: "1-inch (25mm) Webbing / Heavy Elastic Strap",
+            qty: `${meters.toFixed(1)} m (~${yards} yd)`,
+            detail: `Mask temple elastic bridges & pauldron/armor strap rigs for: ${summarizeNames(strapChars)}.`,
+          });
+        }
+
+        if (headpiecePacks.length > 0) {
+          hardware.push({
+            icon: "💇",
+            item: "45–55mm Alligator / Wig Hair Clips",
+            qty: `${headpiecePacks.length * 3} clips`,
+            detail: `Wig-safe retention for crowns, tiaras, hairpins & halo clips (${summarizeNames(headpiecePacks)}).`,
+          });
+        }
+
+        if (maskPacks.length > 0 || armorPacks.length > 0 || totalCurved >= 4) {
+          const sheets = Math.max(1, Math.ceil((maskPacks.length + armorPacks.length) / 2));
+          hardware.push({
+            icon: "🧽",
+            item: "5mm EVA Foam Comfort Liner (A4 Sheets)",
+            qty: `${sheets} sheet${sheets > 1 ? "s" : ""}`,
+            detail: `Cheekbone/brow cushion pads for wearable masks & underside comfort for ${totalCurved} curved armor/hero piece${totalCurved === 1 ? "" : "s"}.`,
+          });
+        }
+
+        const glueUnits = charCount >= 4 ? 2 : 1;
+        hardware.push({
+          icon: "🧪",
+          item: "Gel CA Superglue + E6000 Adhesive",
+          qty: `${glueUnits}× Gel CA · ${glueUnits}× E6000`,
+          detail: dovetailPacks.length > 0
+            ? `Bonds magnets, brooch bars & ${dovetailPacks.length} modular dovetail wing kit${dovetailPacks.length > 1 ? "s" : ""} (${summarizeNames(dovetailPacks)}).`
+            : "Gel CA for recessed magnets/brooch pins; E6000 for high-flex strap & armor mounts.",
+        });
+      }
+
+      return {
+        charCount,
+        franchiseCount: franchiseSet.size,
+        totalStls,
+        totalHeroes,
+        totalCurved,
+        totalPcs,
+        totalPlates,
+        rawPlaG,
+        bufferedPlaG,
+        bufferedPlaKg,
+        spools1kg,
+        estHours,
+        hasRiot,
+        haloPacks,
+        maskPacks,
+        armorPacks,
+        dovetailPacks,
+        eyewearPacks,
+        hardware,
+      };
+    }
+
+    function buildSquadMarkdown(packs, est) {
+      const shareUrl = buildSquadShareUrl();
+      const lines = [
+        `# @CosplayDad3D — Cosplay Squad Build Plan (${est.charCount} Character${est.charCount === 1 ? "" : "s"})`,
+        "",
+        `> Shareable Squad Link: ${shareUrl}`,
+        "",
+        "## Print & Filament Summary (Bambu Lab P2S Estimate)",
+        `- **Characters**: ${est.charCount} across ${est.franchiseCount} franchise${est.franchiseCount === 1 ? "" : "s"}`,
+        `- **Unique Watertight STLs**: ${fmtInt(est.totalStls)} (${fmtInt(est.totalHeroes)} bespoke heroes · ${fmtInt(est.totalCurved)} curved ergonomic pieces)`,
+        `- **Total Printed Pieces**: ${fmtInt(est.totalPcs)} pcs`,
+        `- **Total Bambu P2S Build Plates**: ${fmtInt(est.totalPlates)} plates (native multi-plate \`.3mf\`)`,
+        `- **Estimated Total PLA**: **${fmtInt(Math.round(est.bufferedPlaG))} g (${est.bufferedPlaKg.toFixed(2)} kg)** including +15% purge/support buffer _(raw CAD: ${fmtInt(Math.round(est.rawPlaG))} g)_ → **${est.spools1kg} × 1 kg spool${est.spools1kg === 1 ? "" : "s"}**`,
+        `- **Estimated Print Time**: **~${est.estHours.toFixed(1)} hours** (~${HOURS_PER_PLATE_P2S} hr/plate P2S average)`,
+        "",
+        "## Selected Cosplay Squad Roster",
+        "| Code | Character | Franchise | STLs | Pcs | Plates | CAD PLA | Hardware Tags |",
+        "| :--- | :--- | :--- | :-: | :-: | :-: | :-: | :--- |",
+      ];
+
+      for (const p of packs) {
+        const tagText = (p.tags && p.tags.length) ? p.tags.join(", ") : "Flat Parametric";
+        lines.push(
+          `| \`${packIdOf(p)}\` | ${p.character} | ${p.franchise} | ${p.stls} | ${p.pcs} | ${p.plates}p | ~${Math.round(p.pla_g)}g | ${tagText} |`
+        );
+      }
+
+      lines.push("", "## Auto-Aggregated Cosplay Hardware Shopping Estimate");
+      for (const hw of est.hardware) {
+        lines.push(`- [ ] **${hw.item}** — **${hw.qty}** _(${hw.detail})_`);
+      }
+
+      if (est.hasRiot) {
+        lines.push("", "> **Note:** Includes Riot Games fan cosplay hardware (100% Free Non-Commercial under Riot Games Legal Jibber Jabber — PC Game Canon Only).");
+      }
+
+      lines.push("", "_Generated via @CosplayDad3D Cosplay Accessories Finder (`https://cosplaydad3d.web.app/accessories.html`)_");
+      return lines.join("\n");
+    }
+
+    function updateCartUI() {
+      const packs = getCartPacks();
+      const est = computeSquadEstimate(packs);
+
+      // Update topbar cart button
+      const topBtn = document.getElementById("topbarCartBtn");
+      const topCnt = document.getElementById("topbarCartCount");
+      if (topCnt) topCnt.textContent = String(est.charCount);
+      if (topBtn) topBtn.classList.toggle("has-items", est.charCount > 0);
+
+      // Update floating bottom pill
+      const pill = document.getElementById("squadCartPill");
+      const pillText = document.getElementById("squadCartPillText");
+      if (pill && pillText) {
+        pillText.textContent = `🧰 Build List (${est.charCount}) · ${est.bufferedPlaKg.toFixed(2)} kg PLA · ${fmtInt(est.totalPlates)} Plate${est.totalPlates === 1 ? "" : "s"}`;
+        pill.classList.toggle("visible", est.charCount > 0);
+      }
+      document.body.classList.toggle("has-cart", est.charCount > 0);
+
+      // Sync visible card toggle buttons & card border highlight in place
+      const cartSet = new Set(STATE.cart);
+      document.querySelectorAll("[data-cart-toggle]").forEach((btn) => {
+        const id = btn.getAttribute("data-cart-toggle");
+        const inCart = cartSet.has(id);
+        btn.classList.toggle("in-cart", inCart);
+        btn.setAttribute("aria-pressed", inCart ? "true" : "false");
+        btn.textContent = inCart ? "✓ In Build List" : "+ Add to Build List";
+        const card = btn.closest(".char-card");
+        if (card) card.classList.toggle("in-cart", inCart);
+      });
+
+      renderCartDrawer(packs, est);
+    }
+
+    function renderCartDrawer(packs, est) {
+      const body = document.getElementById("cartDrawerBody");
+      const footer = document.getElementById("cartDrawerFooter");
+      const sub = document.getElementById("cartDrawerSub");
+      if (!body || !footer) return;
+
+      if (!packs.length) {
+        footer.style.display = "none";
+        if (sub) sub.textContent = "Add 1 character or an entire convention cosplay squad to estimate PLA, plates & hardware.";
+
+        const presetCards = SQUAD_PRESETS
+          .map((preset, idx) => {
+            const validIds = preset.ids.filter((id) => STATE.packById[id]);
+            if (!validIds.length) return "";
+            return `
+              <button type="button" class="preset-btn" data-preset-idx="${idx}">
+                <div>
+                  <div style="font-size:0.83rem;font-weight:800;color:var(--gold-soft);">${esc(preset.title)}</div>
+                  <div style="font-size:0.73rem;color:var(--muted);margin-top:2px;">${esc(preset.sub)}</div>
+                </div>
+                <span style="font-size:0.75rem;font-weight:900;color:var(--accent);white-space:nowrap;">Load Squad →</span>
+              </button>`;
+          })
+          .join("");
+
+        body.innerHTML = `
+          <div class="drawer-empty">
+            <div style="font-size:1.75rem;margin-bottom:6px;">🧰</div>
+            <div style="font-size:0.95rem;font-weight:900;color:var(--text);margin-bottom:5px;">Your Cosplay Squad Build List is empty</div>
+            <div style="font-size:0.81rem;line-height:1.45;">
+              Click <b>+ Add to Build List</b> on any character card to calculate total Bambu P2S plates, 1 kg PLA spools (+15% buffer), print hours, and your exact magnet/brooch/rod hardware shopping list.
+            </div>
+            ${presetCards ? `<div class="preset-grid"><div style="font-size:0.71rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:2px;">⚡ Quick-Load Example Convention Squads</div>${presetCards}</div>` : ""}
+          </div>`;
+        return;
+      }
+
+      footer.style.display = "flex";
+      if (sub) {
+        sub.textContent = `${est.charCount} character${est.charCount === 1 ? "" : "s"} across ${est.franchiseCount} franchise${est.franchiseCount === 1 ? "" : "s"} · Saved locally & shareable by URL`;
+      }
+
+      const dayNote = est.estHours >= 24
+        ? `~${(est.estHours / 24).toFixed(1)} full print days`
+        : `~${Math.max(1, Math.ceil(est.estHours / 8))} workshop session${Math.ceil(est.estHours / 8) > 1 ? "s" : ""}`;
+
+      const hwRows = est.hardware.map((hw) => `
+        <div class="bom-row">
+          <div>
+            <div class="bom-name">${hw.icon} ${esc(hw.item)}</div>
+            <div class="bom-detail">${esc(hw.detail)}</div>
+          </div>
+          <span class="bom-qty">${esc(hw.qty)}</span>
+        </div>`).join("");
+
+      const riotHtml = est.hasRiot
+        ? `<div class="riot-callout">⚖️ <b>Riot Games Free Fan-Art Notice:</b> Squad includes Valorant / League of Legends kits (100% Free Non-Commercial under Riot Legal Jibber Jabber — Original PC Game Canon Only).</div>`
+        : "";
+
+      const squadRows = packs.map((p) => {
+        const id = packIdOf(p);
+        const miniTags = (p.tags || []).slice(0, 3).map((t) => `<span class="hw-tag ${tagClass(t)}" style="font-size:0.65rem;padding:2px 6px;">${esc(t)}</span>`).join("");
+        return `
+          <div class="squad-item">
+            <div class="squad-item-main">
+              <div class="squad-item-top">
+                <span class="code-badge">${esc(id)}</span>
+                <span style="font-size:0.73rem;font-weight:700;color:var(--accent);">${esc(p.franchise)}</span>
+              </div>
+              <div class="squad-item-name">${esc(p.character)}</div>
+              <div class="squad-item-meta">${p.stls} STLs · ${p.pcs} pcs · ${p.plates}p · ~${Math.round(p.pla_g)}g CAD PLA</div>
+              ${miniTags ? `<div class="tag-row" style="margin-top:5px;">${miniTags}</div>` : ""}
+            </div>
+            <button type="button" class="squad-remove-btn" data-cart-remove="${esc(id)}" title="Remove from Build List">✕ Remove</button>
+          </div>`;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="est-kpi-grid">
+          <div class="est-kpi">
+            <span class="ev">${fmtInt(est.charCount)}</span>
+            <span class="ek">Characters</span>
+            <span class="esub">${est.franchiseCount} franchise${est.franchiseCount === 1 ? "" : "s"}</span>
+          </div>
+          <div class="est-kpi">
+            <span class="ev cyan">${fmtInt(est.totalStls)}</span>
+            <span class="ek">Unique STLs</span>
+            <span class="esub">${fmtInt(est.totalHeroes)} heroes · ${fmtInt(est.totalCurved)} curved</span>
+          </div>
+          <div class="est-kpi">
+            <span class="ev">${fmtInt(est.totalPcs)}</span>
+            <span class="ek">Printed Pieces</span>
+            <span class="esub">Full costume qty</span>
+          </div>
+          <div class="est-kpi">
+            <span class="ev green">${fmtInt(est.totalPlates)}</span>
+            <span class="ek">Bambu P2S Plates</span>
+            <span class="esub">Native .3MF layout</span>
+          </div>
+          <div class="est-kpi highlight">
+            <span class="ev">${est.bufferedPlaKg.toFixed(2)} kg</span>
+            <span class="ek">PLA (+15% Buffer)</span>
+            <span class="esub">${fmtInt(Math.round(est.bufferedPlaG))}g · <b>${est.spools1kg}× 1kg spool${est.spools1kg === 1 ? "" : "s"}</b></span>
+          </div>
+          <div class="est-kpi highlight">
+            <span class="ev">~${est.estHours.toFixed(1)} hr</span>
+            <span class="ek">Est. Print Time</span>
+            <span class="esub">~2.2 hr/plate (${dayNote})</span>
+          </div>
+        </div>
+
+        <div class="bom-card">
+          <div class="drawer-sec-title">
+            <span>🛒 Auto-Aggregated Hardware Shopping Estimate</span>
+            <span style="color:var(--muted);font-weight:700;text-transform:none;">Raw CAD: ${fmtInt(Math.round(est.rawPlaG))}g PLA</span>
+          </div>
+          <div class="bom-list">${hwRows}</div>
+        </div>
+
+        ${riotHtml}
+
+        <div>
+          <div class="drawer-sec-title">
+            <span>🎭 Selected Squad Roster (${est.charCount})</span>
+          </div>
+          <div class="squad-list">${squadRows}</div>
+        </div>`;
+    }
+
+    function openCartDrawer() {
+      STATE.drawerOpen = true;
+      const backdrop = document.getElementById("cartBackdrop");
+      const drawer = document.getElementById("cartDrawer");
+      if (backdrop) {
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
+      if (drawer) {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCartDrawer() {
+      STATE.drawerOpen = false;
+      const backdrop = document.getElementById("cartBackdrop");
+      const drawer = document.getElementById("cartDrawer");
+      if (backdrop) {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+      if (drawer) {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+      document.body.style.overflow = "";
+    }
+
+    function toggleCartItem(packId) {
+      const id = normalizeCartCode(packId);
+      if (!id || !STATE.packById[id]) return;
+      const idx = STATE.cart.indexOf(id);
+      if (idx >= 0) {
+        STATE.cart.splice(idx, 1);
+      } else {
+        STATE.cart.push(id);
+      }
+      saveCartToStorage();
+      syncUrlCartParam();
+      updateCartUI();
+    }
+
+    function removeCartItem(packId) {
+      const id = normalizeCartCode(packId);
+      const idx = STATE.cart.indexOf(id);
+      if (idx >= 0) {
+        STATE.cart.splice(idx, 1);
+        saveCartToStorage();
+        syncUrlCartParam();
+        updateCartUI();
+      }
+    }
+
+    function clearCart() {
+      STATE.cart = [];
+      saveCartToStorage();
+      syncUrlCartParam();
+      updateCartUI();
+      showToast("Cleared Cosplay Squad Build List");
+    }
+
+    function loadSquadPreset(idx) {
+      const preset = SQUAD_PRESETS[idx];
+      if (!preset) return;
+      STATE.cart = preset.ids.filter((id) => Boolean(STATE.packById[id]));
+      saveCartToStorage();
+      syncUrlCartParam();
+      updateCartUI();
+      showToast(`Loaded ${STATE.cart.length}-character squad preset!`);
+    }
+
+    function tagClass(tag) {
+      if (tag === "Floating Halo") return "halo";
+      if (tag === "Wearable Mask" || tag === "Eyepatch") return "mask";
+      if (tag === "Open Eyewear") return "eyewear";
+      if (tag === "Dovetail Wings") return "wings";
+      return "";
+    }
+
+    function renderIpBadge(pack) {
+      if (pack.ip_tier === "GREEN_FREE_ONLY") {
+        return `<span class="ip-badge riot" title="100% Free Non-Commercial under Riot Games Legal Jibber Jabber">⚖️ Free Non-Commercial</span>`;
+      }
+      if (pack.ip_tier === "PLATINUM_GREEN") {
+        return `<span class="ip-badge platinum" title="Official Fan Content Safe Harbor (${esc(pack.rights_holder)})">🛡️ Safe Harbor · Platinum</span>`;
+      }
+      return `<span class="ip-badge green" title="Free Non-Commercial Fan CAD (${esc(pack.rights_holder)})">🛡️ Fan-Made Safe Harbor</span>`;
+    }
+
+    function renderStatusBadge(status) {
+      if (status === "published") return `<span class="status-badge published">🟢 Live on MakerWorld</span>`;
+      if (status === "ready") return `<span class="status-badge ready">🚀 Upload Ready</span>`;
+      if (status === "primed") return `<span class="status-badge primed">⚡ Primed Kit</span>`;
+      return `<span class="status-badge built">🧱 CAD Verified · Queued</span>`;
+    }
+
+    function readUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("q");
+      const series = params.get("series");
+      const cap = params.get("cap");
+      const sort = params.get("sort");
+      const cartParam = params.get("cart");
+
+      if (q) {
+        STATE.query = q;
+        document.getElementById("searchInput").value = q;
+      }
+      if (series && STATE.franchiseBySeries[series.toUpperCase()]) {
+        STATE.series = series.toUpperCase();
+      }
+      if (cap) {
+        cap.split(",").forEach((c) => {
+          if (CAPABILITIES.some((x) => x.id === c)) STATE.caps.add(c);
+        });
+      }
+      if (sort && ["franchise", "pla_asc", "stls_desc", "status"].includes(sort)) {
+        STATE.sort = sort;
+        document.getElementById("sortSelect").value = sort;
+      }
+
+      if (cartParam) {
+        const loaded = [];
+        const seen = new Set();
+        cartParam.split(",").forEach((raw) => {
+          const id = normalizeCartCode(raw);
+          if (id && STATE.packById[id] && !seen.has(id)) {
+            seen.add(id);
+            loaded.push(id);
+          }
+        });
+        if (loaded.length > 0) {
+          STATE.cart = loaded;
+          STATE.loadedFromSharedUrl = true;
+          saveCartToStorage();
+          return;
+        }
+      }
+      STATE.cart = loadCartFromStorage();
+    }
+
+    function renderFranchisePills() {
+      const el = document.getElementById("franchisePills");
+      const total = STATE.packs.length;
+      const pills = [
+        `<button type="button" class="f-pill ${STATE.series === "all" ? "active" : ""}" data-series="all">All ${STATE.franchises.length} <span class="cnt">(${total})</span></button>`,
+      ];
+      for (const f of STATE.franchises) {
+        pills.push(
+          `<button type="button" class="f-pill ${STATE.series === f.series ? "active" : ""}" data-series="${esc(f.series)}" title="${esc(f.franchise)} (${esc(f.series)})">${esc(f.short)} <span class="cnt">(${f.count})</span></button>`
+        );
+      }
+      el.innerHTML = pills.join("");
+      const activeF = STATE.series === "all" ? `All ${STATE.franchises.length} Franchises` : `${STATE.franchiseBySeries[STATE.series].franchise} (${STATE.series})`;
+      document.getElementById("activeFranchiseLabel").textContent = activeF;
+    }
+
+    function renderCapabilityChips() {
+      const el = document.getElementById("capabilityChips");
+      const baseList = STATE.series === "all" ? STATE.packs : STATE.packs.filter((p) => p.series === STATE.series);
+      el.innerHTML = CAPABILITIES.map((cap) => {
+        const count = baseList.filter(cap.match).length;
+        const active = STATE.caps.has(cap.id);
+        return `<button type="button" class="cap-chip ${cap.isLive ? "live-chip" : ""} ${active ? "active" : ""}" data-cap="${esc(cap.id)}">${cap.icon} ${esc(cap.label)} <span class="cnt">(${count})</span></button>`;
+      }).join("");
+    }
+
+    function applyFiltersAndRender(resetPage = true) {
+      if (resetPage) STATE.visibleLimit = PAGE_SIZE;
+
+      const rawQ = STATE.query.trim().toLowerCase();
+      const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+      document.getElementById("clearSearchBtn").style.display = rawQ ? "block" : "none";
+
+      const hasAnyFilter = STATE.series !== "all" || STATE.caps.size > 0 || tokens.length > 0;
+      document.getElementById("resetFiltersBtn").style.display = hasAnyFilter ? "inline-flex" : "none";
+
+      const matched = STATE.packs.filter((p) => {
+        if (STATE.series !== "all" && p.series !== STATE.series) return false;
+        for (const capId of STATE.caps) {
+          const cap = CAPABILITIES.find((c) => c.id === capId);
+          if (cap && !cap.match(p)) return false;
+        }
+        if (tokens.length) {
+          const hay = p._hay;
+          for (const tok of tokens) {
+            if (!hay.includes(tok)) return false;
+          }
+        }
+        return true;
+      });
+
+      matched.sort((a, b) => {
+        if (STATE.sort === "pla_asc") {
+          return (a.pla_g - b.pla_g) || a.series.localeCompare(b.series) || a.code.localeCompare(b.code);
+        }
+        if (STATE.sort === "stls_desc") {
+          return (b.stls - a.stls) || (b.heroes - a.heroes) || a.series.localeCompare(b.series);
+        }
+        if (STATE.sort === "status") {
+          const sa = STATUS_ORDER[a.status] ?? 9;
+          const sb = STATUS_ORDER[b.status] ?? 9;
+          return (sa - sb) || a.series.localeCompare(b.series) || a.code.localeCompare(b.code);
+        }
+        return a.series.localeCompare(b.series) || a.code.localeCompare(b.code);
+      });
+
+      STATE.filtered = matched;
+      renderFranchisePills();
+      renderCapabilityChips();
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const list = STATE.filtered;
+      const totalStls = list.reduce((acc, p) => acc + (p.stls || 0), 0);
+      const liveCnt = list.filter((p) => p.status === "published").length;
+      const primedCnt = list.filter((p) => p.status === "primed" || p.status === "ready").length;
+      const cartSet = new Set(STATE.cart);
+
+      document.getElementById("resultsSummary").innerHTML =
+        `Showing <b>${fmtInt(list.length)}</b> of <b>${fmtInt(STATE.packs.length)}</b> character kits &middot; <b>${fmtInt(totalStls)}</b> watertight STLs`;
+      document.getElementById("statusSummary").textContent =
+        `Live: ${liveCnt} · Primed/Ready: ${primedCnt} · CAD Verified: ${list.length - liveCnt - primedCnt}`;
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:1.5rem;margin-bottom:6px;">🔎</div>
+            <div style="font-weight:800;color:var(--text);margin-bottom:6px;">No cosplay accessory kits match those filters</div>
+            <div style="font-size:0.84rem;margin-bottom:14px;">Try clearing a hardware chip or searching another character or franchise.</div>
+            <button type="button" class="btn btn-gold" onclick="resetAllFilters()">↺ Reset All Filters</button>
+          </div>`;
+        document.getElementById("loadMoreWrap").style.display = "none";
+        return;
+      }
+
+      const slice = list.slice(0, STATE.visibleLimit);
+      grid.innerHTML = slice.map((p) => {
+        const pid = packIdOf(p);
+        const inCart = cartSet.has(pid);
+        const tagPills = [];
+        if (p.curved > 0) {
+          tagPills.push(`<span class="hw-tag curved-tag">📐 ${p.curved} Curved</span>`);
+        }
+        for (const t of p.tags) {
+          tagPills.push(`<span class="hw-tag ${tagClass(t)}">${esc(t)}</span>`);
+        }
+        if (!tagPills.length) {
+          tagPills.push(`<span class="hw-tag">Flat Parametric Hardware</span>`);
+        }
+
+        const ctaHtml = (p.status === "published" && p.url)
+          ? `<a class="btn btn-mw" href="${esc(p.url)}" target="_blank" rel="noopener">🟢 Free STL / .3MF on MakerWorld ↗</a>`
+          : `<a class="btn btn-gold" href="index.html?tab=requests">💡 Request Next Print</a>
+             <a class="btn" href="${esc(PROFILE_URL)}" target="_blank" rel="noopener">🟢 @CosplayDad3D ↗</a>`;
+
+        return `
+        <article class="char-card status-${esc(p.status)}${inCart ? " in-cart" : ""}">
+          <div class="card-top-meta">
+            <span class="code-badge">${esc(p.series)} &middot; ${esc(p.code)}</span>
+            ${renderStatusBadge(p.status)}
+          </div>
+
+          <h2 class="char-name">${esc(p.character)}</h2>
+
+          <div class="franchise-row">
+            <span class="franchise-name">${esc(p.franchise)}</span>
+            ${renderIpBadge(p)}
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <span class="v">${p.stls}</span>
+              <span class="k">STLs</span>
+            </div>
+            <div class="spec-cell">
+              <span class="v">${p.heroes}</span>
+              <span class="k">Heroes</span>
+            </div>
+            <div class="spec-cell">
+              <span class="v">${p.plates}p</span>
+              <span class="k">.3MF Plates</span>
+            </div>
+            <div class="spec-cell">
+              <span class="v">${Math.round(p.pla_g)}g</span>
+              <span class="k">${p.pcs} Pcs PLA</span>
+            </div>
+          </div>
+
+          <div class="tag-row">${tagPills.join("")}</div>
+
+          <div class="card-cart-row">
+            <button type="button" class="btn btn-cart${inCart ? " in-cart" : ""}" data-cart-toggle="${esc(pid)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "✓ In Build List" : "+ Add to Build List"}</button>
+          </div>
+
+          <div class="card-actions">${ctaHtml}</div>
+        </article>`;
+      }).join("");
+
+      const remaining = list.length - slice.length;
+      const lmWrap = document.getElementById("loadMoreWrap");
+      if (remaining > 0) {
+        lmWrap.style.display = "flex";
+        document.getElementById("loadMoreBtn").textContent = `Show ${Math.min(PAGE_SIZE, remaining)} More (${remaining} remaining)`;
+      } else {
+        lmWrap.style.display = "none";
+      }
+    }
+
+    function resetAllFilters() {
+      STATE.series = "all";
+      STATE.caps.clear();
+      STATE.query = "";
+      document.getElementById("searchInput").value = "";
+      applyFiltersAndRender(true);
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./cosplay_accessories_catalog.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        STATE.catalog = data;
+        STATE.franchises = data.franchises || [];
+        STATE.franchiseBySeries = {};
+        for (const f of STATE.franchises) {
+          STATE.franchiseBySeries[f.series] = f;
+        }
+        STATE.packById = {};
+        STATE.packs = (data.packs || []).map((p) => {
+          const shortName = (STATE.franchiseBySeries[p.series] || {}).short || "";
+          const enriched = {
+            ...p,
+            _hay: `${p.series} ${p.code} ${p.series}-${p.code} ${p.character} ${p.franchise} ${shortName} ${p.rights_holder} ${p.status} ${(p.tags || []).join(" ")}`.toLowerCase(),
+          };
+          STATE.packById[packIdOf(enriched)] = enriched;
+          return enriched;
+        });
+
+        const s = data.summary || {};
+        document.getElementById("kpiFranchises").textContent = fmtInt(s.franchises || STATE.franchises.length);
+        document.getElementById("kpiChars").textContent = fmtInt(s.characters || STATE.packs.length);
+        document.getElementById("kpiStls").textContent = fmtInt(s.stls || 0);
+        document.getElementById("kpiSubMeta").textContent =
+          `${fmtInt(s.heroes || 0)} Heroes · ${fmtInt(s.curved || 0)} Curved · ${fmtInt(s.plates || 0)} Plates`;
+
+        readUrlParams();
+        applyFiltersAndRender(true);
+        updateCartUI();
+
+        if (STATE.loadedFromSharedUrl && STATE.cart.length > 0) {
+          openCartDrawer();
+          showToast(`🔗 Loaded shared Squad Build Plan (${STATE.cart.length} character${STATE.cart.length === 1 ? "" : "s"})!`);
+        }
+      } catch (err) {
+        document.getElementById("cardsGrid").innerHTML = `
+          <div class="empty-state">
+            <div style="font-weight:800;color:#fca5a5;margin-bottom:6px;">Could not load cosplay_accessories_catalog.json</div>
+            <div style="font-size:0.84rem;">${esc(err.message)} — run <code>python scripts/sync_cosplay_catalog.py</code> and serve over HTTP.</div>
+          </div>`;
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      STATE.query = e.target.value || "";
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      STATE.query = "";
+      const inp = document.getElementById("searchInput");
+      inp.value = "";
+      inp.focus();
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      STATE.sort = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("franchisePills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-series]");
+      if (!btn) return;
+      STATE.series = btn.getAttribute("data-series");
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("capabilityChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cap]");
+      if (!btn) return;
+      const capId = btn.getAttribute("data-cap");
+      if (STATE.caps.has(capId)) STATE.caps.delete(capId);
+      else STATE.caps.add(capId);
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+
+    document.getElementById("loadMoreBtn").addEventListener("click", () => {
+      STATE.visibleLimit += PAGE_SIZE;
+      renderCards();
+    });
+
+    document.getElementById("showAllBtn").addEventListener("click", () => {
+      STATE.visibleLimit = STATE.filtered.length;
+      renderCards();
+    });
+
+    document.getElementById("cardsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cart-toggle]");
+      if (!btn) return;
+      toggleCartItem(btn.getAttribute("data-cart-toggle"));
+    });
+
+    document.getElementById("topbarCartBtn").addEventListener("click", openCartDrawer);
+    document.getElementById("squadCartPill").addEventListener("click", openCartDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeCartDrawer);
+    document.getElementById("cartBackdrop").addEventListener("click", closeCartDrawer);
+    document.getElementById("clearCartBtn").addEventListener("click", clearCart);
+
+    document.getElementById("cartDrawerBody").addEventListener("click", (e) => {
+      const rmBtn = e.target.closest("[data-cart-remove]");
+      if (rmBtn) {
+        removeCartItem(rmBtn.getAttribute("data-cart-remove"));
+        return;
+      }
+      const presetBtn = e.target.closest("[data-preset-idx]");
+      if (presetBtn) {
+        loadSquadPreset(Number(presetBtn.getAttribute("data-preset-idx")));
+      }
+    });
+
+    document.getElementById("copyMarkdownBtn").addEventListener("click", async () => {
+      const packs = getCartPacks();
+      if (!packs.length) return;
+      const est = computeSquadEstimate(packs);
+      const md = buildSquadMarkdown(packs, est);
+      const ok = await copyTextWithFallback(md);
+      const btn = document.getElementById("copyMarkdownBtn");
+      if (ok) {
+        btn.textContent = "✓ Copied Squad Build Plan!";
+        showToast("📋 Squad Build Plan Markdown copied to clipboard!");
+        setTimeout(() => { btn.textContent = "📋 Copy Squad Build Plan (Markdown)"; }, 2200);
+      } else {
+        showToast("⚠️ Clipboard unavailable — allow copy permissions.");
+      }
+    });
+
+    document.getElementById("shareSquadUrlBtn").addEventListener("click", async () => {
+      if (!STATE.cart.length) return;
+      const url = buildSquadShareUrl();
+      syncUrlCartParam();
+      const ok = await copyTextWithFallback(url);
+      const btn = document.getElementById("shareSquadUrlBtn");
+      if (ok) {
+        btn.textContent = "✓ Squad Link Copied!";
+        showToast(`🔗 Shareable Squad URL copied (${STATE.cart.length} character${STATE.cart.length === 1 ? "" : "s"})!`);
+        setTimeout(() => { btn.textContent = "🔗 Share Squad URL"; }, 2200);
+      } else {
+        showToast("⚠️ Clipboard unavailable — copy URL from address bar.");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && STATE.drawerOpen) {
+        closeCartDrawer();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

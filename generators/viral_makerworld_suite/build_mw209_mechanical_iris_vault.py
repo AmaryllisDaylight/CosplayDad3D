@@ -153,6 +153,25 @@ Z_COLLAR_TOP = 69.60
 R_CHAMBER = 51.45        # Collar upper blade sweep chamber radius
 R_MAX_BLADE = 50.85      # Max blade outer sweep radius (>=0.60 mm chamber wall gap)
 
+# v2 Twist-Lock Collar (bayonet) + Compliant Detents (fixes v1: rigid 0.44 mm snap could not be assembled)
+# Collar carries 2 RIGID bayonet bead segments; Cup Base tower has 2 vertical entry channels.
+# Assembly: align collar at +COLLAR_ASSEMBLY_DEG, push straight down, twist CW to 0 deg (CLOSED).
+COLLAR_ASSEMBLY_DEG = 60.0
+BEAD_SEG_CENTERS = (90.0, 270.0)   # collar frame
+BEAD_SEG_WIDTH = 44.0
+CHANNEL_WIDTH = 48.0               # 2 deg clearance each side of bead segment
+R_CHANNEL_FLOOR = 37.28            # 0.28 mm below bead crest R=37.56
+# Detent nibs ride on in-plane (XY) cantilever arc beams cut into the collar's lower bore lip
+NIB_ANGLES = (0.0, 180.0)          # collar frame
+BEAM_CLAMP_OFFSET = -25.0          # beam root (clamped) angle relative to nib
+BEAM_TIP_OFFSET = 3.0              # beam free tip angle relative to nib
+BEAM_SLIT_DEG = 1.5                # tip slit width (~1.0 mm)
+Z_BEAM_TOP = 51.40
+R_BEAM_BACK_IN, R_BEAM_BACK_OUT = 39.90, 41.10
+# Bezel: bead only on 3 in-plane cantilever rim beams (frees the snap so it can actually flex)
+BEZEL_BEAM_STARTS = (0.0, 120.0, 240.0)
+BEZEL_BEAM_SPAN = 22.0
+
 # AMS Preview Colors
 RGB_CHARCOAL = (42, 45, 52)
 RGB_GOLD = (218, 155, 58)
@@ -306,6 +325,17 @@ def extrude_polygon_top_chamfer(
 
     all_tris = np.vstack(tris_list)
     return qa.verts_tris_to_manifold(verts_3d, all_tris, name=name)
+
+
+def sector(m: mf.Manifold, a0_deg: float, a1_deg: float) -> mf.Manifold:
+    """Intersect `m` with a pie wedge spanning [a0, a1] degrees CCW around Z."""
+    if a1_deg < a0_deg:
+        a1_deg += 360.0
+    n = max(8, int((a1_deg - a0_deg) / 1.5) + 2)
+    angs = np.radians(np.linspace(a0_deg, a1_deg, n))
+    pts = [(0.0, 0.0)] + [(90.0 * math.cos(a), 90.0 * math.sin(a)) for a in angs]
+    wedge = mf.CrossSection([pts]).extrude(140.0).translate([0.0, 0.0, -20.0])
+    return m ^ wedge
 
 
 def radial_pattern(m: mf.Manifold, count: int) -> mf.Manifold:
@@ -507,20 +537,35 @@ def build_cup_base() -> mf.Manifold:
     # 4x Tactile Open/Closed Detent Pockets on bearing tower (Z=55.55..59.85)
     # Placed at 0 & 180 deg (CLOSED) and -36 & +144 deg (OPEN), giving exact 0.24 mm
     # resting clearance around the Collar's 2 opposite detent nibs!
+    # v2: pockets moved down to Z=48.40..51.40 to meet the collar's compliant beam nibs
     detent_pocket = revolve_rz(
         [
-            (0.00, 55.30),
-            (0.10, 55.30),
-            (1.65, 56.85),
-            (1.65, 58.55),
-            (0.10, 60.10),
-            (0.00, 60.10),
+            (0.00, 48.40),
+            (0.10, 48.40),
+            (1.50, 49.80),
+            (1.50, 50.00),
+            (0.10, 51.40),
+            (0.00, 51.40),
         ],
         segs=48,
-    ).translate([R_TOWER + 0.80, 0.0, 0.0])
-    # Pocket inner apex reaches R = 38.00 + 0.80 - 1.65 = 37.15 mm
+    ).translate([R_TOWER + 0.70, 0.0, 0.0])
+    # Pocket inner apex reaches R = 38.00 + 0.70 - 1.50 = 37.20 mm (nib apex 37.50 -> 0.30 mm rest gap)
     for ang in (0.0, 180.0, COLLAR_TWIST_DEG, 180.0 + COLLAR_TWIST_DEG):
         body = body - detent_pocket.rotate([0.0, 0.0, ang])
+
+    # v2: 2x vertical bayonet entry channels (tower top Z_DECK down into the snap groove)
+    ch_ring = revolve_rz(
+        [
+            (R_CHANNEL_FLOOR, 53.90),
+            (R_TOWER + 0.80, 53.90),
+            (R_TOWER + 0.80, Z_DECK + 0.60),
+            (R_CHANNEL_FLOOR, Z_DECK + 0.60),
+        ],
+        segs=240,
+    )
+    for c in BEAD_SEG_CENTERS:
+        cc = c + COLLAR_ASSEMBLY_DEG
+        body = body - sector(ch_ring, cc - CHANNEL_WIDTH / 2.0, cc + CHANNEL_WIDTH / 2.0)
 
     # Build123d precision engraved bottom pedestal ring (recessed 0.50 mm x 45-deg ring on base)
     with bd.BuildPart() as bp_ring:
@@ -550,8 +595,12 @@ def build_cup_base() -> mf.Manifold:
 # =============================================================================
 # Part 2: `02_Knurled_Cam_Drive_Collar.stl`
 # =============================================================================
-def build_drive_collar(cam_line: LineString) -> mf.Manifold:
-    """Build `02_Knurled_Cam_Drive_Collar` in assembled pose (Z=48.30..69.60 mm)."""
+def build_drive_collar(cam_line: LineString, compliant: bool = True) -> mf.Manifold:
+    """Build `02_Knurled_Cam_Drive_Collar` in assembled pose (Z=48.30..69.60 mm).
+
+    `compliant=False` omits the detent nibs (the only parts that must flex), giving the
+    RIGID body used by the assembly-path audit.
+    """
     # Turned annular collar profile:
     # - Resting bottom face at Z=48.30 (0.30 mm above Cup shoulder Z=48.00)
     # - Inner bore R=38.28 with Silk-PLA-safe 45-deg compliant snap bead (R=37.56 over Z=52.24..53.72)
@@ -575,13 +624,24 @@ def build_drive_collar(cam_line: LineString) -> mf.Manifold:
         (R_CHAMBER, Z_DECK),                   # R=51.45 blade sweep chamber wall
         (R_COLLAR_BORE + 0.35, Z_DECK),
         (R_COLLAR_BORE, Z_DECK - 0.35),
-        (R_COLLAR_BORE, 54.44),
-        (37.56, 53.72),                        # 45-deg snap bead upper ramp (exact 0.283 mm flank gap!)
-        (37.56, 52.24),                        # Snap bead inner crest (0.280 mm radial gap to 37.28!)
-        (R_COLLAR_BORE, 51.52),                # 45-deg snap bead lower ramp (0% steep overhang!)
         (R_COLLAR_BORE, Z_COLLAR_BOT + 0.42),
     ]
     collar = revolve_rz(rz_collar, segs=180)
+
+    # v2: rigid bayonet bead SEGMENTS (2 x 44 deg) instead of a full 360-deg ring
+    bead_ring = revolve_rz(
+        [
+            (R_COLLAR_BORE + 0.30, 51.22),
+            (R_COLLAR_BORE, 51.52),
+            (37.56, 52.24),
+            (37.56, 53.72),
+            (R_COLLAR_BORE, 54.44),
+            (R_COLLAR_BORE + 0.30, 54.74),
+        ],
+        segs=240,
+    )
+    for c in BEAD_SEG_CENTERS:
+        collar = collar + sector(bead_ring, c - BEAD_SEG_WIDTH / 2.0, c + BEAD_SEG_WIDTH / 2.0)
 
     # True 45-deg Dual-Helix Diamond Knurling on exterior grip (Z=49.50..65.90)
     n_knurl = 60
@@ -644,38 +704,61 @@ def build_drive_collar(cam_line: LineString) -> mf.Manifold:
     slot_cutter_1 = slot_prism + slot_flare
     collar = collar - radial_pattern(slot_cutter_1, 6)
 
-    # 6x Internal Axial Flex-Relief Flutes in lower journal bore (Z=48.20..57.60)
-    # Offset at 30, 90, ..., 330 deg (away from 0 & 180 deg detent nibs!)
-    flex_flute = revolve_rz(
+    # v2: in-plane (XY) cantilever detent beams in the lower bore lip (Z=48.30..51.40).
+    # Beam = R 38.28..39.90, clamped at nib+BEAM_CLAMP_OFFSET, free at nib+BEAM_TIP_OFFSET.
+    # Cuts: back arc slot (peaked 45-deg roof), top slot (45-deg roof), tip slit.
+    back_slot = revolve_rz(
         [
-            (0.00, 48.10),
-            (1.35, 48.10),
-            (1.35, 56.25),
-            (0.05, 57.55),  # 45-deg conical top runout -> 0.00% steep overhang!
-            (0.00, 57.55),
+            (R_BEAM_BACK_IN, Z_COLLAR_BOT - 0.60),
+            (R_BEAM_BACK_OUT, Z_COLLAR_BOT - 0.60),
+            (R_BEAM_BACK_OUT, 51.60),
+            (0.5 * (R_BEAM_BACK_IN + R_BEAM_BACK_OUT), 52.20),
+            (R_BEAM_BACK_IN, 51.60),
         ],
-        segs=36,
-    ).translate([R_COLLAR_BORE - 0.15, 0.0, 0.0]).rotate([0.0, 0.0, 30.0])
-    collar = collar - radial_pattern(flex_flute, 6)
+        segs=240,
+    )
+    top_slot = revolve_rz(
+        [
+            (R_COLLAR_BORE - 0.40, Z_BEAM_TOP),
+            (R_BEAM_BACK_OUT, Z_BEAM_TOP),
+            (R_BEAM_BACK_OUT, 52.40),
+            (R_COLLAR_BORE - 0.40, 52.40 + (R_BEAM_BACK_OUT - R_COLLAR_BORE + 0.40)),
+        ],
+        segs=240,
+    )
+    tip_slit = revolve_rz(
+        [
+            (R_COLLAR_BORE - 0.40, Z_COLLAR_BOT - 0.60),
+            (R_BEAM_BACK_OUT, Z_COLLAR_BOT - 0.60),
+            (R_BEAM_BACK_OUT, 52.40),
+            (R_COLLAR_BORE - 0.40, 52.40 + (R_BEAM_BACK_OUT - R_COLLAR_BORE + 0.40)),
+        ],
+        segs=240,
+    )
+    for na in NIB_ANGLES:
+        a0 = na + BEAM_CLAMP_OFFSET
+        a1 = na + BEAM_TIP_OFFSET
+        collar = collar - sector(back_slot, a0, a1 + BEAM_SLIT_DEG)
+        collar = collar - sector(top_slot, a0, a1 + BEAM_SLIT_DEG)
+        collar = collar - sector(tip_slit, a1, a1 + BEAM_SLIT_DEG)
 
-    # 2x Compliant Tactile Detent Nibs at 0 and 180 deg (Z=55.80..59.60)
-    # Protruding inward from R=38.48 to R_nib=37.59 mm -> sits inside Cup Base R=37.35 mm
-    # detent pocket with exact 37.59 - 37.35 = 0.24 mm resting clearance!
-    nib_1 = revolve_rz(
-        [
-            (0.00, 55.80),
-            (0.10, 55.80),
-            (1.31, 57.01),  # 45-deg lower ramp -> 0.00% steep overhang!
-            (1.31, 58.39),
-            (0.10, 59.60),  # 45-deg upper ramp
-            (0.00, 59.60),
-        ],
-        segs=44,
-    ).translate([R_COLLAR_BORE + 0.42, 0.0, 0.0])
-    # Check inward apex radius: 38.48 + 0.42 - 1.31 = 37.59 mm!
-    # Mask nib outside R=39.40 so it merges cleanly inside the collar wall
-    nib_pair = nib_1 + nib_1.rotate([0.0, 0.0, 180.0])
-    collar = (collar + nib_pair).simplify(0.002)
+    if compliant:
+        # Nib on each beam near its free tip: apex R=37.50 (0.50 mm into tower -> beam flexes),
+        # rests with 0.30 mm gap inside the Cup Base pocket (apex R=37.20).
+        nib_1 = revolve_rz(
+            [
+                (0.00, 48.70),
+                (0.10, 48.70),
+                (1.10, 49.70),
+                (1.10, 50.10),
+                (0.10, 51.10),
+                (0.00, 51.10),
+            ],
+            segs=44,
+        ).translate([38.60, 0.0, 0.0])
+        for na in NIB_ANGLES:
+            collar = collar + nib_1.rotate([0.0, 0.0, na])
+    collar = collar.simplify(0.002)
 
     return collar
 
@@ -775,7 +858,7 @@ def build_iris_blades_print_plate(blade0_closed: mf.Manifold) -> mf.Manifold:
 # =============================================================================
 # Part 4: `04_Armored_Snap_Crown_Bezel.stl`
 # =============================================================================
-def build_crown_bezel() -> mf.Manifold:
+def build_crown_bezel(compliant: bool = True) -> mf.Manifold:
     """
     Build `04_Armored_Snap_Crown_Bezel` in assembled pose (`Z = 67.00 .. 72.00 mm`).
     When inverted (`rotate([180, 0, 0])`) onto `Z = 0` for printing, EVERY step and
@@ -793,11 +876,7 @@ def build_crown_bezel() -> mf.Manifold:
         (R_CHAMBER - 0.28, Z_BEZEL_CEIL + 0.35),  # R=51.17 (0.28 mm radial clearance inside Collar R=51.45)
         (R_CHAMBER - 0.28, 69.90),            # Snap pocket inner wall
         (53.53, 69.90),                       # Snap pocket roof (0.30 mm above Collar top Z=69.60)
-        (53.53, 69.08),
-        (52.88, 68.43),                       # 45-deg upper snap bead ramp (0.283 mm flank gap!)
-        (52.88, 68.12),                       # Snap bead inner crest (0.280 mm gap to 52.60 groove!)
-        (53.53, 67.47),                       # 45-deg lower snap lead-in ramp
-        (53.53, 67.30),                       # Skirt bottom rim (0.30 mm above Collar shoulder Z=67.00!)
+        (53.53, 67.30),                       # v2: plain skirt inner wall (bead only on compliant beams)
         (R_OUTER - 0.30, 67.30),
         (R_OUTER, 67.60),
         (R_OUTER, 70.90),
@@ -808,19 +887,44 @@ def build_crown_bezel() -> mf.Manifold:
     ]
     bezel = revolve_rz(rz_bezel, segs=180)
 
-    # 6x Radial Flex-Relief Snap Slots in outer snap skirt (Z=67.15..69.80, R=52.50..56.00)
-    slot_pts_xy = [
-        (52.50, -1.35),
-        (R_OUTER + 1.00, -1.55),
-        (R_OUTER + 1.00, 1.55),
-        (52.50, 1.35),
-    ]
-    skirt_slot_1 = (
-        mf.CrossSection([slot_pts_xy])
-        .extrude(69.80 - 67.15)
-        .translate([0.0, 0.0, 67.15])
+    # v2: 3x in-plane cantilever rim beams. A thin arc slot through the top plate (above the
+    # air-filled snap pocket) plus a radial tip slit frees each 22-deg section of the outer rim
+    # so it flexes outward ~0.37 mm in the XY print plane (strong along layer lines).
+    arc_slot = revolve_rz(
+        [
+            (52.00, 69.70),
+            (52.80, 69.70),
+            (52.80, H_TOTAL + 0.20),
+            (52.00, H_TOTAL + 0.20),
+        ],
+        segs=240,
     )
-    bezel = bezel - radial_pattern(skirt_slot_1, 6)
+    tip_slit = revolve_rz(
+        [
+            (52.00, 67.00),
+            (R_OUTER + 0.50, 67.00),
+            (R_OUTER + 0.50, H_TOTAL + 0.20),
+            (52.00, H_TOTAL + 0.20),
+        ],
+        segs=240,
+    )
+    bead_ring = revolve_rz(
+        [
+            (53.83, 67.47),
+            (53.53, 67.47),
+            (52.88, 68.12),
+            (52.88, 68.43),
+            (53.53, 69.08),
+            (53.83, 69.08),
+        ],
+        segs=240,
+    )
+    for s0 in BEZEL_BEAM_STARTS:
+        s1 = s0 + BEZEL_BEAM_SPAN
+        bezel = bezel - sector(arc_slot, s0, s1 + 1.1)
+        bezel = bezel - sector(tip_slit, s1, s1 + 1.1)
+        if compliant:
+            bezel = bezel + sector(bead_ring, s0 + 11.0, s1 - 1.0)
 
     # 12x Outer Cinema-Lens Bayonet Grip Scallops strictly in solid upper crown (Z=69.85..72.40)
     # Depth 0.50 mm (R_min = 54.70 mm) preserves >=1.17 mm solid wall above snap skirt!
@@ -893,9 +997,10 @@ def write_model_listing(
 2. **True 100.0% Vanishing-Blade Retraction + Vaulted `Ø68.0 mm` Treasure Chamber**:
    - At the `40°` open detent, all 6 curved-sector blades retract **100.0% underneath the armored crown bezel** (`0.00%` bore protrusion!) so watches, metal RPG dice, AirPods cases, rings, and coins never snag on overhanging blade tips.
    - Below the bearing tower, a `36°` support-free internal vault arch expands the `Ø55.0 mm` throat into a spacious `Ø68.0 x 58.2 mm` (`~192 cm^3`) lower chamber with a `3.5 mm` bottom finger-scoop bevel.
-3. **Silk-PLA-Safe 45° Compliant Snap-Crown Assembly & Tactile Click Detents**:
+3. **Twist-Lock Collar & Flexing Snap Bezel (v2) + Tactile Click Detents**:
    - Zero screws, zero glue, zero Maker's Supply hardware (`BOM = []`).
-   - Calibrated `1.15%` low-strain bearing snap engagement, a reinforced `1.67 mm`-wall 6-segment crown snap skirt, and dual compliant detent nibs (`0°` **Vault Sealed** / `40°` **Full Bore Open**) snap together effortlessly by hand without stressing Silk PLA.
+   - The gold collar goes on with a **push-and-twist lock** (like a bottle cap): two rigid ridges slide down two notches in the post, then a twist locks them under a groove. Nothing has to stretch.
+   - The open/closed clicks come from two small springy arms printed flat inside the collar, and the bezel clicks on via three springy rim sections (the thin slits on top), all flexing along the strong direction of the print layers.
 
 ---
 
@@ -914,12 +1019,14 @@ def write_model_listing(
 
 ---
 
-## 30-Second Screw-Free Assembly & Break-In Guide
+## Assembly (about 1 minute)
 
-1. **Snap Collar onto Base**: Press `02_Knurled_Cam_Drive_Collar` straight down onto the `01_Fluted_Storage_Cup_Base` bearing tower until the `45°` compliant retainer bead clicks into the groove. Twist back and forth once to feel the `0°` and `40°` tactile click detents, then set the collar to the **CLOSED** detent (inner spiral slot ends aligned closest to the bearing bore).
-2. **Drop In the 6 Iris Blades**: Place each of the 6 blades (`03_Iris_Blades_Set_of_6`) show-face UP so its inner `Ø4.50 mm` Fixed Pivot Boss drops into a Cup Base socket (`R = 33.80 mm`) and its outer `Ø4.50 mm` Cam Follower Pin drops into the adjacent Drive Collar spiral cam slot. Working clockwise around the ring, all 6 curved sectors nest flat onto the deck with zero overlap!
-3. **Click On the Armored Crown Bezel**: Align `04_Armored_Snap_Crown_Bezel` squarely over the Drive Collar's upper rim and press around the perimeter until all 6 compliant snap segments click home—permanently captivating all 6 blades with `0.30 mm` axial ceiling clearance.
-4. **Cinema-Lens Twist Action**: Hold the fluted charcoal base and twist the diamond-knurled gold collar `40°` clockwise to retract all 6 blades `100%` out of sight!
+1. **Put the gold collar on the base (push, then twist)**: Look inside the gold collar: there are two raised ridges. Look at the post on top of the base: there are two notches cut down its side. Line the ridges up with the notches, push the collar straight down until it sits flat, then **twist it clockwise** (about 1/6 of a turn) until you feel it click. That click is the CLOSED position. The collar is now locked on: it won't lift off.
+2. **Drop in the 6 blades**: Shiny side up. Each blade has two pegs underneath: the inner peg goes into a round hole in the base, and the outer peg goes into the curved slot in the gold collar. Work your way around clockwise until all 6 lie flat.
+3. **Click on the top ring (bezel)**: Set it on top of the collar and press down evenly. You'll feel 3 clicks as the 3 springy sections (next to the thin slits on top) snap over the edge.
+4. **Use it**: Hold the base and twist the gold collar clockwise about 40 degrees to open the iris. It clicks at fully open and fully closed.
+
+**To take it apart**: Pop the top ring off (pull up firmly at one of the slits), lift out the blades, then twist the collar counter-clockwise until the ridges line up with the notches and lift it off.
 
 ---
 
@@ -1008,6 +1115,58 @@ def main() -> int:
                 f"Kinematic collision at phi={test_phi}: cup_col={ov_cup_col}, cup_bl={ov_cup_bl}, "
                 f"col_bl={ov_col_bl}, bez_col={ov_bez_col}, bez_bl={ov_bez_bl}, inter_bl={ov_inter_bl}"
             )
+
+    # =====================================================================
+    # v2 ASSEMBLY-PATH AUDIT (the check v1 lacked): rigid bodies must be able
+    # to physically travel into their assembled pose. Only beam-mounted nibs
+    # and bezel beads may interfere, and their flex strain is bounded.
+    # =====================================================================
+    print(f"[{CODE}] Assembly-path audit (push-on + twist-lock) on RIGID bodies...")
+    m_collar_rigid = build_drive_collar(cam_line, compliant=False)
+    m_bezel_rigid = build_crown_bezel(compliant=False)
+    path_audit: list[dict[str, Any]] = []
+
+    def _path_step(label: str, ov: float) -> None:
+        path_audit.append({"step": label, "rigid_overlap_mm3": round(float(ov), 5), "passed": ov <= 1e-3})
+
+    # A) Collar pushed straight down at the assembly angle (beads ride the entry channels)
+    for dz in np.arange(16.0, -0.01, -0.5):
+        m = m_collar_rigid.rotate([0.0, 0.0, COLLAR_ASSEMBLY_DEG]).translate([0.0, 0.0, float(dz)])
+        _path_step(f"collar_push dz={dz:.1f} @ {COLLAR_ASSEMBLY_DEG:+.0f}deg", (m_cup_asm ^ m).volume())
+    # B) Collar twisted CW from assembly angle through CLOSED (0) to full OPEN (-40)
+    for ang in np.arange(COLLAR_ASSEMBLY_DEG, COLLAR_TWIST_DEG - 0.01, -2.0):
+        m = m_collar_rigid.rotate([0.0, 0.0, float(ang)])
+        _path_step(f"collar_twist {ang:+.0f}deg", (m_cup_asm ^ m).volume())
+    # C) Bezel pushed straight down onto the collar (rigid parts must clear)
+    for dz in np.arange(8.0, -0.01, -0.5):
+        m = m_bezel_rigid.translate([0.0, 0.0, float(dz)])
+        ov = max((m ^ m_collar_asm).volume(), (m ^ m_cup_asm).volume(), (m ^ m_blades_closed_union).volume())
+        _path_step(f"bezel_push dz={dz:.1f}", ov)
+    # D) Collar must be RETAINED once twisted off the channels: lifting 0.6 mm must collide
+    lift_ov = min(
+        (m_cup_asm ^ m_collar_rigid.rotate([0.0, 0.0, float(a)]).translate([0.0, 0.0, 0.6])).volume()
+        for a in (0.0, -20.0, COLLAR_TWIST_DEG)
+    )
+    retained = lift_ov > 1e-2
+    path_audit.append({"step": "collar_retained_when_locked (lift 0.6mm collides)", "rigid_overlap_mm3": round(float(lift_ov), 4), "passed": retained})
+
+    # Flex strain of the only compliant features (cantilever: eps = 1.5 t d / L^2)
+    nib_defl = R_TOWER - 37.50
+    L_nib = math.radians(abs(BEAM_CLAMP_OFFSET)) * 39.1
+    eps_nib = 1.5 * (R_BEAM_BACK_IN - R_COLLAR_BORE) * nib_defl / L_nib**2
+    bead_defl = 53.25 - 52.88
+    L_bez = math.radians(16.0) * 54.0
+    eps_bez = 1.5 * (R_OUTER - 52.80) * bead_defl / L_bez**2
+    flex_ok = eps_nib < 0.02 and eps_bez < 0.02
+    path_audit.append({"step": f"collar_nib_beam flex {nib_defl:.2f}mm strain {eps_nib*100:.2f}%", "passed": eps_nib < 0.02})
+    path_audit.append({"step": f"bezel_rim_beam flex {bead_defl:.2f}mm strain {eps_bez*100:.2f}%", "passed": eps_bez < 0.02})
+    path_ok = all(p["passed"] for p in path_audit) and flex_ok
+    worst = max(path_audit, key=lambda p: p.get("rigid_overlap_mm3", 0.0) if "lift" not in p["step"] else 0.0)
+    print(f"   path_ok={path_ok} | worst rigid overlap: {worst['step']} = {worst.get('rigid_overlap_mm3')} mm^3 | "
+          f"retained lift overlap={lift_ov:.3f} mm^3 | nib strain={eps_nib*100:.2f}% | bezel strain={eps_bez*100:.2f}%")
+    for p in path_audit:
+        if not p["passed"]:
+            print(f"   [PATH FAIL] {p}")
 
     # Prepare print-oriented STLs grounded cleanly on Z = 0
     m_cup_print = qa.ground_manifold(m_cup_asm, center_xy=True)
@@ -1185,7 +1344,7 @@ def main() -> int:
 
     all_passed = all(p["passed"] for p in parts_audit) and all(
         c["passed"] for c in clearance_audit
-    )
+    ) and path_ok
     min_clr_mm = min(c["min_clearance_mm"] for c in clearance_audit)
     max_clr_mm = max(c["min_clearance_mm"] for c in clearance_audit)
     total_tris = sum(p["triangles"] for p in parts_audit)
@@ -1229,6 +1388,8 @@ def main() -> int:
         "makers_supply_bom": [],
         "parts_audit": parts_audit,
         "clearance_audit": clearance_audit,
+        "assembly_path_audit": path_audit,
+        "design_version": "v2_twist_lock",
         "all_passed": all_passed,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }

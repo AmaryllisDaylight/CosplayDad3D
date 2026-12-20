@@ -386,10 +386,43 @@ def package_multiobject_3mf(
     title: str,
     plate_size_mm: float = 256.0,
     padding_mm: float = 10.0,
+    native_bambu: bool = True,
 ) -> Path:
     """
-    Pack one or more verified STLs cleanly onto a `256x256 mm` coordinate grid
-    inside a standards-compliant `.3mf` archive for Bambu Studio / OrcaSlicer.
+    Pack verified STLs into a NATIVE Bambu Studio `.3mf` (with Metadata/*.config), via the
+    proven writer in scripts/franchises/build_mw100_bambu_3mf.py. That writer round-trips
+    through `bambu-studio.exe --export-3mf` and asserts no "invalid config" warning.
+    Overflowing parts auto-split onto extra plates. Falls back to the bare writer if
+    `native_bambu=False`, `BLITZ_DEFER_NATIVE_3MF=1`, or Bambu Studio is not installed.
+    """
+    if native_bambu and os.environ.get("BLITZ_DEFER_NATIVE_3MF", "0") != "1":
+        fr = SCRIPTS_DIR / "franchises"
+        if str(fr) not in sys.path:
+            sys.path.insert(0, str(fr))
+        try:
+            from build_mw100_bambu_3mf import BAMBU_BIN, build_native_multiplate_3mf, pack_group_onto_plates
+            if BAMBU_BIN.exists():
+                entries = []
+                for p in stl_paths:
+                    b = trimesh.load_mesh(str(p), force="mesh").bounds
+                    entries.append((Path(p), Path(p).stem, float(b[1][0] - b[0][0]), float(b[1][1] - b[0][1]), {}))
+                plates = pack_group_onto_plates(title[:40], "#C8C8C8", 1, entries)
+                build_native_multiplate_3mf(plates, ["#C8C8C8", "#F2B33D"], Path(out_3mf_path), title)
+                return Path(out_3mf_path)
+        except ImportError:
+            pass
+    return _package_bare_3mf(stl_paths, out_3mf_path, title, plate_size_mm, padding_mm)
+
+
+def _package_bare_3mf(
+    stl_paths: list[Path],
+    out_3mf_path: Path,
+    title: str,
+    plate_size_mm: float = 256.0,
+    padding_mm: float = 10.0,
+) -> Path:
+    """
+    Fallback: bare geometry-only 3MF (Bambu Studio will show "invalid config" warning).
     """
     out_3mf_path.parent.mkdir(parents=True, exist_ok=True)
     meshes = []

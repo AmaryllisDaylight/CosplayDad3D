@@ -73,33 +73,49 @@ SCALE = TARGET_HEIGHT_MM / 150.0  # 2.6666667x
 # Split plane coordinates (in 400 mm world space)
 Z_HANDLE_SPLIT = 172.0          # Clean trim line between quilted handle (01) and crossguard hub (02)
 Z_HUB_TOP = 240.5               # Flat turned top rim of stationary pedestal under crystal heart
-X_WING_SPLIT = 26.0             # Architectural groove between central diamond crossguard and square scroll
+X_WING_SPLIT = 26.5             # Clean seam at outer root of bronze crossguard -> massive 34mm scroll block!
 Z_LOWER_WING_SPLIT = 173.5      # Underside of square scroll block where lower swirl-wing joins
 
-# 608 Ball Bearing & Spindle Constants (608ZZ / 608-2RS: 22.0 OD x 8.0 ID x 7.0 W)
-BEARING_OD = 22.0
-BEARING_BORE_D = 22.20          # +0.10 mm/side snug press/slip fit for 22.0 mm steel outer race
+# 608 Ball Bearing & Spindle Constants (608ZZ / 608-2RS: 22.00 OD x 8.00 ID x 7.00 W)
+# Tuned for Bambu Lab P2S (0.4 mm nozzle, 0.16 mm layer) hand-assembly slip fit — ZERO hammering!
+BEARING_OD = 22.00
+BEARING_BORE_D = 22.54          # +0.27 mm/side thumb-press fit for Ø22.00 mm steel outer race (+ seam flutes!)
 BEARING_Z0 = 185.0              # Bottom of bearing cavity (supported by coupler outer-race lip!)
 BEARING_H = 15.0                # Holds 2x 608 (14.0 mm) OR 1x 608 (7.0 mm) + 7.0 mm spacer + 1.0 mm seat
 BEARING_Z1 = BEARING_Z0 + BEARING_H  # 200.0 mm
-HUB_UPPER_OUTER_RACE_ID = 15.8  # Ceiling steps 45 deg from 22.20 -> 15.8 (touches ONLY outer race!)
-HUB_SHAFT_BORE_D = 12.2         # Generous clearance bore through upper neck for Ø10.0 mm spinning shaft
+HUB_UPPER_OUTER_RACE_ID = 15.8  # Ceiling steps 45 deg from 22.54 -> 15.8 (touches ONLY outer race!)
+HUB_SHAFT_BORE_D = 12.80        # Generous clearance bore through upper neck (clears Ø11.2 thrust shoulder!)
 
-# Handle Spine Coupler (08E) Constants
-COUPLER_SOCKET_D = 22.80        # Female circular bore inside Handle (01) and Hub (02)
-COUPLER_SOCKET_FLAT_Y = 10.40   # Anti-rotation key flats at Y = +-10.40 mm
-COUPLER_CLEARANCE = 0.20        # Goldilocks slip clearance per side
-COUPLER_OD = COUPLER_SOCKET_D - 2.0 * COUPLER_CLEARANCE       # 22.40 mm
-COUPLER_FLAT_Y = COUPLER_SOCKET_FLAT_Y - COUPLER_CLEARANCE    # 10.20 mm
-COUPLER_ID = 15.60              # Hollow pass-through bore (clears Ø12.6 mm C-clip & passes motor wires!)
-COUPLER_Z_BOT = Z_HANDLE_SPLIT - 28.0  # 144.0 mm (28 mm deep plunge into Handle!)
-COUPLER_Z_TOP = BEARING_Z0 - 0.15      # 184.85 mm (12.85 mm into Hub, lip seats bearing outer race!)
+# Handle Spine Coupler (08E) & Outward Keyway Constants (ZERO inward flats blocking 608 bearing!)
+# Main bore stays full Ø22.54 mm from Z=172..200 so a Ø22.00 mm 608 bearing slides straight in unobstructed!
+# Anti-rotation uses ASYMMETRIC OUTWARD keyway grooves (-Y wide 5.6 mm, +Y narrow 3.8 mm, out to Y=+-13.10 mm).
+COUPLER_SOCKET_D = BEARING_BORE_D     # 22.54 mm (continuous bore matching bearing passage!)
+KEYWAY_Y_BORE = 13.10                 # Outward keyway groove depth (leaves >= 5.2 mm solid outer wall!)
+KEYWAY_WF_BORE = 5.60                 # Front (-Y) wide keyway groove width (asymmetric = zero backwards fit!)
+KEYWAY_WB_BORE = 3.80                 # Back (+Y) narrow keyway groove width
+COUPLER_OD = 21.96                    # -0.29 mm/side smooth FDM hand-slip clearance inside Ø22.54 bore!
+KEYWAY_Y_PART = 12.75                 # 0.35 mm radial key tip clearance
+KEYWAY_WF_PART = 5.00                 # 0.30 mm/side front key clearance
+KEYWAY_WB_PART = 3.20                 # 0.30 mm/side back key clearance
+COUPLER_ID = 15.60                    # Hollow pass-through bore (clears Ø12.8 C-clip & passes motor wires!)
+COUPLER_Z_BOT = Z_HANDLE_SPLIT - 27.8  # 144.2 mm (sits solidly on HARD Z=144.0 mm floor stop inside Handle!)
+COUPLER_Z_TOP = BEARING_Z0 - 0.25      # 184.75 mm (12.75 mm into Hub, top rim supports 608 outer race!)
+HANDLE_MOTOR_BORE_D = 16.00           # Strictly narrower than Ø21.96 coupler -> HARD 3.0mm floor shelf!
 
-# Spindle (08A) Constants
-SPINDLE_JOURNAL_D = 7.90        # Snug slip-fit inside 8.00 mm steel bearing inner race
-SPINDLE_THRUST_D = 11.20        # Touches ONLY inner race (Ø8..12 mm), clears Ø15.8 housing ceiling!
-SPINDLE_STEM_D = 10.00          # Spins inside Ø12.2 mm neck bore with 1.1 mm radial air gap!
-SPINDLE_M3_BORE_D = 3.35        # Optional M3x60 mm steel screw / 3 mm rod reinforcement core
+# Handle-to-Hub Anti-Slide Alignment Dowel Pins (Z = 172.0 mm mating face, X = +-14.9 mm, Y = 0)
+# Same universal size as Crystal Heart alignment pins so all 4 pins in 08B kit are 100% interchangeable!
+ALIGN_PIN_D = 3.60
+ALIGN_PIN_SOCKET_D = 4.15             # +0.275 mm/side smooth FDM slip fit
+ALIGN_PIN_LEN = 9.40                  # 5.2 mm sockets each side = 10.4 mm total (+1.0 mm glue space!)
+HANDLE_PIN_COORDS = [(-14.9, 0.0), (+14.9, 0.0)]
+
+# Universal Spindle (08A) Constants — ONE single spindle for 608 Bearing, 08C Bushing & 08D Static Lock!
+SPINDLE_JOURNAL_D = 7.56        # -0.22 mm/side smooth hand-slip into Ø8.00 mm steel 608 inner race!
+SPINDLE_GROOVE_D = 5.90         # C-clip retention groove neck
+SPINDLE_HEX_LOCK_AF = 6.30      # Bottom hex lock tip (max corner Ø7.27 < Ø7.56 -> passes through 608!)
+SPINDLE_THRUST_D = 11.20        # 45-deg self-supporting cone resting ONLY on inner race (Ø8..12 mm)!
+SPINDLE_STEM_D = 10.00          # Spins inside Ø12.80 mm neck bore with 1.40 mm/side air gap!
+SPINDLE_M3_BORE_D = 3.40        # Optional M3x60 mm steel screw / 3 mm rod reinforcement core
 SPINDLE_GAP_ABOVE_HUB = 0.60    # Floating axial clearance above Z_HUB_TOP (ZERO drag!)
 
 # Crystal Heart (07) Constants
@@ -108,9 +124,11 @@ HEART_H = 66.0
 HEART_D = 42.0
 HEART_Z_BOT = Z_HUB_TOP + SPINDLE_GAP_ABOVE_HUB + 0.4  # 241.5 mm (nested cleanly in bezel cup!)
 
-# Goldilocks Keyed Tenon Clearance
-TENON_CLR = 0.18                # 0.18 mm per side XY slip clearance
-TENON_Z_CLR = 0.25              # 0.25 mm axial end-stop clearance
+# Proven Bambu P2S FDM Tenon Clearances (0.4 mm nozzle, 0.16 mm layer)
+TENON_CLR = 0.24                # 0.24 mm/side XY vertical-wall slip clearance
+TENON_Z_TOP_CLR = 0.32          # 0.32 mm internal roof-bridge clearance
+TENON_Z_BOT_CLR = 0.35          # 0.35 mm bottom support-touch clearance
+TENON_AXIAL_CLR = 0.50          # 0.50 mm end-stop clearance so exterior seams close dead-flush!
 
 
 # ------------------------------------------------------------------------------
@@ -179,11 +197,54 @@ def make_cone(r0: float, r1: float, z0: float, z1: float, segs: int = 72) -> m3d
     return m3d.Manifold.cylinder(z1 - z0, r0, r1, segs).translate([0.0, 0.0, z0])
 
 
-def make_double_flat_cyl(radius: float, flat_y: float, z0: float, z1: float, segs: int = 72) -> m3d.Manifold:
-    """Circular cylinder clipped symmetrically at Y = +-flat_y for zero-twist keyed alignment."""
+def make_outward_keyed_cyl(
+    radius: float,
+    key_y: float,
+    wf_front: float,
+    wb_back: float,
+    z0: float,
+    z1: float,
+    segs: int = 84,
+) -> m3d.Manifold:
+    """
+    Circular cylinder with TWO asymmetric OUTWARD rectangular anti-rotation keys along -Y (wide)
+    and +Y (narrow). Because keys project OUTWARD (never narrowing the circular bore!), a Ø22.00 mm
+    608 steel ball bearing passes 100% unobstructed while coupler 08E and static plug 08D lock
+    anti-rotationally with zero chance of 180-deg backwards insertion!
+    """
     cyl = make_cyl(radius, z0, z1, segs)
-    clip = make_box(-radius - 2.0, radius + 2.0, -flat_y, flat_y, z0 - 1.0, z1 + 1.0)
-    return cyl ^ clip
+    rib_front = make_box(-0.5 * wf_front, +0.5 * wf_front, -key_y, 0.0, z0, z1)
+    rib_back = make_box(-0.5 * wb_back, +0.5 * wb_back, 0.0, +key_y, z0, z1)
+    return cyl + rib_front + rib_back
+
+
+def make_outward_keyed_cyl_taper(
+    r0: float, ky0: float, wf0: float, wb0: float, z0: float,
+    r1: float, ky1: float, wf1: float, wb1: float, z1: float,
+    segs: int = 84,
+) -> m3d.Manifold:
+    """Convex-decomposed tapered transition for outward-keyed cylinder (ZERO convex-hull corner webbing!)."""
+    c_taper = make_cone(r0, r1, z0, z1, segs)
+    rf = m3d.Manifold.hull(
+        make_box(-0.5 * wf0, +0.5 * wf0, -ky0, 0.0, z0, z0 + 0.05)
+        + make_box(-0.5 * wf1, +0.5 * wf1, -ky1, 0.0, z1 - 0.05, z1)
+    )
+    rb = m3d.Manifold.hull(
+        make_box(-0.5 * wb0, +0.5 * wb0, 0.0, +ky0, z0, z0 + 0.05)
+        + make_box(-0.5 * wb1, +0.5 * wb1, 0.0, +ky1, z1 - 0.05, z1)
+    )
+    return c_taper + rf + rb
+
+
+def make_seam_relief_flutes(radius: float, z0: float, z1: float, depth: float = 0.20) -> m3d.Manifold:
+    """4 tiny Z-seam relief flutes (avoiding +-Y keyways) so FDM Z-seams never pinch the steel 608."""
+    flutes = m3d.Manifold()
+    for deg in (35.0, 145.0, 215.0, 325.0):
+        ang = math.radians(deg)
+        cx = (radius + 0.05) * math.cos(ang)
+        cy = (radius + 0.05) * math.sin(ang)
+        flutes = flutes + make_cyl(depth + 0.16, z0, z1, segs=12).translate([cx, cy, 0.0])
+    return flutes
 
 
 def make_regular_prism(across_flats: float, n_sides: int, z0: float, z1: float, rot_deg: float = 0.0) -> m3d.Manifold:
@@ -522,14 +583,18 @@ def build_all_parts() -> dict:
     hub_xz = [
         [-X_WING_SPLIT, Z_HANDLE_SPLIT],
         [+X_WING_SPLIT, Z_HANDLE_SPLIT],
-        [+X_WING_SPLIT, 192.0],
-        [+30.0, 204.0],
+        [+X_WING_SPLIT, 189.2],
+        [+23.0, 192.5],
+        [+26.0, 202.0],
+        [+31.0, 207.0],
         [+44.0, 218.0],
         [+44.0, Z_HUB_TOP],
         [-44.0, Z_HUB_TOP],
         [-44.0, 218.0],
-        [-30.0, 204.0],
-        [-X_WING_SPLIT, 192.0],
+        [-31.0, 207.0],
+        [-26.0, 202.0],
+        [-23.0, 192.5],
+        [-X_WING_SPLIT, 189.2],
     ]
     mask_02_hub = extrude_xz_slab(hub_xz)
 
@@ -561,8 +626,10 @@ def build_all_parts() -> dict:
             [20.0, 240.5],
             [44.0, 240.5],
             [44.0, 218.0],
-            [30.0, 204.0],
-            [X_WING_SPLIT, 192.0],
+            [31.0, 207.0],
+            [26.0, 202.0],
+            [23.0, 192.5],
+            [X_WING_SPLIT, 189.2],
         ]
         if sx < 0:
             lw_pts = [[-px, pz] for px, pz in reversed(lw_pts)]
@@ -588,155 +655,177 @@ def build_all_parts() -> dict:
     )
 
     # --------------------------------------------------------------------------
-    # STEP 3A: ENGINEER PART 01 — HANDLE & BASE BOW (Circular Core + Motor-Ready Cavity)
+    # STEP 3A: ENGINEER PART 01 — HANDLE & BASE BOW (Hard Floor Stop + Anti-Slide Alignment Pins)
     # --------------------------------------------------------------------------
-    print("[3/7] Engineering 01_Handle, 02_BearingHub, Keyed Wing Tenons & 608 Spindle Rig...")
-    # 1. Add flat circular mating boss cleanup at Z = Z_HANDLE_SPLIT (ensure crisp flat top face)
-    # 2. Carve Keyed Circular Spine Socket (Z = 143.5 .. 172.5 mm, Ø22.80 mm with Y=+-10.40 mm flats)
-    #    with 45-deg self-supporting bottom cone tapering into the Hollow Future-Motor Core (Ø24.6 mm)!
-    #    Wait: check Handle outer diameter down at Z=80..144 mm:
-    #      Z=144mm -> OD=35.0mm -> Ø22.8mm socket leaves 6.1 mm wall!
-    #      Z=120..144mm -> OD=42..55mm -> Ø24.0mm hollow motor cavity leaves >= 9 mm wall!
-    #      Z=85..120mm -> OD=65..76mm -> Ø26.0mm battery/motor bay leaves >= 19 mm wall!
-    socket_01_coupler = make_double_flat_cyl(
-        COUPLER_SOCKET_D * 0.5, COUPLER_SOCKET_FLAT_Y, COUPLER_Z_BOT - 0.5, Z_HANDLE_SPLIT + 1.0
+    print("[3/7] Engineering 01_Handle, 02_BearingHub, Bulletproof Wing Spars & 608 Spindle Rig...")
+    # 1. Carve Asymmetric Outward-Keyed Coupler Socket (Z = 144.0 .. 172.0 mm, Ø22.54 mm + +-Y keyways)
+    #    STOPS AT A HARD SOLID INTERNAL FLOOR SHELF AT Z = 144.0 mm!
+    # 2. Below Z = 144.0 mm, future N20 motor / wire pass-through bay narrows strictly to Ø16.0 mm (R=8.0 mm),
+    #    leaving a 3.27 mm-wide solid radial ledge all around -> IMPOSSIBLE for 08E Coupler (Ø21.96 mm) to
+    #    ever drop down into the handle or get trapped!
+    socket_01_coupler = make_outward_keyed_cyl(
+        COUPLER_SOCKET_D * 0.5, KEYWAY_Y_BORE, KEYWAY_WF_BORE, KEYWAY_WB_BORE,
+        144.0, Z_HANDLE_SPLIT + 1.0,
     )
-    # Optional hollow lightweight / future-N20-motor chamber inside lower handle & bull collar (Z=84..143.5 mm)
-    # Tapered smoothly at 45 deg at bottom (Z=72..84 mm) and stepped smoothly into coupler socket at top!
     motor_bay = (
-        make_cyl(11.4, 84.0, COUPLER_Z_BOT + 1.0, segs=64)
-        + make_cone(2.0, 11.4, 74.6, 84.0, segs=64)
+        make_cyl(HANDLE_MOTOR_BORE_D * 0.5, 84.0, 144.2, segs=64)
+        + make_cone(2.0, HANDLE_MOTOR_BORE_D * 0.5, 76.0, 84.0, segs=64)
     )
-    # Subtle 0.8 mm entry chamfer at top of socket on Z=172.0 mm for butter-smooth coupler insertion
-    socket_01_chamfer = make_cone(COUPLER_SOCKET_D * 0.5, COUPLER_SOCKET_D * 0.5 + 0.9, Z_HANDLE_SPLIT - 0.9, Z_HANDLE_SPLIT + 0.2, segs=72)
-    p01_handle = keep_largest_component(p01_raw - socket_01_coupler - motor_bay - socket_01_chamfer)
+    # 0.9 mm 45-deg entry chamfer at Z = 172.0 mm mating face
+    socket_01_chamfer = make_cone(
+        COUPLER_SOCKET_D * 0.5, COUPLER_SOCKET_D * 0.5 + 0.9, Z_HANDLE_SPLIT - 0.9, Z_HANDLE_SPLIT + 0.2, segs=72
+    )
+    # 2 Anti-Slide Handle-to-Hub Alignment Pin Sockets on Z = 172.0 mm mating face (X = +-14.9 mm, Y = 0)
+    handle_pin_sockets_01 = m3d.Manifold()
+    for hpx, hpy in HANDLE_PIN_COORDS:
+        ps = (
+            make_cyl(ALIGN_PIN_SOCKET_D * 0.5, Z_HANDLE_SPLIT - 5.2, Z_HANDLE_SPLIT + 0.5, segs=36)
+            + make_cone(ALIGN_PIN_SOCKET_D * 0.5, ALIGN_PIN_SOCKET_D * 0.5 + 0.5, Z_HANDLE_SPLIT - 0.5, Z_HANDLE_SPLIT + 0.2, segs=36)
+        ).translate([hpx, hpy, 0.0])
+        handle_pin_sockets_01 = handle_pin_sockets_01 + ps
+
+    p01_handle = keep_largest_component(
+        p01_raw - socket_01_coupler - motor_bay - socket_01_chamfer - handle_pin_sockets_01
+    )
 
     # --------------------------------------------------------------------------
-    # STEP 3B: ENGINEER PART 02 — CROSSGUARD 608 BEARING HUB
+    # STEP 3B: ENGINEER PART 02 — CROSSGUARD 608 BEARING HUB (100% Solid Waist + Outward Male Wing Spars!)
     # --------------------------------------------------------------------------
-    # Add a crisp turned circular top pedestal collar (Ø27.0 mm OD, Z=235.0..240.5 mm) blended seamlessly
-    # into the sculpted pedestal cap so the top stationary rim under the spinning heart is 100% round & crisp!
     pedestal_ring = (
         make_cyl(13.5, 236.5, Z_HUB_TOP, segs=72)
         + make_cone(11.4, 13.5, 234.0, 236.5, segs=72)
     )
-    p02_solid = p02_raw + pedestal_ring
-
-    # Carve Central 608 Ball Bearing Bore & Spindle Shaft Channel:
-    #   - Bottom Keyed Coupler Socket: Z = 171.5 .. BEARING_Z0 (185.0 mm), Ø22.80 mm with Y=+-10.40 flats
-    #   - 608 Bearing Bore:            Z = 185.0 .. 200.0 mm, Ø22.20 mm (holds 2x 608 or 1x 608 + 7mm spacer!)
-    #   - 45-deg Self-Supporting Outer-Race Ceiling: Z = 200.0 .. 203.2 mm (Ø22.20 -> Ø15.80 mm!)
-    #   - Upper Spindle Shaft Clearance Bore:        Z = 203.2 .. 241.0 mm (Ø12.20 mm, clears Ø10.0 shaft by 1.1 mm/side!)
-    #   - Top 0.6 mm chamfer on Z_HUB_TOP bore rim
-    hub_bottom_socket = make_double_flat_cyl(
-        COUPLER_SOCKET_D * 0.5, COUPLER_SOCKET_FLAT_Y, Z_HANDLE_SPLIT - 1.0, BEARING_Z0 + 0.05
+    # BULLETPROOF WING JOINTS:
+    #   Instead of carving a female pocket into the narrow 21.6 mm waist of 02_Hub (which blew out the sides!),
+    #   02_Hub stays 100% SOLID through its crossguard waist and projects MASSIVE INTEGRAL MALE KEYED SPARS
+    #   outward (|X| = 26.5 .. 37.3 mm, 12.4 mm wide x 9.6 mm tall, rooted back to |X| = 18.0 mm!) straight
+    #   into deep, thick-walled (7.5-11.0 mm front/back walls!) enclosed female mortises in 03 & 04!
+    WT_Z0, WT_Z1 = 178.70, 188.30   # 9.60 mm tall solid beam!
+    WT_HY = 6.20                    # 12.40 mm front-to-back thickness!
+    WT_PLUNGE = 10.80               # 10.80 mm plunge into massive 34 mm-thick wing scroll block!
+    hub_wing_spar_L = make_asym_keyed_prism_x(
+        -X_WING_SPLIT - WT_PLUNGE, -18.0,
+        WT_HY, WT_Z0, WT_Z1, chamfer=1.5, key_chamfer=3.2, lead_in_end="x0",
     )
-    hub_bottom_chamfer = make_cone(COUPLER_SOCKET_D * 0.5 + 0.9, COUPLER_SOCKET_D * 0.5, Z_HANDLE_SPLIT - 0.1, Z_HANDLE_SPLIT + 0.9, segs=72)
-    hub_bearing_bore = make_cyl(BEARING_BORE_D * 0.5, BEARING_Z0 - 0.5, BEARING_Z1 + 0.05, segs=96)
-    hub_bearing_ceiling = make_cone(BEARING_BORE_D * 0.5, HUB_UPPER_OUTER_RACE_ID * 0.5, BEARING_Z1, BEARING_Z1 + 3.2, segs=96)
-    hub_neck_taper = make_cone(HUB_UPPER_OUTER_RACE_ID * 0.5, HUB_SHAFT_BORE_D * 0.5, BEARING_Z1 + 3.1, BEARING_Z1 + 5.0, segs=72)
+    hub_wing_spar_R = make_asym_keyed_prism_x(
+        +18.0, +X_WING_SPLIT + WT_PLUNGE,
+        WT_HY, WT_Z0, WT_Z1, chamfer=1.5, key_chamfer=3.2, lead_in_end="x1",
+    )
+    p02_solid = p02_raw + pedestal_ring + hub_wing_spar_L + hub_wing_spar_R
+
+    # Carve Central Unobstructed 608 Bearing Bore + Outward Anti-Rotation Keyways:
+    #   - Full continuous Ø22.54 mm bore from Z = 172.0 .. 200.0 mm (ZERO inward flats blocking 608 bearing!)
+    #   - 4 Z-seam relief flutes along bore wall so FDM seams never pinch steel 608 outer race!
+    #   - Asymmetric OUTWARD keyways (Z = 172.0 .. 188.5 mm + 45-deg self-supporting top bevel to Z = 190.5 mm)
+    #     locking BOTH 08E Handle Coupler and 08D Static Lock Bushing anti-rotationally!
+    #   - 45-deg Self-Supporting Outer-Race Ceiling: Z = 200.0 .. 203.4 mm (Ø22.54 -> Ø15.80 mm!)
+    #   - Upper Spindle Shaft Clearance Bore:        Z = 203.4 .. 241.0 mm (Ø12.80 mm, clears Ø11.2 thrust collar!)
+    hub_bearing_bore = make_cyl(BEARING_BORE_D * 0.5, Z_HANDLE_SPLIT - 1.0, BEARING_Z1 + 0.05, segs=96)
+    hub_seam_flutes = make_seam_relief_flutes(BEARING_BORE_D * 0.5, Z_HANDLE_SPLIT - 0.5, BEARING_Z1 - 0.4, depth=0.20)
+    hub_keyways_main = make_outward_keyed_cyl(
+        BEARING_BORE_D * 0.5, KEYWAY_Y_BORE, KEYWAY_WF_BORE, KEYWAY_WB_BORE,
+        Z_HANDLE_SPLIT - 1.0, BEARING_Z0 + 3.5,
+    )
+    # 45-deg self-supporting upper taper on outward keyway roofs (Z = 188.4 .. 190.5 mm -> ZERO internal overhang!)
+    hub_keyways_roof = make_outward_keyed_cyl_taper(
+        BEARING_BORE_D * 0.5, KEYWAY_Y_BORE, KEYWAY_WF_BORE, KEYWAY_WB_BORE, BEARING_Z0 + 3.4,
+        BEARING_BORE_D * 0.5, BEARING_BORE_D * 0.5 - 0.1, KEYWAY_WF_BORE, KEYWAY_WB_BORE, BEARING_Z0 + 5.5,
+    )
+    hub_bottom_chamfer = make_cone(
+        BEARING_BORE_D * 0.5 + 1.0, BEARING_BORE_D * 0.5, Z_HANDLE_SPLIT - 0.1, Z_HANDLE_SPLIT + 1.0, segs=84
+    )
+    hub_bearing_ceiling = make_cone(BEARING_BORE_D * 0.5, HUB_UPPER_OUTER_RACE_ID * 0.5, BEARING_Z1, BEARING_Z1 + 3.4, segs=96)
+    hub_neck_taper = make_cone(HUB_UPPER_OUTER_RACE_ID * 0.5, HUB_SHAFT_BORE_D * 0.5, BEARING_Z1 + 3.3, BEARING_Z1 + 5.0, segs=72)
     hub_shaft_bore = make_cyl(HUB_SHAFT_BORE_D * 0.5, BEARING_Z1 + 4.8, Z_HUB_TOP + 1.0, segs=72)
     hub_top_chamfer = make_cone(HUB_SHAFT_BORE_D * 0.5, HUB_SHAFT_BORE_D * 0.5 + 0.8, Z_HUB_TOP - 0.8, Z_HUB_TOP + 0.2, segs=72)
 
-    # Left & Right Upper Wing Keyed Mortise Sockets (at |X| = 26.0 mm plunging inward to |X| = 16.5 mm!)
-    #   Tenon body: 10.0 mm tall (Z=177.5..187.5), 22.0 mm wide in Y (Y=-11.0..+11.0), 9.2 mm plunge (|X|=16.8..26.0)
-    #   Socket:     +TENON_CLR (0.18 mm/side) in Y & Z, +0.35 mm extra depth (|X|=16.45..26.5) -> >= 5.35 mm solid wall to bearing bore!
-    WT_Z0, WT_Z1 = 177.6, 187.4
-    WT_HY = 11.0
-    WT_PLUNGE = 9.2
-    socket_wing_L = make_asym_keyed_prism_x(
-        -X_WING_SPLIT - 0.6, -X_WING_SPLIT + WT_PLUNGE + 0.35,
-        WT_HY + TENON_CLR, WT_Z0 - TENON_CLR, WT_Z1 + TENON_CLR,
-        chamfer=1.5, key_chamfer=3.6,
-    )
-    socket_wing_R = make_asym_keyed_prism_x(
-        +X_WING_SPLIT - WT_PLUNGE - 0.35, +X_WING_SPLIT + 0.6,
-        WT_HY + TENON_CLR, WT_Z0 - TENON_CLR, WT_Z1 + TENON_CLR,
-        chamfer=1.5, key_chamfer=3.6,
-    )
-    # Mirror Left socket in X so Left & Right wings have mirrored asymmetric keys!
+    # 2 Matching Anti-Slide Alignment Pin Sockets on Z = 172.0 mm bottom face of 02_Hub
+    handle_pin_sockets_02 = m3d.Manifold()
+    for hpx, hpy in HANDLE_PIN_COORDS:
+        ps = (
+            make_cyl(ALIGN_PIN_SOCKET_D * 0.5, Z_HANDLE_SPLIT - 0.5, Z_HANDLE_SPLIT + 5.2, segs=36)
+            + make_cone(ALIGN_PIN_SOCKET_D * 0.5 + 0.5, ALIGN_PIN_SOCKET_D * 0.5, Z_HANDLE_SPLIT - 0.1, Z_HANDLE_SPLIT + 0.5, segs=36)
+        ).translate([hpx, hpy, 0.0])
+        handle_pin_sockets_02 = handle_pin_sockets_02 + ps
+
     p02_hub = keep_largest_component(
         p02_solid
-        - hub_bottom_socket - hub_bottom_chamfer
-        - hub_bearing_bore - hub_bearing_ceiling - hub_neck_taper - hub_shaft_bore - hub_top_chamfer
-        - socket_wing_L - socket_wing_R
+        - hub_bearing_bore - hub_seam_flutes - hub_keyways_main - hub_keyways_roof - hub_bottom_chamfer
+        - hub_bearing_ceiling - hub_neck_taper - hub_shaft_bore - hub_top_chamfer
+        - handle_pin_sockets_02
     )
 
     # --------------------------------------------------------------------------
     # STEP 3C: ENGINEER PARTS 03 & 04 (UPPER WINGS) + PARTS 05 & 06 (LOWER SWIRL-WINGS)
     # --------------------------------------------------------------------------
-    # Upper Wing Inward Keyed Tenons (plugging into 02_Hub)
-    # Root extends 5 mm deep INSIDE the wing scroll block for 100% monolithic union!
-    tenon_uwing_L = make_asym_keyed_prism_x(
-        -X_WING_SPLIT - 5.0, -X_WING_SPLIT + WT_PLUNGE,
-        WT_HY, WT_Z0, WT_Z1, chamfer=1.5, key_chamfer=3.6, lead_in_end="x1",
+    # Deep, Fully-Enclosed, Thick-Walled Female Mortises inside 03 & 04 Scroll Blocks!
+    #   Walls: Front/Back >= 7.5-11.0 mm, Top >= 4.0-17.0 mm, Bottom >= 3.5-4.5 mm!
+    #   Clearance: Y = +-0.24 mm/side, Z_top = +0.32 mm (bridge roof), Z_bot = +0.35 mm (support touch), X_depth = +0.50 mm!
+    uwing_socket_L = make_asym_keyed_prism_x(
+        -X_WING_SPLIT - WT_PLUNGE - TENON_AXIAL_CLR, -X_WING_SPLIT + 0.6,
+        WT_HY + TENON_CLR, WT_Z0 - TENON_Z_BOT_CLR, WT_Z1 + TENON_Z_TOP_CLR,
+        chamfer=1.5, key_chamfer=3.2,
     )
-    tenon_uwing_R = make_asym_keyed_prism_x(
-        +X_WING_SPLIT - WT_PLUNGE, +X_WING_SPLIT + 5.0,
-        WT_HY, WT_Z0, WT_Z1, chamfer=1.5, key_chamfer=3.6, lead_in_end="x0",
+    uwing_socket_R = make_asym_keyed_prism_x(
+        +X_WING_SPLIT - 0.6, +X_WING_SPLIT + WT_PLUNGE + TENON_AXIAL_CLR,
+        WT_HY + TENON_CLR, WT_Z0 - TENON_Z_BOT_CLR, WT_Z1 + TENON_Z_TOP_CLR,
+        chamfer=1.5, key_chamfer=3.2,
     )
 
-    # Lower Swirl-Wing Keyed Vertical Tenons (plugging straight up into underside of scroll blocks at Z=173.5 mm!)
-    # Check coil neck center at Z=173.5 mm: |X| = 29.6..45.3 (center 37.5 mm), Dy = 13.5 mm!
-    # So Tenon: cx = +-37.5 mm, width X = 10.6 mm (half_x = 5.3 mm), thickness Y = 7.4 mm (half_y = 3.7 mm),
-    #           plunge Z = 173.5 .. 186.5 mm (13.0 mm deep inside solid 34 mm-thick square scroll block!)
-    LW_CX = 37.5
-    LW_HX = 5.3
-    LW_HY = 3.7
-    LW_PLUNGE = 13.0
+    # Lower Swirl-Wing Keyed Vertical Tenons (05 & 06) — Seated inside the thickest outer leg (|X|=40.3..44.7 mm),
+    # completely separated from 02_Hub's wing socket (|X|<=37.8 mm) by a >= 2.25 mm SOLID internal septum wall!
+    LW_CX = 42.5
+    LW_HX = 2.20    # 4.40 mm wide in X (100% inside thick 11.4 mm lower-wing leg on BOTH Left & Right!)
+    LW_HY = 3.60    # 7.20 mm thick in Y (solid 31.7 mm^2 vertical shear post!)
+    LW_PLUNGE = 12.5
     lwing_socket_L = make_asym_keyed_prism_z(
         -LW_CX, LW_HX + TENON_CLR, LW_HY + TENON_CLR,
-        Z_LOWER_WING_SPLIT - 0.6, Z_LOWER_WING_SPLIT + LW_PLUNGE + 0.4,
-        chamfer=1.0, key_chamfer=2.4,
+        Z_LOWER_WING_SPLIT - 0.6, Z_LOWER_WING_SPLIT + LW_PLUNGE + TENON_AXIAL_CLR,
+        chamfer=0.8, key_chamfer=1.6,
     )
     lwing_socket_R = make_asym_keyed_prism_z(
         +LW_CX, LW_HX + TENON_CLR, LW_HY + TENON_CLR,
-        Z_LOWER_WING_SPLIT - 0.6, Z_LOWER_WING_SPLIT + LW_PLUNGE + 0.4,
-        chamfer=1.0, key_chamfer=2.4,
+        Z_LOWER_WING_SPLIT - 0.6, Z_LOWER_WING_SPLIT + LW_PLUNGE + TENON_AXIAL_CLR,
+        chamfer=0.8, key_chamfer=1.6,
     )
     lwing_tenon_L = make_asym_keyed_prism_z(
         -LW_CX, LW_HX, LW_HY,
         Z_LOWER_WING_SPLIT - 5.0, Z_LOWER_WING_SPLIT + LW_PLUNGE,
-        chamfer=1.0, key_chamfer=2.4, lead_in_top=True,
+        chamfer=0.8, key_chamfer=1.6, lead_in_top=True,
     )
     lwing_tenon_R = make_asym_keyed_prism_z(
         +LW_CX, LW_HX, LW_HY,
         Z_LOWER_WING_SPLIT - 5.0, Z_LOWER_WING_SPLIT + LW_PLUNGE,
-        chamfer=1.0, key_chamfer=2.4, lead_in_top=True,
+        chamfer=0.8, key_chamfer=1.6, lead_in_top=True,
     )
 
-    p03_uwing_L = keep_largest_component((p03_raw + tenon_uwing_L) - lwing_socket_L)
-    p04_uwing_R = keep_largest_component((p04_raw + tenon_uwing_R) - lwing_socket_R)
+    p03_uwing_L = keep_largest_component(p03_raw - uwing_socket_L - lwing_socket_L)
+    p04_uwing_R = keep_largest_component(p04_raw - uwing_socket_R - lwing_socket_R)
     p05_lwing_L = keep_largest_component(p05_raw + lwing_tenon_L)
     p06_lwing_R = keep_largest_component(p06_raw + lwing_tenon_R)
 
     # --------------------------------------------------------------------------
     # STEP 3D: PRECISION FACETED CRYSTAL HEART (07A Front, 07B Back, 07C 1-Piece)
     # --------------------------------------------------------------------------
-    print("[4/7] Building Precision Brilliant-Cut Faceted Crystal Heart & 608 Spindle Hardware...")
+    print("[4/7] Building Precision Brilliant-Cut Faceted Crystal Heart & Universal 608 Spindle Hardware...")
     heart_solid = build_crystal_heart_manifold(HEART_W, HEART_H, HEART_D, HEART_Z_BOT)
 
-    # Spindle top octagonal socket inside Heart (Z = 244.5 .. 261.8 mm, 10.36 mm across flats -> 0.18 mm/side slip!)
+    # Spindle top octagonal socket inside Heart (Z = 247.0 .. 261.4 mm, 10.48 mm AF -> 0.24 mm/side FDM slip!)
     HEART_POST_AF = 10.00
-    HEART_SOCKET_AF = HEART_POST_AF + 2.0 * TENON_CLR  # 10.36 mm
+    HEART_SOCKET_AF = HEART_POST_AF + 2.0 * TENON_CLR  # 10.48 mm
     HEART_POST_Z0 = Z_HUB_TOP + SPINDLE_GAP_ABOVE_HUB + 5.9  # 247.0 mm
     HEART_POST_Z1 = 261.0
-    # Lower bezel cup recess at very tip of heart so heart nests cleanly inside rotating gold bezel cup!
     bezel_cup_cut = (
         make_cone(8.2, 10.8, HEART_Z_BOT - 0.5, HEART_POST_Z0 + 0.1, segs=64)
-        + make_regular_prism(HEART_SOCKET_AF, 8, HEART_POST_Z0 - 0.5, HEART_POST_Z1 + 0.4)
+        + make_regular_prism(HEART_SOCKET_AF, 8, HEART_POST_Z0 - 0.5, HEART_POST_Z1 + 0.5)
     )
     p07c_heart_1pc = keep_largest_component(heart_solid - bezel_cup_cut)
 
-    # Zero-Support Girdle Split (Y = 0 plane!) with Dual Integrated Alignment Pins!
-    #   FrontHalf (Y <= 0): carries 2 tapered Ø4.0 mm alignment pins protruding +Y (into BackHalf)
-    #   BackHalf  (Y >= 0): carries 2 matching Ø4.38 mm alignment sockets (0.19 mm/side clearance!)
     half_front_box = make_box(-60.0, 60.0, -40.0, 0.0, HEART_Z_BOT - 5.0, HEART_Z_BOT + HEART_H + 5.0)
     half_back_box = make_box(-60.0, 60.0, 0.0, 40.0, HEART_Z_BOT - 5.0, HEART_Z_BOT + HEART_H + 5.0)
 
     def make_y_pin(cx: float, cz: float, r_base: float, r_tip: float, y0: float, y1: float) -> m3d.Manifold:
         c = m3d.Manifold.cylinder(y1 - y0, r_base, r_tip, 36)
-        # Rotate local +Z -> world +Y: (x, y, z) -> (x + cx, y0 + z, cz - y) -> det = +1!
         mat = [
             [1.0,  0.0, 0.0, cx],
             [0.0,  0.0, 1.0, y0],
@@ -745,108 +834,145 @@ def build_all_parts() -> dict:
         return c.transform(mat)
 
     pin_coords = [(-18.5, HEART_Z_BOT + 44.0), (+18.5, HEART_Z_BOT + 44.0)]
-    pins_front = m3d.Manifold()
-    sockets_back = m3d.Manifold()
+    sockets_front = m3d.Manifold()
+    sockets_back_clean = m3d.Manifold()
     for px, pz in pin_coords:
-        pins_front = pins_front + make_y_pin(px, pz, 2.00, 1.70, -2.5, 4.4)
-        sockets_back = sockets_back + make_y_pin(px, pz, 2.20, 2.00, -0.5, 5.1)
-
-    p07a_heart_front = keep_largest_component((p07c_heart_1pc ^ half_front_box) + pins_front)
-    p07b_heart_back = keep_largest_component((p07c_heart_1pc ^ half_back_box) - sockets_back)
+        sockets_front = sockets_front + make_y_pin(px, pz, ALIGN_PIN_SOCKET_D * 0.5, ALIGN_PIN_SOCKET_D * 0.5, -5.2, 0.5)
+        sockets_back_clean = sockets_back_clean + make_y_pin(px, pz, ALIGN_PIN_SOCKET_D * 0.5, ALIGN_PIN_SOCKET_D * 0.5, -0.5, 5.2)
+    p07a_heart_front = keep_largest_component((p07c_heart_1pc ^ half_front_box) - sockets_front)
+    p07b_heart_back = keep_largest_component((p07c_heart_1pc ^ half_back_box) - sockets_back_clean)
 
     # --------------------------------------------------------------------------
-    # STEP 3E: SWAPPABLE SPINDLE & BEARING HARDWARE KIT (08A, 08B, 08C, 08D, 08E)
+    # STEP 3E: UNIVERSAL SPINDLE & SWAPPABLE BEARING/LOCK HARDWARE (08A..08E)
     # --------------------------------------------------------------------------
-    # 08A: Free-Spin 608 Ball Bearing Spindle (World Z = 178.0 .. 261.0 mm)
-    #   - Z=178.0..181.8: Bottom tip (Ø7.88 mm, chamfered lead-in + internal 4.2 mm Hex future-motor drive!)
-    #   - Z=181.8..183.7: LOWER C-Clip Groove (for 2x 608 bearings OR 08C 14.5mm Zero-Hardware Bushing!)
-    #   - Z=183.7..190.2: Lower journal (Ø7.90 mm)
-    #   - Z=190.2..192.1: UPPER C-Clip Groove (for 1x 608 bearing seated at top + 7 mm Spacer Ring below!)
-    #   - Z=192.1..200.0: Primary Top 608 Bearing Journal (Ø7.90 mm -> snug slip into Ø8.00 mm inner race!)
-    #   - Z=200.0..203.2: Inner-Race-Only Thrust Shoulder (Ø11.20 mm -> rests ONLY on Ø8..12 mm inner race!)
-    #   - Z=203.2..241.1: Upper Clear Stem (Ø10.00 mm -> 1.1 mm air gap inside Ø12.2 mm neck bore!)
-    #   - Z=241.1..247.0: Sculpted 18-Facet Jewelry Bezel Cup (floating 0.60 mm above Z_HUB_TOP -> ZERO drag!)
-    #   - Z=247.0..261.0: Keyed Octagonal Heart Mounting Post (10.00 mm across flats, 1.2 mm top chamfer!)
-    sp_tip = (
-        make_cone(2.9, SPINDLE_JOURNAL_D * 0.5, 178.0, 179.2, segs=64)
-        + make_cyl(SPINDLE_JOURNAL_D * 0.5, 179.2, 182.0, segs=64)
-        + make_cyl(3.05, 181.9, 183.8, segs=64)   # LOWER C-clip groove (2-bearing / 08C bushing builds)
-        + make_cyl(SPINDLE_JOURNAL_D * 0.5, 183.7, 190.4, segs=72)
-        + make_cyl(3.05, 190.3, 192.2, segs=64)   # UPPER C-clip groove (1-bearing + 7mm spacer builds!)
-        + make_cyl(SPINDLE_JOURNAL_D * 0.5, 192.1, 200.1, segs=72)  # Top 608 bearing journal
-        + make_cyl(SPINDLE_THRUST_D * 0.5, 200.0, 203.2, segs=72)   # Inner-race thrust shoulder
-        + make_cone(SPINDLE_THRUST_D * 0.5, SPINDLE_STEM_D * 0.5, 203.2, 204.4, segs=72)
-        + make_cyl(SPINDLE_STEM_D * 0.5, 204.3, Z_HUB_TOP + SPINDLE_GAP_ABOVE_HUB + 0.2, segs=72)
+    # 08A: ONE Universal Heart Spindle (World Z = 177.5 .. 261.0 mm) — drops cleanly DOWN from top (+Z)!
+    #   Works identically with:
+    #     (1) 608ZZ/608-2RS Ball Bearing (Ø7.56 mm journal -> -0.22 mm/side smooth hand-slip in Ø8.00 steel!)
+    #     (2) 08C Zero-Hardware Rotary Bushing (Ø8.16 mm bore)
+    #     (3) 08D Static Lock Bushing (locks bottom 6.30 mm Hex tip dead-front 0 deg — ZERO duplicate shaft!)
+    #   Includes:
+    #     - 45-deg self-supporting thrust cone (Z=199.8..201.6 -> ZERO overhang droop when printed upright!)
+    #     - Subtle 0.18 mm axial Z-seam relief flat along -Y of bearing journals so FDM Z-seams never bind!
+    #     - Bottom 4.25 mm internal Hex socket + optional Ø3.40 mm M3 steel core reinforcement bore!
+    sp_hex_bot_chamf = m3d.Manifold.hull(
+        make_regular_prism(SPINDLE_HEX_LOCK_AF - 0.8, 6, 177.5, 177.6)
+        + make_regular_prism(SPINDLE_HEX_LOCK_AF, 6, 178.0, 178.2)
     )
-    # Sculpted Jewelry Bezel Cup cradling the bottom point of the Crystal Heart (self-supporting 45-deg flare!)
+    sp_hex_lock = make_regular_prism(SPINDLE_HEX_LOCK_AF, 6, 178.0, 181.9)
+    sp_tip = (
+        sp_hex_bot_chamf
+        + sp_hex_lock
+        + make_cyl(SPINDLE_GROOVE_D * 0.5, 181.8, 183.9, segs=64)    # LOWER C-clip groove (2x 608 / 08C bushing)
+        + make_cone(SPINDLE_GROOVE_D * 0.5, SPINDLE_JOURNAL_D * 0.5, 183.8, 184.2, segs=64)
+        + make_cyl(SPINDLE_JOURNAL_D * 0.5, 184.1, 190.1, segs=72)   # Lower Ø7.56 mm journal
+        + make_cyl(SPINDLE_GROOVE_D * 0.5, 190.0, 192.2, segs=64)    # UPPER C-clip groove (1x 608 + 7mm spacer)
+        + make_cone(SPINDLE_GROOVE_D * 0.5, SPINDLE_JOURNAL_D * 0.5, 192.1, 192.5, segs=64)
+        + make_cyl(SPINDLE_JOURNAL_D * 0.5, 192.4, 199.9, segs=72)   # Primary Top Ø7.56 mm 608 bearing journal
+        # 45-deg self-supporting inner-race thrust cone (ZERO droop without supports; rests ONLY on Ø8..12 race!)
+        + make_cone(SPINDLE_JOURNAL_D * 0.5, SPINDLE_THRUST_D * 0.5, 199.8, 201.6, segs=72)
+        + make_cyl(SPINDLE_THRUST_D * 0.5, 201.5, 203.2, segs=72)
+        + make_cone(SPINDLE_THRUST_D * 0.5, SPINDLE_STEM_D * 0.5, 203.2, 204.2, segs=72)
+        + make_cyl(SPINDLE_STEM_D * 0.5, 204.1, Z_HUB_TOP + SPINDLE_GAP_ABOVE_HUB + 0.2, segs=72)
+    )
+    # Tiny 0.18 mm axial Z-seam relief flat on -Y of Ø7.56 mm journals so FDM Z-seam never binds steel 608!
+    sp_seam_flat = make_box(-1.2, 1.2, -SPINDLE_JOURNAL_D * 0.5 - 0.5, -SPINDLE_JOURNAL_D * 0.5 + 0.18, 183.8, 200.0)
     z_cup0 = Z_HUB_TOP + SPINDLE_GAP_ABOVE_HUB  # 241.1 mm
     sp_bezel = (
-        make_cone(SPINDLE_STEM_D * 0.5, 9.2, z_cup0, z_cup0 + 4.0, segs=18)   # 18-facet faceted gold cup matching heart!
+        make_cone(SPINDLE_STEM_D * 0.5, 9.2, z_cup0, z_cup0 + 4.0, segs=18)
         + make_cone(9.2, 10.6, z_cup0 + 4.0, HEART_POST_Z0, segs=18)
     )
-    # Octagonal Heart Mounting Post with chamfered top lead-in
     sp_post_body = make_regular_prism(HEART_POST_AF, 8, HEART_POST_Z0 - 0.5, HEART_POST_Z1 - 1.2)
     sp_post_tip = m3d.Manifold.hull(
         make_regular_prism(HEART_POST_AF, 8, HEART_POST_Z1 - 1.3, HEART_POST_Z1 - 1.1)
         + make_regular_prism(HEART_POST_AF - 2.0, 8, HEART_POST_Z1 - 0.1, HEART_POST_Z1)
     )
-    # Internal optional M3 reinforcement bore + bottom 4.2 mm Hex future-motor drive coupler socket!
-    sp_m3_bore = make_cyl(SPINDLE_M3_BORE_D * 0.5, 177.5, HEART_POST_Z1 - 3.0, segs=36)
-    sp_motor_hex = make_regular_prism(4.25, 6, 177.5, 185.0)
-    # Subtract bezel cup negative so heart sits cleanly inside without overlapping spindle!
-    p08a_spindle_608 = keep_largest_component((sp_tip + sp_bezel + sp_post_body + sp_post_tip) - sp_m3_bore - sp_motor_hex)
+    sp_m3_bore = make_cyl(SPINDLE_M3_BORE_D * 0.5, 177.0, HEART_POST_Z1 - 3.0, segs=36)
+    sp_motor_hex = make_regular_prism(4.25, 6, 177.0, 185.0)
+    p08a_spindle_608 = keep_largest_component(
+        (sp_tip + sp_bezel + sp_post_body + sp_post_tip) - sp_seam_flat - sp_m3_bore - sp_motor_hex
+    )
 
-    # 08B: Bearing Retainer & C-Clip Mini Kit:
-    #   Part 1: 7.0 mm Bearing Spacer Ring (21.6 mm OD x 15.6 mm ID x 7.0 mm H — outer-race spacer for 1-bearing builds!)
-    #   Part 2 & 3: 2x Snap-On Retention C-Clips (12.6 mm OD x 6.30 mm ID x 1.60 mm H with 5.4 mm snap opening —
-    #               snaps onto Ø6.10 mm spindle groove at Z=181.2..183.1 mm, keeping heart 100% captive upside-down!)
-    spacer_ring = make_cyl(10.85, BEARING_Z0 + 0.1, BEARING_Z0 + 7.1, segs=72) - make_cyl(7.80, BEARING_Z0 - 0.5, BEARING_Z0 + 7.6, segs=72)
+    # 08B: Hardware Kit (1x 7 mm Bearing Spacer + 2x Snap C-Clips + 4x Universal Alignment Dowel Pins!)
+    #   All 4 alignment pins are IDENTICAL (Ø3.60 x 9.40 mm): 2x for Crystal Heart, 2x for Handle-to-Hub!
+    spacer_ring = (
+        make_cyl(10.90, BEARING_Z0 + 0.10, BEARING_Z0 + 7.10, segs=72)
+        - make_cyl(7.90, BEARING_Z0 - 0.5, BEARING_Z0 + 7.6, segs=72)
+    )
 
     def make_c_clip(z_base: float) -> m3d.Manifold:
-        body = make_cyl(6.30, z_base, z_base + 1.60, segs=64) - make_cyl(3.15, z_base - 0.5, z_base + 2.1, segs=48)
-        # Snap-entry slot along +X (width 5.30 mm, slightly narrower than Ø6.10 mm neck -> crisp tactile snap!)
-        slot = make_box(0.0, 8.0, -2.65, 2.65, z_base - 0.5, z_base + 2.1)
-        # Slight entry funnel flares at outer tip of +X slot
+        body = make_cyl(6.40, z_base, z_base + 1.65, segs=64) - make_cyl(3.15, z_base - 0.5, z_base + 2.2, segs=48)
+        slot = make_box(0.0, 8.0, -2.68, 2.68, z_base - 0.5, z_base + 2.2)
         funnel = m3d.Manifold.hull(
-            make_box(4.8, 5.0, -2.65, 2.65, z_base - 0.5, z_base + 2.1)
-            + make_box(6.8, 7.0, -3.70, 3.70, z_base - 0.5, z_base + 2.1)
+            make_box(4.8, 5.0, -2.68, 2.68, z_base - 0.5, z_base + 2.2)
+            + make_box(6.8, 7.0, -3.75, 3.75, z_base - 0.5, z_base + 2.2)
         )
         return body - slot - funnel
 
-    # World position of C-Clip in recommended 1-Bearing mode (sits in Upper Groove Z=190.4..192.0 right under Top 608!)
-    c_clip_world = make_c_clip(190.45)
+    c_clip_world = make_c_clip(190.25)
 
-    # 08C: Zero-Hardware 3D-Printable Rotary Bushing (Drop-in 608-sized sleeve: 21.85 OD x 8.35 ID x 14.5 H!)
-    #      Enables smooth manual heart rotation right off the printer with ZERO metal hardware!
+    # Universal Alignment Dowel Pin (Ø3.60 x 9.40 mm, chamfered both ends, flat-sided for horizontal printing!)
+    pin_vert = (
+        make_cone(ALIGN_PIN_D * 0.5 - 0.55, ALIGN_PIN_D * 0.5, 0.0, 0.70, segs=36)
+        + make_cyl(ALIGN_PIN_D * 0.5, 0.70, ALIGN_PIN_LEN - 0.70, segs=36)
+        + make_cone(ALIGN_PIN_D * 0.5, ALIGN_PIN_D * 0.5 - 0.55, ALIGN_PIN_LEN - 0.70, ALIGN_PIN_LEN, segs=36)
+    )
+    # Lay horizontally along X & clip 0.25 mm flat bottom so it prints flat with maximum longitudinal shear strength!
+    pin_horiz = pin_vert.rotate([0.0, 90.0, 0.0])
+    bb_ph = pin_horiz.bounding_box()
+    align_pin_print = pin_horiz ^ make_box(bb_ph[0] - 1.0, bb_ph[3] + 1.0, bb_ph[1] - 1.0, bb_ph[4] + 1.0, bb_ph[2] + 0.25, bb_ph[5] + 1.0)
+    # World-positioned Handle-to-Hub pins for QA collision & insertion checks!
+    handle_pins_world = m3d.Manifold()
+    for hpx, hpy in HANDLE_PIN_COORDS:
+        handle_pins_world = handle_pins_world + pin_vert.translate([hpx, hpy, Z_HANDLE_SPLIT - 0.5 * ALIGN_PIN_LEN])
+
+    # 08C: Zero-Hardware 3D-Printable Rotary Bushing (Ø21.96 OD x Ø8.16 ID x 14.5 mm H)
+    #      Drops straight up into Ø22.54 mm hub bore around Ø7.56 mm spindle -> butter-smooth manual spin!
     p08c_bushing = (
-        make_cyl(10.92, BEARING_Z0 + 0.25, BEARING_Z1 - 0.25, segs=72)
-        - make_cyl(4.18, BEARING_Z0 - 0.5, BEARING_Z1 + 0.5, segs=64)
-        # Tiny internal grease/friction relief grooves at middle
-        - make_cyl(4.55, BEARING_Z0 + 5.0, BEARING_Z0 + 10.0, segs=64)
+        make_cyl(COUPLER_OD * 0.5, BEARING_Z0 + 0.25, BEARING_Z1 - 0.25, segs=72)
+        - make_cyl(4.08, BEARING_Z0 - 0.5, BEARING_Z1 + 0.5, segs=64)
+        - make_cyl(4.45, BEARING_Z0 + 4.8, BEARING_Z0 + 10.2, segs=64)
     )
 
-    # 08D: Optional Static Locked Spindle (non-rotating keyed plug fitting exact same hub bore!)
-    static_key_base = make_double_flat_cyl(COUPLER_OD * 0.5, COUPLER_FLAT_Y, BEARING_Z0 - 4.0, BEARING_Z0 - 0.10)
-    static_body = make_cyl(BEARING_BORE_D * 0.5 - 0.25, BEARING_Z0 - 0.5, BEARING_Z1 - 0.5, segs=72)
-    static_taper = make_cone(BEARING_BORE_D * 0.5 - 0.25, SPINDLE_STEM_D * 0.5, BEARING_Z1 - 0.5, BEARING_Z1 + 2.4, segs=72)
-    static_stem = make_cyl(SPINDLE_STEM_D * 0.5, BEARING_Z1 + 2.2, z_cup0 + 0.2, segs=72)
-    p08d_spindle_static = keep_largest_component(
-        (static_key_base + static_body + static_taper + static_stem + sp_bezel + sp_post_body + sp_post_tip) - sp_m3_bore
+    # 08D: Static Lock Bushing (No-Spin Mode!) — REPLACES THE IMPOSSIBLE SECOND SHAFT!
+    #      Slides cleanly UP from the bottom of 02_Hub onto the SAME 08A Universal Spindle!
+    #        - Upper Ø21.96 mm body (Z=185.0..199.5) sits in the 608 bearing bore (supported by 08E top rim!)
+    #        - Asymmetric outward key ribs (Z=185.0..188.0 + 45-deg self-supporting bevel to 189.8) lock into 02_Hub!
+    #        - Lower Ø14.60 mm hex collar (Z=178.0..185.0) hangs inside 08E's Ø15.60 mm bore (0.50 mm/side gap!)
+    #          and grips 08A's bottom 6.30 mm Hex tip inside a 6.80 mm Hex socket (+0.25 mm/side slip)!
+    #        - Prints UPSIDE-DOWN flat on Z=199.5 face -> ZERO overhangs, ZERO supports!
+    d_upper = make_cyl(COUPLER_OD * 0.5, BEARING_Z0 + 0.05, BEARING_Z1 - 0.50, segs=84)
+    d_keys = make_outward_keyed_cyl(
+        COUPLER_OD * 0.5, KEYWAY_Y_PART, KEYWAY_WF_PART, KEYWAY_WB_PART,
+        BEARING_Z0 + 0.05, BEARING_Z0 + 3.00,
+    )
+    d_keys_bevel = make_outward_keyed_cyl_taper(
+        COUPLER_OD * 0.5, KEYWAY_Y_PART, KEYWAY_WF_PART, KEYWAY_WB_PART, BEARING_Z0 + 2.90,
+        COUPLER_OD * 0.5, COUPLER_OD * 0.5 - 0.1, KEYWAY_WF_PART, KEYWAY_WB_PART, BEARING_Z0 + 4.85,
+    )
+    d_lower_collar = make_cyl(7.30, 178.2, BEARING_Z0 + 0.2, segs=64)
+    d_bore_upper = make_cyl(4.06, 182.2, BEARING_Z1 + 0.5, segs=64)
+    d_bore_taper = make_cone(3.65, 4.06, 181.6, 182.3, segs=64)
+    d_hex_socket = make_regular_prism(SPINDLE_HEX_LOCK_AF + 0.50, 6, 177.5, 182.0)  # 6.80 mm AF (+0.25 mm/side!)
+    p08d_static_lock = keep_largest_component(
+        (d_upper + d_keys + d_keys_bevel + d_lower_collar) - d_bore_upper - d_bore_taper - d_hex_socket
     )
 
-    # 08E: Heavy-Duty Keyed Circular Handle Spine Coupler (joins 01_Handle <-> 02_Hub + Retains 608 Bearing!)
-    #   - Extends Z = 144.0 .. 184.85 mm (28 mm into Handle, 12.85 mm into Hub!)
-    #   - Hollow Ø15.6 mm center bore (clears Ø12.6 mm C-clip by 1.5 mm radial air gap + motor/wire pass-through!)
-    #   - Top outer-race rim at Z = 184.85 mm seats ONLY the 608 bearing outer race (Ø15.6..22.4 mm),
-    #     locking the bearing axially with ZERO inner-race drag!
-    coupler_main = make_double_flat_cyl(COUPLER_OD * 0.5, COUPLER_FLAT_Y, COUPLER_Z_BOT + 1.2, COUPLER_Z_TOP - 0.8)
-    coupler_bot_chamf = m3d.Manifold.hull(
-        make_double_flat_cyl(COUPLER_OD * 0.5 - 1.1, COUPLER_FLAT_Y - 1.0, COUPLER_Z_BOT, COUPLER_Z_BOT + 0.2)
-        + make_double_flat_cyl(COUPLER_OD * 0.5, COUPLER_FLAT_Y, COUPLER_Z_BOT + 1.2, COUPLER_Z_BOT + 1.4)
+    # 08E: Heavy-Duty Asymmetric Outward-Keyed Handle Spine Coupler (Z = 144.2 .. 184.75 mm)
+    #   - Sits solidly on 01_Handle's HARD Z=144.0 mm internal floor stop (CANNOT fall into handle!)
+    #   - Asymmetric outward keys (-Y wide 5.0 mm, +Y narrow 3.2 mm) make 180-deg backwards assembly impossible!
+    #   - Hollow Ø15.60 mm bore clears C-clip (Ø12.8 mm) and 08D lower collar (Ø14.6 mm) + passes motor wires!
+    #   - Top rim at Z=184.75 mm supports 608 outer race (or 08C / 08D) axially with ZERO inner-race drag!
+    coupler_main = make_outward_keyed_cyl(
+        COUPLER_OD * 0.5, KEYWAY_Y_PART, KEYWAY_WF_PART, KEYWAY_WB_PART,
+        COUPLER_Z_BOT + 0.8, COUPLER_Z_TOP - 0.7,
     )
-    coupler_top_chamf = m3d.Manifold.hull(
-        make_double_flat_cyl(COUPLER_OD * 0.5, COUPLER_FLAT_Y, COUPLER_Z_TOP - 0.9, COUPLER_Z_TOP - 0.7)
-        + make_double_flat_cyl(COUPLER_OD * 0.5 - 0.7, COUPLER_FLAT_Y - 0.6, COUPLER_Z_TOP - 0.15, COUPLER_Z_TOP)
+    coupler_bot_chamf = make_outward_keyed_cyl_taper(
+        COUPLER_OD * 0.5 - 0.7, KEYWAY_Y_PART - 0.7, KEYWAY_WF_PART - 0.7, KEYWAY_WB_PART - 0.7, COUPLER_Z_BOT,
+        COUPLER_OD * 0.5, KEYWAY_Y_PART, KEYWAY_WF_PART, KEYWAY_WB_PART, COUPLER_Z_BOT + 0.90,
+    )
+    coupler_top_chamf = make_outward_keyed_cyl_taper(
+        COUPLER_OD * 0.5, KEYWAY_Y_PART, KEYWAY_WF_PART, KEYWAY_WB_PART, COUPLER_Z_TOP - 0.80,
+        COUPLER_OD * 0.5 - 0.6, KEYWAY_Y_PART - 0.6, KEYWAY_WF_PART - 0.6, KEYWAY_WB_PART - 0.6, COUPLER_Z_TOP,
     )
     coupler_bore = make_cyl(COUPLER_ID * 0.5, COUPLER_Z_BOT - 1.0, COUPLER_Z_TOP + 1.0, segs=72)
     p08e_coupler = keep_largest_component((coupler_main + coupler_bot_chamf + coupler_top_chamf) - coupler_bore)
@@ -1076,15 +1202,14 @@ def build_all_parts() -> dict:
         "08A_Heart_Spindle_608Bearing": save_m3d_world(p08a_spindle_608, "08A_Heart_Spindle_608Bearing"),
         "08B_Spacer_Ring": save_m3d_world(spacer_ring, "08B_Spacer_Ring"),
         "08B_C_Clip": save_m3d_world(c_clip_world, "08B_C_Clip"),
+        "08B_Handle_Align_Pins": save_m3d_world(handle_pins_world, "08B_Handle_Align_Pins"),
         "08C_ZeroHardware_Rotary_Bushing": save_m3d_world(p08c_bushing, "08C_ZeroHardware_Rotary_Bushing"),
-        "08D_Heart_Spindle_Static_Locked": save_m3d_world(p08d_spindle_static, "08D_Heart_Spindle_Static_Locked"),
+        "08D_Static_Lock_Bushing_NoSpin": save_m3d_world(p08d_static_lock, "08D_Static_Lock_Bushing_NoSpin"),
         "08E_Handle_Spine_Coupler": save_m3d_world(p08e_coupler, "08E_Handle_Spine_Coupler"),
         "09_Trophy_Display_Stand": save_m3d_world(p09_stand, "09_Trophy_Display_Stand"),
     }
 
-    # Build visual dummy 608 bearing meshes ONLY in 04_Blender_Working/ for cutaway & assembly renders!
-    # Recommended 1-Bearing layout: 608 Bearing sits at TOP (Z=192.6..199.6 mm) directly under Spindle thrust shoulder,
-    # while 7 mm Spacer Ring sits below (Z=185.1..192.1 mm) around the Upper-Groove C-Clip (Z=190.45..192.05 mm)!
+    # Build exact 22.00 x 8.00 x 7.00 mm reference 608 bearing meshes in 04_Blender_Working/ for cutaway & path QA!
     b608_top_outer = make_cyl(11.0, BEARING_Z1 - 7.3, BEARING_Z1 - 0.3, segs=72) - make_cyl(8.9, BEARING_Z1 - 7.8, BEARING_Z1 + 0.2, segs=72)
     b608_top_inner = make_cyl(6.0, BEARING_Z1 - 7.3, BEARING_Z1 - 0.3, segs=72) - make_cyl(4.0, BEARING_Z1 - 7.8, BEARING_Z1 + 0.2, segs=72)
     b608_top_shield = make_cyl(9.0, BEARING_Z1 - 6.8, BEARING_Z1 - 0.8, segs=72) - make_cyl(5.9, BEARING_Z1 - 7.5, BEARING_Z1, segs=72)
@@ -1092,74 +1217,51 @@ def build_all_parts() -> dict:
     save_m3d_world(b608_top, "REF_608_Bearing_Upper")
     save_m3d_world(b608_top.translate([0.0, 0.0, -7.2]), "REF_608_Bearing_Lower")
 
+    # Remove obsolete duplicate-shaft STL if present from v1!
+    for stale in (
+        STL_DIR / "08D_Heart_Spindle_Static_Locked_x1.stl",
+        WORK_DIR / "W_08D_Heart_Spindle_Static_Locked.stl",
+    ):
+        stale.unlink(missing_ok=True)
+
     # Helper to orient a Manifold for clean flat-bed printing (centered at X=0, Y=0, Z_min=0)
     def center_to_bed(mf: m3d.Manifold) -> m3d.Manifold:
-        bb = mf.bounding_box()  # (xmin, ymin, zmin, xmax, ymax, zmax)
+        bb = mf.bounding_box()
         cx = 0.5 * (bb[0] + bb[3])
         cy = 0.5 * (bb[1] + bb[4])
         return mf.translate([-cx, -cy, -bb[2]])
 
     # Print Orientations carefully engineered for Bambu Lab P2S (256 x 256 x 256 mm):
-    #   - 01_Handle_And_Base_Bow: FLIPPED UPSIDE-DOWN (180 deg around X) so its wide flat Ø37 mm circular
-    #     mating flange sits DEAD FLAT on the PEI bed (massive adhesion, zero bow-tip fragility!).
-    p01_print = center_to_bed(p01_handle.rotate([180.0, 0.0, 0.0]))
-    #   - 02_Crossguard_Bearing_Hub: UPRIGHT on its wide flat Z=172 mm bottom flange (45-deg bearing ceiling = 0 internal supports!).
-    p02_print = center_to_bed(p02_hub)
-    #   - 03 & 04 Upper Wings: UPRIGHT (226 mm tall, <= 256 mm P2S!) — dual-sided show faces print as silky
-    #     vertical perimeters (following PROP_ENGINEERING_PLAYBOOK Rule 5!), light organic tree support on hidden bottom scroll edge!
+    p01_print = center_to_bed(p01_handle.rotate([180.0, 0.0, 0.0]))  # Flat Z=172 mating face on PEI bed!
+    p02_print = center_to_bed(p02_hub)                                # Flat Z=172 mating face on PEI bed!
     p03_print = center_to_bed(p03_uwing_L)
     p04_print = center_to_bed(p04_uwing_R)
-    #   - 05 & 06 Lower Swirl-Wings: UPRIGHT (80 mm tall, dual-sided glowing swirl faces vertical = zero stair-steps!)
     p05_print = center_to_bed(p05_lwing_L)
     p06_print = center_to_bed(p06_lwing_R)
-    #   - 07A Crystal Heart FrontHalf: LAID FLAT on Y=0 equatorial girdle (rotate -90 deg around X -> Y=-21 faces UP +Z,
-    #     alignment pins point UP +Z? Wait: pins protrude +Y! If we rotate +90 deg around X: (x, y, z) -> (x, -z, y),
-    #     then Y<=0 becomes Z<=0 (faceted dome facing DOWN!). Instead, for FrontHalf (Y<=0, pins +Y), rotate -90 deg around X:
-    #     (x, y, z) -> (x, z, -y): Y<=0 becomes Z>=0 (faceted dome UP!), pins at +Y would go into Z<0!
-    #     HOLD ON!! GREAT CATCH!! Put alignment SOCKETS on BOTH halves + 2 tiny separate Ø4 mm alignment pins, OR put
-    #     pins facing UP on BackHalf (BackHalf has Y>=0 -> rotate +90 deg around X -> Y>=0 becomes Z>=0 -> faceted dome UP
-    #     AND flat Y=0 sits at Z=0!Wait: on BackHalf, Y=0 is at Z=0 so pins protruding into -Y would stick BELOW Z=0!).
-    #     SO BOTH HALVES MUST HAVE FLAT Y=0 SOCKETS + 2 SEPARATE PRINTED ALIGNMENT PINS ON THE HARDWARE PLATE!!
-    #     WHOA!! WHAT A CATCH!! That makes BOTH 07A FrontHalf and 07B BackHalf sit 100% DEAD FLAT on Z=0 with ZERO pins
-    #     sticking out the bottom of the bed!!
-    sockets_front = m3d.Manifold()
-    sockets_back_clean = m3d.Manifold()
-    for px, pz in pin_coords:
-        sockets_front = sockets_front + make_y_pin(px, pz, 2.20, 2.15, -5.0, 0.5)
-        sockets_back_clean = sockets_back_clean + make_y_pin(px, pz, 2.20, 2.15, -0.5, 5.0)
-    p07a_heart_front = keep_largest_component((p07c_heart_1pc ^ half_front_box) - sockets_front)
-    p07b_heart_back = keep_largest_component((p07c_heart_1pc ^ half_back_box) - sockets_back_clean)
-    # Re-save updated world versions of 07A & 07B!
-    world_meshes["07A_Crystal_Heart_FrontHalf"] = save_m3d_world(p07a_heart_front, "07A_Crystal_Heart_FrontHalf")
-    world_meshes["07B_Crystal_Heart_BackHalf"] = save_m3d_world(p07b_heart_back, "07B_Crystal_Heart_BackHalf")
-
-    # Separate crisp tapered Ø4.0 x 8.6 mm Heart Alignment Pins (x2) added to 08B Mini Hardware Kit!
-    align_pin = make_cone(1.85, 2.00, 0.0, 1.0, segs=36) + make_cyl(2.00, 1.0, 7.6, segs=36) + make_cone(2.00, 1.85, 7.6, 8.6, segs=36)
-
-    # Now orient 07A (Y<=0) -> rotate(-90, 0, 0) puts Y=0 flat on Z=0 and faceted front face pointing UP (+Z)!
     p07a_print = center_to_bed(p07a_heart_front.rotate([-90.0, 0.0, 0.0]))
-    # Orient 07B (Y>=0) -> rotate(+90, 0, 0) puts Y=0 flat on Z=0 and faceted back face pointing UP (+Z)!
     p07b_print = center_to_bed(p07b_heart_back.rotate([+90.0, 0.0, 0.0]))
     p07c_print = center_to_bed(p07c_heart_1pc)
 
-    # Orient 08A Spindle & 08D Static Spindle UPRIGHT (perfectly round bearing journal + 45-deg self-supporting bezel cup!)
+    # 08A Upright (45-deg thrust cone + 45-deg bezel = ZERO supports!)
     p08a_print = center_to_bed(p08a_spindle_608)
     p08c_print = center_to_bed(p08c_bushing)
-    p08d_print = center_to_bed(p08d_spindle_static)
+    # 08D Static Lock Bushing UPSIDE-DOWN on its wide Ø21.96 mm flat face -> ZERO overhangs, ZERO supports!
+    p08d_print = center_to_bed(p08d_static_lock.rotate([180.0, 0.0, 0.0]))
     p08e_print = center_to_bed(p08e_coupler)
 
-    # Assemble 08B Hardware Kit neatly laid out flat on Z=0 (1x 7mm Spacer Ring + 2x C-Clips + 2x Heart Alignment Pins!)
-    kit_spacer = center_to_bed(spacer_ring).translate([-14.0, 0.0, 0.0])
-    kit_clip1 = center_to_bed(c_clip_world).translate([+10.0, +9.0, 0.0])
-    kit_clip2 = center_to_bed(c_clip_world).translate([+10.0, -9.0, 0.0])
-    kit_pin1 = center_to_bed(align_pin).translate([+24.0, +6.0, 0.0])
-    kit_pin2 = center_to_bed(align_pin).translate([+24.0, -6.0, 0.0])
-    p08b_kit_print = center_to_bed(kit_spacer + kit_clip1 + kit_clip2 + kit_pin1 + kit_pin2)
+    # 08B Hardware Kit neatly laid out flat on Z=0 (7 parts total):
+    #   1x 7mm Spacer Ring + 2x Snap C-Clips + 4x Universal Alignment Dowel Pins (2x Heart + 2x Handle-to-Hub!)
+    kit_spacer = center_to_bed(spacer_ring).translate([-17.0, 0.0, 0.0])
+    kit_clip1 = center_to_bed(c_clip_world).translate([+5.0, +9.0, 0.0])
+    kit_clip2 = center_to_bed(c_clip_world).translate([+5.0, -9.0, 0.0])
+    kit_pin1 = center_to_bed(align_pin_print).translate([+22.0, +10.5, 0.0])
+    kit_pin2 = center_to_bed(align_pin_print).translate([+22.0, +3.5, 0.0])
+    kit_pin3 = center_to_bed(align_pin_print).translate([+22.0, -3.5, 0.0])
+    kit_pin4 = center_to_bed(align_pin_print).translate([+22.0, -10.5, 0.0])
+    p08b_kit_print = center_to_bed(kit_spacer + kit_clip1 + kit_clip2 + kit_pin1 + kit_pin2 + kit_pin3 + kit_pin4)
 
-    # Orient 09 Trophy Display Stand FLAT on its Z = Z_TABLE underside (with @cosplaydad3d shield facing down onto PEI!)
     p09_print = center_to_bed(p09_stand)
 
-    # Clean old superseded files (preserve v1.stl Gold-Master!)
     export_plan = [
         ("01_Handle_And_Base_Bow_x1.stl", p01_print, 1),
         ("02_Crossguard_Bearing_Hub_x1.stl", p02_print, 1),
@@ -1171,9 +1273,9 @@ def build_all_parts() -> dict:
         ("07B_Crystal_Heart_BackHalf_x1.stl", p07b_print, 1),
         ("07C_Crystal_Heart_1Piece_Optional_x1.stl", p07c_print, 1),
         ("08A_Heart_Spindle_608Bearing_x1.stl", p08a_print, 1),
-        ("08B_Bearing_Spacer_Clips_And_Pins_Kit_x1.stl", p08b_kit_print, 5),
+        ("08B_Bearing_Spacer_Clips_And_Pins_Kit_x1.stl", p08b_kit_print, 7),
         ("08C_ZeroHardware_Rotary_Bushing_x1.stl", p08c_print, 1),
-        ("08D_Heart_Spindle_Static_Locked_x1.stl", p08d_print, 1),
+        ("08D_Static_Lock_Bushing_NoSpin_x1.stl", p08d_print, 1),
         ("08E_Handle_Spine_Coupler_x1.stl", p08e_print, 1),
         ("09_Trophy_Display_Stand_x1.stl", p09_print, 1),
     ]
@@ -1191,7 +1293,7 @@ def build_all_parts() -> dict:
         n_islands = len(mf_part.decompose())
         fits_p2s = bool(max(ext) <= 248.0)
         vol_cm3 = round(float(mf_part.volume()) / 1000.0, 2)
-        est_grams_pla = round(vol_cm3 * 0.42, 1)  # ~15% infill + 3 walls avg effective density ~0.42 g/cm^3
+        est_grams_pla = round(vol_cm3 * 0.42, 1)
         ok = audit["is_closed_manifold"] and fits_p2s and (n_islands == expected_islands)
         if not ok:
             all_pass = False
@@ -1213,12 +1315,15 @@ def build_all_parts() -> dict:
         )
 
     # --------------------------------------------------------------------------
-    # STEP 5: AUTOMATED 3D MECHANICAL COLLISION, 360-DEG SPIN & SHA-256 QA GATE
+    # STEP 5: AUTOMATED COLLISION, RIGID-BODY INSERTION PATH, FLOOR-STOP & 360-DEG SPIN QA GATE
     # --------------------------------------------------------------------------
-    print("[7/7] Running Automated 3D Collision, Tolerance & 360-Degree Spin QA Gate...")
+    print("[7/7] Running Automated Collision, Rigid-Body Insertion Path & 360-Deg Spin QA Gate...")
 
-    # 5A. Verify 360-degree spinning heart + spindle collision sweep against entire static body (01..06, 08E)!
-    mf_static_asm = p01_handle + p02_hub + p03_uwing_L + p04_uwing_R + p05_lwing_L + p06_lwing_R + p08e_coupler
+    # 5A. Verify 360-degree spinning heart + spindle collision sweep against entire static body!
+    mf_static_asm = (
+        p01_handle + p02_hub + p03_uwing_L + p04_uwing_R
+        + p05_lwing_L + p06_lwing_R + p08e_coupler + handle_pins_world
+    )
     mf_rotor = p07c_heart_1pc + p08a_spindle_608 + c_clip_world
     max_rotor_overlap = 0.0
     for deg in range(0, 360, 10):
@@ -1248,16 +1353,24 @@ def build_all_parts() -> dict:
         ("01_Handle vs 02_Hub", p01_handle, p02_hub),
         ("01_Handle vs 08E_Coupler", p01_handle, p08e_coupler),
         ("02_Hub vs 08E_Coupler", p02_hub, p08e_coupler),
+        ("01_Handle vs 08B_HandlePins", p01_handle, handle_pins_world),
+        ("02_Hub vs 08B_HandlePins", p02_hub, handle_pins_world),
         ("02_Hub vs 03_LeftUpperWing", p02_hub, p03_uwing_L),
         ("02_Hub vs 04_RightUpperWing", p02_hub, p04_uwing_R),
         ("03_LeftUpperWing vs 05_LeftLowerWing", p03_uwing_L, p05_lwing_L),
         ("04_RightUpperWing vs 06_RightLowerWing", p04_uwing_R, p06_lwing_R),
         ("07C_Heart vs 08A_Spindle", p07c_heart_1pc, p08a_spindle_608),
         ("02_Hub vs 08A_Spindle", p02_hub, p08a_spindle_608),
+        ("02_Hub vs REF_608_Bearing_Upper", p02_hub, b608_top),
+        ("08A_Spindle vs REF_608_Bearing_Upper", p08a_spindle_608, b608_top),
         ("08E_Coupler vs 08A_Spindle", p08e_coupler, p08a_spindle_608),
         ("08E_Coupler vs 08B_C_Clip", p08e_coupler, c_clip_world),
         ("08B_Spacer vs 08B_C_Clip", spacer_ring, c_clip_world),
-        ("02_Hub vs 08D_StaticSpindle", p02_hub, p08d_spindle_static),
+        ("02_Hub vs 08C_RotaryBushing", p02_hub, p08c_bushing),
+        ("08A_Spindle vs 08C_RotaryBushing", p08a_spindle_608, p08c_bushing),
+        ("02_Hub vs 08D_StaticLockBushing", p02_hub, p08d_static_lock),
+        ("08A_Spindle vs 08D_StaticLockBushing", p08a_spindle_608, p08d_static_lock),
+        ("08E_Coupler vs 08D_StaticLockBushing", p08e_coupler, p08d_static_lock),
         ("01_Handle vs 09_DisplayStand", p01_handle, p09_stand),
     ]
     pair_overlaps = {}
@@ -1268,34 +1381,76 @@ def build_all_parts() -> dict:
             all_pass = False
         print(f"  [COLLISION CHECK] {label:42s}: {ov:8.4f} mm^3")
 
-    # 5C. Verify Gold-Master v1.stl SHA-256 completely unchanged!
+    # 5C. RIGID-BODY ASSEMBLY INSERTION TRAJECTORY VERIFICATION!
+    #     Proves EVERY moving part physically slides from outside all the way home with 0.0000 mm^3 collision!
+    def check_slide_path(label: str, moving: m3d.Manifold, fixed: m3d.Manifold, vec: tuple[float, float, float], steps: int = 24) -> float:
+        max_ov = 0.0
+        for s in range(steps + 1):
+            t = s / steps  # 0 = assembled, 1 = completely outside
+            moved = moving.translate([vec[0] * t, vec[1] * t, vec[2] * t])
+            ov = float((moved ^ fixed).volume())
+            if ov > max_ov:
+                max_ov = ov
+        return round(max_ov, 4)
+
+    path_tests = [
+        ("SLIDE 03_LeftWing (+X onto 02_Hub)", p03_uwing_L, p02_hub, (-35.0, 0.0, 0.0)),
+        ("SLIDE 04_RightWing (-X onto 02_Hub)", p04_uwing_R, p02_hub, (+35.0, 0.0, 0.0)),
+        ("SLIDE 05_LeftSwirl (+Z into 03_LeftWing)", p05_lwing_L, p03_uwing_L, (0.0, 0.0, -25.0)),
+        ("SLIDE 06_RightSwirl (+Z into 04_RightWing)", p06_lwing_R, p04_uwing_R, (0.0, 0.0, -25.0)),
+        ("SLIDE 608_Bearing (+Z from bottom of 02_Hub)", b608_top, p02_hub, (0.0, 0.0, -40.0)),
+        ("SLIDE 08A_Spindle (-Z from top of 02_Hub)", p08a_spindle_608, p02_hub, (0.0, 0.0, +75.0)),
+        ("SLIDE 08A_Spindle (-Z thru 608 Bearing)", p08a_spindle_608, b608_top, (0.0, 0.0, +75.0)),
+        ("SLIDE 08C_Bushing (+Z into 02_Hub+08A)", p08c_bushing, p02_hub + p08a_spindle_608, (0.0, 0.0, -40.0)),
+        ("SLIDE 08D_StaticLock (+Z into 02_Hub+08A)", p08d_static_lock, p02_hub + p08a_spindle_608, (0.0, 0.0, -40.0)),
+        ("SLIDE 08E_Coupler (+Z into 02_Hub)", p08e_coupler, p02_hub, (0.0, 0.0, -40.0)),
+        ("SLIDE 08E_Coupler (-Z into 01_Handle)", p08e_coupler, p01_handle, (0.0, 0.0, +45.0)),
+        ("SLIDE 08B_HandlePins (-Z into 01_Handle)", handle_pins_world, p01_handle, (0.0, 0.0, +15.0)),
+        ("SLIDE 08B_HandlePins (+Z into 02_Hub)", handle_pins_world, p02_hub, (0.0, 0.0, -15.0)),
+    ]
+    path_results = {}
+    for plabel, mv, fx, vec in path_tests:
+        mov = check_slide_path(plabel, mv, fx, vec)
+        path_results[plabel] = mov
+        if mov > 0.05:
+            all_pass = False
+        st = "PASS" if mov <= 0.05 else "FAIL"
+        print(f"  [PATH {st}] {plabel:44s}: max_ov={mov:8.4f} mm^3")
+
+    # 5D. NEGATIVE TRAP TEST: Prove 08E_Coupler hits a HARD SOLID FLOOR inside 01_Handle and CANNOT drop deeper!
+    coupler_over_drop_vol = round(float((p08e_coupler.translate([0.0, 0.0, -4.0]) ^ p01_handle).volume()), 1)
+    floor_stop_ok = coupler_over_drop_vol > 400.0
+    if not floor_stop_ok:
+        all_pass = False
+    print(f"  [FLOOR STOP {'PASS' if floor_stop_ok else 'FAIL'}] 08E pushed -4 mm past seat hits solid ledge: {coupler_over_drop_vol:.1f} mm^3")
+
+    # 5E. Verify Gold-Master v1.stl SHA-256 completely unchanged!
     v1_sha_after = hashlib.sha256(V1_STL.read_bytes()).hexdigest()
     sha_ok = (v1_sha_before == v1_sha_after)
     if not sha_ok:
         all_pass = False
 
-    # Total assembled bounding box (with Heart mounted)
     mf_full_asm = mf_static_asm + p07c_heart_1pc + p08a_spindle_608
     bb_full = mf_full_asm.bounding_box()
     asm_extents = [round(bb_full[3] - bb_full[0], 2), round(bb_full[4] - bb_full[1], 2), round(bb_full[5] - bb_full[2], 2)]
-
-    # Save assembled reference STL in 04_Blender_Working/ ONLY (keeps 05_Final_STL_Under500k strictly printable!)
     m3d_to_tm(mf_full_asm).export(WORK_DIR / "MW98_Full_Assembled_Reference_400mm.stl")
 
     report = {
         "model": "MW_98_Genshin_Varesa_Vivid_Notions_Catalyst",
-        "version": "v2_P2S_Modular_608Bearing_SpinningHeart",
+        "version": "v3_Bulletproof_Joints_P2S_608Bearing_SpinningHeart",
         "assembled_extents_mm": asm_extents,
         "gold_master_v1_sha256": v1_sha_after,
         "gold_master_intact": sha_ok,
         "rotor_360deg_max_overlap_mm3": round(max_rotor_overlap, 4),
         "heart_360deg_min_wing_clearance_mm": round(min_spin_clr_mm, 2),
         "heart_360deg_min_clearance_z_mm": round(min_spin_clr_z, 1),
-        "bearing_spec": "608ZZ / 608-2RS (22.0 x 8.0 x 7.0 mm) — supports 1x + spacer OR 2x stacked OR printable 08C bushing",
+        "bearing_spec": "608ZZ / 608-2RS (22.0 x 8.0 x 7.0 mm) — Ø22.54 bore (+0.27/side), Ø7.56 shaft (-0.22/side)",
         "keyed_tenon_clearance_mm_per_side": TENON_CLR,
         "pairwise_overlap_mm3": pair_overlaps,
+        "rigid_body_insertion_paths_mm3": path_results,
+        "coupler_floor_stop_solid_mm3": coupler_over_drop_vol,
         "parts": qa_parts,
-        "ALL_QA_PASSED": bool(all_pass and max_rotor_overlap < 0.05 and min_spin_clr_mm >= 6.0),
+        "ALL_QA_PASSED": bool(all_pass and max_rotor_overlap < 0.05 and min_spin_clr_mm >= 6.0 and floor_stop_ok),
     }
     report_path = WORK_DIR / "mw98_qa_report.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -1303,6 +1458,8 @@ def build_all_parts() -> dict:
     print("\n" + "=" * 78)
     print(f"MW_98 ASSEMBLED DIMENSIONS : {asm_extents[0]} x {asm_extents[1]} x {asm_extents[2]} mm")
     print(f"360-DEG SPIN MAX OVERLAP   : {max_rotor_overlap:.4f} mm^3 (min wing clearance = +{min_spin_clr_mm:.2f} mm @ Z={min_spin_clr_z:.0f} mm)")
+    print(f"RIGID-BODY PATH CHECKS     : {sum(1 for v in path_results.values() if v <= 0.05)}/{len(path_results)} PASSED (0.0000 mm^3)")
+    print(f"COUPLER FLOOR STOP GUARD   : {floor_stop_ok} ({coupler_over_drop_vol:.1f} mm^3 solid ledge)")
     print(f"GOLD-MASTER v1 SHA INTACT  : {sha_ok}")
     print(f"OVERALL QA GATE STATUS     : {'ALL PASSED (0 FAILURES)' if report['ALL_QA_PASSED'] else 'FAILED — CHECK REPORT'}")
     print("=" * 78)

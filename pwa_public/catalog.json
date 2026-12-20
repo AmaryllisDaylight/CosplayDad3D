@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T23:12:17+00:00",
+  "updated_at": "2026-12-18T21:35:26+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -334,334 +334,10 @@
       "featured": true
     },
     {
-      "code": "MW_100",
-      "folder": "MW_100_Genshin_Accessories",
-      "title": "Genshin Accessories",
-      "display": "MW_100 — Genshin Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_101",
-      "folder": "MW_101_Honkai_Star_Rail_Accessories",
-      "title": "Honkai Star Rail Accessories",
-      "display": "MW_101 — Honkai Star Rail Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_102",
-      "folder": "MW_102_Wuthering_Waves_Accessories",
-      "title": "Wuthering Waves Accessories",
-      "display": "MW_102 — Wuthering Waves Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_103",
-      "folder": "MW_103_Zenless_Zone_Zero_Accessories",
-      "title": "Zenless Zone Zero Accessories",
-      "display": "MW_103 — Zenless Zone Zero Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_104",
-      "folder": "MW_104_Arknights_Endfield_Accessories",
-      "title": "Arknights Endfield Accessories",
-      "display": "MW_104 — Arknights Endfield Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_105",
-      "folder": "MW_105_Honkai_Impact_3rd_Accessories",
-      "title": "Honkai Impact 3rd Accessories",
-      "display": "MW_105 — Honkai Impact 3rd Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_106",
-      "folder": "MW_106_Blue_Archive_Accessories",
-      "title": "Blue Archive Accessories",
-      "display": "MW_106 — Blue Archive Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_107",
-      "folder": "MW_107_Valorant_Accessories",
-      "title": "Valorant Accessories",
-      "display": "MW_107 — Valorant Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_108",
-      "folder": "MW_108_League_Of_Legends_Accessories",
-      "title": "League Of Legends Accessories",
-      "display": "MW_108 — League Of Legends Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_109",
-      "folder": "MW_109_Clair_Obscur_E33_Accessories",
-      "title": "Clair Obscur E33 Accessories",
-      "display": "MW_109 — Clair Obscur E33 Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
       "code": "MW_10",
-      "folder": "MW_10_EmberCore_Fantasy_Dagger",
-      "title": "EmberCore Fantasy Dagger",
-      "display": "MW_10 — EmberCore Fantasy Dagger",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_110",
-      "folder": "MW_110_NIKKE_Accessories",
-      "title": "NIKKE Accessories",
-      "display": "MW_110 — NIKKE Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_111",
-      "folder": "MW_111_Azur_Lane_Accessories",
-      "title": "Azur Lane Accessories",
-      "display": "MW_111 — Azur Lane Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_112",
-      "folder": "MW_112_Cyberpunk_Witcher_Accessories",
-      "title": "Cyberpunk Witcher Accessories",
-      "display": "MW_112 — Cyberpunk Witcher Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_113",
-      "folder": "MW_113_Hades_Accessories",
-      "title": "Hades Accessories",
-      "display": "MW_113 — Hades Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_114",
-      "folder": "MW_114_Hollow_Knight_Silksong_Accessories",
-      "title": "Hollow Knight Silksong Accessories",
-      "display": "MW_114 — Hollow Knight Silksong Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_115",
-      "folder": "MW_115_Limbus_Company_Accessories",
-      "title": "Limbus Company Accessories",
-      "display": "MW_115 — Limbus Company Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_116",
-      "folder": "MW_116_Touhou_Project_Accessories",
-      "title": "Touhou Project Accessories",
-      "display": "MW_116 — Touhou Project Accessories",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
-      "code": "MW_117",
-      "folder": "MW_117_Warframe_Valve_Accessories",
-      "title": "Warframe Valve Accessories",
-      "display": "MW_117 — Warframe Valve Accessories",
+      "folder": "MW_10_Fantasy_Dagger",
+      "title": "Fantasy Dagger",
+      "display": "MW_10 — Fantasy Dagger",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
@@ -695,127 +371,127 @@
     },
     {
       "code": "MW_11",
-      "folder": "MW_11_EmberCore_Twin_Serpent_Dragon_Dagger",
-      "title": "EmberCore Twin Serpent Dragon Dagger",
-      "display": "MW_11 — EmberCore Twin Serpent Dragon Dagger",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_11_Twin_Serpent_Dragon_Dagger",
+      "title": "Twin Serpent Dragon Dagger",
+      "display": "MW_11 — Twin Serpent Dragon Dagger",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_12",
-      "folder": "MW_12_EmberCore_Medieval_Broadsword",
-      "title": "EmberCore Medieval Broadsword",
-      "display": "MW_12 — EmberCore Medieval Broadsword",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_12_Medieval_Broadsword",
+      "title": "Medieval Broadsword",
+      "display": "MW_12 — Medieval Broadsword",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_13",
-      "folder": "MW_13_EmberCore_Medieval_Longsword",
-      "title": "EmberCore Medieval Longsword",
-      "display": "MW_13 — EmberCore Medieval Longsword",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_13_Medieval_Longsword",
+      "title": "Medieval Longsword",
+      "display": "MW_13 — Medieval Longsword",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_14",
-      "folder": "MW_14_EmberCore_Fantasy_Curved_Dagger",
-      "title": "EmberCore Fantasy Curved Dagger",
-      "display": "MW_14 — EmberCore Fantasy Curved Dagger",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_14_Fantasy_Curved_Dagger",
+      "title": "Fantasy Curved Dagger",
+      "display": "MW_14 — Fantasy Curved Dagger",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_15",
-      "folder": "MW_15_EmberCore_Fantasy_Dagger_Variant_A",
-      "title": "EmberCore Fantasy Dagger Variant A",
-      "display": "MW_15 — EmberCore Fantasy Dagger Variant A",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_15_Fantasy_Dagger_Variant_A",
+      "title": "Fantasy Dagger Variant A",
+      "display": "MW_15 — Fantasy Dagger Variant A",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_16",
-      "folder": "MW_16_EmberCore_Fantasy_Dagger_Variant_B",
-      "title": "EmberCore Fantasy Dagger Variant B",
-      "display": "MW_16 — EmberCore Fantasy Dagger Variant B",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_16_Fantasy_Dagger_Variant_B",
+      "title": "Fantasy Dagger Variant B",
+      "display": "MW_16 — Fantasy Dagger Variant B",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
     {
       "code": "MW_17",
-      "folder": "MW_17_EmberCore_Fantasy_Dagger_Variant_C",
-      "title": "EmberCore Fantasy Dagger Variant C",
-      "display": "MW_17 — EmberCore Fantasy Dagger Variant C",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_17_Fantasy_Dagger_Variant_C",
+      "title": "Fantasy Dagger Variant C",
+      "display": "MW_17 — Fantasy Dagger Variant C",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
@@ -1324,6 +1000,78 @@
       "featured": true
     },
     {
+      "code": "MW_225",
+      "folder": "MW_225_High_Rise_Invasion_Sniper_Mask",
+      "title": "High Rise Invasion Sniper Mask",
+      "display": "MW_225 — High Rise Invasion Sniper Mask",
+      "category": "Masks, Props & Decor",
+      "archetype": "mask",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_masks_helmets_wig_clasps",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Ergonomics: Contoured against adult cosplay head mannequin (145mm cheekbone reference width + foam liner allowance).",
+        "Strap & Wig Mounting: Uses hidden interior strap bridges or flat Wig-Safe Clasp plates so 1-inch elastic slips cleanly under wigs.",
+        "Scaling: Measure cheekbone-to-cheekbone width in mm and check the Armor & Mask Fit Calculator before slicing."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_226",
+      "folder": "MW_226_Sleeping_Shelf_Edge_Cat",
+      "title": "Sleeping Shelf Edge Cat",
+      "display": "MW_226 — Sleeping Shelf Edge Cat",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_227",
+      "folder": "MW_227_Between_Books_Acorn_Squirrel",
+      "title": "Between Books Acorn Squirrel",
+      "display": "MW_227 — Between Books Acorn Squirrel",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_228",
+      "folder": "MW_228_Reading_Shelf_Edge_Fairy",
+      "title": "Reading Shelf Edge Fairy",
+      "display": "MW_228 — Reading Shelf Edge Fairy",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
       "code": "MW_22",
       "folder": "MW_22_EmberCore_Staff_Tube_07_Scalloped_Bands",
       "title": "EmberCore Staff Tube 07 Scalloped Bands",
@@ -1433,19 +1181,19 @@
     },
     {
       "code": "MW_28",
-      "folder": "MW_28_EmberCore_Fantasy_War_Hammer",
-      "title": "EmberCore Fantasy War Hammer",
-      "display": "MW_28 — EmberCore Fantasy War Hammer",
-      "category": "EmberCore LED Armor",
-      "archetype": "embercore_led",
+      "folder": "MW_28_Fantasy_War_Hammer",
+      "title": "Fantasy War Hammer",
+      "display": "MW_28 — Fantasy War Hammer",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/models/3679514-demonic-skull-runic-battle-hammer-prop",
       "has_direct_mw_url": true,
-      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
-        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
-        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
-        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
       "featured": false
     },
@@ -1682,6 +1430,24 @@
         "Scaling Rule: 1-inch (25.4mm) webbing fits down to 92% uniform scale; below 90% scale, switch to 3/4-inch (19mm) elastic."
       ],
       "featured": true
+    },
+    {
+      "code": "MW_42",
+      "folder": "MW_42_EmberCore_Modular_LED_Staff_System",
+      "title": "EmberCore Modular LED Staff System",
+      "display": "MW_42 — EmberCore Modular LED Staff System",
+      "category": "EmberCore LED Armor",
+      "archetype": "embercore_led",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
+        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
+        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+      ],
+      "featured": false
     },
     {
       "code": "MW_43",
@@ -2412,24 +2178,6 @@
       "featured": false
     },
     {
-      "code": "MW_80",
-      "folder": "MW_80_Genshin_Istaroth",
-      "title": "Genshin Istaroth",
-      "display": "MW_80 — Genshin Istaroth",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
       "code": "MW_81",
       "folder": "MW_81_Brooding_Thinker_Baby_Gargoyle",
       "title": "Brooding Thinker Baby Gargoyle",
@@ -2454,8 +2202,8 @@
       "display": "MW_82 — Sleeping Shelf Highland Cow",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3830410-sleeping-highland-cow-bookshelf-edge-sitter",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2472,8 +2220,8 @@
       "display": "MW_83 — Floppy Eared Basset Hound Pup",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3830439-floppy-eared-basset-hound-pup-shelf-sitter",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2508,8 +2256,8 @@
       "display": "MW_85 — Perched Shelf Edge Little Owl",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3830467-perched-shelf-edge-little-owl-library-mascot",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2544,8 +2292,8 @@
       "display": "MW_87 — Sleepy Shelf Edge Baby Otter",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3838145-sleepy-baby-otter-bookshelf-edge-sitter",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2580,8 +2328,8 @@
       "display": "MW_89 — Apron Wearing Library Mouse",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3845875-spectacled-book-mouse-bookshelf-edge-statue",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2598,8 +2346,8 @@
       "display": "MW_90 — Perching Mischievous Goblin",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3845800-scheming-fantasy-goblin-bookshelf-edge-sitter",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2634,8 +2382,8 @@
       "display": "MW_92 — Standing Highland Cow And Wooden Fence",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3845760-highland-cow-split-rail-fence-2-part-diorama",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [

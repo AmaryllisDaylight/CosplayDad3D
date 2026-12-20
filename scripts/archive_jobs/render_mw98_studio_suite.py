@@ -390,6 +390,7 @@ def render_hero_and_qa_panels():
 
     import_part("W_01_Handle_And_Base_Bow.stl", mats["handle"], (0, 0, -68))
     import_part("W_08E_Handle_Spine_Coupler.stl", mats["coupler"], (0, 0, -24))
+    import_part("W_08B_Handle_Align_Pins.stl", mats["spacer"], (0, 0, -24))
     import_part("W_02_Crossguard_Bearing_Hub.stl", mats["hub"], (0, 0, 0))
     import_part("W_REF_608_Bearing_Upper.stl", mats["bearing"], (0, -45, 0))
     import_part("W_08B_Spacer_Ring.stl", mats["spacer"], (0, -45, -18))
@@ -439,6 +440,7 @@ def render_hero_and_qa_panels():
     import_cut("W_REF_608_Bearing_Upper.stl", mats["bearing"], True)
     import_cut("W_08B_Spacer_Ring.stl", mats["spacer"], True)
     import_cut("W_08B_C_Clip.stl", mats["cclip"], False)
+    import_cut("W_08B_Handle_Align_Pins.stl", mats["spacer"], False)
 
     add_camera((24, -390, 212), (0, 0, 206), lens_mm=78.0)
     sc.render.filepath = str(CONCEPT_DIR / "MW_98_Cutaway_608Bearing_4x3.png")
@@ -539,6 +541,7 @@ def render_assembly_steps():
     import_part("W_07A_Crystal_Heart_FrontHalf.stl", mats["heart"], (0, 0, 0), flat_shaded=True)
     import_part("W_07B_Crystal_Heart_BackHalf.stl", mats["heart"], (0, 0, 0), flat_shaded=True)
     import_part("W_08E_Handle_Spine_Coupler.stl", mats["coupler"], (0, 0, -28))
+    import_part("W_08B_Handle_Align_Pins.stl", mats["spacer"], (0, 0, -28))
     import_part("W_01_Handle_And_Base_Bow.stl", mats["handle"], (0, 0, -72))
     add_camera((240, -860, 175), (0, 0, 130), lens_mm=58.0)
     sc.render.filepath = str(STEPS_DIR / "Step_04_Join_Handle_Coupler.png")

@@ -168,6 +168,69 @@ PRESETS = [
         ['part_mode="mini_bookshelf"', "shelf_tiers=3", "books_per_shelf=9", 'shelf_topper_style="satin_swallowtail_bow"'],
         1,
     ),
+    (
+        "26_Arched_3Tier_Bookshelf_CleanArch_WoodRibbing.stl",
+        [
+            'part_mode="mini_bookshelf"',
+            "shelf_tiers=3",
+            "books_per_shelf=9",
+            'shelf_topper_style="clean_arch"',
+            'shelf_back_style="wood_ribbing"',
+            "shelf_recessed_dividers=true",
+            "shelf_has_feet=true",
+        ],
+        1,
+    ),
+    (
+        "27_Arched_4Tier_Bookshelf_CleanArch_WoodRibbing.stl",
+        [
+            'part_mode="mini_bookshelf"',
+            "shelf_tiers=4",
+            "books_per_shelf=9",
+            'shelf_topper_style="clean_arch"',
+            'shelf_back_style="wood_ribbing"',
+            "shelf_recessed_dividers=true",
+            "shelf_has_feet=true",
+        ],
+        1,
+    ),
+    (
+        "28_Arched_3Tier_Bookshelf_SlimTop_SatinBow_SmoothBack.stl",
+        [
+            'part_mode="mini_bookshelf"',
+            "shelf_tiers=3",
+            "books_per_shelf=9",
+            'shelf_topper_style="satin_bow_slim_arch"',
+            'shelf_back_style="smooth"',
+        ],
+        1,
+    ),
+    (
+        "29_Arched_3Tier_Bookshelf_SlimTop_SatinBow_WoodRibbing.stl",
+        [
+            'part_mode="mini_bookshelf"',
+            "shelf_tiers=3",
+            "books_per_shelf=9",
+            'shelf_topper_style="satin_bow_slim_arch"',
+            'shelf_back_style="wood_ribbing"',
+            "shelf_recessed_dividers=true",
+            "shelf_has_feet=true",
+        ],
+        1,
+    ),
+    (
+        "30_Arched_4Tier_Bookshelf_SlimTop_SatinBow_WoodRibbing.stl",
+        [
+            'part_mode="mini_bookshelf"',
+            "shelf_tiers=4",
+            "books_per_shelf=9",
+            'shelf_topper_style="satin_bow_slim_arch"',
+            'shelf_back_style="wood_ribbing"',
+            "shelf_recessed_dividers=true",
+            "shelf_has_feet=true",
+        ],
+        1,
+    ),
 ]
 
 

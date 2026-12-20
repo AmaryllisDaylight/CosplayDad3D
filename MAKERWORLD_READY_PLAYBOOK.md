@@ -3,6 +3,7 @@
 > **Trigger Shortcut**: Whenever the user says **`makerworld_ready`** (e.g., `"makerworld_ready for <folder>"` or `"make this makerworld_ready"`), follow every rule in this playbook end-to-end without skipping any step.
 >
 > **Reference Implementations**:
+> - Category Cover Style Engine (v2.0 — Category Accents, Layout Rotation & 120px Thumbnail Test): `c:\P\CosplayDad3D\scripts\cover_style_engine.py` & `scripts\refresh_makerworld_covers_v2.py`
 > - Studio photo retouching & MakerWorld typography: `c:\P\CosplayDad3D\scripts\polish_makerworld_bases_images.py` & `scripts\build_movement_trays_makerworld_ready.py`
 > - Multi-part Exploded, X-Ray & Mechanical CAD Story Slides (`4:3`): `c:\P\CosplayDad3D\scripts\render_mw60_makerworld_story_suite.py`
 > - Illustrated Word + PDF Build Guides, BOMs & Pure-ASCII Code PDFs: `c:\P\CosplayDad3D\scripts\build_mw35_docs_and_zip.py`
@@ -92,26 +93,52 @@ MakerWorld **bans** pure CAD renders as the primary cover and **bans** altering 
 
 ---
 
-## 3. High-Converting MakerWorld Typography & Callout Design
+## 3. High-Converting MakerWorld Cover System (v2.0 — Category Accents, Layout Rotation & 120px Test)
+
+> **MANDATORY FOR ALL NEW UPLOADS**: Never ship another identical "dark vignette + centered lower-two-thirds hero + emerald pill + gold sub + cyan rim" clone! Always render covers via **`c:\P\CosplayDad3D\scripts\cover_style_engine.py`** and check **`08_Instagram_Advertising_And_MakerWorld_Funnel/cover_style_registry.json`** (`suggest_next_layout()`) so sibling models never blur together at thumbnail size.
 
 Use Windows **`C:\Windows\Fonts\bahnschrift.ttf`** (`DIN 1451` variable font: `font.set_variation_by_axes([700, 84])` = **Bold Condensed**):
 
-1. **Cover Header Stack (`01_Cover_Web_4x3` & `02_Cover_App_3x4`)**:
-   - **Top Pill Badge**: Rounded stadium pill in Bambu/MakerWorld Emerald (`#14CA76`) with dark `#07180F` bold condensed text (e.g., `CUSTOMIZABLE .SCAD`, `ZERO SUPPORTS  •  AMS READY`, `LED COSPLAY ARMOR`).
-   - **Main Headline**: Giant pure white (`#FAFCFF`) Bold Condensed uppercase title (`145–155 px` on `2400×1800`; auto-fit within `90%` width) with soft blurred drop shadow.
-   - **Subheadline**: Warm Amber-Gold (`#E8B356`) Bold Condensed key hook (`60–72 px`, e.g., `15–170mm  •  MAGNET & PENNY SLOTS`).
-   - **Safe Margins**: Keep all text and optional bottom dark-glass pills at least `5.5%` inside all edges so MakerWorld's UI badges (Exclusive icon, Print Profile badge, download count) never cover your text!
-2. **Feature Anatomy Callout Slide (`06_Gallery_1_Feature_Callouts_4x3.jpg`)**:
-   - Render all dogleg leader lines + target bullseye dots on `line_layer` **FIRST**, and render all rounded dark-glass callout pills (`#0D1117` fill, `3 px` Emerald `#14CA76` / Gold `#E8B356` border) on `pill_layer` **SECOND**.
-   - Route every callout **radially outward** to its nearest clear margin so **ZERO leader lines ever cross over text, another pill, or another line**, and **ZERO printed parts get cropped off the frame**!
-3. **Mandatory Visual QA (`read_file`)**:
-   - **ALWAYS** inspect every generated image (`01_` through `09_`) with `read_file` before finishing! Check for:
-     - Zero tone halos around parts
-     - Zero blown/yellow specular highlights
-     - Zero curtain/clutter peek-through near the header
-     - Zero crossing callout lines or misplaced target dots
-     - Crisp framing in BOTH `4:3` and `3:4`.
-   - Re-run immediately if even one minor visual flaw appears.
+### A. Core Brand DNA + 5-Category Accent Color Map
+Keep the unmistakable `@CosplayDad3D` identity (**rich dark studio/atmospheric background + giant pure-white `#FAFCFF` condensed all-caps title + colored subtitle & top pill badge**), and apply the model's **Category Accent Color** consistently across the **top pill badge, subtitle text, bottom-pill borders, and directional rim light**:
+
+| Category | `cover_style_engine` Key | Accent Color | Top Pill Fill (`Hex` / Text) | Subtitle (`Hex`) | Rim Light (`Hex`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ornaments / Baubles** | `ornaments` | **Heirloom Gold** | `#F5CE57` / `#181004` | `#F9DC7E` | `#F8CA4E` *(or bespoke per-bauble tint/direction)* |
+| **Shelf / Book Sitters** | `shelf_sitters` | **Warm Amber** | `#EB7A14` / `#160902` | `#FFAE52` | `#F58622` |
+| **Miniature Utility / Parametric** | `mini_utility` | **Emerald Green** | `#14CA76` / `#07180F` | `#48EC9E` | `#1CDE84` |
+| **Cosplay Armor / Props** | `cosplay_props` | **Electric Cyan** | `#22D3EE` / `#051820` | `#67E8F9` | `#26D8F8` |
+| **Lamps / LED** | `lamps_led` | **Vibrant Magenta** | `#F43F8E` / `#FFFCFE` | `#FF85BC` | `#F8489E` |
+
+*(Real-photo no-text standout covers — such as tactile full-frame prints like Chainmail Sheet, glowing hand-held LED props, or hero in-hand painted weapons — remain valid brand accents when the photo alone tells the full story with zero ambiguity!)*
+
+### B. Composition Rotation & Hero Scale Variety (Zero Back-to-Back Sibling Clones!)
+1. **Rotate Layouts Within Every Category**: Call `suggest_next_layout(registry_path, category)` and alternate between:
+   - `lifestyle_context` — Real in-context scene (hanging on tree, perched on walnut bookshelf, mounted on door, styled on cosplay vanity)
+   - `macro_bleed` — Tight detail crop filling **86–92% of the frame** (minimal compact top header, no bottom pills)
+   - `left_split` — Hero pushed off-center **right** (`72–84%` scale) with clean dark negative space & **left-aligned** stacked header + vertical category accent bar
+   - `right_split` — Hero pushed off-center **left** with **right-aligned** stacked header + vertical category accent bar
+   - `three_quarter` — Dynamic low/angled 3/4 perspective shot (e.g., stacked parts with a tabletop miniature for scale, or angled 3/4 armor/door profile)
+   - `top_center` — Classic centered studio hero (`68–76%` scale) — use sparingly, never twice in a row within the same category!
+2. **Vary Hero Scale**: Deliberately mix tight full-bleed macros (`88–92%`) with medium studio splits (`74–82%`) and wider environmental lifestyle shots (`65–75%`).
+3. **Sibling Differentiation Rules**:
+   - **Spherical Ornaments / Baubles**: Differentiate each sibling by background tint + lighting direction (e.g., Cyan/Gold, Forest Green/Gold, Royal Purple/Gold) AND vary crop scale/layout across siblings.
+   - **Miniature Bases / Tabletop Utilities**: Never publish back-to-back top-down grey disc scatters — alternate top-down assortment scatters with low 3/4 stacked/angled scale shots (including a miniature figure on a base for scale), diagonal macro socket crops, and off-center vertical hero splits.
+4. **Safe Margins & Honesty Guardrails**:
+   - Keep all text and optional bottom dark-glass pills at least **`5.2%`** inside all edges so MakerWorld's UI badges (Exclusive icon, Print Profile badge, download count) never cover your text.
+   - Keep titles 100% accurate to what's in the download, keep the real printed object as the hero (**ZERO AI faces/people**), and preserve all required AIGC / Exclusive Program disclosures as-is.
+
+### C. Feature Anatomy Callout Slide (`06_Gallery_1_Feature_Callouts_4x3.jpg`)
+- Render all dogleg leader lines + target bullseye dots on `line_layer` **FIRST**, and render all rounded dark-glass callout pills (`#0D1117` fill, `3 px` Category Accent / Gold border) on `pill_layer` **SECOND**.
+- Route every callout **radially outward** to its nearest clear margin so **ZERO leader lines ever cross over text, another pill, or another line**, and **ZERO printed parts get cropped off the frame**!
+
+### D. Mandatory 120px Thumbnail Test & Direct Visual QA (`read_file`)
+- **Mandatory 120px Thumbnail Test**: Downsample every new cover to **`120 px` wide** alongside its category siblings (`cover_style_engine.build_catalog_grid_120px()`). Confirm the model is **immediately identifiable and visually distinct from every sibling in its category WITHOUT reading the title**!
+- **ALWAYS** inspect every generated cover (`01_`, `02_`) and gallery slide (`06_`–`09_`) directly with `read_file` before finishing! Check for:
+  - Zero subject clipping on split/macro edges (every piece advertised in the title is clearly visible)
+  - Zero tone halos around parts & zero blown/yellow specular highlights
+  - Zero text overlapping the hero focal point & crisp framing in BOTH `4:3` Web and `3:4` App.
+- Re-run immediately if even one minor visual flaw appears.
 
 ---
 
@@ -173,7 +200,8 @@ Whenever preparing a multi-part assembly, articulated prop, magnet-locked kit, o
    - **Exploded Multi-Part Engineering Slide**: Left-to-right (for `4:3`) and top-to-bottom/split (for `4:5`) exploded view showing how opaque painted armor/cage parts separate cleanly from translucent `1.64 mm` optical diffusers, internal LED cores, magnets, and pins (`zero masking tape, zero visible screws`).
    - **Internal X-Ray / Cutaway Slide**: Semi-transparent cutaway showing internal diffusion air gap, microcontroller/battery bays, USB-C routing, or concealed wall-cleat locks.
    - **Bambu `256×256 mm` Multi-Plate Layout Slide**: Shows makers at a glance that even `19"` XL props fit standard Bambu printers with zero AMS required.
-2. **Always Generate & Advertise the Illustrated Build Guide + BOM + Firmware PDFs**:
+2. **Always Generate & Advertise the Beginner-Friendly Illustrated Build Guide + BOM + Firmware PDFs**:
+   - **MANDATORY READING**: Follow **`c:\P\CosplayDad3D\BUILD_GUIDE_WRITING_PLAYBOOK.md`** strictly! Write every customer-facing Build Guide (`.docx` / `.pdf`) and MakerWorld Description in warm, plain-English LEGO-style instructions for a **teenager or first-time maker** — **ZERO CAD/engineering jargon** (`0.0000 mm³`, `interference verified`, `outer/inner race`, `thrust shoulder`, `radial clearance`, `equatorial girdle`, `mortise/tenon`, `asymmetric`, `monolithic`, `self-supporting`, `Z-seam`, `-Y to +Y`, `Engineering Manual`).
    - Build an editable Word `.docx` + exported `.pdf` (`via Word COM`) in `08_Build_Guide/` AND copy the `.pdf`(s) directly into `MakerWorld_Ready/` (`12_DOC_...pdf`, `13_DOC_...pdf`).
    - Include a **100% Non-Affiliate BOM Table** (exact DigiKey / Amazon search strings, magnet sizes & counts, LED strip voltage & cut length, and red `DC 5V ONLY / NEVER CONNECT LIPO + USB-C TOGETHER` safety callouts).
    - Because MakerWorld blocks `.ino` uploads, export ESP32 sketches as a **pure 7-bit ASCII `Courier` PDF with zero headers, footers, or page numbers** so makers can `Ctrl+A -> Ctrl+C` straight into Arduino IDE!

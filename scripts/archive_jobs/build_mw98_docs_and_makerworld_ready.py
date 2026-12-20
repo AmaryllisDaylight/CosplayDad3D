@@ -193,10 +193,10 @@ def build_visual_packages(qa: dict, stats: dict) -> dict:
     s06 = fit_crop(im_hero, 2400, 1800, focus_xy=(0.50, 0.50), zoom=1.0)
     s06 = add_top_gradient(s06, 0.24)
     s06 = add_bottom_gradient(s06, 0.16)
-    s06 = draw_pill(s06, 1200, 92, "400mm FULL COSPLAY SCALE  •  608 BEARING SPINNING HEART  •  BAMBU P2S READY", load_din(36), C_EMERALD, (7, 24, 15))
+    s06 = draw_pill(s06, 1200, 92, "15.75\" FULL COSPLAY SCALE  •  SPINNING CRYSTAL HEART  •  BAMBU P2S READY", load_din(36), C_EMERALD, (7, 24, 15))
     s06 = draw_shadow_text(s06, (1200, 154), "VARESA'S VIVID NOTIONS CATALYST", load_din(124), C_WHITE)
-    s06 = draw_shadow_text(s06, (1200, 292), "TRUE CIRCULAR HANDLE  •  BRILLIANT-CUT CRYSTAL HEART  •  BONUS TROPHY STAND", load_din(44), C_GOLD)
-    s06 = draw_pill(s06, 1200, 1675, "INCLUDES FREE-SPIN 608 BEARING RIG, ZERO-HARDWARE BUSHING & STATIC LOCK SPINDLE", load_din(34), C_CARD, C_WHITE, border_rgb=C_PINK)
+    s06 = draw_shadow_text(s06, (1200, 292), "ROUND GRIP HANDLE  •  FACETED CRYSTAL HEART  •  BONUS DISPLAY STAND", load_din(44), C_GOLD)
+    s06 = draw_pill(s06, 1200, 1675, "SPINS ON A 608 SKATEBOARD BEARING  •  PRINTABLE SPINNER & STATIC PLUG INCLUDED!", load_din(34), C_CARD, C_WHITE, border_rgb=C_PINK)
     p06 = MW_DIR / "06_Gallery_1_Hero_Showcase_CAD_4x3_2400x1800.jpg"
     s06.save(p06, quality=94)
     saved["06"] = p06
@@ -205,10 +205,10 @@ def build_visual_packages(qa: dict, stats: dict) -> dict:
     s07 = fit_crop(im_expl, 2400, 1800, focus_xy=(0.50, 0.50), zoom=1.02)
     s07 = add_top_gradient(s07, 0.22)
     s07 = add_bottom_gradient(s07, 0.16)
-    s07 = draw_pill(s07, 1200, 88, "COLOR-ALIGNED MODULAR SPLIT  •  EVERY PART <= 226.5mm ON P2S", load_din(36), C_CYAN, (7, 24, 28))
-    s07 = draw_shadow_text(s07, (1200, 150), "KEYED INTERLOCKING COSPLAY ARCHITECTURE", load_din(108), C_WHITE)
-    s07 = draw_pill(s07, 620, 1670, "0.18mm ASYMMETRIC KEYED TENONS (ZERO MIS-ASSEMBLY)", load_din(31), C_CARD, C_GOLD, border_rgb=C_GOLD)
-    s07 = draw_pill(s07, 1780, 1670, "ZERO-SUPPORT GIRDLE-SPLIT CRYSTAL HEART", load_din(31), C_CARD, C_PINK, border_rgb=C_PINK)
+    s07 = draw_pill(s07, 1200, 88, "SPLIT BY COLOR FOR EASY PRINTING  •  FITS ANY 256mm PRINTER", load_din(36), C_CYAN, (7, 24, 28))
+    s07 = draw_shadow_text(s07, (1200, 150), "EASY PUZZLE-FIT COSPLAY PARTS", load_din(108), C_WHITE)
+    s07 = draw_pill(s07, 620, 1670, "SHAPED PEGS & ALIGNMENT PINS (CAN'T PUT ON BACKWARDS!)", load_din(30), C_CARD, C_GOLD, border_rgb=C_GOLD)
+    s07 = draw_pill(s07, 1780, 1670, "NO-SUPPORT FLAT-PRINT CRYSTAL HEART HALVES", load_din(31), C_CARD, C_PINK, border_rgb=C_PINK)
     p07 = MW_DIR / "07_Gallery_2_Exploded_Anatomy_4x3_2400x1800.jpg"
     s07.save(p07, quality=94)
     saved["07"] = p07
@@ -217,25 +217,25 @@ def build_visual_packages(qa: dict, stats: dict) -> dict:
     s08 = fit_crop(im_cut, 2400, 1800, focus_xy=(0.50, 0.50), zoom=1.02)
     s08 = add_top_gradient(s08, 0.22)
     s08 = add_bottom_gradient(s08, 0.16)
-    s08 = draw_pill(s08, 1200, 88, "608ZZ / 608-2RS BALL BEARING  •  100% CAPTIVE C-CLIP  •  FUTURE N20 MOTOR READY", load_din(34), C_PINK, C_WHITE)
-    s08 = draw_shadow_text(s08, (1200, 150), "ZERO-DRAG 360° SPINNING HEART RIG", load_din(112), C_WHITE)
-    s08 = draw_pill(s08, 560, 1670, "INNER-RACE THRUST SHOULDER (+11.8mm WING GAP)", load_din(30), C_CARD, C_CYAN, border_rgb=C_CYAN)
-    s08 = draw_pill(s08, 1840, 1670, "HOLLOW HANDLE CORE + BOTTOM HEX MOTOR COUPLER", load_din(30), C_CARD, C_EMERALD, border_rgb=C_EMERALD)
+    s08 = draw_pill(s08, 1200, 88, "USES 1x STANDARD 608 SKATEBOARD BEARING  •  SNAP-ON CLIP LOCKS HEART IN", load_din(34), C_PINK, C_WHITE)
+    s08 = draw_shadow_text(s08, (1200, 150), "SMOOTH 360° SPINNING HEART", load_din(112), C_WHITE)
+    s08 = draw_pill(s08, 560, 1670, "SPINS FREELY WITHOUT EVER RUBBING THE WINGS", load_din(30), C_CARD, C_CYAN, border_rgb=C_CYAN)
+    s08 = draw_pill(s08, 1840, 1670, "NO BEARING? PRINTABLE SPINNER RING INCLUDED!", load_din(30), C_CARD, C_EMERALD, border_rgb=C_EMERALD)
     p08 = MW_DIR / "08_Gallery_3_608Bearing_Cutaway_4x3_2400x1800.jpg"
     s08.save(p08, quality=94)
     saved["08"] = p08
 
     # --- Slide 09: 6-Step Illustrated Assembly Storyboard (4:3, 2400x1800) ---
     s09 = Image.new("RGB", (2400, 1800), C_DARK)
-    s09 = draw_pill(s09, 1200, 82, "FULL ILLUSTRATED PDF BUILD GUIDE INCLUDED IN DOCUMENTATION", load_din(36), C_EMERALD, (7, 24, 15))
-    s09 = draw_shadow_text(s09, (1200, 140), "6-STEP MODULAR COSPLAY ASSEMBLY", load_din(108), C_WHITE)
+    s09 = draw_pill(s09, 1200, 82, "BEGINNER-FRIENDLY ILLUSTRATED PDF BUILD GUIDE INCLUDED!", load_din(36), C_EMERALD, (7, 24, 15))
+    s09 = draw_shadow_text(s09, (1200, 140), "6 EASY STEPS FROM PRINT TO COSPLAY", load_din(104), C_WHITE)
     step_meta = [
-        ("STEP 1: VERIFY PARTS & 608 BEARING", "Step_01_Parts_Overview.png"),
-        ("STEP 2: CLOSE HEART AROUND SPINDLE", "Step_02_Assemble_Crystal_Heart.png"),
-        ("STEP 3: DROP 608 + CLICK C-CLIP", "Step_03_Install_608_Bearing.png"),
-        ("STEP 4: SEAT COUPLER & HANDLE", "Step_04_Join_Handle_Coupler.png"),
-        ("STEP 5: LOCK LOWER & UPPER WINGS", "Step_05_Attach_Keyed_Wings.png"),
-        ("STEP 6: DISPLAY STAND & 360° SPIN!", "Step_06_Display_And_Spin.png"),
+        ("STEP 1: LAY OUT PIECES & CLEAN SUPPORTS", "Step_01_Parts_Overview.png"),
+        ("STEP 2: GLUE HEART ONTO SPINNING STICK", "Step_02_Assemble_Crystal_Heart.png"),
+        ("STEP 3: DROP IN BEARING + SNAP C-CLIP", "Step_03_Install_608_Bearing.png"),
+        ("STEP 4: JOIN HANDLE WITH 2 ALIGN PEGS", "Step_04_Join_Handle_Coupler.png"),
+        ("STEP 5: ATTACH LOWER & UPPER WINGS", "Step_05_Attach_Keyed_Wings.png"),
+        ("STEP 6: DISPLAY STAND & SPIN TEST!", "Step_06_Display_And_Spin.png"),
     ]
     cw, ch = 740, 625
     xs = [60, 830, 1600]
@@ -262,12 +262,12 @@ def build_visual_packages(qa: dict, stats: dict) -> dict:
     tmf4 = BMF_DIR / "MW_98_Vivid_Notions_P2S_Complete_4Plate.3mf"
     plates_info = stats.get("plates_4", [])
     accents = [C_GOLD, C_CYAN, C_PINK, C_EMERALD]
-    short_titles = ["PLATE 1: CORE + 608 HUB", "PLATE 2: BOTH UPPER WINGS", "PLATE 3: HEART + SWIRLS", "PLATE 4: DISPLAY STAND"]
+    short_titles = ["PLATE 1: HANDLE + SPINNER", "PLATE 2: BOTH BIG WINGS", "PLATE 3: HEART + LOWER WINGS", "PLATE 4: DISPLAY STAND"]
     footers = [
-        "Handle, Hub, Coupler & All Spindles",
-        "226.5mm Upright Dual-Sided Perimeters",
-        "Zero-Support Faceted Heart + Lower Wings",
-        "Zero Supports + @cosplaydad3d Mark",
+        "Handle, Center Piece, Stick, Clips & Pegs",
+        "Prints Upright for Smooth Show Surfaces",
+        "No-Support Crystal Heart + Lower Wings",
+        "No Supports Needed + Front Plaque",
     ]
     with zipfile.ZipFile(tmf4, "r") as zf:
         for idx in range(4):
@@ -318,23 +318,23 @@ def build_visual_packages(qa: dict, stats: dict) -> dict:
 
     ig3 = Image.new("RGB", (1440, 1800), C_DARK)
     ig3.paste(fit_crop(im_expl, 1360, 1020, focus_xy=(0.50, 0.50), zoom=1.04), (40, 360))
-    ig3 = draw_pill(ig3, 720, 100, "NO PART OVER 226.5mm • COLOR-ALIGNED SPLIT", load_din(32), C_CYAN, (7, 24, 28))
-    ig3 = draw_shadow_text(ig3, (720, 162), "MODULAR P2S BREAKDOWN", load_din(96), C_WHITE)
-    ig3 = draw_pill(ig3, 720, 1495, "CIRCULARIZED HANDLE + UN-SMOOSHED WINGS", load_din(32), C_CARD, C_GOLD, border_rgb=C_GOLD)
-    ig3 = draw_pill(ig3, 720, 1625, "ZERO-SUPPORT BRILLIANT-CUT CRYSTAL HEART", load_din(32), C_CARD, C_PINK, border_rgb=C_PINK)
+    ig3 = draw_pill(ig3, 720, 100, "FITS STANDARD 256mm PRINTERS • SPLIT BY COLOR", load_din(32), C_CYAN, (7, 24, 28))
+    ig3 = draw_shadow_text(ig3, (720, 162), "EASY PUZZLE-FIT PARTS", load_din(96), C_WHITE)
+    ig3 = draw_pill(ig3, 720, 1495, "SHAPED PEGS & ALIGN PINS (CAN'T PUT ON BACKWARDS!)", load_din(30), C_CARD, C_GOLD, border_rgb=C_GOLD)
+    ig3 = draw_pill(ig3, 720, 1625, "NO-SUPPORT FACETED CRYSTAL HEART", load_din(32), C_CARD, C_PINK, border_rgb=C_PINK)
     ig3.save(IG_DIR / "03_IG_Exploded_P2S_Split_4x5_1440x1800.jpg", quality=93)
 
     ig4 = Image.new("RGB", (1440, 1800), C_DARK)
     ig4.paste(fit_crop(im_heart, 1340, 680, focus_xy=(0.50, 0.48), zoom=1.0), (50, 340))
     ig4.paste(fit_crop(im_cut, 1340, 680, focus_xy=(0.50, 0.52), zoom=1.18), (50, 1055))
-    ig4 = draw_pill(ig4, 720, 95, "608 BALL BEARING • CAPTIVE C-CLIP • MOTOR-READY CORE", load_din(31), C_PINK, C_WHITE)
+    ig4 = draw_pill(ig4, 720, 95, "608 SKATEBOARD BEARING • SNAP-ON CLIP • NO GLUE NEEDED", load_din(30), C_PINK, C_WHITE)
     ig4 = draw_shadow_text(ig4, (720, 158), "FREE-SPINNING CRYSTAL HEART", load_din(92), C_WHITE)
-    ig4 = draw_shadow_text(ig4, (720, 276), "+11.8mm 360° WING CLEARANCE • ZERO DRAG", load_din(38), C_GOLD)
+    ig4 = draw_shadow_text(ig4, (720, 276), "SPINS FREELY • PRINTABLE SPINNER ALSO INCLUDED!", load_din(38), C_GOLD)
     ig4.save(IG_DIR / "04_IG_608Bearing_Cutaway_4x5_1440x1800.jpg", quality=93)
 
     ig5 = Image.new("RGB", (1440, 1800), C_DARK)
-    ig5 = draw_pill(ig5, 720, 88, "ILLUSTRATED PDF BUILD GUIDE INCLUDED", load_din(32), C_EMERALD, (7, 24, 15))
-    ig5 = draw_shadow_text(ig5, (720, 148), "6-STEP KEYED BUILD", load_din(104), C_WHITE)
+    ig5 = draw_pill(ig5, 720, 88, "BEGINNER-FRIENDLY PDF BUILD GUIDE INCLUDED", load_din(32), C_EMERALD, (7, 24, 15))
+    ig5 = draw_shadow_text(ig5, (720, 148), "6 EASY BUILD STEPS", load_din(104), C_WHITE)
     for idx, (lbl, fn) in enumerate(step_meta):
         r, c = divmod(idx, 2)
         im_st = fit_crop(Image.open(STEPS_DIR / fn).convert("RGB"), 650, 415)
@@ -469,138 +469,158 @@ def build_illustrated_assembly_guide(qa: dict, stats: dict) -> tuple[Path, Path]
         sec.left_margin = Inches(0.65)
         sec.right_margin = Inches(0.65)
 
-    # Header Banner
+    # Header Banner — Warm, friendly, beginner-first (follows BUILD_GUIDE_WRITING_PLAYBOOK.md!)
     p_top = doc.add_paragraph()
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_tag = p_top.add_run("@COSPLAYDAD3D  •  COSPLAY PROP ENGINEERING MANUAL  •  MW_98\n")
+    r_tag = p_top.add_run("@COSPLAYDAD3D  •  EASY STEP-BY-STEP BUILD GUIDE\n")
     r_tag.bold = True
     r_tag.font.name = "Segoe UI"
-    r_tag.font.size = Pt(9.5)
+    r_tag.font.size = Pt(10.0)
     r_tag.font.color.rgb = RGB_PINK
-    r_title = p_top.add_run("Varesa's Vivid Notions Catalyst (400mm P2S Edition)\n")
+    r_title = p_top.add_run("How to Build: Varesa's Vivid Notions Catalyst\n")
     r_title.bold = True
     r_title.font.name = "Segoe UI"
     r_title.font.size = Pt(20)
     r_title.font.color.rgb = RGB_CHARCOAL
-    r_sub = p_top.add_run("Bambu Lab P2S Multi-Part Kit  •  608 Ball Bearing Spinning Crystal Heart  •  Future-Motor-Ready Core  •  Bonus Trophy Stand")
+    r_sub = p_top.add_run("Full 15.75\" Cosplay Size  •  Spinning Crystal Heart  •  Bonus Display Stand")
     r_sub.font.name = "Segoe UI"
-    r_sub.font.size = Pt(10)
+    r_sub.font.size = Pt(10.5)
     r_sub.font.color.rgb = RGB_MUTED
 
     # Hero Picture
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.add_run().add_picture(str(CONCEPT_DIR / "MW_98_Hero_DarkStudio_4x3.png"), width=Inches(5.6))
+    p_img.add_run().add_picture(str(CONCEPT_DIR / "MW_98_Hero_DarkStudio_4x3.png"), width=Inches(4.7))
 
     add_callout(
         doc,
-        "THREE HEART SPINNING OPTIONS INCLUDED — ZERO EXTRA COST!",
-        "1) Ultra-Smooth 608 Ball Bearing Free-Spin (Recommended): Uses 1x standard 608ZZ/608-2RS skateboard bearing (22x8x7 mm) + printed 7 mm Spacer Ring, OR stack 2x 608 bearings for industrial zero-play spin!\n"
-        "2) Zero-Hardware Printable Rotary Bushing (08C): Drop in the included 3D-printed rotary sleeve for smooth manual spinning right off the printer before buying a metal bearing!\n"
-        "3) Locked Static Pose (08D): Drop in the included keyed anti-rotation spindle to lock the Crystal Heart dead-front (0°) whenever desired.\n"
-        "4) Future Motorization Ready: The circularized handle includes an internal Ø23 mm hollow bay AND the spinning spindle terminates in a 4.2 mm Hex drive socket so an N20 gearmotor can be coupled later with zero exterior changes!",
+        "NEW TO MULTI-PART 3D PRINTS? YOU'VE GOT THIS! (3 QUICK RULES)",
+        "Don't let the pile of pieces intimidate you — this goes together like a big LEGO kit, and every piece is shaped so you can't put it on backwards!\n"
+        "• 1. Test-fit before gluing: Slide the pieces together dry first so you know how they line up before opening the glue.\n"
+        "• 2. Painting it? Paint BEFORE gluing! It's way easier to paint the wings, heart, and handle while they're separate pieces.\n"
+        "• 3. NEVER glue the spinning heart pieces! Watch for the bold NO GLUE reminders in Step 3 so your heart spins smoothly.",
         bg_hex="FBF0F6", border_hex="C82874", title_rgb=RGB_PINK,
     )
 
-    doc.add_heading("1. Bill of Materials (BOM) & Optional Hardware", level=2)
+    doc.add_heading("1. What You'll Need", level=2)
     add_styled_table(
         doc,
-        ["Item", "Specification", "Qty", "Required?"],
+        ["Supply", "What to Grab", "How Many", "Do I Need It?"],
         [
-            ["608 Ball Bearing", "Standard 608ZZ or 608-2RS (22 x 8 x 7 mm) — Bambu Maker's Supply or skateboard bearing", "1 (or 2)", "Recommended (08C printable bushing included if omitted!)"],
-            ["Cyanoacrylate (CA) Super Glue", "Medium-viscosity gel CA glue for keyed wing tenons & crystal heart girdle seam", "1 bottle", "Recommended for permanent con durability"],
-            ["M3 x 60 mm Machine Screw or 3 mm Rod", "Drops cleanly down center bore of 08A Spinning Spindle for steel-core shear reinforcement", "1 (Optional)", "Optional (prints rock-solid 100% infill PLA/PETG without it)"],
-            ["PLA / Silk / Translucent Filament", f"Catalyst: ~{stats.get('catalyst_only_weight_g', 445):.0f} g ({stats.get('catalyst_only_time_hm', '16h 30m')}) | + Stand: ~{stats.get('complete_with_stand_weight_g', 550):.0f} g", "~0.55 kg", "Required (PLA Basic, Silk, or Translucent Pink for Heart)"],
+            ["Super Glue Gel", "Any regular super glue GEL (gel won't drip everywhere while you line things up!)", "1 small bottle", "Yes — for gluing the heart & wings"],
+            ["608 Skateboard Bearing", "Standard 608 bearing (the cheap, super-common skateboard/fidget spinner size)", "1 bearing", "Optional! (A 3D-printed spinner ring is included if you don't have one yet!)"],
+            ["Filament (PLA / Silk)", f"About {stats.get('catalyst_only_weight_g', 542):.0f} g for the prop (or {stats.get('complete_with_stand_weight_g', 654):.0f} g with the Display Stand)", "Less than 1 roll", "Yes — pink translucent or silk PLA looks awesome for the heart!"],
         ],
     )
 
-    doc.add_heading("2. Verified Bambu Lab P2S Print Profile Breakdown (256 x 256 x 256 mm)", level=2)
+    doc.add_page_break()
+    doc.add_heading("2. What's on Each Print Plate (Just Open & Print!)", level=2)
+    friendly_plates = [
+        ("Plate 1", "Handle, Center Piece, Spinning Stick, Clips & 4 Alignment Pegs", "Already set up for strong small parts + easy supports"),
+        ("Plate 2", "Left & Right Big Wings", "Prints standing up so both sides look super smooth"),
+        ("Plate 3", "Crystal Heart Halves & 2 Small Lower Wings", "Heart prints completely flat — zero supports on the gem!"),
+        ("Plate 4", "Bonus Display Stand", "Prints flat with zero supports needed!"),
+    ]
     plate_rows = []
-    for pl in stats.get("plates_4", []):
-        plate_rows.append([
-            f"Plate {pl['plate_index']}",
-            pl["plate_name"],
-            f"{pl['weight_g']:.1f} g",
-            pl["time_hm"],
-            ", ".join(pl["parts"][:3]) + (f" (+{len(pl['parts'])-3})" if len(pl["parts"]) > 3 else ""),
-        ])
+    for i, pl in enumerate(stats.get("plates_4", [])):
+        lbl, whats, note = friendly_plates[i] if i < len(friendly_plates) else (f"Plate {pl['plate_index']}", pl["plate_name"], "")
+        plate_rows.append([lbl, whats, f"{pl['weight_g']:.0f} g", pl["time_hm"], note])
     add_styled_table(
         doc,
-        ["Plate", "Layout Name (4-Plate Complete .3mf)", "Weight", "Print Time", "Included Parts"],
+        ["Plate", "What's On It", "Filament", "Print Time", "Good to Know"],
         plate_rows,
     )
 
     add_callout(
         doc,
-        "CRITICAL PRINT SETTINGS (ALREADY PRE-CONFIGURED IN BOTH .3MF PROFILES!)",
-        "• Layer Height: 0.16 mm High Quality (Arachne walls, 3 walls, 15% Gyroid infill on body & wings).\n"
-        "• Mechanical Hardware (08A, 08B, 08C, 08D, 08E): Per-object override = 5 Walls + 100% Infill + ZERO Supports.\n"
-        "• Crystal Heart Halves (07A + 07B): Flat on Y=0 equatorial gemstone girdle, ZERO Supports, 0.16 mm crisp facets (Silk Pink or Translucent Pink PLA!).\n"
-        "• Trophy Display Stand (09): Zero-overhang sculpted horseshoe cradle with official @cosplaydad3d shield debossed on the flat front collector plaque terrace, ZERO Supports.\n"
-        "• Bonus Color-Separated 5-Plate .3mf Included: Splits Bronze Core, Left Pink Wings, Right Cyan Wings, Crystal Pink Heart, and Obsidian Stand onto separate single-color plates — zero AMS and minimal painting required!",
+        "PRINT SETTINGS ARE ALREADY DONE FOR YOU!",
+        "Just open either .3mf file in Bambu Studio and hit Print — supports, infill, and strong walls for the little spinning parts are already set up.\n"
+        "• Want to print each color separately (no AMS and way less painting)? Use the included 5-Plate Color-Separated .3mf file instead!",
         bg_hex="EEF7F2", border_hex="14A862", title_rgb=RGB_EMERALD,
     )
 
-    doc.add_page_break()
-    doc.add_heading("3. Engineering Cutaway & 608 Bearing Mechanism", level=2)
+    doc.add_heading("3. Pick Your Heart Style + Inside Cheat Sheet", level=2)
+    add_callout(
+        doc,
+        "3 EASY WAYS TO BUILD THE HEART (ALL PARTS INCLUDED ON PLATE 1!)",
+        "• Best — Real Skateboard Bearing Spin: Use 1 standard 608 bearing + the green spacer ring (08B), and snap the little C-clip into the UPPER notch on the stick.\n"
+        "• No Bearing? Use the Printed Spinner (08C): Drop the smooth cyan ring (08C) in place of a bearing and snap the C-clip into the LOWER notch. Spins right off the printer!\n"
+        "• Don't Want It to Spin? Use the Lock Plug (08D): Slide the purple plug (08D) onto the bottom of the exact same stick so the heart stays facing forward. You can swap it back to spinning anytime!",
+        bg_hex="EEF7F2", border_hex="14A862", title_rgb=RGB_EMERALD,
+    )
     p_cut = doc.add_paragraph()
     p_cut.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_cut.add_run().add_picture(str(CONCEPT_DIR / "MW_98_Cutaway_608Bearing_4x3.png"), width=Inches(5.8))
+    p_cut.add_run().add_picture(str(CONCEPT_DIR / "MW_98_Cutaway_608Bearing_4x3.png"), width=Inches(3.45))
     p_cap = doc.add_paragraph(
-        "Cross-Section Cutaway Audit (0.0000 mm^3 Interference Verified): The top 45° self-supporting housing ceiling contacts ONLY the stationary 608 outer race (Ø18–22 mm). "
-        "The gold 08A Spindle's Ø11.2 mm thrust shoulder rests PURELY on the rotating steel inner race (Ø8–12 mm), floating the faceted crystal heart 0.60 mm clear above the pedestal rim with zero drag and +11.84 mm radial clearance to the upper wings across all 360°!"
+        "Inside Cheat Sheet for Steps 3 & 4: The skateboard bearing sits at the top of the center piece, the little red C-clip snaps right underneath it so the heart can never fall out, "
+        "the green spacer ring sits below the bearing, and the orange connector tube + two small side pegs lock the handle straight and tight!"
     )
-    p_cap.runs[0].font.size = Pt(8.8)
-    p_cap.runs[0].font.color.rgb = RGB_MUTED
+    p_cap.runs[0].font.size = Pt(9.2)
+    p_cap.runs[0].font.color.rgb = RGB_CHARCOAL
 
-    doc.add_heading("4. Step-by-Step Illustrated Assembly Guide", level=2)
+    doc.add_page_break()
+    doc.add_heading("4. Step-by-Step Assembly", level=2)
     steps_data = [
         (
-            "Step 1 — Parts & Hardware Inspection",
+            "Step 1 — Lay Out Your Pieces & Clean Up Supports",
             "Step_01_Parts_Overview.png",
-            "Lay out all printed components and clear any organic tree supports from the undersides of 01_Handle, 02_Hub, and Wings (03–06). Test-fit all 0.18 mm/side keyed tenons dry before applying any glue. Have your 608 ball bearing (or printed 08C Zero-Hardware Rotary Bushing) ready.",
+            "• Pop off the tree supports from the bottom edges of the handle, center piece, and wings.\n"
+            "• Find your 4 little alignment pegs (from the small hardware kit 08B) — all 4 pegs are identical! You'll use 2 for the heart and 2 for the handle.\n"
+            "• Tip: Slide your pieces together once with NO glue just to see how everything fits.",
         ),
         (
-            "Step 2 — Assemble the Brilliant-Cut Crystal Heart onto Spindle 08A",
+            "Step 2 — Put the Crystal Heart Together",
             "Step_02_Assemble_Crystal_Heart.png",
-            "Insert the 2 tiny tapered alignment pins (from 08B kit) into the sockets of 07A_Crystal_Heart_FrontHalf. Slip the keyed octagonal top post of 08A_Heart_Spindle_608Bearing into the matching octagonal mortise, apply thin CA glue along the mating faces, and clamp 07B_Crystal_Heart_BackHalf seamlessly along the crisp equatorial gemstone girdle. (Optional: thread an M3x60 mm screw up the bottom bore of 08A for steel-core strength!)",
+            "• Push 2 of the little alignment pegs into the holes on one half of the Crystal Heart (07A).\n"
+            "• Set the top end of the gold spinning stick (08A) into the matching cutout at the bottom point of the heart.\n"
+            "• Put a thin line of super glue gel on the flat inside face and press the second heart half (07B) firmly on top.\n"
+            "• Keep glue off the smooth round stick sticking out the bottom!",
         ),
         (
-            "Step 3 — Install 608 Ball Bearing, Captive C-Clip & 7 mm Spacer Ring",
+            "Step 3 — Put the Spinner Inside the Center Piece (NO GLUE!)",
             "Step_03_Install_608_Bearing.png",
-            "• Recommended 1-Bearing Build: Press 1x 608 bearing all the way UP to the 45° upper seat inside 02_Crossguard_Bearing_Hub. Slide the 08A Spindle + Heart down through the top neck and through the 608 inner race. From the open underside of 02_Hub, snap a Red C-Clip (08B) firmly into the UPPER spindle groove right underneath the bearing inner race (zero vertical play, 100% captive!). Slide the Green 7 mm Spacer Ring (08B) underneath the bearing outer race.\n"
-            "• Dual-Bearing or Zero-Hardware Bushing Build: Stack 2x 608 bearings (or drop in 08C Rotary Bushing) and click the C-Clip into the LOWER spindle groove instead!",
+            "• DO NOT USE GLUE IN THIS STEP so your heart can spin!\n"
+            "• Push your 608 skateboard bearing straight up into the bottom hole of the center piece (02) until it stops at the top.\n"
+            "• Drop the heart + spinning stick (08A) straight down through the top of the center piece and through the center hole of the bearing.\n"
+            "• Flip it over, snap a little C-clip (08B) into the UPPER notch right under the bearing (this holds the heart in!), then drop the green spacer ring in underneath.\n"
+            "• (Using the printed spinner 08C or no-spin lock plug 08D? Just push that piece up in place of the bearing and skip the spacer ring!)",
         ),
         (
-            "Step 4 — Lock the Keyed Handle Spine Coupler & Circular Handle",
+            "Step 4 — Connect the Handle & Center Piece",
             "Step_04_Join_Handle_Coupler.png",
-            "Slide 08E_Handle_Spine_Coupler (flat keys aligned front/back!) up into 02_Crossguard_Bearing_Hub until its top outer-race rim seats snugly against the 7 mm Spacer Ring (locking the 608 bearing axially with zero inner-race contact!). Slide 01_Handle_And_Base_Bow onto the bottom of 08E. Tip: Glue 08E ONLY to 01_Handle (leaving a snug friction slip into 02_Hub) if you want quick tool-free access for future bearing swaps or an N20 motor upgrade!",
+            "• Drop your last 2 little alignment pegs into the two small holes on the flat top of the handle (01) — these stop the pieces from sliding around while glue dries!\n"
+            "• Slide the orange connector tube (08E) down into the handle until it hits the built-in stop (the wider ridge on the tube faces the front, narrower ridge faces the back).\n"
+            "• Slide the center piece (02) straight down onto the connector tube and both pegs until the seam closes tight.\n"
+            "• Pro tip: Glue the tube only into the handle (leave the top snug with no glue) if you ever want to open it later to swap the bearing!",
         ),
         (
-            "Step 5 — Plug Lower Swirl-Wings & Slide Both Sweeping Upper Wings Home",
+            "Step 5 — Glue On the Small & Big Wings",
             "Step_05_Attach_Keyed_Wings.png",
-            "Apply CA gel glue to the vertical keyed tenons of 05_Left_Lower_SwirlWing_Pink and 06_Right_Lower_SwirlWing_Cyan and seat them firmly into the underside sockets of 03_Left_Upper_Wing and 04_Right_Upper_Wing. Next, glue and slide both Left & Right Wing assemblies straight into the asymmetric keyed side mortises of 02_Crossguard_Bearing_Hub (asymmetric corner chamfers make backwards installation impossible!).",
+            "• Put a dab of super glue gel on the pegs of the 2 small lower wings (05 & 06) and push them straight up into the matching holes under the big wings (03 & 04).\n"
+            "• Put super glue gel on the two sturdy pegs sticking out the sides of the center piece (02) and slide both big wings straight inward until they sit flush.\n"
+            "• Don't worry about mixing them up — the pegs are shaped so each wing only slides on the right way!",
         ),
         (
-            "Step 6 — 360° Free-Spin Test & Bonus Natlan Trophy Display Stand",
+            "Step 6 — Give It a Spin & Show It Off!",
             "Step_06_Display_And_Spin.png",
-            "Give the faceted Crystal Heart a gentle flick — it should glide effortlessly through 360° with +11.8 mm clearance from both sweeping wings! When not carrying at a convention, drop the lower bull-shield collar smoothly into 09_Trophy_Display_Stand (zero-overhang horseshoe cradle floating the bow ribbons cleanly above the front collector plaque!).",
+            "• Once the glue sets, give the Crystal Heart a gentle flick — it should spin smoothly all the way around without rubbing the wings!\n"
+            "• When you're not carrying it at a con, just drop the bottom of the catalyst into the Display Stand (09) — it holds your prop upright while showing off the ribbons and front plaque!",
         ),
     ]
 
     for idx, (st_title, st_img, st_text) in enumerate(steps_data):
-        if idx in (2, 4):
+        if idx == 3:
             doc.add_page_break()
         tbl = doc.add_table(rows=1, cols=2)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c0, c1 = tbl.cell(0, 0), tbl.cell(0, 1)
-        c0.width = Inches(2.9)
-        c1.width = Inches(3.8)
-        set_cell_margins(c0, 60, 60, 60, 100)
-        set_cell_margins(c1, 60, 60, 100, 60)
+        c0.width = Inches(2.65)
+        c1.width = Inches(4.05)
+        set_cell_margins(c0, 50, 50, 50, 90)
+        set_cell_margins(c1, 50, 50, 90, 50)
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p0.add_run().add_picture(str(STEPS_DIR / st_img), width=Inches(2.75))
+        p0.add_run().add_picture(str(STEPS_DIR / st_img), width=Inches(2.15))
         p1 = c1.paragraphs[0]
         r_t = p1.add_run(st_title + "\n")
         r_t.bold = True
@@ -609,20 +629,29 @@ def build_illustrated_assembly_guide(qa: dict, stats: dict) -> tuple[Path, Path]
         r_t.font.color.rgb = RGB_PINK if idx in (1, 2, 5) else RGB_CYAN
         r_b = p1.add_run(st_text)
         r_b.font.name = "Segoe UI"
-        r_b.font.size = Pt(9.2)
+        r_b.font.size = Pt(9.3)
         r_b.font.color.rgb = RGB_CHARCOAL
         doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
-    doc.add_heading("5. Painting & Finishing Quick Reference (Screen-Accurate Varesa Colors)", level=2)
+    doc.add_page_break()
+    doc.add_heading("5. Easy Color & Painting Cheat Sheet (Optional!)", level=2)
     add_styled_table(
         doc,
-        ["Component", "Screen-Accurate Color Palette", "Pro Cosplay Finish Tip"],
+        ["Piece", "Varesa's Colors", "Easy Cosplay Tip"],
         [
-            ["Crystal Heart (07A/07B)", "Translucent Rose Quartz / Pearl Blossom Pink", "Print in Translucent Pink or Silk Rose PLA at 0.16 mm; coat with 2 layers of high-gloss UV clear coat for dazzling gem facets!"],
-            ["Upper Wings (03 & 04)", "Pearl Ivory White outer armor + Magenta Pink (Left) / Electric Cyan (Right) crystal tips", "Mask the raised chevron plate edge cleanly; airbrush fluorescent pink/cyan fades toward the top flame tips."],
-            ["Lower Swirl-Wings (05 & 06)", "Luminous Neon Pink (Left) & Neon Turquoise Cyan (Right) with crisp white swirl highlight", "Print directly in matching translucent/neon filaments or paint solid + white dry-brush inside the recessed swirl!"],
-            ["Handle, Crossguard & Bezel (01, 02, 08A)", "Deep Espresso grip, Antique Natlan Bronze/Gold filigree, Split Pink/Cyan bottom bow", "Prime dark brown, dry-brush antique rub-n-buff gold across the raised scroll crests & quilted grip!"],
+            ["Crystal Heart (07A/07B)", "Bright Rose / Blossom Pink", "Print in Translucent Pink or Silk Pink PLA — hit it with a quick spray of gloss clear coat to make the gem faces sparkle!"],
+            ["Big Upper Wings (03 & 04)", "White armor + Hot Pink (Left) & Bright Cyan (Right) tips", "Paint BEFORE gluing onto the middle! Use painter's tape along the edge or dry-brush pink/cyan fades up to the tips."],
+            ["Small Lower Wings (05 & 06)", "Neon Pink (Left) & Neon Cyan (Right) with white swirl", "Print right in bright pink & cyan filament, then add a touch of white paint inside the swirl groove if you want it to pop!"],
+            ["Handle & Middle (01, 02, 08A)", "Dark brown grip, antique gold/bronze trim, pink & cyan bow", "Spray dark brown or black first, then lightly dry-brush gold paint over the raised trim and handle details!"],
         ],
+    )
+
+    add_callout(
+        doc,
+        "STUCK OR HAVE A QUESTION? I'VE GOT YOUR BACK!",
+        "If a piece feels tight or you're not sure about a step, reach out anytime on the @CosplayDad3D Builder Support page (https://cosplaydad3d.web.app) or drop a comment on MakerWorld. "
+        "And if you finish your prop, please post a photo in the Makes — I love seeing your cosplays come to life!  — Kevin (@CosplayDad3D)",
+        bg_hex="FBF0F6", border_hex="C82874", title_rgb=RGB_PINK,
     )
 
     doc.save(docx_path)
@@ -728,20 +757,19 @@ def build_upload_answers_and_ig_docs(qa: dict, stats: dict):
     doc.add_heading("Section 4 — Copy-Paste Rich-Text Description", level=2)
     doc.add_paragraph("--- START COPY ---")
     p_lead = doc.add_paragraph()
-    p_lead.add_run("FULL 400mm COSPLAY SCALE  •  608 BALL BEARING SPINNING CRYSTAL HEART  •  BONUS TROPHY STAND & PDF BUILD GUIDE!").bold = True
+    p_lead.add_run("FULL 15.75\" COSPLAY SIZE  •  SPINNING CRYSTAL HEART  •  BONUS DISPLAY STAND & EASY PDF BUILD GUIDE!").bold = True
     doc.add_paragraph(
-        "Bring Varesa's signature 5-Star Catalyst, Vivid Notions (Collective of Plenty, Natlan), to life at true handheld convention scale "
-        "(400 mm / 15.75 in tall) — engineered from the ground up to fit effortlessly on standard 256 x 256 x 256 mm printers (Bambu Lab P2S, P1S, X1C, A1) "
-        "with a razor-sharp brilliant-cut spinning crystal heart!"
+        "Bring Varesa's 5-Star Catalyst, Vivid Notions (Genshin Impact), to life at full handheld cosplay scale (400 mm / 15.75 in tall)! "
+        "Split cleanly into easy-to-print pieces that fit standard 256 x 256 mm printers (Bambu Lab P2S, P1S, X1C, A1), complete with a sparkling faceted crystal heart that actually spins!"
     )
-    doc.add_heading("What Makes This Cosplay Prop Special", level=3)
+    doc.add_heading("Why Cosplayers Love This Prop", level=3)
     for b in [
-        "True 360° Free-Spinning Faceted Crystal Heart (3 Swappable Modes!): Built around a universal 608ZZ / 608-2RS skateboard ball bearing (22 x 8 x 7 mm) with a self-supporting 45° outer-race seat, inner-race-only thrust shoulder (ZERO drag!), and a captive snap-on C-clip so the heart can never fall out upside-down. Includes BOTH a Zero-Hardware 3D-Printable Rotary Bushing (08C) AND a Locked Static Spindle (08D)!",
-        "Future Motorization Ready: The circularized ergonomic handle features an internal hollow core and the spindle ends in a 4.2 mm Hex drive socket so you can drop in a micro N20 gearmotor later with zero exterior modifications.",
-        "Precision Brilliant-Cut Gemstone Heart (Zero Supports!): Split cleanly right along the sharp Y=0 equatorial gemstone girdle (07A + 07B) with dual alignment pins — prints flat on the PEI plate with zero supports and sparkling flat gem facets on both sides! (1-Piece resin/translucent STL 07C also included.)",
-        "True Circular Ergonomic Handle & Screen-Accurate Sweeping Wings: Corrected true circular central grip (~36 mm diameter — feels amazing in-hand!), flared sweeping upper wings (+11.8 mm radial 360° spin clearance around the heart!), and non-floating keyed lower swirl-wings.",
-        "Color-Aligned Modular P2S Split (Every Part <= 226.5 mm): Asymmetric 0.18 mm/side keyed tenons make backwards assembly impossible. Includes BOTH an efficient 4-Plate .3mf AND a 5-Plate Color-Separated .3mf (Bronze Core / Pink Left Wings / Cyan Right Wings / Crystal Heart / Stand).",
-        "Bonus Natlan Trophy Display Stand (Zero Overhangs, Zero Supports!): Sleek curved horseshoe gallery cradle hugs the lower bow collar cleanly while floating the bottom bow ribbons above an unobstructed front collector plaque terrace!",
+        "Real 360° Spinning Crystal Heart (3 Ways to Build!): Uses 1 standard 608 skateboard bearing for a super-smooth spin with a snap-on C-clip so the heart can never fall out — even upside-down! Don't have a bearing yet? A 3D-printed spinner ring (08C) AND a no-spin lock plug (08D) are both included on Plate 1.",
+        "Sparkling Faceted Crystal Heart (No Supports!): Splits flat right down the middle with 2 little alignment pegs so both halves print flat on the plate with crisp gem faces and zero support marks. (A 1-piece version is also included if you want to resin-print it!)",
+        "Comfy Round Handle & Easy Alignment Pins: Smooth round grip that feels great in-hand at conventions, plus a sturdy center connector tube (with a built-in stop so it can't fall inside!) and 2 little alignment pegs so the handle won't slide around while gluing.",
+        "Sturdy Puzzle-Fit Wings (Impossible to Put On Backwards!): Big solid pegs lock the sweeping pink & cyan wings deep into place with thick walls — plus you get BOTH an efficient 4-Plate profile AND a Color-Separated 5-Plate profile (no AMS and way less painting!).",
+        "Bonus Display Stand (Zero Supports!): Clean curved stand holds the catalyst upright on your shelf or desk while keeping the hanging bow ribbons floating cleanly above the base.",
+        "Beginner-Friendly Step-by-Step PDF Build Guide Included: Clear pictures and easy plain-English steps — no guesswork!",
     ]:
         doc.add_paragraph(b, style="List Bullet")
 
@@ -751,7 +779,7 @@ def build_upload_answers_and_ig_docs(qa: dict, stats: dict):
         ["Field", "Copy-Paste Text"],
         [
             ["Boost Title (<= 60 chars)", "Spinning That Crystal Heart? Toss a Boost! ✨"],
-            ["Boost Message (<= 500 chars)", "Engineered this 400mm Vivid Notions Catalyst with a real 608 ball bearing spinning crystal heart, circular grip, keyed P2S split, and bonus trophy stand so fellow Genshin cosplayers can print and assemble it stress-free! If you print Varesa's catalyst, drop a photo of your paint job in the Makes and consider tossing a Boost to fuel the next cosplay prop! — @CosplayDad3D"],
+            ["Boost Message (<= 500 chars)", "Built this full-size Varesa Vivid Notions Catalyst with a real spinning crystal heart, comfy round handle, puzzle-fit wings, bonus display stand, and a beginner-friendly PDF build guide so any Genshin cosplayer can print and assemble it stress-free! If you build one, drop a photo of your prop in the Makes and consider tossing a Boost to help fuel the next cosplay build! — @CosplayDad3D"],
         ],
     )
     doc.add_paragraph("--- END COPY ---")
@@ -772,10 +800,10 @@ def build_upload_answers_and_ig_docs(qa: dict, stats: dict):
     ig_doc.add_heading("Copy-Paste Instagram Caption", level=2)
     ig_doc.add_paragraph("--- START COPY ---")
     ig_doc.add_paragraph(
-        "Varesa's Vivid Notions Catalyst — engineered at full 400mm cosplay scale with a REAL 608 ball bearing spinning crystal heart! ✨💖🩵\n\n"
-        "Every single part fits comfortably on a 256mm Bambu Lab P2S bed (tallest piece is 226.5mm), splits cleanly along color boundaries with asymmetric keyed tenons, "
-        "and includes a zero-support girdle-split faceted crystal heart, a zero-hardware printable bushing option, AND a sculpted trophy display stand!\n\n"
-        "Comment \"VARESA\" and I'll send you the direct MakerWorld link + free PDF build guide! 👇\n\n"
+        "Varesa's Vivid Notions Catalyst at full 15.75\" cosplay scale — with a REAL spinning crystal heart! ✨💖🩵\n\n"
+        "Every piece fits easily on a standard 256mm Bambu printer, splits by color for easy painting (or zero-AMS color-by-plate printing!), "
+        "spins smoothly on a cheap 608 skateboard bearing (with a printable spinner included too!), and comes with a no-support display stand + beginner-friendly PDF build guide!\n\n"
+        "Comment \"VARESA\" and I'll send you the direct MakerWorld link! 👇\n\n"
         "#genshinimpact #varesa #vividnotions #genshincosplay #cosplayprop #3dprintedcosplay #bambulab #bambulabp2s #3dprinting #makerworld #cosplaydad3d"
     )
     ig_doc.add_paragraph("--- END COPY ---")
@@ -813,11 +841,11 @@ def update_model_listing(qa: dict, stats: dict) -> None:
 1. **True Circular Center Column**: Eliminated Tripo's flattened oblong front-to-back squeeze on JUST the center column — handle grip (`Z = 112..165 mm`) and spindle collar now measure `Dy/Wx = 1.00 ± 0.02` (`~35–38 mm` ergonomic circular grip!).
 2. **Un-Smooshed Sweeping Wings**: Flared upper wings outward to match official *Vivid Notions* artwork while enriching upper blade 3D depth (`+22–32%`) and sturdy lower swirl-wing bevels (`+30%`), unlocking **`+{qa['heart_360deg_min_wing_clearance_mm']} mm` minimum radial clearance** all the way around `360°`!
 3. **Brand-New Brilliant-Cut Faceted Crystal Heart (`76 × 66 × 42 mm`)**: Replaced Tripo's lumpy low-poly acorn with a razor-sharp symmetric faceted gemstone heart split cleanly on the `Y = 0` equatorial girdle for **100% support-free flat printing** (`07A` + `07B` + alignment pins, plus optional 1-piece `07C`).
-4. **Universal `608` Ball Bearing Spinning Heart Rig (3 Swappable Modes + Future-Motor Ready)**:
-   - Recessed `Ø22.20 × 15.0 mm` housing inside `02_Crossguard_Bearing_Hub` (`45°` self-supporting outer-race ceiling, inner-race-only thrust shoulder = zero drag, dual C-clip grooves supporting `1× 608 + 7 mm spacer` OR `2× 608` stacked!).
-   - Includes **Zero-Hardware Printable Rotary Bushing (`08C`)** AND **Static Locked Spindle (`08D`)**.
-   - Hollow `Ø23 mm` handle core + `4.2 mm` Hex drive socket on spindle base ready for future micro N20 gearmotor upgrades!
-5. **Bambu Lab P2S Modular Breakdown (`<= 226.5 mm` max part size)**: Split along natural color seams with `0.18 mm/side` asymmetric keyed tenons (`15/15` STLs `open_edges=0, nonmanifold_edges=0, degenerate_tris=0`, `14/14` pairwise collision checks `= 0.0000 mm³`, `360°` rotor sweep `= 0.0000 mm³`!).
+4. **Universal `608` Ball Bearing Spinning Heart Rig (ONE Spindle, 3 Swappable Modes + Future-Motor Ready)**:
+   - Unobstructed continuous `Ø22.54 mm` bore (`+0.27 mm/side` thumb-press fit + 4 Z-seam relief flutes) inside `02_Crossguard_Bearing_Hub` (`45°` self-supporting outer-race ceiling, `Ø7.56 mm` spindle journal `-0.22 mm/side` hand-slip with axial Z-seam flat, `45°` self-supporting inner-race thrust cone = zero drag!).
+   - Dual C-clip grooves supporting `1× 608 + 7 mm spacer` OR `2× 608` stacked, PLUS drop-in **Zero-Hardware Printable Rotary Bushing (`08C`)** AND **Static Lock Bushing (`08D`)** locking the exact same `08A` spindle!
+   - Asymmetric outward-keyed Handle Spine Coupler (`08E`) with hard `Z = 144 mm` floor stop inside `01_Handle` (`Ø16 mm` future N20 motor tunnel below) + **2 anti-slide Handle-to-Hub alignment dowel pins** on `Z = 172 mm`!
+5. **Bambu Lab P2S Modular Breakdown (`<= 226.5 mm` max part size)**: Solid integral male keyed wing spars on `02_Hub` mating into deep `8–11 mm`-walled enclosed female mortises in `03`/`04` (`15/15` STLs `open=0, nm=0, deg=0`, `22/22` pairwise collisions `= 0.0000 mm³`, **`13/13` rigid-body insertion trajectories `= 0.0000 mm³`**, `360°` rotor sweep `= 0.0000 mm³`!).
 6. **Bonus Natlan Trophy Display Stand (`09`)**: Mathematically zero-overhang (`0` downward faces above the build plate, zero supports!) curved horseshoe museum cradle floating the bottom bow ribbons cleanly above an unobstructed front collector plaque debossed with the official **`@cosplaydad3d` 26×23.4 mm Primary Armorer's Shield**.
 
 ---
@@ -855,7 +883,9 @@ def main() -> None:
     update_model_listing(qa, stats)
 
     # Build clean Stage-1 Facebook_And_Community_Ready/ via standard workspace script
-    fb_script = SCRIPT_DIR / "build_facebook_community_ready.py"
+    fb_script = SCRIPT_DIR.parent / "build_facebook_community_ready.py"
+    if not fb_script.exists():
+        fb_script = SCRIPT_DIR / "build_facebook_community_ready.py"
     if fb_script.exists():
         res = subprocess.run(
             [sys.executable, str(fb_script), "MW_98", "--archetype", "cosplay_led"],

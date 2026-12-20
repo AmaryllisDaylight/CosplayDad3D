@@ -55,8 +55,8 @@ PlateItem = tuple[Path, str, float, float, int, dict[str, str]]
 def _load_p2s_project_settings() -> tuple[bytes, str]:
     models_root = DRIVE_ROOT / "04_MakerWorld_Models"
     preferred = [
-        models_root / "MW_97_Armored_Chainmail_Tread_Roller_Fidget" / "06_Bambu_3MF_Profile" / "MW_97_Armored_Chainmail_Tread_Roller_P2S_3Plate.3mf",
-        models_root / "MW_66_Lumine_Inteyvat_Hair_Flowers" / "06_Bambu_3MF_Profile" / "Lumine_Inteyvat_Hair_Flowers_4Color_AMS_Profile.3mf",
+        BMF_DIR / "MW_98_Vivid_Notions_P2S_Complete_4Plate.3mf",
+        *sorted((models_root / "MW_97_Armored_Chainmail_Tread_Roller_Fidget" / "06_Bambu_3MF_Profile").glob("*.3mf")),
         models_root / "MW_39AL_Winged_Demoness_Barbed_Vine_Bracer" / "06_Bambu_3MF_Profile" / "Winged_Demoness_Barbed_Vine_Bracer_Slim2p5mm_StrapSlots_mm.3mf",
     ]
     for cand in preferred:
@@ -382,7 +382,7 @@ def main() -> None:
         (STL_DIR / "02_Crossguard_Bearing_Hub_x1.stl", "02_Crossguard_Bearing_Hub", 178.0, 166.0, 1, SUP_TREE),
         (STL_DIR / "08E_Handle_Spine_Coupler_x1.stl", "08E_Handle_Spine_Coupler", 142.0, 92.0, 1, NO_SUP_STRONG),
         (STL_DIR / "08A_Heart_Spindle_608Bearing_x1.stl", "08A_Heart_Spindle_608Bearing", 180.0, 92.0, 1, NO_SUP_STRONG),
-        (STL_DIR / "08D_Heart_Spindle_Static_Locked_x1.stl", "08D_Heart_Spindle_Static_Locked", 218.0, 92.0, 1, NO_SUP_STRONG),
+        (STL_DIR / "08D_Static_Lock_Bushing_NoSpin_x1.stl", "08D_Static_Lock_Bushing_NoSpin", 218.0, 92.0, 1, NO_SUP_STRONG),
         (STL_DIR / "08B_Bearing_Spacer_Clips_And_Pins_Kit_x1.stl", "08B_Spacer_Clips_And_Pins_Kit", 182.0, 44.0, 1, NO_SUP_STRONG),
         (STL_DIR / "08C_ZeroHardware_Rotary_Bushing_x1.stl", "08C_ZeroHardware_Rotary_Bushing", 118.0, 44.0, 1, NO_SUP_STRONG),
     ]

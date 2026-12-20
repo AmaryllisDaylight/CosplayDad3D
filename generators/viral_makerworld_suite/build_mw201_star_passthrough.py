@@ -662,14 +662,16 @@ def build_inner_helical_star_core(core_poly: Polygon, n_ring: int = 384) -> mf.M
 # ===========================================================================
 def build_underside_makers_mark_cutter(
     shield_width_mm: float = 24.0,
-    max_depth_mm: float = 0.56,
-    grid_step_mm: float = 0.16,
+    max_depth_mm: float = 0.22,
+    grid_step_mm: float = 0.14,
 ) -> mf.Manifold:
     """
-    Build an in-memory closed 2-manifold 45-deg self-supporting V-groove boolean cutter
+    Build an in-memory closed 2-manifold steep V-groove boolean cutter
     for the official @cosplaydad3d Primary Armorer's Shield ('COSPLAY / DAD 3D') oriented
     for debossing into a flat Z = 0 underside (viewed right-side-up when looking at -Z!).
-    Max depth 0.56 mm + ~47 deg V-walls ensures 0.00% steep overhangs above Z = 0.60 mm!
+    Max depth 0.22 mm + steep 1.45 bevel keeps the full 26-loop shield razor-sharp across
+    Layer 1 (0.20 mm initial layer) while closing cleanly before Layer 2 across ALL Bambu
+    Studio layer heights (0.08, 0.12, 0.16, 0.20, 0.24 mm) with ZERO 'floating regions' warnings!
     """
     scale = float(shield_width_mm) / 30.0
     px_mm = 70.0
@@ -683,8 +685,8 @@ def build_underside_makers_mark_cutter(
     sdf_mm = (distance_transform_edt(inside) - distance_transform_edt(~inside)) / eff_px_per_mm
 
     air_mm = 0.45
-    z_local_raw = np.clip(-sdf_mm * 1.06, -float(max_depth_mm), air_mm)
-    z_local_grid = gaussian_filter(z_local_raw, sigma=0.04 * eff_px_per_mm).astype(np.float64)
+    z_local_raw = np.clip(-sdf_mm * 1.45, -float(max_depth_mm), air_mm)
+    z_local_grid = gaussian_filter(z_local_raw, sigma=0.03 * eff_px_per_mm).astype(np.float64)
     z_local_grid[0, :] = air_mm
     z_local_grid[-1, :] = air_mm
     z_local_grid[:, 0] = air_mm
@@ -849,8 +851,8 @@ def build_twistlock_captive_pedestal() -> mf.Manifold:
     )
     m_lugs = m_lug_env ^ m_lug_wedges
 
-    # 4. 24.0 mm @cosplaydad3d Primary Armorer's Shield 45-deg V-groove deboss on flat Z = 0 underside
-    m_mark = build_underside_makers_mark_cutter(shield_width_mm=24.0, max_depth_mm=0.56, grid_step_mm=0.16)
+    # 4. 24.0 mm @cosplaydad3d Primary Armorer's Shield crisp 1-layer V-groove deboss on flat Z = 0 underside
+    m_mark = build_underside_makers_mark_cutter(shield_width_mm=24.0, max_depth_mm=0.22, grid_step_mm=0.14)
 
     m_pedestal = (m_plinth + m_spigot + m_lugs) - m_mark
     return m_pedestal

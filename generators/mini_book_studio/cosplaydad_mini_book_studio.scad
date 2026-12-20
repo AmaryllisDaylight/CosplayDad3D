@@ -166,7 +166,22 @@ shelf_headroom = 6.5; // [3.0:0.5:15.0]
 shelf_wall_thick = 3.2; // [2.4:0.2:5.0]
 
 // Top decoration on the arched bookshelf
-shelf_topper_style = "sculpted_bow"; // [satin_swallowtail_bow:Pleated Satin Bow with Swallowtail V-Tails (V2), sculpted_bow:Classic Sculpted Ribbon Bow (V1), charm_socket:Ø3.6mm Top Socket (Mount Any Charm / Bow), clean_arch:Clean Classic Arch (No Topper)]
+shelf_topper_style = "satin_bow_slim_arch"; // [satin_bow_slim_arch:Pleated Satin Bow on Slim #14 Arch (V3 Slim Top), satin_swallowtail_bow:Pleated Satin Bow with Tall Header (V2), sculpted_bow:Classic Sculpted Ribbon Bow (V1), charm_socket:Ø3.6mm Top Socket (Mount Any Charm / Bow), clean_arch:Clean Classic Slim Arch (No Topper)]
+
+// Interior back wall finish behind the books (`wood_ribbing` = vertical beadboard / shiplap wood paneling!)
+shelf_back_style = "smooth"; // [smooth:Classic Smooth Back Wall, wood_ribbing:Vertical Wood-Paneling / Beadboard Grooves]
+
+// Center-to-center wood plank spacing when `shelf_back_style = "wood_ribbing"` (mm; 5.6mm = 13 grooves on 9-book shelf)
+shelf_wood_plank_pitch = 5.6; // [4.0:0.2:10.0]
+
+// Depth of the vertical wood-paneling grooves (mm; prints facing +Z for razor-sharp detail!)
+shelf_wood_groove_depth = 0.80; // [0.40:0.05:1.40]
+
+// Recess interior horizontal shelves 1.6mm behind the outer arch frame (boutique furniture border look)
+shelf_recessed_dividers = false;
+
+// Add integrated bottom side-leg feet under the bottom shelf rail
+shelf_has_feet = false;
 
 /* [Hidden] */
 $fn = 64;
@@ -1150,88 +1165,371 @@ module satin_swallowtail_bow(scale_f = 1.0) {
     }
 }
 
+// ============================================================================
+// V3 SLIM-ARCH PLEATED SATIN BOW (`satin_bow_slim_arch`)
+// Mounts the full Pleated Satin Swallowtail Bow directly onto the slim #14
+// arch crown (3.68mm slim arch rim — ZERO beefy top header!).
+// Every rear `bot_pt` anchors strictly inside the curved slim arch wall with
+// <= 41-deg self-supporting bevels when printed flat on Z = 0 (0 supports!).
+// ============================================================================
+
+function slim_arch_y_out(x_mm, circ_r, half_hdr) =
+    half_hdr - (circ_r - sqrt(max(1.0, circ_r * circ_r - x_mm * x_mm)));
+
+function slim_arch_y_in(x_mm, r_in, half_hdr) =
+    -half_hdr - (r_in - sqrt(max(1.0, r_in * r_in - x_mm * x_mm)));
+
+function slim_arch_y_mid(x_mm, circ_r, r_in, half_hdr) =
+    0.5 * (slim_arch_y_out(x_mm, circ_r, half_hdr) + slim_arch_y_in(x_mm, r_in, half_hdr));
+
+function slim_arch_half_t(x_mm, circ_r, r_in, half_hdr) =
+    max(0.9, 0.5 * (slim_arch_y_out(x_mm, circ_r, half_hdr) - slim_arch_y_in(x_mm, r_in, half_hdr)));
+
+module satin_bow_knot_slim_mesh(sf, circ_r, r_in, half_hdr, lift_y, z_anchor) {
+    nu = 25; // Odd nu prevents coplanar meridian vertex at X = outer_w/2 in float32 STL!
+    nv = 24;
+    kw = 7.3 * sf;
+    kh = 7.5 * sf;
+
+    top_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u = i / nu,
+                v = j / nv,
+                su = 2 * u - 1,
+                sv = 2 * v - 1,
+                waist_x = 1.0 - 0.09 * (1 - sv * sv),
+                waist_y = 1.0 - 0.08 * (1 - su * su),
+                x = (kw / 2) * su * waist_x,
+                y = lift_y + (kh / 2) * sv * waist_y,
+                edge_falloff = pow(max(0.0, 1.0 - pow(abs(su), 3.2)), 0.48)
+                             * pow(max(0.0, 1.0 - pow(abs(sv), 2.5)), 0.52),
+                gather = 0.22 * sf * cos(sv * 260) * (1 - 0.5 * su * su),
+                z = (1.35 + 4.15 * edge_falloff) * sf + gather * edge_falloff
+            )
+            [x, y, z]
+    ];
+
+    bot_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u = i / nu,
+                v = j / nv,
+                su = 2 * u - 1,
+                sv = 2 * v - 1,
+                xb = (kw * 0.44) * su,
+                ym = slim_arch_y_mid(xb, circ_r, r_in, half_hdr),
+                ht = max(0.45, slim_arch_half_t(xb, circ_r, r_in, half_hdr) - 0.65),
+                yb = ym + sv * ht
+            )
+            [xb, yb, -min(z_anchor, 6.2 * sf)]
+    ];
+
+    polyhedron(points = concat(top_pts, bot_pts), faces = closed_grid_faces(nu, nv), convexity = 6);
+}
+
+module satin_bow_right_loop_slim_mesh(sf, circ_r, r_in, half_hdr, lift_y, z_anchor) {
+    nu = 34;
+    nv = 30;
+    x_in  = 1.75 * sf;
+    x_out = 18.2 * sf;
+
+    top_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u  = i / nu,
+                v  = j / nv,
+                sv = 2 * v - 1,
+                outer_taper = 1.0 - 0.28 * pow(max(0.0, (u - 0.66) / 0.34), 2.0),
+                half_h = (2.65 + 6.45 * sin(pow(u, 0.72) * 96)) * outer_taper * sf,
+                y_mid  = lift_y + (1.05 * sin(u * 125)) * sf,
+                // Generous D-shaped corner rounding in X with strictly positive dx/du > 0 everywhere (zero rim fold-under!)
+                corner_scale = 1.0 - 0.22 * pow(abs(sv), 2.2),
+                x = x_in + (x_out - x_in) * (0.18 * u + 0.82 * sin(u * 90)) * corner_scale,
+                y = y_mid + sv * half_h,
+                edge_v = pow(max(0.0, 1.0 - pow(abs(sv), 3.0)), 0.44),
+                arch_u = (1.75 + 3.15 * sin(pow(u, 0.68) * 156) * edge_v) * sf,
+                pleats = (0.62 * sin(pow(u, 0.68) * 180) * pow(1 - u, 0.50) * cos(sv * 300) * edge_v) * sf,
+                rim_lip = (0.22 * sin(pow(u, 0.8) * 165) * exp(-pow((abs(sv) - 0.78) / 0.16, 2))) * sf,
+                z = max(0.85 * sf, arch_u + pleats + rim_lip)
+            )
+            [x, y, z]
+    ];
+
+    bot_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u  = i / nu,
+                v  = j / nv,
+                sv = 2 * v - 1,
+                xb = (1.45 * sf) + (13.2 * sf) * (0.25 * u + 0.75 * sin(u * 90)) * (1.0 - 0.18 * pow(abs(sv), 2.2)),
+                ym = slim_arch_y_mid(xb, circ_r, r_in, half_hdr),
+                ht = max(0.45, slim_arch_half_t(xb, circ_r, r_in, half_hdr) - 0.68),
+                yb = ym + sv * ht
+            )
+            [xb, yb, -z_anchor]
+    ];
+
+    polyhedron(points = concat(top_pts, bot_pts), faces = closed_grid_faces(nu, nv), convexity = 8);
+}
+
+module satin_bow_right_tail_slim_mesh(sf, circ_r, r_in, half_hdr, lift_y, z_anchor) {
+    nu = 22;
+    nv = 26;
+    ang = 34; // Splayed 34-deg satin drape framing the open top arch below the slim rim!
+    dx = sin(ang);
+    dy = -cos(ang);
+    nx = cos(ang);
+    ny = sin(ang);
+
+    anchor_x = 2.15 * sf;
+    anchor_y = lift_y - 0.95 * sf;
+    tail_len = 8.9 * sf;
+    notch_d  = 3.05 * sf;
+
+    top_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u  = i / nu,
+                v  = j / nv,
+                su = 2 * u - 1,
+                t  = 1.0 - v,
+                half_w = (2.55 + 1.65 * pow(t, 0.82)) * sf,
+                dist_along = t * (tail_len + notch_d * abs(su)),
+                x = anchor_x + dist_along * dx + (su * half_w) * nx,
+                y = anchor_y + dist_along * dy + (su * half_w) * ny,
+                edge_u = pow(max(0.0, 1.0 - pow(abs(su), 4.0)), 0.36),
+                drape_z  = (1.45 + 1.38 * sin(t * 145) * edge_u) * sf,
+                gather_z = (-0.38 * (1 - t) * cos(su * 180) * edge_u) * sf,
+                z = max(0.85 * sf, drape_z + gather_z)
+            )
+            [x, y, z]
+    ];
+
+    // Anchor bottom grid monotonically (positive Jacobian!) strictly inside the slim #14 arch wall
+    bot_pts = [
+        for (i = [0 : nu], j = [0 : nv])
+            let(
+                u  = i / nu,
+                v  = j / nv,
+                su = 2 * u - 1,
+                t  = 1.0 - v,
+                xb = (2.0 + 5.2 * t + 1.45 * su) * sf,
+                ym = slim_arch_y_mid(xb, circ_r, r_in, half_hdr),
+                ht = max(0.48, slim_arch_half_t(xb, circ_r, r_in, half_hdr) - 0.68),
+                // Positive Jacobian in (u, v): as u increases (+su), yb increases slightly; as v increases (-t), yb increases!
+                band_pos = clamp_val(-0.52 * t + 0.44 * su, -0.98, 0.98),
+                yb = ym + band_pos * ht
+            )
+            [xb, yb, -z_anchor]
+    ];
+
+    polyhedron(points = concat(top_pts, bot_pts), faces = closed_grid_faces(nu, nv), convexity = 8);
+}
+
+module satin_swallowtail_bow_slim_arch(scale_f, circ_r, r_in, header_band, max_z_depth) {
+    half_hdr = header_band * 0.5;
+    lift_y   = 2.15 * scale_f;
+    z_anchor = min(max_z_depth, 12.8 * scale_f);
+    union() {
+        satin_bow_knot_slim_mesh(scale_f, circ_r, r_in, half_hdr, lift_y, z_anchor);
+        satin_bow_right_loop_slim_mesh(scale_f, circ_r, r_in, half_hdr, lift_y, z_anchor);
+        mirror([1, 0, 0])
+            satin_bow_right_loop_slim_mesh(scale_f, circ_r, r_in, half_hdr, lift_y, z_anchor);
+        satin_bow_right_tail_slim_mesh(scale_f, circ_r, r_in, half_hdr, lift_y, z_anchor);
+        mirror([1, 0, 0])
+            satin_bow_right_tail_slim_mesh(scale_f, circ_r, r_in, half_hdr, lift_y, z_anchor);
+    }
+}
+
+// 2D continuous inner bay outline (from y = base_t up to curved inner arch ceiling `top_apex_y`)
+module bookshelf_full_inner_cavity_2d(outer_w, inner_w, wall_t, base_t, top_by, bay_h, top_apex_y, r_in_arch) {
+    offset(r = 1.3)
+        offset(delta = -1.3)
+            intersection() {
+                translate([wall_t, base_t])
+                    square([inner_w, max(12.0, top_apex_y - base_t + 2.0)]);
+                hull() {
+                    translate([wall_t, base_t])
+                        square([inner_w, max(8.0, (top_by - base_t) + max(6.0, bay_h - 8.0))]);
+                    translate([outer_w / 2, top_apex_y - r_in_arch])
+                        circle(r = r_in_arch, $fn = 128);
+                }
+            }
+}
+
+// Vertical 45-deg V-beveled wood-paneling / beadboard grooves across the interior back wall (faces +Z!)
+module bookshelf_wood_paneling_grooves(outer_w, inner_w, wall_t, base_t, top_by, bay_h, top_apex_y, r_in_arch, back_t, pitch, g_depth) {
+    gd    = min(g_depth, back_t - 1.4);
+    w_bot = 0.54;
+    w_top = w_bot + 2.0 * gd; // Exact 45-deg chamfered wood plank edges!
+    cx    = outer_w / 2;
+    max_k = floor((inner_w * 0.5 - 2.0) / pitch);
+    span_y = (top_apex_y - base_t) + 4.0;
+
+    intersection() {
+        // Clip cleanly 0.05mm inside the bay opening so no groove touches or creates coplanar curved arch walls!
+        translate([0, 0, back_t - gd - 0.4])
+            linear_extrude(height = gd + 0.9, convexity = 6)
+                offset(delta = -0.05)
+                    bookshelf_full_inner_cavity_2d(outer_w, inner_w, wall_t, base_t, top_by, bay_h, top_apex_y, r_in_arch);
+
+        union() {
+            for (k = [-max_k : max_k]) {
+                xg = cx + k * pitch;
+                translate([xg, base_t - 1.0, back_t])
+                    rotate([90, 0, 0])
+                        translate([0, 0, -span_y])
+                            linear_extrude(height = span_y, convexity = 4)
+                                polygon(points = [
+                                    [-w_bot / 2, -gd],
+                                    [ w_bot / 2, -gd],
+                                    [ w_top / 2,  0.0],
+                                    [ w_top / 2,  0.45],
+                                    [-w_top / 2,  0.45],
+                                    [-w_top / 2,  0.0]
+                                ]);
+            }
+        }
+    }
+}
+
 module arched_mini_bookshelf() {
+    is_wood_back    = (shelf_back_style == "wood_ribbing");
+    is_legacy_bow2  = (shelf_topper_style == "satin_swallowtail_bow");
+    is_slim_bow3    = (shelf_topper_style == "satin_bow_slim_arch");
+    recess_d        = shelf_recessed_dividers ? 1.60 : 0.0;
+    divider_t       = shelf_recessed_dividers ? max(2.2, shelf_wall_thick * 0.75) : shelf_wall_thick;
+    foot_h          = shelf_has_feet ? 3.80 : 0.0;
+
     slot_pitch = book_thick + 0.55;
     inner_w    = books_per_shelf * slot_pitch + 2.0;
-    inner_d    = book_width + 2.5;
+    // Keep full `book_width + 2.5` usable shelf depth even when dividers are recessed behind the outer frame!
+    inner_d    = book_width + 2.5 + recess_d;
     bay_h      = book_height + shelf_headroom;
-    back_t     = 2.4;
-    base_t     = shelf_wall_thick + 0.8;
+    back_t     = is_wood_back ? max(3.0, 2.2 + shelf_wood_groove_depth) : 2.4;
+    base_t     = shelf_has_feet ? (foot_h + shelf_wall_thick + 0.4) : (shelf_wall_thick + 0.8);
     outer_w    = inner_w + 2 * shelf_wall_thick;
     outer_d    = back_t + inner_d;
-    rect_h     = base_t + shelf_tiers * bay_h + (shelf_tiers - 1) * shelf_wall_thick;
-    arch_r     = outer_w / 2;
-    is_satin_bow = (shelf_topper_style == "satin_swallowtail_bow");
-    arch_rise  = outer_w * (is_satin_bow ? 0.30 : 0.22);
+    rect_h     = base_t + shelf_tiers * bay_h + (shelf_tiers - 1) * divider_t;
+    arch_rise  = outer_w * (is_legacy_bow2 ? 0.30 : 0.22);
     // Circle center that produces a smooth circular arch of height `arch_rise` across chord `outer_w`
-    circ_r     = ( (outer_w / 2) * (outer_w / 2) + arch_rise * arch_rise ) / (2 * arch_rise);
+    circ_r     = ((outer_w / 2) * (outer_w / 2) + arch_rise * arch_rise) / (2 * arch_rise);
     circ_cy    = rect_h + arch_rise - circ_r;
 
-    difference() {
-        union() {
-            // Solid outer bookcase body with true smooth circular arch crown (resting on back panel Z=0!)
-            linear_extrude(height = outer_d, convexity = 6) {
-                union() {
-                    square([outer_w, rect_h]);
-                    intersection() {
-                        translate([0, rect_h - 1.0])
-                            square([outer_w, arch_rise + 2.0]);
-                        translate([outer_w / 2, circ_cy])
-                            circle(r = circ_r, $fn = 128);
+    top_by      = base_t + (shelf_tiers - 1) * (bay_h + divider_t);
+    header_band = is_legacy_bow2 ? 24.5 : ((shelf_topper_style == "sculpted_bow") ? 9.5 : shelf_wall_thick * 1.15);
+    top_apex_y  = rect_h + arch_rise - header_band;
+    r_in_arch   = inner_w * 0.62;
+
+    union() {
+        difference() {
+            union() {
+                // Solid outer bookcase body with true smooth circular arch crown (resting on back panel Z=0!)
+                linear_extrude(height = outer_d, convexity = 6) {
+                    union() {
+                        square([outer_w, rect_h]);
+                        intersection() {
+                            translate([0, rect_h - 1.0])
+                                square([outer_w, arch_rise + 2.0]);
+                            translate([outer_w / 2, circ_cy])
+                                circle(r = circ_r, $fn = 128);
+                        }
                     }
+                }
+
+                // Optional V1 classic sculpted ribbon bow
+                if (shelf_topper_style == "sculpted_bow") {
+                    translate([outer_w / 2, rect_h + arch_rise - 3.6, outer_d])
+                        sculpted_ribbon_bow(scale_f = clamp_val(outer_w / 58.0, 1.05, 1.85));
+                }
+
+                // Optional V2 legacy tall-header pleated satin butterfly bow (#25)
+                if (is_legacy_bow2) {
+                    translate([outer_w / 2, rect_h + arch_rise - 2.6, outer_d])
+                        satin_swallowtail_bow(scale_f = clamp_val(outer_w / 70.0, 0.95, 1.55));
                 }
             }
 
-            // Optional V1 classic sculpted ribbon bow
-            if (shelf_topper_style == "sculpted_bow") {
-                translate([outer_w / 2, rect_h + arch_rise - 3.6, outer_d])
-                    sculpted_ribbon_bow(scale_f = clamp_val(outer_w / 58.0, 1.05, 1.85));
+            if (!is_wood_back && !shelf_recessed_dividers) {
+                // Classic rounded individual bay cutouts (preserves exact #13, #14, #25 geometry!)
+                if (shelf_tiers > 1) {
+                    for (t = [0 : shelf_tiers - 2]) {
+                        by = base_t + t * (bay_h + divider_t);
+                        translate([shelf_wall_thick, by, back_t])
+                            linear_extrude(height = inner_d + 1.0)
+                                offset(r = 1.2)
+                                    offset(delta = -1.2)
+                                        square([inner_w, bay_h]);
+                    }
+                }
+
+                translate([0, 0, back_t])
+                    linear_extrude(height = inner_d + 1.0) {
+                        offset(r = 1.4)
+                            offset(delta = -1.4)
+                                intersection() {
+                                    translate([shelf_wall_thick, top_by])
+                                        square([inner_w, max(10.0, top_apex_y - top_by + 2.0)]);
+                                    hull() {
+                                        translate([shelf_wall_thick, top_by])
+                                            square([inner_w, max(6.0, bay_h - 8.0)]);
+                                        translate([outer_w / 2, top_apex_y - r_in_arch])
+                                            circle(r = r_in_arch, $fn = 128);
+                                    }
+                                }
+                    }
+            } else {
+                // Continuous U-arched inner opening + optional floor-to-ceiling vertical wood-paneling grooves!
+                translate([0, 0, back_t])
+                    linear_extrude(height = inner_d + 1.0, convexity = 6)
+                        bookshelf_full_inner_cavity_2d(outer_w, inner_w, shelf_wall_thick, base_t, top_by, bay_h, top_apex_y, r_in_arch);
+
+                if (is_wood_back) {
+                    bookshelf_wood_paneling_grooves(
+                        outer_w, inner_w, shelf_wall_thick, base_t, top_by, bay_h,
+                        top_apex_y, r_in_arch, back_t, shelf_wood_plank_pitch, shelf_wood_groove_depth
+                    );
+                }
             }
 
-            // Optional V2 pleated satin butterfly bow with V-notched swallowtail ribbons!
-            if (is_satin_bow) {
-                translate([outer_w / 2, rect_h + arch_rise - 2.6, outer_d])
-                    satin_swallowtail_bow(scale_f = clamp_val(outer_w / 70.0, 0.95, 1.55));
+            // Optional integrated bottom furniture feet cutout below the bottom shelf rail
+            if (shelf_has_feet) {
+                translate([0, 0, -1.0])
+                    linear_extrude(height = outer_d + 2.0)
+                        offset(r = 0.7)
+                            offset(delta = -0.7)
+                                translate([shelf_wall_thick, -1.5])
+                                    square([inner_w, foot_h + 1.5]);
+            }
+
+            // Optional Ø3.6mm vertical socket at top apex to plug in any custom Tripo / beadable charm!
+            if (shelf_topper_style == "charm_socket") {
+                translate([outer_w / 2, rect_h + arch_rise + 1.0, outer_d / 2])
+                    rotate([90, 0, 0])
+                        cylinder(h = shelf_wall_thick * 2.3, d = 3.6, $fn = 48);
             }
         }
 
-        // Carve rectangular lower bays (Tiers 1 .. shelf_tiers - 1)
-        if (shelf_tiers > 1) {
+        // Weld interior horizontal shelf dividers cleanly across the continuous wood-paneled cavity
+        if ((is_wood_back || shelf_recessed_dividers) && shelf_tiers > 1) {
             for (t = [0 : shelf_tiers - 2]) {
-                by = base_t + t * (bay_h + shelf_wall_thick);
-                translate([shelf_wall_thick, by, back_t])
-                    linear_extrude(height = inner_d + 1.0)
-                        offset(r = 1.2)
-                            offset(delta = -1.2)
-                                square([inner_w, bay_h]);
+                div_y = base_t + (t + 1) * bay_h + t * divider_t;
+                translate([shelf_wall_thick - 0.45, div_y, 1.0])
+                    cube([inner_w + 0.90, divider_t, outer_d - recess_d - 1.0]);
             }
         }
 
-        // Carve arched top bay (Tier `shelf_tiers`), leaving a solid frieze header behind the bow!
-        top_by = base_t + (shelf_tiers - 1) * (bay_h + shelf_wall_thick);
-        header_band = is_satin_bow ? 24.5 : ((shelf_topper_style == "sculpted_bow") ? 9.5 : shelf_wall_thick * 1.15);
-        top_apex_y = rect_h + arch_rise - header_band;
-        translate([0, 0, back_t])
-            linear_extrude(height = inner_d + 1.0) {
-                offset(r = 1.4)
-                    offset(delta = -1.4)
-                        intersection() {
-                            translate([shelf_wall_thick, top_by])
-                                square([inner_w, max(10.0, top_apex_y - top_by + 2.0)]);
-                            hull() {
-                                translate([shelf_wall_thick, top_by])
-                                    square([inner_w, max(6.0, bay_h - 8.0)]);
-                                translate([outer_w / 2, top_apex_y - inner_w * 0.62])
-                                    circle(r = inner_w * 0.62, $fn = 128);
-                            }
-                        }
-            }
-
-        // Optional Ø3.6mm vertical socket at top apex to plug in any custom Tripo / beadable charm!
-        if (shelf_topper_style == "charm_socket") {
-            translate([outer_w / 2, rect_h + arch_rise + 1.0, outer_d / 2])
-                rotate([90, 0, 0])
-                    cylinder(h = shelf_wall_thick * 2.3, d = 3.6, $fn = 48);
+        // V3 Slim-Arch Pleated Satin Swallowtail Bow — welded directly onto the slim #14 arch crown!
+        if (is_slim_bow3) {
+            translate([outer_w / 2, rect_h + arch_rise - header_band * 0.5, outer_d])
+                satin_swallowtail_bow_slim_arch(
+                    scale_f     = clamp_val(outer_w / 88.5, 0.72, 1.35),
+                    circ_r      = circ_r,
+                    r_in        = r_in_arch,
+                    header_band = header_band,
+                    max_z_depth = max(6.0, outer_d - back_t - 3.5)
+                );
         }
     }
 }

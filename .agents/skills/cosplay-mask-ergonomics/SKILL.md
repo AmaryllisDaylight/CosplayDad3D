@@ -7,7 +7,7 @@ description: >-
 
 # `cosplay-mask-ergonomics` Skill
 
-Whenever triggered, read and follow **`c:\P\CosplayDad3D\HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md`** first!
+Whenever triggered, read and follow **`c:\P\CosplayDad3D\docs\playbooks\HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md`** first!
 
 ## Core Engineering Workflow
 1. **Non-Destructive Gold-Master Protection**:

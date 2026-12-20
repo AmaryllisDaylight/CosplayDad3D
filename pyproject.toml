@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cosplaydad"
+version = "2.0.0"
+description = "@CosplayDad3D unified cosplay CAD SDK, MakerWorld publishing pipeline, EmberStage ingest, and studio catalog"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=2.3",
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "pillow-heif>=0.15",
+    "pypdf>=4.0",
+    "python-docx>=1.1",
+    "python-dotenv>=1.0",
+    "reportlab>=4.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+cad = [
+    "build123d>=0.10",
+    "ezdxf>=1.3",
+    "manifold3d>=2.5",
+    "matplotlib>=3.8",
+    "pymeshlab>=2023.12",
+    "scipy>=1.11",
+    "shapely>=2.0",
+    "trimesh>=4.0",
+]
+gui = [
+    "PySide6>=6.6",
+]
+dev = [
+    "pytest>=7.4",
+]
+
+[project.scripts]
+cd3d = "cosplaydad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cosplaydad*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -8,7 +8,7 @@ description: >-
 # `makerworld-ready` Skill
 
 Whenever triggered (`makerworld_ready`), read and execute every step in:
-`c:\P\CosplayDad3D\MAKERWORLD_READY_PLAYBOOK.md` and **`c:\P\CosplayDad3D\BUILD_GUIDE_WRITING_PLAYBOOK.md`** (mandatory zero-jargon, beginner/teenager-friendly tone for ALL Build Guides, PDFs, and MakerWorld descriptions!).
+`c:\P\CosplayDad3D\docs\playbooks\MAKERWORLD_READY_PLAYBOOK.md` and **`c:\P\CosplayDad3D\docs\playbooks\BUILD_GUIDE_WRITING_PLAYBOOK.md`** (mandatory zero-jargon, beginner/teenager-friendly tone for ALL Build Guides, PDFs, and MakerWorld descriptions!).
 
 ## Core Deliverables Checklist
 1. **Single Flat Numbered `MakerWorld_Ready/` Folder** (never split `4:3` and `3:4` into subfolders; stage CAD renders & Documentation PDFs in the same numbered folder):

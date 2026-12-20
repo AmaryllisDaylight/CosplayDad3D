@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Runner for V8 Silhouette & Structural Subunit Lab — Batch 4 (R09 Pre-Master + R10 Weta Sweetspot Master + Evolution Grids)."""
+
+import cosplaydad  # noqa: F401 — enables cosplaydad.* & legacy compat imports
+from pathlib import Path
+import subprocess
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import v8_silhouette_subunits_forge as v8
+
+
+def main() -> None:
+    rounds = {
+        "R09": {
+            "W1": v8.V8SubunitConfig(
+                round_code="R09",
+                hypothesis="AI Ckpt3 Pre-Master: Align 2-tier wing lamina directly along parabolic rib2 (zero cliff cross-cut!), delete stray lone wrist rivets, dial wing flare to silky 21.5mm, 5-pass contour polish.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                wing_collar_lamina=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.87,
+                cuff_wrap_expand_mm=13.5,
+                asymmetry_gain=1.20,
+                wing_flare_mm=21.5,
+                waist_pinch_mm=1.25,
+                wrist_pike_scale=1.24,
+                crown_extension_scale=1.12,
+                spine_height_mm=6.2,
+                fuller_depth_mm=2.65,
+                rim_width_mm=4.15,
+                rim_height_mm=2.25,
+                grid_res_mm=0.30,
+                tip_blunt_sigma=0.46,
+            ),
+            "W2": v8.V8SubunitConfig(
+                round_code="R09",
+                hypothesis="AI Ckpt3 Pre-Master: Unclip Lame 4 gothic ogee spire (+28mm UV headroom -> razor pointed elbow apex!), keep R08's 6.0mm dramatic sawtooth steps & asymmetric ulnar fangs.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.86,
+                cuff_wrap_expand_mm=6.2,
+                asymmetry_gain=1.26,
+                wing_flare_mm=21.5,
+                waist_pinch_mm=1.24,
+                wrist_pike_scale=1.22,
+                crown_extension_scale=1.10,
+                spine_height_mm=6.8,
+                fuller_depth_mm=2.35,
+                rim_width_mm=4.1,
+                rim_height_mm=2.30,
+                lame_step_mm=5.9,
+                cusp_fang_mm=14.2,
+                grid_res_mm=0.30,
+                tip_blunt_sigma=0.45,
+            ),
+            "W3": v8.V8SubunitConfig(
+                round_code="R09",
+                hypothesis="AI Ckpt3 Pre-Master: Monotonic-tapering inward-curling Scythe Trident Horns (zero mid-neck pinch or tip clubbing!), tuck wrist strap housings medially (u=33.5mm), compact <=248mm axial span.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                batwing_recessed_dishes=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.825,
+                cuff_wrap_expand_mm=5.5,
+                wing_flare_mm=20.5,
+                waist_pinch_mm=1.48,
+                wrist_pike_scale=1.22,
+                crown_extension_scale=1.08,
+                horn_scythe_incurve_mm=20.0,
+                spine_height_mm=6.7,
+                fuller_depth_mm=3.05,
+                rim_width_mm=4.15,
+                rim_height_mm=2.30,
+                cusp_fang_mm=13.0,
+                grid_res_mm=0.30,
+                tip_blunt_sigma=0.46,
+            ),
+        },
+        "R10": {
+            "W1": v8.V8SubunitConfig(
+                round_code="R10",
+                hypothesis="WETA SWEETSPOT MASTER (W1): Rib-aligned 2-tier parry-fin lamina, silky 220-deg cuff wrap framing 62% cutaway, razor C0 parabolic ribs & -2.75mm glassy fullers, <=248mm single-plate P2S master.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                wing_collar_lamina=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.865,
+                cuff_wrap_expand_mm=14.0,
+                asymmetry_gain=1.22,
+                wing_flare_mm=22.0,
+                waist_pinch_mm=1.28,
+                wrist_pike_scale=1.25,
+                crown_extension_scale=1.13,
+                spine_height_mm=6.4,
+                fuller_depth_mm=2.75,
+                rim_width_mm=4.15,
+                rim_height_mm=2.30,
+                grid_res_mm=0.29,
+                tip_blunt_sigma=0.46,
+            ),
+            "W2": v8.V8SubunitConfig(
+                round_code="R10",
+                hypothesis="WETA SWEETSPOT MASTER (W2): Unclipped Gothic ogee Lame-4 elbow crown, 6.0mm sawtooth 5-lame shadow steps, +12% ulnar asymmetric swept fangs, flat-chamfered ogee moldings & 10 bold 5.6mm dome rivets.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.855,
+                cuff_wrap_expand_mm=6.4,
+                asymmetry_gain=1.28,
+                wing_flare_mm=22.0,
+                waist_pinch_mm=1.26,
+                wrist_pike_scale=1.24,
+                crown_extension_scale=1.10,
+                spine_height_mm=7.0,
+                fuller_depth_mm=2.45,
+                rim_width_mm=4.15,
+                rim_height_mm=2.35,
+                lame_step_mm=6.05,
+                cusp_fang_mm=14.6,
+                grid_res_mm=0.29,
+                tip_blunt_sigma=0.45,
+            ),
+            "W3": v8.V8SubunitConfig(
+                round_code="R10",
+                hypothesis="WETA SWEETSPOT MASTER (W3): Monotonic scythe-hook 3-prong Gothic trident, pinched bat-wing waist w/ 6 recessed web dishes & hex rivets, -3.2mm glassy fullers, faceted diamond boss & forward knuckle-pike.",
+                enable_spine_and_facets=True,
+                enable_rim_molding=True,
+                enable_ribs_and_fullers=True,
+                enable_bosses_and_rivets=True,
+                enable_secondary_steps=True,
+                recessed_inner_bore_straps=True,
+                sharp_saber_tips=True,
+                batwing_recessed_dishes=True,
+                sweetspot_master_v2=True,
+                axial_scale=0.825,
+                cuff_wrap_expand_mm=5.8,
+                wing_flare_mm=21.5,
+                waist_pinch_mm=1.52,
+                wrist_pike_scale=1.24,
+                crown_extension_scale=1.09,
+                horn_scythe_incurve_mm=21.5,
+                spine_height_mm=7.0,
+                fuller_depth_mm=3.20,
+                rim_width_mm=4.20,
+                rim_height_mm=2.35,
+                cusp_fang_mm=13.5,
+                grid_res_mm=0.29,
+                tip_blunt_sigma=0.46,
+            ),
+        },
+    }
+
+    recs = v8.run_round_configs(rounds)
+    bad = [r for r in recs if not r["ok"]]
+    if bad:
+        raise RuntimeError(f"QA failures in R09..R10: {bad}")
+
+    lab_dir = v8.get_v8_lab_dir()
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT_DIR / "render_v8_silhouette_10round_lab.py"),
+            "--lab-dir",
+            str(lab_dir),
+            "--rounds",
+            "R09",
+            "R10",
+            "--evolution-grids",
+        ],
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

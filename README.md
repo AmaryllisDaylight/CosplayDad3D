@@ -1,47 +1,39 @@
-# @CosplayDad3D — Unified Cosplay CAD, MakerWorld Pipeline & Support Hub
+# @CosplayDad3D — Unified Cosplay CAD SDK, MakerWorld Pipeline & Support Hub
 
-Code repository for **@cosplaydad3d** (Kevin McKinney), paired with the synced Google Drive asset library (`!cosplaydad3d`, auto-detected on any drive letter via `scripts/path_config.py`) and the live Builder Support PWA (`https://cosplaydad3d.web.app`).
-
-> **Single Source of Truth**: See **[AGENTS.md](AGENTS.md)** for the full directory map, rules (`AL` STL hard-lock, zero-`.HEIC` policy), CLI shortcuts, and engineering playbook index. See **[WORKFLOW.md](WORKFLOW.md)** for the daily 2-Wave publishing workflow.
-
----
+**Single Code Repo (`c:\P\CosplayDad3D`) + Single Synced Google Drive (`!cosplaydad3d`)** powering `@CosplayDad3D`'s 3D-printed cosplay props, procedural CAD libraries, MakerWorld publishing pipeline, EmberStage Pi 5 photo rig, and Builder Support PWA.
 
 ## Quick Setup (Desktop or Laptop)
-
-1. **Sign in to Google Drive for Desktop** so `!cosplaydad3d` is mounted (auto-detected across `C:`–`Z:` by `scripts/path_config.py`).
-2. **Clone the repository**:
+1. Ensure **Google Drive for Desktop** is signed in so `!cosplaydad3d` is mounted (`cosplaydad.config.find_drive_root()` auto-detects any drive letter).
+2. Install the repo as an editable Python package (gives you `import cosplaydad` and the `cd3d` CLI everywhere):
    ```powershell
-   git clone https://github.com/AmaryllisDaylight/CosplayDad3D.git c:\P\CosplayDad3D
+   pip install -e . --no-build-isolation --no-deps
    ```
-3. **Install dependencies & register the Explorer folder launcher** (optional on new machines):
-   ```powershell
-   pip install pillow pillow-heif flask requests python-dotenv manifold3d trimesh numpy scipy python-docx
-   python c:\P\CosplayDad3D\scripts\open_folder_protocol.py --register
-   ```
-4. **Launch Desktop Apps**:
-   - **Pipeline Command Center (`http://127.0.0.1:5055`)**: `Launch_Command_Center.bat`
-   - **Glass Studio (`http://127.0.0.1:5050`)**: `Launch_Glass_Studio.bat`
-   - **Chainmail Studio GUI**: `start_chainmail.bat`
+3. **Daily Desktop Launchers:**
+   - **Desktop Pipeline Command Center (`http://127.0.0.1:5055`)**: `Launch_Command_Center.bat` (or `cd3d command-center`)
+   - **Glass Studio — 2D Concepts & Tripo 3D (`http://127.0.0.1:5050`)**: `Launch_Glass_Studio.bat`
+   - **Octagonal 4-in-1 Chainmail Studio GUI**: `start_chainmail.bat`
 
----
+## Unified CLI (`cd3d`)
+```powershell
+cd3d status                           # Instant studio dashboard (models, funnel, inbox, active labs)
+cd3d sync [--with-pwa]                # Rebuild Single Source of Truth catalog & all derived trackers
+cd3d qa path/to/file.3mf              # Run 3D build-plate orientation audit (or preprint QA on STLs)
+cd3d render model.stl --preset clay   # Headless Blender studio render (clay | bronze | floating | turnaround)
+cd3d pack-3mf kit.json --audit        # Native Bambu multi-plate .3mf packager + audit
+cd3d inbox                            # Process 01_Inbox_Drop (HEIC->JPG, EmberStage, CAD routing)
+cd3d support check                    # Check open Builder Support Forum threads
+cd3d labs                             # List active R&D sprints and archived lab clusters
+```
 
-## Repository Layout
-
-- `scripts/` — Core daily pipeline, EmberStage ingest, Command Center, QA gate, and publishing engines
-  - `scripts/franchises/` — Franchise cosplay accessory engines & `MW_100`–`MW_117` batch builders
-  - `scripts/archive_jobs/` — Archived per-model build, sculpt, and render scripts
-- `generators/` — Parametric OpenSCAD & Python CAD generators (`chainmail/`, `snowflakes/`, `hype_chains/`, `mini_book_studio/`, `tabletop_scad_suite/`, `viral_makerworld_suite/`, etc.)
-- `assets/mannequins/` — Local mannequin cache (canonical `.stl` copies live in Google Drive `00_Shared_Assets/Mannequins/`)
-- `arduino/` — ESP32 lighting firmware (`Embercore_*`, `Flinns_Lantern_ESP32*`)
-- `gem_image_studio/` — 2D Concept Vault & Tripo 3D local web studio
-- `pwa_public/` — Live Firebase Hosting source (`https://cosplaydad3d.web.app`)
-- `tests/` — Automated pipeline & EmberStage bridge tests (`python -m unittest discover -s tests`)
-
-## Engineering Playbooks
-
-- [AGENTS.md](AGENTS.md) — Master system guide, folder architecture & AI rules
-- [WORKFLOW.md](WORKFLOW.md) — Daily desktop & 2-Wave MakerWorld publishing workflow
-- [ARMOR_PROCESSING_PLAYBOOK.md](ARMOR_PROCESSING_PLAYBOOK.md) — Wearable bracers & pauldrons
-- [PROP_ENGINEERING_PLAYBOOK.md](PROP_ENGINEERING_PLAYBOOK.md) — Multi-part props, lanterns & Maker's Mark
-- [HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md](HEADLESS_3D_TOOLCHAIN_PLAYBOOK.md) — Blender 5.2, `manifold3d`, `build123d`, masks & helmets
-- [MAKERWORLD_READY_PLAYBOOK.md](MAKERWORLD_READY_PLAYBOOK.md) — Three-Folder upload & distribution kits
+## Repository Architecture
+| Folder | Role |
+| :--- | :--- |
+| **`cosplaydad/`** | Permanent installable Python package: `config`, `catalog` (Single Source of Truth), `cad` (QA, unified `render` & `pack_3mf`, hardware, 9 promoted geometry SDK `libs/`, `staff/`, `armor/`), `media`, `publishing`, `ops`, and `cli`. |
+| **`models/`** | Canonical winning build recipes ONLY (`embercore_staffs/`, `embercore_bracers/`, `hero_props/`, `mannequins/`). |
+| **`generators/`** | Parametric OpenSCAD & Python CAD suites (`viral_makerworld_suite/`, `hype_chains/`, `mini_book_studio/`, `chainmail/`, `tabletop_scad_suite/`, etc.). |
+| **`labs/active/`** | Active R&D sandbox — hack freely! Say **"graduate this lab"** when a sprint wins. |
+| **`labs/archive/`** | Frozen historical experiments (re-runnable via `python labs/archive/run_archived.py <script>`). |
+| **`scripts/`** | Thin compatibility shims for `.bat` launchers & tests + `scripts/franchises/` (`MW_100`–`MW_117`). |
+| **`docs/`** | `playbooks/` (living specs), `taxonomies/` (genome tables), and `lab_notes/` (historical postmortems). |
+| **`.agents/skills/`** | Modular on-demand AI SOPs keeping `AGENTS.md` fast and slim (`< 4.5 KB`). |
+| **`pwa_public/`**, **`gem_image_studio/`**, **`arduino/`**, **`tests/`** | Firebase Builder Support PWA, Glass Studio Flask UI, ESP32 sketches, and pytest suite. |

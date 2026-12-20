@@ -142,7 +142,7 @@ class WorkbenchNumberedCanvas(rl_canvas.Canvas):
         self.drawString(
             0.50 * inch,
             0.29 * inch,
-            "@CosplayDad3D  •  Universal Cosplay Mounting Guide  •  100% Parametric FDM (Zero Tripo 3D)  •  cosplaydad3d.web.app/accessories.html",
+            "@CosplayDad3D  •  Universal Cosplay Mounting Guide  •  100% Parametric FDM (Zero Tripo 3D)  •  cosplaydad3d.web.app",
         )
         self.setFont("SegoeUI-Bold", 7.8)
         self.setFillColor(rl_colors.HexColor("#334155"))
@@ -644,8 +644,8 @@ def build_mounting_guide_pdf(out_path: Path) -> Path:
 
     story.append(
         make_callout(
-            "INTERACTIVE HARDWARE CALCULATOR &amp; 497-KIT COSPLAY FINDER",
-            "Calculate exact magnet, bar-pin, rod, and adhesive quantities online at <b>https://cosplaydad3d.web.app/guide.html</b> • Browse all 497 parametric character kits across 18 gaming franchises (3,954 watertight STLs) at <b>https://cosplaydad3d.web.app/accessories.html</b> • Free MakerWorld profiles: <b>makerworld.com/en/@CosplayDad3D</b>",
+            "BUILDER SUPPORT &amp; HARDWARE RESOURCES",
+            "Ask mounting or slicing questions anytime on the free Builder Support Hub at <b>https://cosplaydad3d.web.app</b> • Cosplay accessory kits are published under <b>VelvetCaliper</b> on Cults3D • Free MakerWorld profiles: <b>makerworld.com/en/@CosplayDad3D</b>",
             bg_hex="#ECFDF5",
             bar_hex="#059669",
             title_hex="#065F46",

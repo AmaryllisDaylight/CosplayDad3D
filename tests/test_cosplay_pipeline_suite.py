@@ -409,249 +409,43 @@ class TestCosplaySeriesHardLockGuard(unittest.TestCase):
 # 4. pwa_public/cosplay_accessories_catalog.json Integrity Test
 # ---------------------------------------------------------------------------
 
-class TestCatalogJsonIntegrity(unittest.TestCase):
-    CATALOG_PATH = PWA_DIR / "cosplay_accessories_catalog.json"
-    REQUIRED_FRANCHISE_KEYS = frozenset(
-        {
-            "series",
-            "folder",
-            "franchise",
-            "short",
-            "rights_holder",
-            "ip_tier",
-            "count",
-            "stls",
-            "heroes",
-            "curved",
-            "pcs",
-            "plates",
-            "pla_g",
-            "built",
-            "primed",
-            "ready",
-            "published",
-        }
-    )
-    REQUIRED_PACK_KEYS = frozenset(
-        {
-            "series",
-            "franchise",
-            "rights_holder",
-            "ip_tier",
-            "code",
-            "folder",
-            "character",
-            "stls",
-            "heroes",
-            "curved",
-            "pcs",
-            "pla_g",
-            "plates",
-            "flagged",
-            "status",
-            "tags",
-            "rel_path",
-        }
-    )
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.raw_bytes = cls.CATALOG_PATH.read_bytes()
-        cls.data = json.loads(cls.raw_bytes.decode("utf-8"))
-
-    def test_valid_json_and_under_300kb(self) -> None:
-        self.assertTrue(self.CATALOG_PATH.is_file())
-        self.assertLess(
-            len(self.raw_bytes),
-            300 * 1024,
-            f"Catalog size {len(self.raw_bytes):,} bytes exceeds 300 KB budget!",
-        )
-        for key in ("generated_at", "profile_url", "summary", "franchises", "packs"):
-            self.assertIn(key, self.data)
-
-    def test_exact_portfolio_counts(self) -> None:
-        summary = self.data["summary"]
-        franchises = self.data["franchises"]
-        packs = self.data["packs"]
-
-        self.assertEqual(summary["franchises"], 18)
-        self.assertEqual(len(franchises), 18)
-        self.assertEqual(summary["characters"], 497)
-        self.assertEqual(len(packs), 497)
-        self.assertEqual(summary["stls"], 3954)
-        self.assertEqual(sum(int(p["stls"]) for p in packs), 3954)
-        self.assertEqual(sum(int(f["count"]) for f in franchises), 497)
-        self.assertEqual(sum(int(f["stls"]) for f in franchises), 3954)
-
-    def test_zero_missing_schema_keys_and_unique_pack_ids(self) -> None:
-        for f in self.data["franchises"]:
-            missing = self.REQUIRED_FRANCHISE_KEYS - set(f.keys())
-            self.assertFalse(missing, f"Franchise {f.get('series')} missing keys: {missing}")
-
-        seen_ids: set[str] = set()
-        valid_statuses = {"built", "primed", "ready", "published"}
-        valid_tiers = {"GREEN", "GREEN_FREE_ONLY", "PLATINUM_GREEN"}
-        for p in self.data["packs"]:
-            missing = self.REQUIRED_PACK_KEYS - set(p.keys())
-            self.assertFalse(missing, f"Pack {p.get('series')}-{p.get('code')} missing keys: {missing}")
-            pid = f"{p['series']}-{p['code']}"
-            self.assertNotIn(pid, seen_ids, f"Duplicate pack ID: {pid}")
-            seen_ids.add(pid)
-            self.assertIn(p["status"], valid_statuses)
-            self.assertIn(p["ip_tier"], valid_tiers)
-            self.assertIsInstance(p["tags"], list)
-            self.assertGreater(p["stls"], 0)
-            self.assertGreaterEqual(p["plates"], 1)
-            self.assertGreater(p["pla_g"], 0.0)
-
-    def test_zero_forbidden_streaming_marks_in_riot_and_cdpr_series(self) -> None:
-        riot_banned = ("arcane", "netflix", "fortiche")
-        cdpr_banned = ("netflix", "edgerunners")
-
-        for f in self.data["franchises"]:
-            blob = json.dumps(f, ensure_ascii=False).lower()
-            if f["series"] in ("MW_107", "MW_108"):
-                self.assertEqual(f["ip_tier"], "GREEN_FREE_ONLY")
-                for tok in riot_banned:
-                    self.assertNotIn(tok, blob, f"Forbidden token '{tok}' in franchise {f['series']}")
-            if f["series"] == "MW_112":
-                for tok in cdpr_banned:
-                    self.assertNotIn(tok, blob, f"Forbidden token '{tok}' in franchise MW_112")
-
-        for p in self.data["packs"]:
-            blob = json.dumps(p, ensure_ascii=False).lower()
-            if p["series"] in ("MW_107", "MW_108"):
-                self.assertEqual(p["ip_tier"], "GREEN_FREE_ONLY")
-                for tok in riot_banned:
-                    self.assertNotIn(tok, blob, f"Forbidden token '{tok}' in {p['series']}-{p['code']}")
-            if p["series"] == "MW_112":
-                for tok in cdpr_banned:
-                    self.assertNotIn(tok, blob, f"Forbidden token '{tok}' in MW_112-{p['code']}")
-
-
 # ---------------------------------------------------------------------------
-# 5. pwa_public/accessories.html Syntax & Asset Integrity Test
+# 4. Paid Cults3D (Nora / VelvetCaliper) Separation Guardrail
 # ---------------------------------------------------------------------------
+# Cosplay accessories (`MW_100`–`MW_117`) were intentionally pulled from the
+# free `@CosplayDad3D` PWA (`pwa_public/`) because they are published under
+# Nora (`VelvetCaliper`) as paid Cults3D ($4) kits. Ensure they never leak
+# back into Firebase Hosting's public `pwa_public/` directory.
 
-class TestAccessoriesPwaIntegrity(unittest.TestCase):
-    ACCESSORIES_HTML = PWA_DIR / "accessories.html"
+class TestVelvetCaliperPaidCatalogSeparation(unittest.TestCase):
     INDEX_HTML = PWA_DIR / "index.html"
     LINKS_HTML = PWA_DIR / "links.html"
 
-    def test_accessories_html_balanced_tags(self) -> None:
-        html_text = self.ACCESSORIES_HTML.read_text(encoding="utf-8")
-        parser = _HtmlBalanceParser()
-        parser.feed(html_text)
-        parser.close()
-        self.assertEqual(parser.errors, [], f"HTML balance errors: {parser.errors}")
-        self.assertEqual(parser.stack, [], f"Unclosed HTML tags: {parser.stack}")
-
-    def test_accessories_inline_scripts_pass_node_check(self) -> None:
-        html_text = self.ACCESSORIES_HTML.read_text(encoding="utf-8")
-        scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html_text, flags=re.S | re.I)
-        self.assertGreaterEqual(len(scripts), 1, "Expected at least 1 inline <script> block")
-        with tempfile.TemporaryDirectory() as td:
-            for idx, body in enumerate(scripts):
-                js_path = Path(td) / f"accessories_script_{idx}.js"
-                js_path.write_text(body, encoding="utf-8")
-                proc = subprocess.run(
-                    ["node", "--check", str(js_path)],
-                    capture_output=True,
-                    text=True,
-                    timeout=15,
-                )
-                self.assertEqual(
-                    proc.returncode,
-                    0,
-                    f"node --check failed on script #{idx}: {proc.stderr}",
-                )
-
-    def test_accessories_squad_build_cart_features_and_bom_math(self) -> None:
-        html_text = self.ACCESSORIES_HTML.read_text(encoding="utf-8")
-        for needle in (
-            "cosplaydad3d_squad_cart_v1",
-            "+ Add to Build List",
-            "✓ In Build List",
-            "squadCartPill",
-            "cartDrawer",
-            "Copy Squad Build Plan (Markdown)",
-            "Share Squad URL",
-            "PLA_BUFFER_MULT = 1.15",
-            "HOURS_PER_PLATE_P2S = 2.2",
-        ):
-            self.assertIn(needle, html_text, f"Missing expected Build Cart feature marker: {needle}")
-
-        # Run functional BOM verification in Node against real catalog entries
-        node_driver = r"""
-const fs = require("fs");
-const html = fs.readFileSync(process.argv[1], "utf8");
-const cat = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const cutIdx = js.indexOf('document.getElementById("searchInput").addEventListener');
-const sandbox = new Function("window", "document", js.slice(0, cutIdx) + "\nreturn { normalizeCartCode, computeSquadEstimate, buildSquadMarkdown, buildSquadShareUrl, STATE };");
-const env = sandbox(
-  { location: { origin: "https://cosplaydad3d.web.app", pathname: "/accessories.html", href: "https://cosplaydad3d.web.app/accessories.html", search: "", protocol: "https:" } },
-  {}
-);
-const byId = Object.fromEntries(cat.packs.map(p => [`${p.series}-${p.code}`, p]));
-const ids = ["MW_101-C001", "MW_106-C001", "MW_114-C001", "MW_100-C004"];
-env.STATE.cart = ids;
-const squad = ids.map(id => byId[id]);
-const est = env.computeSquadEstimate(squad);
-const out = {
-  norm1: env.normalizeCartCode("mw101-c001"),
-  norm2: env.normalizeCartCode("MW_106_C001"),
-  shareUrl: env.buildSquadShareUrl(),
-  charCount: est.charCount,
-  totalStls: est.totalStls,
-  totalPcs: est.totalPcs,
-  totalPlates: est.totalPlates,
-  rawPlaG: est.rawPlaG,
-  bufferedPlaG: est.bufferedPlaG,
-  spools1kg: est.spools1kg,
-  estHours: est.estHours,
-  hwNames: est.hardware.map(h => h.item),
-  md: env.buildSquadMarkdown(squad, est),
-};
-console.log(JSON.stringify(out));
-"""
-        proc = subprocess.run(
-            [
-                "node",
-                "-e",
-                node_driver,
-                str(self.ACCESSORIES_HTML),
-                str(PWA_DIR / "cosplay_accessories_catalog.json"),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=15,
+    def test_retired_free_accessories_files_not_in_pwa_public(self) -> None:
+        self.assertFalse(
+            (PWA_DIR / "accessories.html").exists(),
+            "pwa_public/accessories.html must NOT exist (paid Nora/VelvetCaliper Cults3D kits)!",
         )
-        self.assertEqual(proc.returncode, 0, f"Node BOM simulation failed: {proc.stderr}")
-        res = json.loads(proc.stdout)
-        self.assertEqual(res["norm1"], "MW_101-C001")
-        self.assertEqual(res["norm2"], "MW_106-C001")
-        self.assertEqual(
-            res["shareUrl"],
-            "https://cosplaydad3d.web.app/accessories.html?cart=MW_101-C001,MW_106-C001,MW_114-C001,MW_100-C004",
+        self.assertFalse(
+            (PWA_DIR / "cosplay_accessories_catalog.json").exists(),
+            "pwa_public/cosplay_accessories_catalog.json must NOT be publicly hosted in pwa_public/!",
         )
-        self.assertEqual(res["charCount"], 4)
-        self.assertAlmostEqual(res["bufferedPlaG"], res["rawPlaG"] * 1.15, places=4)
-        self.assertAlmostEqual(res["estHours"], res["totalPlates"] * 2.2, places=4)
-        self.assertGreaterEqual(res["spools1kg"], 1)
-        hw_blob = " | ".join(res["hwNames"])
-        self.assertIn("Ø8×3mm N52 Neodymium Magnets", hw_blob)
-        self.assertIn("32mm Locking Brooch Bar Pins", hw_blob)
-        self.assertIn("Ø3.0mm Clear Acrylic Rods", hw_blob)
-        self.assertIn("1-inch (25mm) Webbing / Heavy Elastic Strap", hw_blob)
-        self.assertIn("Gel CA Superglue + E6000", hw_blob)
-        self.assertIn("# @CosplayDad3D — Cosplay Squad Build Plan (4 Characters)", res["md"])
 
-    def test_index_and_links_html_link_to_accessories_html(self) -> None:
+    def test_index_and_links_html_do_not_link_to_retired_accessories_page(self) -> None:
         index_txt = self.INDEX_HTML.read_text(encoding="utf-8")
         links_txt = self.LINKS_HTML.read_text(encoding="utf-8")
-        self.assertIn('href="accessories.html"', index_txt)
-        self.assertIn('href="accessories.html"', links_txt)
+        self.assertNotIn('href="accessories.html"', index_txt)
+        self.assertNotIn('href="accessories.html"', links_txt)
+
+    def test_sync_cosplay_default_output_is_outside_pwa_public(self) -> None:
+        from cosplaydad.catalog.sync_cosplay import default_cosplay_catalog_path
+
+        default_target = default_cosplay_catalog_path().resolve()
+        self.assertNotIn(
+            PWA_DIR.resolve(),
+            default_target.parents,
+            f"sync_cosplay default target {default_target} must NOT write inside pwa_public/!",
+        )
 
 
 # ---------------------------------------------------------------------------

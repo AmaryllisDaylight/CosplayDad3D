@@ -35,6 +35,7 @@
 3. **Foundry Maker's Mark:** Embed ONLY the full Primary Armorer's Shield (`COSPLAY / DAD 3D`, `>= 20 mm`) via `cosplaydad.cad.maker_mark`. **NEVER use `CD3D` (permanently retired).**
 4. **Zero-Bloat Photo Inspection:** NEVER call `read_file` on multiple raw studio `.jpg`/`.png` photos in the main thread — always use the `evaluate-shoot` skill.
 5. **Mandatory 3D `.3mf` Sign-Off:** Every shipped `.3mf` MUST pass `cd3d qa <file.3mf>` (`0` failures, separate clickable `<object>` per part) AND visual `read_file` inspection of `*_PlateAudit_3D.jpg`.
+6. **Nora (`VelvetCaliper`) Paid Cults3D Separation:** Cosplay accessories (`MW_100`–`MW_117`) belong to Nora (`VelvetCaliper`) for paid Cults3D (\$4) release — NEVER re-add `accessories.html` or `cosplay_accessories_catalog.json` to public `pwa_public/`.
 
 ---
 

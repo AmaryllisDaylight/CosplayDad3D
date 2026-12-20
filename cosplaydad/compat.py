@@ -168,6 +168,8 @@ def install_legacy_import_aliases() -> None:
     if _INSTALLED:
         return
     if not any(isinstance(f, _CosplayDadLegacyFinder) for f in sys.meta_path):
-        # Append after PathFinder so local sibling files always win if present
-        sys.meta_path.append(_CosplayDadLegacyFinder())
+        # Insert ahead of PathFinder so allowlisted legacy top-level names ALWAYS resolve
+        # to the exact canonical `cosplaydad.*` singleton (preventing duplicate module loads
+        # when legacy files add subpackage directories to sys.path).
+        sys.meta_path.insert(0, _CosplayDadLegacyFinder())
     _INSTALLED = True

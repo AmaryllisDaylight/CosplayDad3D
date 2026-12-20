@@ -62,7 +62,7 @@ TABLETOP_DIR = DRIVE_ROOT / "07_Universal_Tabletop_Base_And_Tray_Suite"
 EMBERSTAGE_DIR = DRIVE_ROOT / "09_EmberStage_Studio_Lighting_Rig"
 STATE_PATH = DRIVE_ROOT / "pipeline_state.json"
 MW_TRACKER_MD_PATH = DRIVE_ROOT / "MAKERWORLD_STATUS_TRACKER.md"
-COSPLAY_CATALOG_FALLBACK = WORKSPACE_ROOT / "pwa_public" / "cosplay_accessories_catalog.json"
+COSPLAY_CATALOG_FALLBACK = WORKSPACE_ROOT / ".local_cache" / "velvetcaliper_accessories_catalog.json"
 PRIMED_BUILDER_SCRIPT = WORKSPACE_ROOT / "scripts" / "build_makerworld_primed.py"
 PROMOTE_SCRIPT = WORKSPACE_ROOT / "scripts" / "promote_primed_to_ready.py"
 

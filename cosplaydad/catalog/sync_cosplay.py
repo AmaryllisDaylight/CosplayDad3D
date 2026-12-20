@@ -502,10 +502,16 @@ def scan_cosplay_accessories(
     }
 
 
+def default_cosplay_catalog_path(ws_root: Optional[Path] = None) -> Path:
+    """Private local cache path (NEVER inside `pwa_public/` — accessories are Nora/VelvetCaliper paid Cults3D!)."""
+    root = Path(ws_root) if ws_root is not None else find_workspace_root()
+    return root / ".local_cache" / "velvetcaliper_accessories_catalog.json"
+
+
 def write_cosplay_catalog(out_path: Optional[Path] = None) -> Tuple[Path, Dict[str, Any], int]:
-    """Scan Drive strictly read-only and write compact minified JSON into workspace `pwa_public/`."""
+    """Scan Drive strictly read-only and write compact minified JSON into private local cache (NEVER `pwa_public/`)."""
     ws_root = find_workspace_root()
-    target = Path(out_path) if out_path is not None else (ws_root / "pwa_public" / "cosplay_accessories_catalog.json")
+    target = Path(out_path) if out_path is not None else default_cosplay_catalog_path(ws_root)
 
     # Safety guard: NEVER write to Google Drive!
     drive_root = find_drive_root().resolve()

@@ -306,7 +306,11 @@ def unshuffle_and_decide(
         "bottleneck_stage": int(judge_json.get("winner_bottleneck_stage", 1)),
         "bottleneck_label": str(judge_json.get("bottleneck_label", "")),
         "why_winner_won": str(judge_json.get("why_winner_won", "")),
-        "top_3_defects": list(judge_json.get("top_3_defects_vs_target", [])),
+        "top_3_defects": list(
+            judge_json.get("top_3_defects_vs_target")
+            or judge_json.get("top_3_defects_of_winner_vs_target")
+            or []
+        ),
     }
 
 

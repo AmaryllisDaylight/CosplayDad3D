@@ -12,10 +12,15 @@ Core V2–V3 Master LEGO Parts + V4–V7 Domain Foundry SDKs:
   - `print_assembly` (Collar auto-splitting, spine rods, Bambu 3MF & GPU lock)
   - `mechanisms` (45 deg conical PIP hinges, planetary/bevel gears, kinematic QA)
   - `arcane_botanical` (Bishop-frame roots, faceted crystals, 1.64mm diffusers)
+- V8 2D-to-3D Sculpted Relief & Hybrid Fusion SDKs:
+  - `image_relief` (Border-floodfill dark-BG segmentation, Depth-Anything-V2 ONNX + mirror photometric stereo, guided filter, gradient-gated shock)
+  - `hybrid_relief_fusion` (Regional adaptive micro-remesh, linear-knee thickness-limited relief projection, SIGGRAPH bilateral normal filter, flat-back/bilateral zero-chassis slab, 0-deg ortho clay Cycles renderer)
 """
 
 from . import (
     arcane_botanical,
+    hybrid_relief_fusion,
+    image_relief,
     mechanisms,
     organic_sculpt,
     print_assembly,
@@ -50,6 +55,16 @@ from .gothic_cathedral import (
     lego_cathedral_ricasso_shrine,
     lego_cathedral_tabernacle_pommel,
     lego_gothic_winged_socket,
+)
+from .hybrid_relief_fusion import (
+    ReliefProjectionConfig,
+    build_watertight_bilateral_relief_slab,
+    project_relief_onto_chassis_stl,
+    render_ortho_clay_0deg,
+)
+from .image_relief import (
+    ReliefExtractionConfig,
+    extract_sculpted_relief,
 )
 from .mechanisms import (
     ClearanceSpec,
@@ -139,6 +154,8 @@ from .wearable_armor import (
 __all__ = [
     # Domain submodules
     "arcane_botanical",
+    "hybrid_relief_fusion",
+    "image_relief",
     "mechanisms",
     "organic_sculpt",
     "print_assembly",
@@ -188,6 +205,8 @@ __all__ = [
     "HeadClearanceField",
     "KinematicPose",
     "OrganicSDFScene",
+    "ReliefExtractionConfig",
+    "ReliefProjectionConfig",
     "SDFOp",
     "SeamCandidate",
     "SelectiveFinishConfig",
@@ -216,8 +235,10 @@ __all__ = [
     "build_sculpted_ergonomic_strap_channel",
     "build_sdf_gnarled_root_cluster",
     "build_stepped_natural_quartz",
+    "build_watertight_bilateral_relief_slab",
     "eval_multiscale_forge_peen",
     "export_binary_stl_from_manifold",
+    "extract_sculpted_relief",
     "fuse_organic_with_forged_metal",
     "hollow_over_mannequin_shell",
     "lego_hidden_dovetail_hex_key",
@@ -232,5 +253,7 @@ __all__ = [
     "outline_gothic_kite",
     "outline_round",
     "pack_and_audit_3mf",
+    "project_relief_onto_chassis_stl",
+    "render_ortho_clay_0deg",
     "tps_warp_points",
 ]

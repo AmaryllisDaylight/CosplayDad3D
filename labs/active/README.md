@@ -9,6 +9,7 @@
 - **`mw65_companion_lamp_rfc.md`** — Design RFC for reusable `MW_65` Boo Tao / Companion Figurine Nightlight automation.
 
 ## Recently Graduated (Moved to `models/` + `cosplaydad/cad/parts/` + `labs/archive/`)
+- **AutoLab V8 2D-to-3D Relief & Interior CV Foundry** (`autolab_v8_2d_to_3d_tools`, `gothic_reliquary_dagger_autolab`) → Graduated `cosplaydad.cad.parts.image_relief`, `cosplaydad.cad.parts.hybrid_relief_fusion`, and `cosplaydad.labs.autolab.interior_diff` + `tests/test_autolab_v8_tools.py`; exploration benchmark trails archived in `labs/archive/autolab_v8_2d_to_3d_tools_rd/` and `labs/archive/gothic_reliquary_dagger_autolab_rd/`.
 - **AutoLab V1–V7 Programmatic STL Foundry** (`autolab_v1`, `autolab_v2_lego`, `autolab_v3_museum`, `autolab_v4_{assembly,botanical,finish,mechanisms,organic,shields,wearable}`) → Graduated 7 domain CAD SDK modules (`15,295` LOC total in `cosplaydad/cad/parts/`), `dagger_geometry` (`cosplaydad/cad/libs/`), 5 self-contained champion builders in `models/autolab_v4/`, and full exploration trails archived in `labs/archive/autolab_rd/`.
 - **Pre-AutoLab Forge Labs** (`axe_forge_lab`, `dagger_forge_lab`, `shield_forge_lab`, `sword_forge_lab`, `vase_forge_10round`, `v16_japanese_kumiko_samurai`) → Archived in `labs/archive/pre_autolab_forge_rd/`.
 

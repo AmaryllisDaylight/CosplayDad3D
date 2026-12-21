@@ -1,0 +1,55 @@
+{
+  "title": "MW42 V16 Japanese R5 — Kamon PIP Cryptex, Pagoda Spire & Connectors (P2S 0.12mm)",
+  "output": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/06_Bambu_3MF_Profile/MW42_V16_Japanese_R5_KamonPIP_Pagoda_Hardware_Plate.3mf",
+  "also_copy_to": [
+    "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/MW42_V16_Japanese_R5_KamonPIP_Pagoda_Hardware_Plate.3mf"
+  ],
+  "filaments": ["#1C1A20", "#6B5A42"],
+  "audit": false,
+  "plates": [
+    {
+      "name": "Plate 2 - Kamon PIP Cryptex, Pagoda Spire & MW42 Connectors (0.12mm Zero-Support)",
+      "color": "#1C1A20",
+      "filament_idx": 1,
+      "preset": "zero_support",
+      "overrides": {
+        "layer_height": "0.12",
+        "wall_loops": "3",
+        "sparse_infill_density": "15%",
+        "sparse_infill_pattern": "gyroid"
+      },
+      "objects": [
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_02_Kamon_PIPCryptex_R5.stl",
+          "name": "V16_02_Kamon_PIPCryptex_R5_PIP",
+          "x": 78.0,
+          "y": 178.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_03_Pagoda_Kumimono_R5.stl",
+          "name": "V16_03_Pagoda_Kumimono_R5",
+          "x": 178.0,
+          "y": 178.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/EmberCore_Staff_Core_03_Connector_A_Permanent_Spider_mm.stl",
+          "name": "Core_03_Permanent_Spider",
+          "x": 56.0,
+          "y": 66.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/EmberCore_Staff_Core_04A_Bayonet_Takedown_Male_mm.stl",
+          "name": "Core_04A_Bayonet_Male",
+          "x": 128.0,
+          "y": 66.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/EmberCore_Staff_Core_04B_Bayonet_Takedown_Female_mm.stl",
+          "name": "Core_04B_Bayonet_Female",
+          "x": 200.0,
+          "y": 66.0
+        }
+      ]
+    }
+  ]
+}

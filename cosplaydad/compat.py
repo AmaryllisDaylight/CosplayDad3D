@@ -50,6 +50,7 @@ CANONICAL_MODULE_ALIASES: Dict[str, str] = {
     "scifi_mecha_lib": "cosplaydad.cad.libs.scifi_mecha",
     "gothic_cathedral_lib": "cosplaydad.cad.libs.gothic_cathedral",
     "celtic_knotwork_weave_lib": "cosplaydad.cad.libs.celtic_knotwork_weave",
+    "dagger_geometry": "cosplaydad.cad.libs.dagger_geometry",
     # Promoted Staff Platform Kernel
     "build_embercore_modular_staff_kit": "cosplaydad.cad.staff.modular_staff_kit",
     "build_mw42_wrapped_staff_sections": "cosplaydad.cad.staff.wrapped_sections",

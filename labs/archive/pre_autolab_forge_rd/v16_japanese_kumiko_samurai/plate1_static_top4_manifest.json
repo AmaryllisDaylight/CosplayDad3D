@@ -1,0 +1,49 @@
+{
+  "title": "MW42 V16 Japanese Kumiko & Samurai R5 — Top 4 Static Champions (P2S 0.12mm)",
+  "output": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/06_Bambu_3MF_Profile/MW42_V16_Japanese_R5_Static_Top4_Champions_Plate.3mf",
+  "also_copy_to": [
+    "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/MW42_V16_Japanese_R5_Static_Top4_Champions_Plate.3mf"
+  ],
+  "filaments": ["#2B2A2E", "#8A6D3B"],
+  "audit": false,
+  "plates": [
+    {
+      "name": "Plate 1 - V16 Japanese Top 4 Static Champions (0.12mm Zero-Support)",
+      "color": "#2B2A2E",
+      "filament_idx": 1,
+      "preset": "zero_support",
+      "overrides": {
+        "layer_height": "0.12",
+        "wall_loops": "3",
+        "sparse_infill_density": "15%",
+        "sparse_infill_pattern": "gyroid"
+      },
+      "objects": [
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_04_OYoroi_Samurai_R5.stl",
+          "name": "V16_04_OYoroi_Samurai_R5",
+          "x": 72.0,
+          "y": 184.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_01_Asanoha_Kumiko_R5.stl",
+          "name": "V16_01_Asanoha_Kumiko_R5",
+          "x": 184.0,
+          "y": 184.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_05_TsukaIto_Katana_R5.stl",
+          "name": "V16_05_TsukaIto_Katana_R5",
+          "x": 72.0,
+          "y": 72.0
+        },
+        {
+          "stl": "G:/My Drive/!cosplaydad3d/04_MakerWorld_Models/MW_42_EmberCore_Modular_LED_Staff_System/05_Final_STL_Under500k/V16_Japanese_Kumiko_Samurai_Lab/V16_06_Kintsugi_Seigaiha_R5.stl",
+          "name": "V16_06_Kintsugi_Seigaiha_R5",
+          "x": 184.0,
+          "y": 72.0
+        }
+      ]
+    }
+  ]
+}

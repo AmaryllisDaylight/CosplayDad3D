@@ -39,6 +39,11 @@ pwa_public/files/
 *.heic
 *.zip
 
+# Disposable R&D lab renders (live on Google Drive, never in Git)
+labs/**/*.png
+labs/**/*.jpg
+labs/**/*.jpeg
+
 # OS files
 .DS_Store
 Thumbs.db

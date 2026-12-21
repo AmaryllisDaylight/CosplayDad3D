@@ -215,3 +215,18 @@ def test_judge_unshuffle_defect_key_fallback() -> None:
     assert verdict["decision"] == "KEEP"
     assert verdict["new_champion"] == "R02"
     assert verdict["top_3_defects"] == ["d1", "d2", "d3"]
+
+
+def test_promoted_gothic_dagger_v8_chassis_manifold() -> None:
+    from models.autolab_v4.build_gothic_reliquary_dagger_v8 import (
+        build_true3d_gothic_dagger_chassis,
+    )
+
+    m = build_true3d_gothic_dagger_chassis()
+    bb = m.bounding_box()
+    dims = [bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]]
+    assert 170.0 <= dims[0] <= 178.0
+    assert 30.0 <= dims[1] <= 42.0
+    assert 456.0 <= dims[2] <= 464.0
+    assert m.volume() > 150_000.0
+

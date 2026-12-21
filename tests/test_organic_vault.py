@@ -15,19 +15,26 @@ from cosplaydad.cad.organic_vault import (
     NoveltyGateError,
     assert_commercial_safe_license,
     carve_asymmetric_battle_scars,
+    expand_query_token_groups,
     export_forged_derivative,
     fuse_with_hardware,
     list_vault_donors,
     load_trimesh,
+    matches_expanded_query,
     register_local_scan,
+    register_nih3d_scan,
     search_local_vault,
+    solidify_botanical_donor,
     splice_chimera_donors,
+    stamp_organic_relief_onto_surface,
     stylize_anatomical_warp,
     trimesh_to_watertight_manifold,
     twist_and_bend_along_spine,
     verify_transformative_divergence,
 )
+from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
 from cosplaydad.cli import main as cd3d_main
+from cosplaydad.labs.autolab import audit_prop_stl
 
 
 def _make_synthetic_organic_donor() -> trimesh.Trimesh:
@@ -179,3 +186,87 @@ def test_local_vault_registration_and_cli_help(tmp_path: Path) -> None:
 
     # CLI entrypoint smoke check
     assert cd3d_main(["vault", "--help"]) == 0
+
+
+def test_latin_biology_taxonomy_expansion_and_nih3d_bridge(tmp_path: Path) -> None:
+    # Plain-English queries must match scientific Latin museum names
+    for query, latin_sample in (
+        ("whale", "balaenoptera physalus skeleton"),
+        ("shark", "carcharhinus altimus jaw"),
+        ("dog", "canis dirus leidy skull"),
+        ("wolves", "canis lupus cranium"),
+        ("coral", "acropora palmata reef"),
+        ("cat", "panthera leo skull"),
+        ("dinosaur", "allosaurus fragilis claw"),
+    ):
+        grps = expand_query_token_groups(query)
+        ok, sc = matches_expanded_query(latin_sample, grps)
+        assert ok and sc > 0, f"Query {query!r} failed to match {latin_sample!r}"
+
+    # NIH 3D bridge must accept CC0 and block CC-BY-NC
+    donor = _make_synthetic_organic_donor()
+    src = tmp_path / "nih_skull.stl"
+    donor.export(str(src))
+    prov = register_nih3d_scan(src, "3DPX-000315", "Human Cranium", license_str="CC0-1.0", vault_root=tmp_path / "v")
+    assert prov.donor_id == "nih3d:3DPX-000315"
+    assert prov.license == "CC0-1.0"
+    assert prov.source_url == "https://3d.nih.gov/entries/3DPX-000315"
+
+    with pytest.raises(LicenseViolationError):
+        register_nih3d_scan(src, "3DPX-000999", "NC Scan", license_str="CC BY-NC", vault_root=tmp_path / "v")
+
+
+def test_botanical_solidifier_turns_paper_thin_leaf_into_watertight_solid(tmp_path: Path) -> None:
+    # Build a 0mm paper-thin curved open leaf sheet (NOT watertight!)
+    nx, ny = 12, 16
+    xs = np.linspace(-20.0, 20.0, nx)
+    ys = np.linspace(0.0, 60.0, ny)
+    xx, yy = np.meshgrid(xs, ys)
+    t = yy / 60.0
+    width_env = np.sin(np.pi * t) ** 0.7
+    xx = xx * np.maximum(width_env, 0.15)
+    zz = 8.0 * np.sin(np.pi * t) + 2.5 * np.abs(xx) / 20.0
+    verts = np.column_stack([xx.ravel(), yy.ravel(), zz.ravel()])
+    faces = []
+    for iy in range(ny - 1):
+        for ix in range(nx - 1):
+            a = iy * nx + ix
+            b, c, d = a + 1, a + nx, a + nx + 1
+            faces.append((a, b, d))
+            faces.append((a, d, c))
+    thin_leaf = trimesh.Trimesh(vertices=verts, faces=np.array(faces, dtype=np.int64), process=False)
+    assert not thin_leaf.is_watertight
+
+    solid = solidify_botanical_donor(thin_leaf, wall_mm=2.2)
+    assert solid.num_tri() > 200 and solid.volume() > 1_000.0
+    out_stl = tmp_path / "solid_leaf.stl"
+    export_binary_stl_from_manifold(solid, out_stl)
+    qa = audit_prop_stl(out_stl)
+    assert qa["open_edges"] == 0
+    assert qa["nonmanifold_edges"] == 0
+    assert qa["islands"] == 1
+
+
+def test_stamp_organic_relief_cylinder_plate_and_dome_all_watertight(tmp_path: Path) -> None:
+    donor = _make_synthetic_organic_donor()
+    for kind in ("cylinder", "plate", "dome"):
+        solid = stamp_organic_relief_onto_surface(
+            donor,
+            target_kind=kind,
+            relief_depth_mm=2.6,
+            base_thickness_mm=3.0,
+            radius_mm=22.0,
+            height_mm=80.0,
+            width_mm=60.0,
+            dome_bow_mm=12.0,
+            grid_u=48,
+            grid_v=36,
+        )
+        assert solid.num_tri() > 500 and solid.volume() > 5_000.0
+        out_stl = tmp_path / f"stamped_{kind}.stl"
+        export_binary_stl_from_manifold(solid, out_stl)
+        qa = audit_prop_stl(out_stl)
+        assert qa["open_edges"] == 0, f"{kind} had open edges"
+        assert qa["nonmanifold_edges"] == 0, f"{kind} had nonmanifold edges"
+        assert qa["islands"] == 1, f"{kind} had {qa['islands']} islands"
+

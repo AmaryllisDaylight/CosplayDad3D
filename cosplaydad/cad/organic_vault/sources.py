@@ -40,6 +40,10 @@ from cosplaydad.cad.organic_vault.license_gate import (
     LicenseViolationError,
     assert_commercial_safe_license,
 )
+from cosplaydad.cad.organic_vault.taxonomy import (
+    expand_query_token_groups,
+    matches_expanded_query,
+)
 from cosplaydad.cad.parts.print_assembly import acquire_blender_gpu_lock
 from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
 from cosplaydad.config import find_blender_exe, find_drive_root
@@ -50,7 +54,22 @@ SMITHSONIAN_HF_BASE = "https://huggingface.co/datasets/codepawl/smithsonian-3d-g
 POLYHAVEN_API_BASE = "https://api.polyhaven.com"
 SKETCHFAB_API_BASE = "https://api.sketchfab.com/v3"
 
-VALID_CATEGORIES = ("skulls", "bones", "wood", "rocks", "fossils", "statues", "creatures", "nature", "misc")
+VALID_CATEGORIES = (
+    "skulls",
+    "bones",
+    "humans",
+    "medical",
+    "animals",
+    "marine",
+    "plants",
+    "wood",
+    "rocks",
+    "fossils",
+    "statues",
+    "creatures",
+    "nature",
+    "misc",
+)
 
 
 @dataclass
@@ -112,13 +131,21 @@ def _infer_category(title: str, tags: Sequence[str] = ()) -> str:
         return "skulls"
     if any(w in blob for w in ("claw", "talon", "horn", "antler", "tooth", "fang", "bone", "skeleton", "vertebra")):
         return "bones"
+    if any(w in blob for w in ("human", "face", "bust", "hand", "torso", "mpfb", "life mask", "portrait")):
+        return "humans"
+    if any(w in blob for w in ("medical", "heart", "brain", "organ", "ribcage", "pelvis", "3dpx")):
+        return "medical"
+    if any(w in blob for w in ("whale", "dolphin", "shark", "fish", "crab", "coral", "acropora", "cetacea", "carcharhinus", "ray", "shell", "turtle")):
+        return "marine"
+    if any(w in blob for w in ("anthurium", "calathea", "celandine", "succulent", "fern", "palm", "flower", "leaf", "plant", "botany", "moss", "mushroom")):
+        return "plants"
     if any(w in blob for w in ("root", "stump", "bark", "trunk", "branch", "log", "driftwood", "wood", "tree")):
         return "wood"
-    if any(w in blob for w in ("rock", "boulder", "cliff", "stone", "slate", "moss")):
+    if any(w in blob for w in ("rock", "boulder", "cliff", "stone", "slate")):
         return "rocks"
-    if any(w in blob for w in ("fossil", "ammonite", "trilobite", "coral", "shell", "allosaurus", "mammoth", "trex")):
+    if any(w in blob for w in ("fossil", "ammonite", "trilobite", "allosaurus", "mammoth", "trex", "dinosaur")):
         return "fossils"
-    if any(w in blob for w in ("statue", "bust", "sculpture", "relief", "gargoyle", "carved", "lion", "mask")):
+    if any(w in blob for w in ("statue", "sculpture", "relief", "gargoyle", "carved", "buddha")):
         return "statues"
     return "misc"
 
@@ -151,7 +178,7 @@ def _load_smithsonian_index(vault_root: Path, refresh: bool = False) -> List[Dic
 
 
 def search_smithsonian(query: str, vault_root: Path, limit: int = 15, refresh: bool = False) -> List[SearchResult]:
-    tokens = [t.lower() for t in re.split(r"\s+", query.strip()) if t]
+    token_groups = expand_query_token_groups(query)
     records = _load_smithsonian_index(vault_root, refresh=refresh)
     scored: List[Tuple[int, Dict[str, Any]]] = []
     for r in records:
@@ -160,14 +187,12 @@ def search_smithsonian(query: str, vault_root: Path, limit: int = 15, refresh: b
         kind = str(r.get("kind", ""))
         rid = str(r.get("id", ""))
         hay = f"{title} {authors} {kind} {rid}".lower()
-        if not tokens:
-            scored.append((1, r))
+        ok, rel_score = matches_expanded_query(hay, token_groups)
+        if not ok:
             continue
-        if all(tok in hay for tok in tokens):
-            # Prioritize title matches and rich triangle counts
-            title_hits = sum(3 for tok in tokens if tok in title.lower())
-            tri_bonus = 2 if int(r.get("triangles", 0) or 0) >= 80_000 else 0
-            scored.append((10 + title_hits + tri_bonus, r))
+        title_ok, title_score = matches_expanded_query(title.lower(), token_groups)
+        tri_bonus = 3 if int(r.get("triangles", 0) or 0) >= 80_000 else 0
+        scored.append((rel_score + (title_score if title_ok else 0) + tri_bonus, r))
 
     scored.sort(key=lambda x: (-x[0], -int(x[1].get("triangles", 0) or 0)))
     out: List[SearchResult] = []
@@ -205,7 +230,7 @@ def _load_polyhaven_index(vault_root: Path, refresh: bool = False) -> Dict[str, 
 
 
 def search_polyhaven(query: str, vault_root: Path, limit: int = 15, refresh: bool = False) -> List[SearchResult]:
-    tokens = [t.lower() for t in re.split(r"\s+", query.strip()) if t]
+    token_groups = expand_query_token_groups(query)
     catalog = _load_polyhaven_index(vault_root, refresh=refresh)
     scored: List[Tuple[int, str, Dict[str, Any]]] = []
     for aid, meta in catalog.items():
@@ -213,12 +238,11 @@ def search_polyhaven(query: str, vault_root: Path, limit: int = 15, refresh: boo
         cats = [str(c) for c in meta.get("categories", [])]
         tags = [str(t) for t in meta.get("tags", [])]
         hay = f"{aid} {name} {' '.join(cats)} {' '.join(tags)}".lower()
-        if not tokens:
-            scored.append((1, aid, meta))
+        ok, rel_score = matches_expanded_query(hay, token_groups)
+        if not ok:
             continue
-        if all(tok in hay for tok in tokens):
-            title_hits = sum(3 for tok in tokens if tok in f"{aid} {name}".lower())
-            scored.append((10 + title_hits, aid, meta))
+        t_ok, t_score = matches_expanded_query(f"{aid} {name}".lower(), token_groups)
+        scored.append((rel_score + (t_score if t_ok else 0), aid, meta))
 
     scored.sort(key=lambda x: (-x[0], x[1]))
     out: List[SearchResult] = []
@@ -391,11 +415,12 @@ def list_vault_donors(vault_root: Optional[Path] = None, category: Optional[str]
 
 
 def search_local_vault(query: str, vault_root: Path, limit: int = 15) -> List[SearchResult]:
-    tokens = [t.lower() for t in re.split(r"\s+", query.strip()) if t]
+    token_groups = expand_query_token_groups(query)
     out: List[SearchResult] = []
     for prov in list_vault_donors(vault_root):
         hay = f"{prov.donor_id} {prov.title} {prov.category} {prov.authors} {prov.source}".lower()
-        if not tokens or all(tok in hay for tok in tokens):
+        ok, _ = matches_expanded_query(hay, token_groups)
+        if ok:
             out.append(
                 SearchResult(
                     source="local",
@@ -776,6 +801,52 @@ def fetch_donor(
     return prov
 
 
+def register_nih3d_scan(
+    mesh_path: Path,
+    nih_entry_id: str,
+    title: str,
+    license_str: str = "CC0-1.0",
+    category: str = "medical",
+    vault_root: Optional[Path] = None,
+    target_span_mm: float = 150.0,
+    render_preview: bool = False,
+) -> DonorProvenance:
+    """
+    Register a verified CC0 / Public-Domain medical or anatomical STL/GLB downloaded
+    from NIH 3D (`https://3d.nih.gov/entries/<nih_entry_id>`) with strict license
+    enforcement (rejects CC-BY-NC / non-commercial entries automatically).
+    """
+    clean_id = nih_entry_id.strip().upper()
+    src_url = f"https://3d.nih.gov/entries/{clean_id}"
+    lic = assert_commercial_safe_license(license_str, source_url=src_url)
+    root = find_vault_root(vault_root)
+    slug = _slugify(f"{clean_id}_{title}")
+    item_dir = root / category / f"nih3d_{slug}"
+    item_dir.mkdir(parents=True, exist_ok=True)
+    stl_out = item_dir / f"{slug}_norm{int(target_span_mm)}.stl"
+    info = ingest_mesh_to_normalized_stl(Path(mesh_path), stl_out, target_span_mm=target_span_mm)
+    if render_preview:
+        render_donor_contact_sheet(stl_out, item_dir / "contact_sheet_clay.jpg", f"NIH 3D ({lic}): {title} [{clean_id}]")
+    prov = DonorProvenance(
+        donor_id=f"nih3d:{clean_id}",
+        source="nih3d",
+        title=title,
+        license=lic,
+        category=category,
+        source_url=src_url,
+        authors="NIH 3D (National Institutes of Health)",
+        raw_triangles=info["tris"],
+        norm_dims_mm=info["norm_dims_mm"],
+        stl_path=str(stl_out),
+        extra={
+            "nih_entry_id": clean_id,
+            "qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")},
+        },
+    )
+    prov.save(item_dir / "provenance.json")
+    return prov
+
+
 def register_local_scan(
     mesh_path: Path,
     title: str,
@@ -808,6 +879,52 @@ def register_local_scan(
         norm_dims_mm=info["norm_dims_mm"],
         stl_path=str(stl_out),
         extra={"qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")}},
+    )
+    prov.save(item_dir / "provenance.json")
+    return prov
+
+
+def register_nih3d_scan(
+    mesh_path: Path,
+    nih_entry_id: str,
+    title: str,
+    license_str: str = "CC0-1.0",
+    category: str = "medical",
+    vault_root: Optional[Path] = None,
+    target_span_mm: float = 150.0,
+    render_preview: bool = False,
+) -> DonorProvenance:
+    """
+    Register a verified CC0 / Public-Domain medical or anatomical STL/GLB downloaded
+    from NIH 3D (`https://3d.nih.gov/entries/<nih_entry_id>`) with strict license
+    enforcement (rejects CC-BY-NC / non-commercial entries automatically).
+    """
+    clean_id = nih_entry_id.strip().upper()
+    src_url = f"https://3d.nih.gov/entries/{clean_id}"
+    lic = assert_commercial_safe_license(license_str, source_url=src_url)
+    root = find_vault_root(vault_root)
+    slug = _slugify(f"{clean_id}_{title}")
+    item_dir = root / category / f"nih3d_{slug}"
+    item_dir.mkdir(parents=True, exist_ok=True)
+    stl_out = item_dir / f"{slug}_norm{int(target_span_mm)}.stl"
+    info = ingest_mesh_to_normalized_stl(Path(mesh_path), stl_out, target_span_mm=target_span_mm)
+    if render_preview:
+        render_donor_contact_sheet(stl_out, item_dir / "contact_sheet_clay.jpg", f"NIH 3D ({lic}): {title} [{clean_id}]")
+    prov = DonorProvenance(
+        donor_id=f"nih3d:{clean_id}",
+        source="nih3d",
+        title=title,
+        license=lic,
+        category=category,
+        source_url=src_url,
+        authors="NIH 3D (National Institutes of Health)",
+        raw_triangles=info["tris"],
+        norm_dims_mm=info["norm_dims_mm"],
+        stl_path=str(stl_out),
+        extra={
+            "nih_entry_id": clean_id,
+            "qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")},
+        },
     )
     prov.save(item_dir / "provenance.json")
     return prov

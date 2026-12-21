@@ -1,0 +1,1256 @@
+{
+  "schema_version": "1.0",
+  "brand": "@CosplayDad3D Forge",
+  "themes": {
+    "v8_parry_fin": {
+      "label": "V8 Parry-Fin",
+      "family": "V8 Non-Planar",
+      "engine": "v8",
+      "supports_embercore": true,
+      "default_embercore": false,
+      "accent": "#38bdf8",
+      "summary": "Asymmetric soaring saber parry-wing with parabolic deflection ribs & blind inner-bore straps.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.72,
+        "openwork": 0.25,
+        "clay_melt": 0.0,
+        "tier_count": 1
+      }
+    },
+    "v8_lobster_lames": {
+      "label": "V8 Lobster Lames",
+      "family": "V8 Non-Planar",
+      "engine": "v8",
+      "supports_embercore": true,
+      "default_embercore": false,
+      "accent": "#60a5fa",
+      "summary": "Stepped overlapping gothic ogee armor lames, serrated cusp fangs & diamond spine keel.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.6,
+        "openwork": 0.2,
+        "clay_melt": 0.0,
+        "tier_count": 3
+      }
+    },
+    "v8_gothic_trident": {
+      "label": "V8 Gothic Trident",
+      "family": "V8 Non-Planar",
+      "engine": "v8",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#f97316",
+      "summary": "3-prong Gothic trident crown, pinched bat-wing waist, sunken concave fullers & knuckle pike.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.8,
+        "openwork": 0.35,
+        "clay_melt": 0.0,
+        "tier_count": 2
+      }
+    },
+    "v7_celtic_plait": {
+      "label": "V7 Celtic Plait",
+      "family": "V7 Celtic Weave",
+      "engine": "v7",
+      "supports_embercore": true,
+      "default_embercore": false,
+      "accent": "#10b981",
+      "summary": "Endless double-grooved \u00b145\u00b0 Darboux basket-plait weave framed by peaked V-chevron clamping straps.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.45,
+        "openwork": 0.28,
+        "clay_melt": 0.0,
+        "tier_count": 2
+      }
+    },
+    "v7_triquetra_lames": {
+      "label": "V7 Triquetra Lames",
+      "family": "V7 Celtic Weave",
+      "engine": "v7",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#34d399",
+      "summary": "Pointed Gothic escutcheon crown with ringed Irish Triquetra trinity knots across shingled V-lames.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.55,
+        "openwork": 0.38,
+        "clay_melt": 0.0,
+        "tier_count": 3
+      }
+    },
+    "v5_druid_heartwood": {
+      "label": "V5 Druid Heartwood",
+      "family": "V5 Organic",
+      "engine": "v6_druid",
+      "supports_embercore": true,
+      "default_embercore": false,
+      "accent": "#84cc16",
+      "summary": "Carved split-timber cheek planks, braided Y-trunk, Mycena toadstools & oak/fern crown.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.5,
+        "openwork": 0.3,
+        "clay_melt": 0.35,
+        "tier_count": 1
+      }
+    },
+    "v5_abyssal_kraken": {
+      "label": "V5 Abyssal Kraken",
+      "family": "V5 Organic",
+      "engine": "v5",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#06b6d4",
+      "summary": "Rippled abyssal sea-stone with sweeping cephalopod ribs & hollow suction-cup relief.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves"
+      ],
+      "defaults": {
+        "flare": 0.65,
+        "openwork": 0.42,
+        "clay_melt": 0.4,
+        "tier_count": 2
+      }
+    },
+    "v5_striking_cobra": {
+      "label": "V5 Striking Cobra",
+      "family": "V5 Organic",
+      "engine": "v5",
+      "supports_embercore": true,
+      "default_embercore": false,
+      "accent": "#eab308",
+      "summary": "Recessed scale-mail armor channels crowned by a flared dorsal cobra hood ridge.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves"
+      ],
+      "defaults": {
+        "flare": 0.62,
+        "openwork": 0.25,
+        "clay_melt": 0.25,
+        "tier_count": 2
+      }
+    },
+    "v5_crystal_shaman": {
+      "label": "V5 Crystal Shaman",
+      "family": "V5 Organic",
+      "engine": "v5",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#a78bfa",
+      "summary": "Quartz crystal spires emerging from carved basalt clefts with backlit EmberCore seams.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.7,
+        "openwork": 0.44,
+        "clay_melt": 0.15,
+        "tier_count": 2
+      }
+    },
+    "v5_necro_ossuary": {
+      "label": "V5 Necro Ossuary",
+      "family": "V5 Organic",
+      "engine": "v5",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#f43f5e",
+      "summary": "Sunken rib-arch ossuary vaulting, bone-ridge spine keels & glowing soul-ember slits.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet"
+      ],
+      "defaults": {
+        "flare": 0.68,
+        "openwork": 0.4,
+        "clay_melt": 0.3,
+        "tier_count": 2
+      }
+    },
+    "v5_yggdrasil_runic": {
+      "label": "V5 Yggdrasil Runic",
+      "family": "V5 Organic",
+      "engine": "v5",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#22d3ee",
+      "summary": "Nordic world-tree boughs with chiseled Elder Futhark rune bands & Voronoi hammer-peen.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet",
+        "right_hand"
+      ],
+      "defaults": {
+        "flare": 0.55,
+        "openwork": 0.34,
+        "clay_melt": 0.1,
+        "tier_count": 2
+      }
+    },
+    "v6_carian_cathedral": {
+      "label": "Carian Cathedral",
+      "family": "Gothic / Spire",
+      "engine": "gothic",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#93c5fd",
+      "summary": "Pointed lancet rose-window filigree, flying buttress ribs & steep gravity-safe keels.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet",
+        "right_hand"
+      ],
+      "defaults": {
+        "flare": 0.64,
+        "openwork": 0.45,
+        "clay_melt": 0.0,
+        "tier_count": 2
+      }
+    },
+    "v6_draconic_furnace": {
+      "label": "Draconic Furnace",
+      "family": "Gothic / Spire",
+      "engine": "gothic",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#fb923c",
+      "summary": "Overlapping volcanic dragon-scale lames & furnace vents glowing with molten amber.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet",
+        "right_hand"
+      ],
+      "defaults": {
+        "flare": 0.78,
+        "openwork": 0.4,
+        "clay_melt": 0.0,
+        "tier_count": 3
+      }
+    },
+    "v14_scifi_mecha": {
+      "label": "Sci-Fi Mecha",
+      "family": "Hard-Surface",
+      "engine": "scifi",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#38bdf8",
+      "summary": "Concentric CNC armor panels, cryo-fin vents, hex-bolt chamfers & plasma conduit slits.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet",
+        "right_hand"
+      ],
+      "defaults": {
+        "flare": 0.48,
+        "openwork": 0.36,
+        "clay_melt": 0.0,
+        "tier_count": 2
+      }
+    },
+    "v11_steampunk_clockwork": {
+      "label": "Steampunk Clockwork",
+      "family": "Hard-Surface",
+      "engine": "steampunk",
+      "supports_embercore": true,
+      "default_embercore": true,
+      "accent": "#d97706",
+      "summary": "Riveted brass boiler plates, involute gear medallions, copper conduit ribs & pressure bezels.",
+      "slot_support": [
+        "bracers",
+        "shoulders",
+        "chest",
+        "greaves",
+        "helmet",
+        "right_hand"
+      ],
+      "defaults": {
+        "flare": 0.52,
+        "openwork": 0.32,
+        "clay_melt": 0.0,
+        "tier_count": 2
+      }
+    }
+  },
+  "digital_human_glb": "/forge_assets/digital_human.glb",
+  "items": [
+    {
+      "id": "prog_v8_parry_fin",
+      "title": "V8 Parry-Fin Bracer",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "V8",
+      "summary": "Asymmetric soaring saber parry-wing with parabolic deflection ribs & blind inner-bore straps.",
+      "theme": "v8_parry_fin",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_v8_parry_fin.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "bracers",
+        "theme": "v8_parry_fin",
+        "embercore_mode": false,
+        "silhouette_flare": 0.72,
+        "openwork_glow": 0.25,
+        "tier_count": 1,
+        "seed": 42
+      },
+      "tags": [
+        "non-planar",
+        "v8",
+        "blind-straps"
+      ]
+    },
+    {
+      "id": "prog_v8_gothic_trident",
+      "title": "V8 Gothic Trident Bracer",
+      "source_type": "programmatic",
+      "category": "EmberCore",
+      "slot": "bracers",
+      "badge": "V8",
+      "summary": "3-prong Gothic trident crown, pinched bat-wing waist, sunken concave fullers & knuckle pike.",
+      "theme": "v8_gothic_trident",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_v8_gothic_trident.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "bracers",
+        "theme": "v8_gothic_trident",
+        "embercore_mode": true,
+        "silhouette_flare": 0.8,
+        "openwork_glow": 0.36,
+        "tier_count": 2,
+        "seed": 77
+      },
+      "tags": [
+        "embercore",
+        "gothic",
+        "v8"
+      ]
+    },
+    {
+      "id": "prog_v7_celtic_plait",
+      "title": "V7 Celtic Diamond Plait",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "V7",
+      "summary": "Endless double-grooved \u00b145\u00b0 Darboux basket-plait weave framed by peaked V-chevron clamping straps.",
+      "theme": "v7_celtic_plait",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_v7_celtic_plait.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "bracers",
+        "theme": "v7_celtic_plait",
+        "embercore_mode": false,
+        "silhouette_flare": 0.45,
+        "openwork_glow": 0.28,
+        "tier_count": 2,
+        "seed": 19
+      },
+      "tags": [
+        "celtic",
+        "weave",
+        "v7"
+      ]
+    },
+    {
+      "id": "prog_v5_druid_heartwood",
+      "title": "V5 Druid Heartwood Bracer",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "V5",
+      "summary": "Carved split-timber cheek planks, braided Y-trunk, Mycena toadstools & oak/fern crown.",
+      "theme": "v5_druid_heartwood",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_v5_druid_heartwood.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "bracers",
+        "theme": "v5_druid_heartwood",
+        "embercore_mode": false,
+        "silhouette_flare": 0.5,
+        "openwork_glow": 0.3,
+        "clay_melt": 0.35,
+        "tier_count": 1,
+        "seed": 49
+      },
+      "tags": [
+        "organic",
+        "druid",
+        "v5"
+      ]
+    },
+    {
+      "id": "prog_cathedral_pauldron",
+      "title": "Carian Cathedral Pauldron",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "shoulders",
+      "badge": "V6",
+      "summary": "Layered Gothic shoulder dome with pointed lancet ribs, EmberCore option & hidden underside footman loops.",
+      "theme": "v6_carian_cathedral",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_cathedral_pauldron.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "shoulders",
+        "theme": "v6_carian_cathedral",
+        "embercore_mode": true,
+        "silhouette_flare": 0.64,
+        "openwork_glow": 0.4,
+        "tier_count": 2,
+        "seed": 108
+      },
+      "tags": [
+        "pauldron",
+        "gothic",
+        "embercore"
+      ]
+    },
+    {
+      "id": "prog_draconic_cuirass",
+      "title": "Draconic Furnace Cuirass",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "chest",
+      "badge": "V6",
+      "summary": "Anatomical chest/bust cuirass with shingled dragon-scale lames & molten EmberCore vents.",
+      "theme": "v6_draconic_furnace",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_draconic_cuirass.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "chest",
+        "theme": "v6_draconic_furnace",
+        "embercore_mode": true,
+        "silhouette_flare": 0.72,
+        "openwork_glow": 0.36,
+        "tier_count": 3,
+        "seed": 314
+      },
+      "tags": [
+        "cuirass",
+        "chest",
+        "embercore"
+      ]
+    },
+    {
+      "id": "prog_scifi_greave",
+      "title": "Sci-Fi Mecha Shin Greave",
+      "source_type": "programmatic",
+      "category": "Armor",
+      "slot": "greaves",
+      "badge": "V14",
+      "summary": "Concentric CNC shin armor with cryo-fin louvers & blind inner-bore footman strap channels.",
+      "theme": "v14_scifi_mecha",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_scifi_greave.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "greaves",
+        "theme": "v14_scifi_mecha",
+        "embercore_mode": true,
+        "silhouette_flare": 0.48,
+        "openwork_glow": 0.34,
+        "tier_count": 2,
+        "seed": 2049
+      },
+      "tags": [
+        "greave",
+        "scifi",
+        "mecha"
+      ]
+    },
+    {
+      "id": "prog_steampunk_helmet",
+      "title": "Clockwork Paladin Helm",
+      "source_type": "programmatic",
+      "category": "Masks",
+      "slot": "helmet",
+      "badge": "V11",
+      "summary": "Cranial dome helm fitted to head circumference with cheek guards & riveted brow crest.",
+      "theme": "v11_steampunk_clockwork",
+      "mw_code": null,
+      "preview_glb": "/forge_assets/previews/prog_steampunk_helmet.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "helmet",
+        "theme": "v11_steampunk_clockwork",
+        "embercore_mode": true,
+        "silhouette_flare": 0.55,
+        "openwork_glow": 0.3,
+        "tier_count": 2,
+        "seed": 1889
+      },
+      "tags": [
+        "helmet",
+        "steampunk",
+        "clockwork"
+      ]
+    },
+    {
+      "id": "prog_mw42_staff",
+      "title": "MW_42 Cathedral Sovereign",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V15",
+      "summary": "Modular EmberCore LED staff stacked from V15 Cologne Flying Buttress & Notre-Dame Rose 250 mm sections with Cathedral Lancet Spire.",
+      "theme": "v6_carian_cathedral",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v15_cologne_buttress.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v6_carian_cathedral",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "cathedral_lantern",
+          "focal_bay": "v7_anorlondo_belfry",
+          "grip_bay": "v15_cologne_buttress",
+          "lower_bay": "v15_notredame_rose",
+          "pommel": "forged_ferrule",
+          "bays": 6,
+          "led_color": "#ff8c1a",
+          "finish": "aged_bronze"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "prog_staff_draconic",
+      "title": "MW_42 DrakeKnight Furnace",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V6",
+      "summary": "Blazing molten EmberCore staff pairing V6 DrakeKnight Furnace Armor bays with a 4-talon Draconic Flame Brazier crown.",
+      "theme": "v6_draconic_furnace",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v15_cologne_buttress.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v6_draconic_furnace",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "draconic_brazier",
+          "focal_bay": "v6_drake_furnace",
+          "grip_bay": "v15_cologne_buttress",
+          "lower_bay": "v4_celtic_knot",
+          "pommel": "cathedral_taper",
+          "bays": 6,
+          "led_color": "#ff6a14",
+          "finish": "obsidian_gold"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "prog_staff_norse",
+      "title": "MW_42 Norse Yggdrasil",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V13",
+      "summary": "Real V13 Urnes Halo Crown & Forged Ferrule stacked on Darboux Urnes Serpent & Yggdrasil Root EmberCore shafts.",
+      "theme": "v5_yggdrasil_runic",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v13_yggdrasil_roots.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v5_yggdrasil_runic",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "urnes_halo",
+          "focal_bay": "v13_urnes_serpent",
+          "grip_bay": "v13_yggdrasil_roots",
+          "lower_bay": "v13_yggdrasil_roots",
+          "pommel": "forged_ferrule",
+          "bays": 6,
+          "led_color": "#38bdf8",
+          "finish": "forged_iron"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "prog_staff_clockwork",
+      "title": "MW_42 Prague Orloj",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V12",
+      "summary": "Haute-horology V12 Prague Orloj & Breguet Tourbillon shafts topped with an intersecting Celestial Astrolabe Orrery.",
+      "theme": "v11_steampunk_clockwork",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v12_prague_orloj.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v11_steampunk_clockwork",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "celestial_orrery",
+          "focal_bay": "v7_kinetic_orrery",
+          "grip_bay": "v12_prague_orloj",
+          "lower_bay": "v12_breguet_tourbillon",
+          "pommel": "forged_ferrule",
+          "bays": 6,
+          "led_color": "#f59e0b",
+          "finish": "burnished_brass"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "prog_staff_scifi",
+      "title": "MW_42 Hyperion Railgun",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V14",
+      "summary": "9.37-rated V14 Sci-Fi Hyperion Hex Railgun & Valkyrie ExoTruss shafts crowned by a Twin Plasma Emitter.",
+      "theme": "v14_scifi_mecha",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v14_valkyrie_truss.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v14_scifi_mecha",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "scifi_plasma",
+          "focal_bay": "v14_hyperion_railgun",
+          "grip_bay": "v14_valkyrie_truss",
+          "lower_bay": "v14_hyperion_railgun",
+          "pommel": "mecha_cap",
+          "bays": 6,
+          "led_color": "#38bdf8",
+          "finish": "carian_silver"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "prog_staff_druid",
+      "title": "MW_42 Bio-Coral & Kumiko",
+      "source_type": "programmatic",
+      "category": "Staffs",
+      "slot": "right_hand",
+      "badge": "V9/16",
+      "summary": "9.6-rated V9 Reaction-Diffusion Coral & V16 Japanese Asanoha Kumiko shafts crowned by a Druid Living-Bough Crescent.",
+      "theme": "v5_druid_heartwood",
+      "mw_code": "MW_42",
+      "preview_glb": "/forge_assets/staff_modules/shaft_v16_asanoha_kumiko.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "modular_staff": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "theme": "v5_druid_heartwood",
+        "embercore_mode": true,
+        "silhouette_flare": 0.68,
+        "openwork_glow": 0.44,
+        "tier_count": 2,
+        "seed": 420,
+        "staff_recipe": {
+          "finial": "druid_crescent",
+          "focal_bay": "v9_rd_coral",
+          "grip_bay": "v16_asanoha_kumiko",
+          "lower_bay": "v9_rd_coral",
+          "pommel": "cathedral_taper",
+          "bays": 6,
+          "led_color": "#10b981",
+          "finish": "aged_bronze"
+        }
+      },
+      "tags": [
+        "staff",
+        "mw_42",
+        "embercore",
+        "modular"
+      ]
+    },
+    {
+      "id": "mesh_mw01_mage_bracer",
+      "title": "Mage Filigree Bracer",
+      "source_type": "mesh",
+      "category": "EmberCore",
+      "slot": "bracers",
+      "badge": "MW_01",
+      "summary": "Classic 3-layer openwork EmberCore mage vambrace with Blown-Bubble diffuser & tucked 1\" strap slots.",
+      "theme": null,
+      "mw_code": "MW_01",
+      "preview_glb": "/forge_assets/previews/mesh_mw01_mage_bracer.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "bracers",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_01",
+        "processed-mesh"
+      ],
+      "glb_bytes": 128272,
+      "tris": 7200,
+      "span_mm": [
+        147.9,
+        136.8,
+        251.0
+      ],
+      "source_sha16": "2f03a4c08457abce"
+    },
+    {
+      "id": "mesh_mw02_mage_pauldron",
+      "title": "Mage Filigree Pauldron",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "shoulders",
+      "badge": "MW_02",
+      "summary": "Compound elliptical shoulder dome with 3-point underside footman bridges & dual diffuser pockets.",
+      "theme": null,
+      "mw_code": "MW_02",
+      "preview_glb": "/forge_assets/previews/mesh_mw02_mage_pauldron.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "shoulders",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_02",
+        "processed-mesh"
+      ],
+      "glb_bytes": 121852,
+      "tris": 7198,
+      "span_mm": [
+        246.0,
+        230.8,
+        225.8
+      ],
+      "source_sha16": "e19918b2308f6179"
+    },
+    {
+      "id": "mesh_mw34_skull_breastplate",
+      "title": "Roaring Skull Breastplate",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "chest",
+      "badge": "MW_34",
+      "summary": "Heroic gothic roaring-skull cuirass chestplate pre-layered for EmberCore LED backlighting.",
+      "theme": null,
+      "mw_code": "MW_34",
+      "preview_glb": "/forge_assets/previews/mesh_mw34_skull_breastplate.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "chest",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_34",
+        "processed-mesh"
+      ],
+      "glb_bytes": 122428,
+      "tris": 7200,
+      "span_mm": [
+        319.9,
+        204.2,
+        450.0
+      ],
+      "source_sha16": "9930b82d86f72953"
+    },
+    {
+      "id": "mesh_mw33_skull_greave",
+      "title": "Gothic Skull Knee Greave",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "greaves",
+      "badge": "MW_33",
+      "summary": "Sculpted gothic knee & shin plate ready for custom calf/ankle refit & foam padding.",
+      "theme": null,
+      "mw_code": "MW_33",
+      "preview_glb": "/forge_assets/previews/mesh_mw33_skull_greave.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "greaves",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_33",
+        "processed-mesh"
+      ],
+      "glb_bytes": 128084,
+      "tris": 7200,
+      "span_mm": [
+        102.1,
+        76.9,
+        248.0
+      ],
+      "source_sha16": "abd8dfe6b676dff3"
+    },
+    {
+      "id": "mesh_mw07_skull_headpiece",
+      "title": "EmberCore Skull Headpiece",
+      "source_type": "mesh",
+      "category": "Masks",
+      "slot": "helmet",
+      "badge": "MW_07",
+      "summary": "Crown skull headpiece fitted for EmberCore glow eye sockets & adjustable brow circumference.",
+      "theme": null,
+      "mw_code": "MW_07",
+      "preview_glb": "/forge_assets/previews/mesh_mw07_skull_headpiece.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "helmet",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_07",
+        "processed-mesh"
+      ],
+      "glb_bytes": 127840,
+      "tris": 7200,
+      "span_mm": [
+        210.8,
+        144.1,
+        248.0
+      ],
+      "source_sha16": "a987f784932a5266"
+    },
+    {
+      "id": "mesh_mw09_mage_tasset",
+      "title": "Mage Filigree Tasset",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "belt",
+      "badge": "MW_09",
+      "summary": "Ornate belt/hip filigree tasset panel matched to the Mage armor family.",
+      "theme": null,
+      "mw_code": "MW_09",
+      "preview_glb": "/forge_assets/previews/mesh_mw09_mage_tasset.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "belt",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_09",
+        "processed-mesh"
+      ],
+      "glb_bytes": 126568,
+      "tris": 7200,
+      "span_mm": [
+        193.2,
+        89.8,
+        248.0
+      ],
+      "source_sha16": "918c76d4aa7a75aa"
+    },
+    {
+      "id": "mesh_mw46_kraken_bracer",
+      "title": "Kraken Tentacle Bracer",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "MW_46AL",
+      "summary": "Read-only showcase preview of the locked MW_46AL sculpted Kraken bracer with tucked strap slots.",
+      "theme": null,
+      "mw_code": "MW_46AL",
+      "preview_glb": "/forge_assets/previews/mesh_mw46_kraken_bracer.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": true,
+      "default_dna": {
+        "slot": "bracers",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_46al",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130456,
+      "tris": 7200,
+      "span_mm": [
+        108.5,
+        90.1,
+        214.8
+      ],
+      "source_sha16": "aab67749157e7065"
+    },
+    {
+      "id": "mesh_mw49_druid_bracer",
+      "title": "Druid Living-Bark Bracer",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "MW_49AL",
+      "summary": "Read-only showcase preview of the locked MW_49AL Woodland Druid bark & Mycena toadstool vambrace.",
+      "theme": null,
+      "mw_code": "MW_49AL",
+      "preview_glb": "/forge_assets/previews/mesh_mw49_druid_bracer.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": true,
+      "default_dna": {
+        "slot": "bracers",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_49al",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130148,
+      "tris": 7200,
+      "span_mm": [
+        103.5,
+        74.8,
+        213.0
+      ],
+      "source_sha16": "f487654b0ce9f9f3"
+    },
+    {
+      "id": "mesh_mw38_necro_bracer",
+      "title": "Necromancer Ribcage Bracer",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "MW_38AL",
+      "summary": "Read-only showcase preview of the locked MW_38AL Necromancer horned-skull vambrace.",
+      "theme": null,
+      "mw_code": "MW_38AL",
+      "preview_glb": "/forge_assets/previews/mesh_mw38_necro_bracer.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": true,
+      "default_dna": {
+        "slot": "bracers",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_38al",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130372,
+      "tris": 7200,
+      "span_mm": [
+        107.3,
+        131.5,
+        215.0
+      ],
+      "source_sha16": "8e6326c84370b88b"
+    },
+    {
+      "id": "mesh_mw51_cobra_bracer",
+      "title": "Striking Cobra Bracer",
+      "source_type": "mesh",
+      "category": "Armor",
+      "slot": "bracers",
+      "badge": "MW_51AL",
+      "summary": "Read-only showcase preview of the locked MW_51AL flared-hood serpent bracer.",
+      "theme": null,
+      "mw_code": "MW_51AL",
+      "preview_glb": "/forge_assets/previews/mesh_mw51_cobra_bracer.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": true,
+      "default_dna": {
+        "slot": "bracers",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_51al",
+        "processed-mesh"
+      ],
+      "glb_bytes": 128104,
+      "tris": 7200,
+      "span_mm": [
+        111.1,
+        129.5,
+        215.0
+      ],
+      "source_sha16": "7e87ac55bcc24d83"
+    },
+    {
+      "id": "mesh_mw12_broadsword",
+      "title": "Swept-Guard Fantasy Blade",
+      "source_type": "mesh",
+      "category": "Weapons",
+      "slot": "right_hand",
+      "badge": "MW_12",
+      "summary": "Multi-part ergonomic swept-guard fantasy blade with internal hex dowel alignment.",
+      "theme": null,
+      "mw_code": "MW_12",
+      "preview_glb": "/forge_assets/previews/mesh_mw12_broadsword.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "right_hand",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_12",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130616,
+      "tris": 7200,
+      "span_mm": [
+        132.2,
+        33.3,
+        380.0
+      ],
+      "source_sha16": "0011e3d870d284b5"
+    },
+    {
+      "id": "mesh_mw225_sniper_mask",
+      "title": "High-Rise Sniper Mask",
+      "source_type": "mesh",
+      "category": "Masks",
+      "slot": "helmet",
+      "badge": "MW_225",
+      "summary": "Adult-contoured canonical 5-strap cosplay mask ready for brow-size calibration.",
+      "theme": null,
+      "mw_code": "MW_225",
+      "preview_glb": "/forge_assets/previews/mesh_mw225_sniper_mask.glb",
+      "preview_thumb": null,
+      "supports_embercore": false,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "helmet",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_225",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130424,
+      "tris": 7200,
+      "span_mm": [
+        173.7,
+        107.6,
+        195.6
+      ],
+      "source_sha16": "4e8ac1b88f8b9825"
+    },
+    {
+      "id": "mesh_mw60_flinns_lantern",
+      "title": "Flinn's EmberCore Lantern",
+      "source_type": "mesh",
+      "category": "EmberCore",
+      "slot": "left_hand",
+      "badge": "MW_60",
+      "summary": "Iconic handheld cosplay lantern with 1.64 mm diffusers & magnetic ESP32 rear hatch.",
+      "theme": null,
+      "mw_code": "MW_60",
+      "preview_glb": "/forge_assets/previews/mesh_mw60_flinns_lantern.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "left_hand",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_60",
+        "processed-mesh"
+      ],
+      "glb_bytes": 130400,
+      "tris": 7200,
+      "span_mm": [
+        140.3,
+        60.8,
+        201.7
+      ],
+      "source_sha16": "bcf093d41eca5713"
+    },
+    {
+      "id": "mesh_mw35_holy_grenade",
+      "title": "EmberCore Relic Orb",
+      "source_type": "mesh",
+      "category": "EmberCore",
+      "slot": "left_hand",
+      "badge": "MW_35",
+      "summary": "Relic orb shell engineered for drop-in LED tray & warm diffused glow.",
+      "theme": null,
+      "mw_code": "MW_35",
+      "preview_glb": "/forge_assets/previews/mesh_mw35_holy_grenade.glb",
+      "preview_thumb": null,
+      "supports_embercore": true,
+      "locked_readonly": false,
+      "default_dna": {
+        "slot": "left_hand",
+        "mirror_side": "right"
+      },
+      "tags": [
+        "mw_35",
+        "processed-mesh"
+      ],
+      "glb_bytes": 124772,
+      "tris": 7200,
+      "span_mm": [
+        122.9,
+        126.5,
+        173.4
+      ],
+      "source_sha16": "0f5b3e83ca7c25ab"
+    }
+  ],
+  "staff_manifest_url": "/forge_assets/staff_modules/manifest.json"
+}

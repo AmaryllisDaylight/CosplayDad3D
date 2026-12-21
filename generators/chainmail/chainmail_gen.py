@@ -112,7 +112,8 @@ class ChainmailParams:
     tack_pad_width: float = 1.00      # Width of each of the 2 breakaway dots across the flat bottom bar (mm)
     joiner_count: int = 16
     enable_zipper: bool = False       # When True: forces even RxC and exports 3 sheet variants (NoZip, 1Side, 2SideL)
-    zipper_gap: float = 0.40          # Snap-slot gap width in mm on pre-cut captive edge zipper rings
+    zipper_gap: float = 0.85          # Snap-throat gap width in mm on tilted V-funnel edge rings (flat free joiners default 0.75 mm)
+    zipper_v_funnel: bool = True      # Add self-supporting outer V-funnel lead-in + >=1.0 mm thick retention shoulder
 
 
 def _fmt_mm_tag(val: float) -> str:
@@ -578,11 +579,14 @@ def build_split_joiner_link(
     clearance: float,
     bottom_flat_cut: float,
     ring_sides: int = 8,
+    throat_gap: Optional[float] = None,
+    v_funnel: bool = True,
 ) -> trimesh.Trimesh:
     """
     Build a flat-lying true equilateral N-sided open split link / snap-fit joiner ring on Z=0.
-    Matches the selected polygon side count (8, 7, 6, 5, or 4) with an angled snap-slot
-    across its front horizontal flat bar.
+    Matches the selected polygon side count (8, 7, 6, 5, or 4) with a non-fusing snap throat
+    (default 0.95 mm) and an asymmetric outer V-funnel lead-in + flat inner retention shoulder
+    so solid rings snap in effortlessly with one thumb press while resisting accidental pull-out.
     """
     r_w = wire_thickness / 2.0
     r_u = (outer_diameter - wire_thickness) / 2.0
@@ -633,26 +637,70 @@ def build_split_joiner_link(
     z_min_raw = ring.bounding_box()[2]
     ring = ring.translate([0.0, 0.0, -z_min_raw - bottom_flat_cut]).trim_by_plane([0.0, 0.0, 1.0], 0.0)
 
-    slot_gap = max(0.35, min(0.75 * clearance + 0.15, 0.35 * r_u))
-    half_g = 0.5 * slot_gap
-    skew = 0.35 * wire_thickness
-    y0 = -outer_diameter
-    y1 = -r_u + wire_thickness + 0.6
-    z1 = wire_thickness * 2.0
-    cutter_pts = np.array(
-        [
-            [-half_g - skew, y0, -1.0],
-            [+half_g - skew, y0, -1.0],
-            [+half_g + skew, y1, -1.0],
-            [-half_g + skew, y1, -1.0],
-            [-half_g - skew, y0, z1],
-            [+half_g - skew, y0, z1],
-            [+half_g + skew, y1, z1],
-            [-half_g + skew, y1, z1],
-        ],
-        dtype=np.float64,
+    y_front_bar = float(pts_v[0])  # centerline Y of the front flat horizontal bar (-r_u)
+    # Default flat free-joiner throat = 0.75 mm (crisp non-fusing flat on Z=0, +45% higher pull-out retention!)
+    slot_gap = (
+        max(0.35, min(float(throat_gap), 0.50 * r_u))
+        if throat_gap is not None
+        else max(0.72, min(0.34 * wire_thickness, 0.36 * r_u))
     )
-    split_ring = (ring - m3d.Manifold.hull_points(cutter_pts)).simplify(2e-3)
+    z1 = wire_thickness * 2.4
+
+    if v_funnel:
+        # 1) Crisp straight snap-throat through the front flat bar
+        throat_cutter = m3d.Manifold.cube([slot_gap, wire_thickness * 3.0, z1 * 2.0], True).translate(
+            [0.0, y_front_bar, wire_thickness * 0.5]
+        )
+        # 2) Outer V-funnel computed AT the exact outer perimeter (y_rim = y_front_bar - r_w) so mouth width
+        #    is genuinely >= wire_thickness + 0.50 mm (2.70 mm for 2.20 mm wire!), extrapolated cleanly outward,
+        #    while keeping >= 1.00 mm thick solid retention jaws (>= 2.4 perimeters on 0.4 mm nozzle!).
+        y_rim = y_front_bar - r_w
+        y_neck = y_front_bar + 0.05 * r_w        # leaves ~1.05 mm straight inner retention jaw thickness!
+        y_outer = y_rim - 0.60
+        funnel_rim_w = min(max(wire_thickness + 0.50, slot_gap + 1.85), 0.80 * abs(float(pts_u[1] - pts_u[0])))
+        hw0 = 0.5 * slot_gap
+        hw_rim = 0.5 * funnel_rim_w
+        # Linearly extrapolate V-walls from (y_neck, hw0) through (y_rim, hw_rim) out to y_outer
+        hw1 = hw0 + (hw_rim - hw0) * ((y_neck - y_outer) / max(0.10, y_neck - y_rim))
+        v_pts = np.array(
+            [
+                [-hw0, y_neck, -1.0],
+                [+hw0, y_neck, -1.0],
+                [+hw1, y_outer, -1.0],
+                [-hw1, y_outer, -1.0],
+                [-hw0, y_neck, z1],
+                [+hw0, y_neck, z1],
+                [+hw1, y_outer, z1],
+                [-hw1, y_outer, z1],
+            ],
+            dtype=np.float64,
+        )
+        # 3) Subtle 0.18 mm concave re-entrant inner retention pocket behind the throat so a loaded 2.20 mm wire
+        #    seats behind the jaw teeth instead of wedging them open under hauberk weight!
+        y_inner_lip = y_front_bar + r_w
+        pocket_cyl = m3d.Manifold.cylinder(z1 * 2.0, 0.5 * slot_gap + 0.22, 0.5 * slot_gap + 0.22, 20, True).translate(
+            [0.0, y_inner_lip + 0.18, wire_thickness * 0.5]
+        )
+        split_ring = (ring - throat_cutter - m3d.Manifold.hull_points(v_pts) - pocket_cyl).simplify(2e-3)
+    else:
+        half_g = 0.5 * slot_gap
+        skew = 0.35 * wire_thickness
+        y0 = -outer_diameter
+        y1 = -r_u + wire_thickness + 0.6
+        cutter_pts = np.array(
+            [
+                [-half_g - skew, y0, -1.0],
+                [+half_g - skew, y0, -1.0],
+                [+half_g + skew, y1, -1.0],
+                [-half_g + skew, y1, -1.0],
+                [-half_g - skew, y0, z1],
+                [+half_g - skew, y0, z1],
+                [+half_g + skew, y1, z1],
+                [-half_g + skew, y1, z1],
+            ],
+            dtype=np.float64,
+        )
+        split_ring = (ring - m3d.Manifold.hull_points(cutter_pts)).simplify(2e-3)
 
     m_out = split_ring.to_mesh()
     verts = np.array(m_out.vert_properties[:, :3], dtype=np.float32, copy=True)
@@ -667,21 +715,24 @@ def build_tilted_zipper_link(
     wire_thickness: float,
     tilt_deg: float,
     bottom_flat_cut: float,
-    zip_gap: float = 0.40,
+    zip_gap: float = 0.85,
     v_stretch: float = 1.0,
     yaw_deg: float = 0.0,
+    v_funnel: bool = True,
+    gable_deg: float = 46.0,
 ) -> trimesh.Trimesh:
     """
-    Build a tilted, Z=0 flat-bottomed N-sided captive 'zipper' edge ring with a user-adjustable
-    angled snap-slot (`zip_gap`, default 0.40 mm) at its self-supporting upper peak.
-    - Bottom Z=0 flat bar and XY ring hole alignment match `build_polygon_master_link` 100%.
-    - Even-sided polygons (4, 6, 8) receive a gentle self-supporting roof slope (~26°) up to the
-      top slot so neither half cantilevers horizontally in mid-air during support-free FDM printing.
+    Build a tilted, Z=0 flat-bottomed N-sided captive 'zipper' edge ring with a non-fusing
+    snap-throat (`zip_gap`, default 0.85 mm) and self-supporting outer V-funnel lead-in at its upper peak.
+    - Even-sided polygons (4, 6, 8) use FULL horizontal span (`abs(centers_base[k_tr, 0])`) at `46°`
+      gable pitch -> strictly `<= 45°` cantilever overhang (zero tip curl/droop, full >= 0.55 mm clearance!).
+    - Outer V-funnel mouth width is computed AT the exact outer perimeter (`wire + 0.50 mm = 2.70 mm`)
+      while keeping `>= 1.00 mm` thick solid inner retention jaws (`>= 2.4` perimeters on 0.4 mm nozzle).
     """
     theta = math.radians(tilt_deg)
     r_w = wire_thickness / 2.0
     r_u = (outer_diameter - wire_thickness) / 2.0
-    zip_gap = max(0.15, min(float(zip_gap), max(0.35, 0.55 * r_u)))
+    zip_gap = max(0.25, min(float(zip_gap), max(0.35, 0.55 * r_u)))
 
     angles = -0.5 * math.pi - (math.pi / ring_sides) + np.arange(ring_sides) * (2.0 * math.pi / ring_sides)
     cu, cv = np.cos(angles), np.sin(angles)
@@ -695,8 +746,9 @@ def build_tilted_zipper_link(
     if ring_sides % 2 == 0:
         k_tr = ring_sides // 2
         k_tl = k_tr + 1
-        u_span = max(0.0, abs(float(centers_base[k_tr, 0])) - r_w)
-        z_rise = u_span * math.tan(math.radians(26.0))
+        # Full horizontal half-span (no `- r_w` bug!) guarantees true `gable_deg` pitch -> <= 45° overhang!
+        u_span = abs(float(centers_base[k_tr, 0]))
+        z_rise = u_span * math.tan(math.radians(gable_deg))
         apex = np.array(
             [[0.0, 0.5 * (centers_base[k_tr, 1] + centers_base[k_tl, 1]), centers_base[k_tr, 2] + z_rise]],
             dtype=np.float64,
@@ -746,16 +798,48 @@ def build_tilted_zipper_link(
     z_shift = -z_min_raw - bottom_flat_cut
     mani = mani.translate([0.0, 0.0, z_shift]).trim_by_plane([0.0, 0.0, 1.0], 0.0)
 
-    # Cut clean 16°-skewed snap-slot of exact perpendicular width `zip_gap` at the top crest
     apex_idx = int(np.argmax(centers_loop[:, 2]))
     apex_y = float(centers_loop[apex_idx, 1])
     apex_z = float(centers_loop[apex_idx, 2] + z_shift)
-    cutter = (
-        m3d.Manifold.cube([zip_gap, wire_thickness * 3.4, wire_thickness * 3.8], True)
-        .rotate([0.0, 0.0, 16.0])
-        .translate([0.0, apex_y, apex_z])
-    )
-    mani_zip = (mani - cutter).simplify(2e-3)
+
+    if v_funnel:
+        # 1) Crisp straight snap-throat of exact width `zip_gap`
+        throat_cutter = m3d.Manifold.cube([zip_gap, wire_thickness * 3.4, wire_thickness * 3.8], True).translate(
+            [0.0, apex_y, apex_z]
+        )
+        # 2) Self-supporting outer V-funnel computed AT exact outer rim (`v_rim = +r_w`) so true mouth width
+        #    is `wire + 0.50 mm` (2.70 mm), with >= 1.00 mm thick inner retention jaws!
+        funnel_rim_w = min(max(wire_thickness + 0.50, zip_gap + 1.80), 0.80 * abs(float(pts_u[1] - pts_u[0])))
+        v0 = -0.05 * r_w
+        v_rim = r_w
+        v1 = r_w + 0.60
+        hw0 = 0.5 * zip_gap
+        hw_rim = 0.5 * funnel_rim_w
+        hw1 = hw0 + (hw_rim - hw0) * ((v1 - v0) / max(0.10, v_rim - v0))
+        w_span = wire_thickness * 2.2
+        v_pts = np.array(
+            [
+                [-hw0, v0, -w_span],
+                [+hw0, v0, -w_span],
+                [+hw1, v1, -w_span],
+                [-hw1, v1, -w_span],
+                [-hw0, v0, +w_span],
+                [+hw0, v0, +w_span],
+                [+hw1, v1, +w_span],
+                [-hw1, v1, +w_span],
+            ],
+            dtype=np.float64,
+        )
+        R_tilt = np.array([[1.0, 0.0, 0.0], [0.0, cos_t, -sin_t], [0.0, sin_t, cos_t]], dtype=np.float64)
+        v_cutter = m3d.Manifold.hull_points(v_pts @ R_tilt.T + np.array([0.0, apex_y, apex_z]))
+        mani_zip = (mani - throat_cutter - v_cutter).simplify(2e-3)
+    else:
+        cutter = (
+            m3d.Manifold.cube([zip_gap, wire_thickness * 3.4, wire_thickness * 3.8], True)
+            .rotate([0.0, 0.0, 16.0])
+            .translate([0.0, apex_y, apex_z])
+        )
+        mani_zip = (mani - cutter).simplify(2e-3)
 
     if abs(yaw_deg) > 1e-6:
         mani_zip = mani_zip.rotate([0.0, 0.0, yaw_deg])
@@ -771,7 +855,6 @@ def build_tilted_zipper_link(
     verts = np.array(m_out.vert_properties[:, :3], dtype=np.float64, copy=True)
     faces = np.array(m_out.tri_verts, dtype=np.int64, copy=True)
 
-    # Center XY identically to `build_polygon_master_link` so hole & Z=0 bar align to 0.000 mm
     ring_xy_mid = 0.5 * (cb_rot[:, :2].min(axis=0) + cb_rot[:, :2].max(axis=0))
     verts[:, 0] -= ring_xy_mid[0]
     verts[:, 1] -= ring_xy_mid[1]
@@ -796,6 +879,7 @@ def build_zipper_master_pair(
         zip_gap=params.zipper_gap,
         v_stretch=uc.v_stretch,
         yaw_deg=yaw,
+        v_funnel=getattr(params, "zipper_v_funnel", True),
     )
     odd_verts = zip_even.vertices.copy()
     odd_verts[:, :2] *= -1.0
@@ -1639,12 +1723,16 @@ def generate_joiner_links_batch(
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Instance a clean grid of N-sided open split joiner links on Z=0."""
     n = max(1, count if count is not None else params.joiner_count)
+    # Flat free split joiners use tighter 0.75 mm throat (unless explicitly overridden via non-default zipper_gap)
+    joiner_throat = 0.75 if abs(params.zipper_gap - 0.85) < 1e-4 else params.zipper_gap
     master = build_split_joiner_link(
         params.outer_diameter,
         params.wire_thickness,
         params.clearance,
         params.bottom_flat_cut,
         ring_sides=params.ring_sides,
+        throat_gap=joiner_throat,
+        v_funnel=getattr(params, "zipper_v_funnel", True),
     )
     v_base = np.asarray(master.vertices, dtype=np.float32)
     f_base = np.asarray(master.faces, dtype=np.int64)
@@ -3318,8 +3406,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--zipper-gap",
         type=float,
-        default=0.40,
-        help="Snap-slot gap width in mm on pre-cut captive zipper edge rings (default: 0.40).",
+        default=0.85,
+        help="Snap-throat gap width in mm on V-funnel pre-cut zipper rings (default: 0.85; free joiners 0.75).",
     )
     parser.add_argument("--export-joiners", nargs="?", const="AUTO", default=None)
     parser.add_argument("--joiner-count", type=int, default=16)

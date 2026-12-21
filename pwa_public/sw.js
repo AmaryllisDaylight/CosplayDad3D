@@ -1,5 +1,5 @@
-const CACHE_NAME = "cosplaydad3d-support-v6";
-const SHELL_ASSETS = ["/", "/styles.css", "/app.js", "/catalog.json", "/manifest.webmanifest"];
+const CACHE_NAME = "cosplaydad3d-support-v15";
+const SHELL_ASSETS = ["/", "/styles.css", "/app.js", "/catalog.json", "/manifest.webmanifest", "/forge.html", "/forge.css"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -22,7 +22,11 @@ self.addEventListener("fetch", (event) => {
     event.request.method !== "GET" ||
     event.request.url.includes("firestore.googleapis.com") ||
     event.request.url.includes("identitytoolkit.googleapis.com") ||
-    event.request.url.includes("securetoken.googleapis.com")
+    event.request.url.includes("securetoken.googleapis.com") ||
+    event.request.url.includes("/api/") ||
+    event.request.url.includes("localhost") ||
+    event.request.url.includes("127.0.0.1") ||
+    event.request.url.includes("trycloudflare.com")
   ) {
     return;
   }

@@ -1,0 +1,296 @@
+{
+  "title": "MW31 Chainmail Seam Loom & V-Funnel Split Rings (v2)",
+  "output": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\06_Bambu_3MF_Profile\\MW31_Chainmail_SeamLoom_And_SplitRings_v2.3mf",
+  "filaments": [
+    "#4A5568",
+    "#8A734D",
+    "#B87333"
+  ],
+  "audit": false,
+  "plates": [
+    {
+      "name": "Plate 1 - Seam Loom Jig (10-Finger Universal / A1 Mini Fit)",
+      "color": "#4A5568",
+      "filament_idx": 1,
+      "preset": "zero_support",
+      "overrides": {
+        "wall_loops": "4",
+        "sparse_infill_density": "25%"
+      },
+      "objects": [
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_CombRail_10Finger_OD14_v2.stl",
+          "name": "SeamLoom_CombRail_10Finger_A",
+          "x": 128.0,
+          "y": 78.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_CombRail_10Finger_OD14_v2.stl",
+          "name": "SeamLoom_CombRail_10Finger_B",
+          "x": 128.0,
+          "y": 124.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_EndBridge_HV_OD14_v2.stl",
+          "name": "SeamLoom_EndBridge_HV_Left",
+          "x": 94.0,
+          "y": 190.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_EndBridge_HV_OD14_v2.stl",
+          "name": "SeamLoom_EndBridge_HV_Right",
+          "x": 162.0,
+          "y": 190.0
+        }
+      ]
+    },
+    {
+      "name": "Plate 2 - Test Weave Kit (Zip2Side + Solid Swatches + 25x V-Funnel Joiners)",
+      "color": "#8A734D",
+      "filament_idx": 2,
+      "preset": "zero_support",
+      "overrides": {
+        "wall_loops": "3",
+        "layer_height": "0.20"
+      },
+      "objects": [
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Demo_8x6_Zip2Side_TopRight_LTile_VFunnel_Plated_v2.stl",
+          "name": "PIP_Chainmail_Demo_8x6_Zip2Side",
+          "x": 74.0,
+          "y": 176.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Demo_8x6_Solid_Plated_v2.stl",
+          "name": "PIP_Chainmail_Demo_8x6_Solid",
+          "x": 182.0,
+          "y": 176.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_01",
+          "x": 95.0,
+          "y": 41.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_02",
+          "x": 111.5,
+          "y": 41.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_03",
+          "x": 128.0,
+          "y": 41.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_04",
+          "x": 144.5,
+          "y": 41.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_05",
+          "x": 161.0,
+          "y": 41.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_06",
+          "x": 95.0,
+          "y": 57.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_07",
+          "x": 111.5,
+          "y": 57.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_08",
+          "x": 128.0,
+          "y": 57.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_09",
+          "x": 144.5,
+          "y": 57.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_10",
+          "x": 161.0,
+          "y": 57.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_11",
+          "x": 95.0,
+          "y": 74.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_12",
+          "x": 111.5,
+          "y": 74.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_13",
+          "x": 128.0,
+          "y": 74.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_14",
+          "x": 144.5,
+          "y": 74.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_15",
+          "x": 161.0,
+          "y": 74.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_16",
+          "x": 95.0,
+          "y": 90.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_17",
+          "x": 111.5,
+          "y": 90.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_18",
+          "x": 128.0,
+          "y": 90.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_19",
+          "x": 144.5,
+          "y": 90.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_20",
+          "x": 161.0,
+          "y": 90.5,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_21",
+          "x": 95.0,
+          "y": 107.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_22",
+          "x": 111.5,
+          "y": 107.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_23",
+          "x": 128.0,
+          "y": 107.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_24",
+          "x": 144.5,
+          "y": 107.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\MW31_OD14_Free_SplitJoiner_1x_VFunnel_v2.stl",
+          "name": "Free_SplitJoiner_25",
+          "x": 161.0,
+          "y": 107.0,
+          "filament_idx": 3,
+          "color": "#B87333"
+        }
+      ]
+    },
+    {
+      "name": "Plate 3 - Full-Plate 14-Finger P-Series Rails (Matches 62x14 Sheet)",
+      "color": "#4A5568",
+      "filament_idx": 1,
+      "preset": "zero_support",
+      "overrides": {
+        "wall_loops": "4",
+        "sparse_infill_density": "25%"
+      },
+      "objects": [
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_CombRail_14Finger_PSeries_OD14_v2.stl",
+          "name": "SeamLoom_CombRail_14Finger_A",
+          "x": 128.0,
+          "y": 96.0
+        },
+        {
+          "stl": "G:\\My Drive\\!cosplaydad3d\\04_MakerWorld_Models\\MW_31_Octagonal_European_4in1_Chainmail_Full_Plate\\05_Final_STL_Under500k\\Seam_Loom_And_SplitRings_v2\\Chainmail_SeamLoom_CombRail_14Finger_PSeries_OD14_v2.stl",
+          "name": "SeamLoom_CombRail_14Finger_B",
+          "x": 128.0,
+          "y": 160.0
+        }
+      ]
+    }
+  ]
+}

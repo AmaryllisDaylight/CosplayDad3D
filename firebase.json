@@ -12,7 +12,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(html|js|css|json|webmanifest)",
+        "source": "**/*.@(html|js|css|json|webmanifest|glb)",
         "headers": [
           {
             "key": "Cache-Control",

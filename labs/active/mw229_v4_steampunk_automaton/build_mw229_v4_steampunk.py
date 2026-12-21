@@ -628,14 +628,26 @@ def build_part07a_orrery_bevel_spindle() -> mf.Manifold:
     #   - Smooth cylindrical bearing (`Z_print = 11.2 .. 18.8`, `R = 5.00`) rides inside `Part 02B` roof (`Z_assy = 77.00 .. 84.60 mm`!)
     #   - Keyed `8.0 x 8.0 mm` Meridian Cradle post (`Z_print = 0.0 .. 11.2`) sticks cleanly out `Z_assy = 84.60 .. 95.80 mm`!
     z_bev = 23.80
+    # Keyed `8.00 x 8.00 mm` square drive post (`Z_print = 0.0 .. 10.65`) w/ Z-layer-safe compliant split-collet snap-barbs on `±X`!
+    # Locks `07A` permanently into `09_Meridian_Cradle` so `07A` hangs suspended from `02B`'s thrust collar & can NEVER fall out!
     m_post = extrude_shapely(rounded_square_poly(8.00, fillet_r=1.2), 10.65, chamfer_bot=0.40)
+    # `±X` flexing snap-barbs (`X = ±4.48 mm`, `Y = ±2.65 mm` -> corner R=5.20 << 5.38 Hood bore!, `0.79%` Z-strain, `0%` overhang!)
+    barb_xz = [
+        (-3.65, 0.00), (+3.65, 0.00),
+        (+4.48, 0.85), (+4.48, 2.35), (+3.95, 2.88),
+        (-3.95, 2.88), (-4.48, 2.35), (-4.48, 0.85),
+    ]
+    m_barbs = _rot_x(shapely_to_cross_section(Polygon(barb_xz)).extrude(5.30), 90.0).translate([0.0, +2.65, 0.0])
     # Smooth 47-deg cone (`Z = 17.4 .. 24.3`, `R = 5.0 -> 12.6`) -> ZERO supports, 0.38 mm bore clearance, shoulder stays cleanly below `tur_collar`!
     m_spindle = revolve_profile_z([
         (0.0, 10.15), (4.20, 10.15), (5.00, 10.65), (5.00, 17.4),
         (12.60, z_bev + 0.5), (0.0, z_bev + 0.5),
     ], n_theta=64, name="orr_sp")
     m_bev = build_miter_bevel_gear_45(BEVEL_Z, BEVEL_R_OUT, BEVEL_FACE_W, BEVEL_BACK_H, bore_poly=None, phase_deg=180.0 / BEVEL_Z).translate([0.0, 0.0, z_bev])
-    return m_post + m_spindle + m_bev
+    # Deep `14.0 mm` vertical split-collet slot w/ `45-deg` peaked roof (`L = 12.4 mm`, `2.10 mm` wide -> `0.69%` Z-layer strain << `1.25%`, `0%` overhang!)
+    slot_xz = [(-1.05, -0.5), (+1.05, -0.5), (+1.05, 13.40), (0.0, 14.50), (-1.05, 13.40)]
+    m_slot = _rot_x(shapely_to_cross_section(Polygon(slot_xz)).extrude(14.0), 90.0).translate([0.0, +7.0, 0.0])
+    return (m_post + m_barbs + m_spindle + m_bev) - m_slot
 
 
 # ==============================================================================
@@ -820,10 +832,17 @@ def build_part09_steampunk_meridian_cradle() -> mf.Manifold:
         for sy in (-4.45, +4.45):
             arch_rivs.append(mf.Manifold.sphere(1.25, 10).scale([1.0, 0.70, 1.0]).translate([rx, sy, rz]))
 
-    # Deep keyed bottom socket (`8.36 x 8.36 mm`, `11.8 mm` deep -> snaps snugly onto `Part 07A`'s `8.0 x 8.0 mm` post!)
-    m_sock = extrude_shapely(rounded_square_poly(8.36, fillet_r=1.2), 11.80).translate([0.0, 0.0, -0.30])
-    m_sroof = revolve_profile_z([(0, 11.4), (4.8, 11.4), (0, 16.2)], n_theta=32, name="msrf")
-    return cp.batch_add([m_ped, m_yoke, *ped_rivs, *arch_rivs]) - (m_u_cut + m_sock + m_sroof)
+    # Deep keyed bottom socket (`8.36 x 8.36 mm`) + internal `45-deg` captive snap-lock pocket (`Z = 7.05 .. 10.60 mm`, `X = ±4.85 mm`)!
+    # Locks `07A`'s split-collet post (`±4.48 mm` barb @ `Z_09 = 7.49 .. 8.99 mm`) permanently captive (`~0.25 mm` catch, `>= 4.5 mm^3` pull-out bite!)
+    m_sock = extrude_shapely(rounded_square_poly(8.36, fillet_r=1.2), 10.80).translate([0.0, 0.0, -0.30])
+    pock_xz = [
+        (-4.18, 7.05), (+4.18, 7.05),
+        (+4.85, 7.62), (+4.85, 10.60), (0.0, 15.45),
+        (-4.85, 10.60), (-4.85, 7.62),
+    ]
+    m_click_pock = _rot_x(shapely_to_cross_section(Polygon(pock_xz)).extrude(8.36), 90.0).translate([0.0, +4.18, 0.0])
+    m_sroof = revolve_profile_z([(0, 10.4), (4.85, 10.4), (0, 15.25)], n_theta=32, name="msrf")
+    return cp.batch_add([m_ped, m_yoke, *ped_rivs, *arch_rivs]) - (m_u_cut + m_sock + m_click_pock + m_sroof)
 
 
 # ==============================================================================

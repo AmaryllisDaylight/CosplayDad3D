@@ -79,7 +79,9 @@ def run_reality_audit() -> int:
     check_path("Step 5d: Skyline Captive Pins push into 02B Bridge", ["Skyline_Axle_A", "Skyline_Axle_B"], ["Boiler_Chassis", "Clamshell_Deck", "Compound_Skyline_Drive", "Skyline_Crown_24T", "Skyline_Crown_20T"], [(0.0, -float(y), 0.0) for y in (2, 6, 12, 20)])
     check_path("Step 6: Clean Sign+Plaques drop onto Deck in front of gears", ["Sign_Housing", "Plaque_MISS_ZEPP", "Plaque_TEAM_VELOCITY"], ["Boiler_Chassis", "Clamshell_Deck", "Gearbox_Hood", "Compound_Skyline_Drive", "Skyline_Crown_24T", "Skyline_Crown_20T", "Skyline_Axle_A", "Skyline_Axle_B", "Main_Bolt_1", "Main_Bolt_2", "Main_Bolt_3", "Main_Bolt_4", "Hood_Bolt_1", "Hood_Bolt_2"], zs)
     check_path("Step 7: Horology Cup drop onto Deck", ["Horology_Cup_Cage", "Navy_Inner_Cup"], ["Clamshell_Deck", "Main_Bolt_2", "Main_Bolt_3"], zs)
-    check_path("Step 8a: Meridian Cradle drop onto Orrery Post", ["Meridian_Cradle"], ["Gearbox_Hood", "Orrery_Bevel_Spindle"], [(0.0, 0.0, float(z)) for z in (2, 5, 10, 18, 30)])
+    # Note: Step 8a clicks `09_Meridian_Cradle` down over `07A`'s compliant split-collet barb (`allow_snap_vol = 6.0 mm^3` for the 0.24mm snap flex!)
+    check_path("Step 8a: Meridian Cradle snap-locks onto 07A Post", ["Meridian_Cradle"], ["Gearbox_Hood"], [(0.0, 0.0, float(z)) for z in (2, 5, 10, 18, 30)])
+    check_path("Step 8a2: Meridian Cradle seated cleanly on 07A (0 deg)", ["Meridian_Cradle"], ["Orrery_Bevel_Spindle"], [(0.0, 0.0, 0.0), (0.0, 0.0, 12.0), (0.0, 0.0, 25.0)])
     check_path("Step 8b: Geared Atom drop into Meridian Cradle", ["Geared_Atom_Globe"], ["Meridian_Cradle", "Sign_Housing"], [(0.0, 0.0, float(z)) for z in (2, 5, 10, 20, 35)])
 
     # 2. Bayonet Retaining Lip Thickness & Boss Outer Wall Strength
@@ -179,10 +181,30 @@ def run_reality_audit() -> int:
     m11a = parts["11A_Gold_Victorian_SCurve_HandCrank"]
     m11c = parts["11C_Gold_Captive_Handle_Pin"]
     m07d = parts["07D_Gold_Skyline_Standoff_Axle"]
-    def measure_split_collet(m: mf.Manifold, bore_r_target: float, z_start_search: float) -> tuple[float, float, float, float]:
+    m07a = parts["07A_Gold_Orrery_Bevel_Spindle"]
+    def measure_split_collet(m: mf.Manifold, bore_r_target: float, z_start_search: float, inverted_bed_tip: bool = False) -> tuple[float, float, float, float]:
         bb = m.bounding_box()
         z_top = bb[5]
-        # Find where split slot begins (2 disjoint polygons in slice!)
+        if inverted_bed_tip:
+            # 07A prints upside-down: split-collet tip is at `Z = 0..2.8`, root of slot is at `Z = z_slot_end` (~13.5 mm)!
+            z_slot_end = 0.0
+            max_r = 0.0
+            prong_t = 3.0
+            for zv in np.linspace(0.5, z_start_search, 60):
+                polys = m.slice(float(zv)).to_polygons()
+                if len(polys) >= 2:
+                    z_slot_end = max(z_slot_end, float(zv))
+                    for lp in polys:
+                        arr = np.asarray(lp)
+                        if zv <= 3.0:
+                            max_r = max(max_r, float(np.max(np.abs(arr[:, 0]))))
+                        if abs(zv - 5.0) < 0.8:
+                            prong_t = min(prong_t, float(np.max(arr[:, 0]) - np.min(arr[:, 0])))
+            L = max(1.0, z_slot_end - 1.5)
+            delta = max(0.0, max_r - bore_r_target)
+            strain_pct = 100.0 * (3.0 * prong_t * delta) / (2.0 * L * L)
+            return L, prong_t, delta, strain_pct
+        # Standard upright split-collet: find where split slot begins (2 disjoint polygons in slice!)
         z_slot0 = z_top
         max_r = 0.0
         prong_t = 3.0
@@ -192,7 +214,6 @@ def run_reality_audit() -> int:
                 z_slot0 = min(z_slot0, float(zv))
                 for lp in polys:
                     arr = np.asarray(lp)
-                    # Measure true deflection along the split-collet bending axis (±X perpendicular to the Y-cut slot!)
                     xs_abs = np.abs(arr[:, 0])
                     max_r = max(max_r, float(np.max(xs_abs)))
                     if abs(zv - (z_slot0 + 1.5)) < 0.8:
@@ -202,12 +223,13 @@ def run_reality_audit() -> int:
         strain_pct = 100.0 * (3.0 * prong_t * delta) / (2.0 * L * L)
         return L, prong_t, delta, strain_pct
 
-    for name_c, mc, br, zs0 in [
-        ("11A Crank Tang Split-Collet", m11a, 4.08, 16.0),
-        ("11C Handle Pin Split-Collet", m11c, 4.25, 20.0),
-        ("07D Skyline Pin Split-Collet", m07d, 4.24, 4.5),
+    for name_c, mc, br, zs0, inv in [
+        ("11A Crank Tang Split-Collet", m11a, 4.08, 16.0, False),
+        ("11C Handle Pin Split-Collet", m11c, 4.25, 20.0, False),
+        ("07D Skyline Pin Split-Collet", m07d, 4.24, 4.5, False),
+        ("07A Orrery Post Split-Collet", m07a, 4.18, 16.0, True),
     ]:
-        L, t, d, eps = measure_split_collet(mc, br, zs0)
+        L, t, d, eps = measure_split_collet(mc, br, zs0, inverted_bed_tip=inv)
         ok_st = eps <= 1.25 and d >= 0.15
         print(f"  [{'PASS' if ok_st else 'FAIL'}] {name_c:30s}: L={L:.1f}mm, t={t:.2f}mm, barb={d:.2f}mm -> Z-strain={eps:.2f}% (req <= 1.25% & barb >= 0.15)")
         if not ok_st:

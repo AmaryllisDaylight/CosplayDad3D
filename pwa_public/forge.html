@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>@CosplayDad3D Forge — Custom 3D Cosplay Armor &amp; Staff Studio</title>
+  <meta name="description" content="Dual-source generative 3D cosplay armor forge with scaling digital human, dollar-bill photo fit, EmberCore 3-layer LED diffusers, 5mm fit-test rings, and AI paint lookbooks." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#070b14" />
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/forge.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="forge-body">
+  <!-- PERSISTENT DESKTOP TOP BAR -->
+  <header class="forge-topbar" role="banner">
+    <div class="forge-brand">
+      <img src="/icons/icon-192.png" alt="@CosplayDad3D" class="forge-logo" />
+      <div class="forge-brand-text">
+        <span class="brand-main">@CosplayDad<span class="hl-cyan">3D</span></span>
+        <span class="brand-tag">FORGE</span>
+      </div>
+    </div>
+
+    <nav class="forge-nav" role="tablist" aria-label="Forge Studio Sections">
+      <button id="navTab-body" class="forge-tab" role="tab" aria-selected="false" data-tab="body">Body &amp; Photo Fit</button>
+      <button id="navTab-studio" class="forge-tab active" role="tab" aria-selected="true" data-tab="studio">3D Forge Studio</button>
+      <button id="navTab-paint" class="forge-tab" role="tab" aria-selected="false" data-tab="paint">Paint &amp; Kit</button>
+      <button id="navTab-vault" class="forge-tab" role="tab" aria-selected="false" data-tab="vault">My Vault</button>
+    </nav>
+
+    <div class="forge-topbar-right">
+      <button id="profileSummaryPill" class="pill-btn pill-profile" type="button" title="Edit Body Profile">
+        <span class="dot dot-cyan"></span>
+        <span id="profileSummaryText">Broad / Heroic · 5'9"</span>
+      </button>
+
+      <button id="engineStatusBtn" class="pill-btn pill-engine" type="button" title="Configure RTX 3090 Forge Engine URL">
+        <span id="engineStatusDot" class="dot dot-amber"></span>
+        <span id="engineStatusText">Standalone Ready</span>
+      </button>
+
+      <button id="googleAuthBtn" class="pill-btn pill-auth" type="button" aria-label="Google Account Sign In">
+        <span class="auth-dot">G</span>
+        <span id="googleAuthText">Sign In</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="forge-main">
+    <!-- ==================== VIEW 1: BODY & PHOTO FIT ==================== -->
+    <section id="view-body" class="forge-view" role="tabpanel" aria-labelledby="navTab-body" hidden>
+      <div class="submode-bar-wrap">
+        <div class="submode-bar" role="tablist" aria-label="Body Measurement Mode">
+          <button class="submode-btn active" data-bodymode="archetype" type="button">Quick Archetype</button>
+          <button class="submode-btn" data-bodymode="photo" type="button">Photo Measure ($1 Bill)</button>
+          <button class="submode-btn" data-bodymode="tape" type="button">Precision Tape</button>
+        </div>
+      </div>
+
+      <div class="split-2col">
+        <!-- LEFT PANEL: MEASUREMENT INPUT -->
+        <div class="forge-card body-left-card">
+          <!-- Mode A: Quick Archetype -->
+          <div id="bodyMode-archetype" class="bodymode-panel">
+            <div class="card-head">
+              <div>
+                <h2>Quick Body Archetype</h2>
+                <p class="muted-sm">Start in 1 click — zero measurement wall required. Fine-tune height &amp; build anytime.</p>
+              </div>
+              <span class="status-chip chip-green"><span class="dot dot-green"></span>Instant</span>
+            </div>
+
+            <div id="archetypeGrid" class="archetype-grid" role="radiogroup" aria-label="Body Archetypes"></div>
+
+            <div class="control-group mt-16">
+              <div class="slider-row">
+                <label for="archHeightSlider">Height</label>
+                <span id="archHeightVal" class="mono-val">175.3 cm (5'9")</span>
+              </div>
+              <input id="archHeightSlider" type="range" min="1450" max="2050" step="5" value="1753" class="forge-slider" aria-label="Wearer height in millimeters" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="archBuildSlider">Build Volume</label>
+                <span id="archBuildVal" class="mono-val">100%</span>
+              </div>
+              <input id="archBuildSlider" type="range" min="84" max="122" step="1" value="100" class="forge-slider" aria-label="Wearer build scale percentage" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="archPadSlider">Foam / Gambeson Padding</label>
+                <span id="archPadVal" class="mono-val">8 mm</span>
+              </div>
+              <input id="archPadSlider" type="range" min="0" max="22" step="1" value="8" class="forge-slider" aria-label="Interior foam padding clearance in millimeters" />
+            </div>
+          </div>
+
+          <!-- Mode B: Dollar-Bill Photo Calibrator -->
+          <div id="bodyMode-photo" class="bodymode-panel" hidden>
+            <div class="card-head">
+              <div>
+                <h2>AI Photo Calibrator</h2>
+                <p class="muted-sm">Client-side MediaPipe Pose + Silhouette + flat reference scale. Photos stay in your browser.</p>
+              </div>
+              <span id="photoConfChip" class="status-chip chip-amber"><span class="dot dot-amber"></span>Ready for Photo</span>
+            </div>
+
+            <div class="photo-step-tabs" role="tablist">
+              <button id="photoTabFront" class="step-pill active" type="button" data-photoview="front">1. Front Photo (Required)</button>
+              <button id="photoTabSide" class="step-pill" type="button" data-photoview="side">2. Side Photo (Optional — Boosts Girth)</button>
+            </div>
+
+            <div id="photoStage" class="photo-stage">
+              <canvas id="photoCalibCanvas" class="photo-canvas" width="720" height="540" aria-label="Interactive photo calibration canvas"></canvas>
+              <div id="photoEmptyGuide" class="photo-empty-guide">
+                <div class="guide-reticle">
+                  <div class="guide-silhouette"></div>
+                  <div class="guide-bill-box">$1 Bill Here</div>
+                </div>
+                <p class="guide-caption">Hold a flat <strong>$1 USD bill</strong> (or Credit Card) flat on your chest.<br />Stand ~6 ft back with arms in a relaxed A-pose.</p>
+              </div>
+              <div id="photoHudPill" class="photo-hud-pill" hidden>
+                <span class="dot dot-amber"></span>
+                <span id="photoHudText">$1 USD Locked · 156.0 × 66.3 mm</span>
+              </div>
+            </div>
+
+            <div class="photo-actions-row">
+              <label class="btn-forge btn-primary btn-sm file-btn">
+                Upload Front Photo
+                <input id="frontPhotoInput" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+              <label class="btn-forge btn-surface btn-sm file-btn">
+                + Side Photo
+                <input id="sidePhotoInput" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+              <select id="refObjectSelect" class="forge-select" aria-label="Reference Scale Object">
+                <option value="us_dollar">Ref: US Dollar (156 × 66.3 mm)</option>
+                <option value="credit_card">Ref: Credit Card (85.6 × 54 mm)</option>
+                <option value="letter_paper">Ref: Letter Paper (215.9 × 279.4 mm)</option>
+                <option value="a4_paper">Ref: A4 Sheet (210 × 297 mm)</option>
+              </select>
+              <button id="runCalibBtn" class="btn-forge btn-ember btn-sm" type="button">Calibrate</button>
+            </div>
+            <p class="micro-note">Drag the <strong>orange reference box corners</strong> onto your flat bill/card, then click <strong>Calibrate</strong>. Front-Only uses anatomical Ramanujan depth ratios; adding a Side Photo unlocks true ellipse girth.</p>
+          </div>
+
+          <!-- Mode C: Precision Tape -->
+          <div id="bodyMode-tape" class="bodymode-panel" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Precision Tape Measurements</h2>
+                <p class="muted-sm">Accepts <code>mm</code>, <code>cm</code>, <code>in</code>, or <code>5'9"</code> — auto-converts instantly.</p>
+              </div>
+              <button id="resetTapeBtn" class="btn-forge btn-surface btn-xs" type="button">Reset Default</button>
+            </div>
+            <div id="tapeFieldsGrid" class="tape-fields-grid"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: LIVE SCALING DIGITAL HUMAN + 3-SPOT SANITY CHECK -->
+        <div class="forge-card body-right-card">
+          <div class="human-preview-wrap">
+            <span class="viewport-label-pill">3D Mannequin Preview</span>
+            <div id="bodyViewportMount" class="mini-viewport"></div>
+            <div class="human-ring-legend">
+              <span class="ring-tag">Head: <strong id="ringHeadText">57.5 cm</strong></span>
+              <span class="ring-tag">Chest: <strong id="ringChestText">109.0 cm</strong></span>
+              <span class="ring-tag">Wrist: <strong id="ringWristText">17.7 cm</strong></span>
+            </div>
+          </div>
+
+          <div class="sanity-card">
+            <div class="sanity-head">
+              <div>
+                <h3>Quick Sanity Check — Verify 3 Spots</h3>
+                <p class="muted-sm">Type directly (e.g. <code>42 in</code> or <code>109 cm</code>) or nudge with <code>-</code> / <code>+</code>.</p>
+              </div>
+              <button id="resetSanityBtn" class="btn-forge btn-surface btn-xs" type="button">Reset to AI</button>
+            </div>
+
+            <div class="sanity-rows">
+              <div class="sanity-row">
+                <div class="sanity-name">Chest</div>
+                <input id="sanityChestInput" class="sanity-input" type="text" value="109.0 cm" aria-label="Chest circumference" />
+                <span id="confChestPill" class="status-chip chip-green"><span class="dot dot-green"></span>Verified</span>
+                <div class="stepper">
+                  <button class="step-btn" data-sanity="chest" data-delta="-10" type="button" aria-label="Decrease chest">−</button>
+                  <button class="step-btn" data-sanity="chest" data-delta="10" type="button" aria-label="Increase chest">+</button>
+                </div>
+              </div>
+              <div class="sanity-row">
+                <div class="sanity-name">Wrist</div>
+                <input id="sanityWristInput" class="sanity-input" type="text" value="17.7 cm" aria-label="Wrist circumference" />
+                <span id="confWristPill" class="status-chip chip-green"><span class="dot dot-green"></span>Verified</span>
+                <div class="stepper">
+                  <button class="step-btn" data-sanity="wrist" data-delta="-3" type="button" aria-label="Decrease wrist">−</button>
+                  <button class="step-btn" data-sanity="wrist" data-delta="3" type="button" aria-label="Increase wrist">+</button>
+                </div>
+              </div>
+              <div class="sanity-row">
+                <div class="sanity-name">Head</div>
+                <input id="sanityHeadInput" class="sanity-input" type="text" value="57.5 cm" aria-label="Head circumference" />
+                <span id="confHeadPill" class="status-chip chip-green"><span class="dot dot-green"></span>Verified</span>
+                <div class="stepper">
+                  <button class="step-btn" data-sanity="head" data-delta="-5" type="button" aria-label="Decrease head">−</button>
+                  <button class="step-btn" data-sanity="head" data-delta="5" type="button" aria-label="Increase head">+</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="saveProfileEnterForgeBtn" class="btn-forge btn-primary btn-block mt-12" type="button">
+              Save Profile &amp; Enter 3D Forge →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 3D FORGE STUDIO ==================== -->
+    <section id="view-studio" class="forge-view active" role="tabpanel" aria-labelledby="navTab-studio">
+      <div class="studio-layout">
+        <!-- Mobile-only Switcher between Armory & DNA Inspector -->
+        <div class="mobile-studio-switcher" role="tablist" aria-label="Studio Panel Switcher">
+          <button id="mobShowArmory" class="mob-panel-btn active" type="button">Armory</button>
+          <button id="mobShowInspector" class="mob-panel-btn" type="button">Style DNA &amp; Export</button>
+        </div>
+
+        <!-- LEFT RAIL: ARMORY & GENERATORS -->
+        <aside id="studioLeftRail" class="forge-card rail-left" aria-label="Armory and Generators">
+          <div class="rail-head">
+            <h2>Armory &amp; Generators</h2>
+            <span id="catalogCountBadge" class="mono-badge">23</span>
+          </div>
+
+          <div class="cat-pills" role="tablist" aria-label="Armory Categories">
+            <button class="cat-pill active" data-cat="All" type="button">All</button>
+            <button class="cat-pill" data-cat="Armor" type="button">Armor</button>
+            <button class="cat-pill" data-cat="Staffs" type="button">Staffs</button>
+            <button class="cat-pill" data-cat="Weapons" type="button">Weapons</button>
+            <button class="cat-pill" data-cat="Masks" type="button">Masks</button>
+            <button class="cat-pill" data-cat="EmberCore" type="button">EmberCore</button>
+          </div>
+
+          <div class="source-filter-row">
+            <input id="armorySearch" type="search" class="forge-input" placeholder="Search armory..." aria-label="Search armory items" />
+            <div class="source-chips">
+              <button class="src-chip active" data-src="all" type="button">All</button>
+              <button class="src-chip" data-src="programmatic" type="button">Programmatic</button>
+              <button class="src-chip" data-src="mesh" type="button">Mesh</button>
+            </div>
+          </div>
+
+          <div id="armoryGrid" class="armory-grid" aria-live="polite"></div>
+        </aside>
+
+        <!-- CENTER 3D VIEWPORT -->
+        <section class="viewport-shell" aria-label="Interactive 3D Forge Viewport">
+          <div id="studioViewportMount" class="studio-viewport"></div>
+
+          <!-- TOP FLOATING TOOLBAR -->
+          <div class="vp-toolbar" role="toolbar" aria-label="3D Viewport Controls">
+            <button id="tbHideBody" class="vp-btn" type="button" aria-pressed="false">Hide Body</button>
+            <button id="tbCutaway" class="vp-btn" type="button" aria-pressed="false">Split Cutaway</button>
+            <button id="tbEmberGlow" class="vp-btn active-ember" type="button" aria-pressed="true">EmberCore LED</button>
+            <button id="tbBuildPlate" class="vp-btn" type="button" aria-pressed="false">Bambu Plate</button>
+            <button id="tbResetView" class="vp-btn" type="button">Reset View</button>
+          </div>
+
+          <!-- CAMERA PRESETS (Top Right) -->
+          <div class="vp-cam-pills" aria-label="Camera Angles">
+            <button class="cam-pill" data-cam="front" type="button">Front</button>
+            <button class="cam-pill active" data-cam="iso" type="button">3/4</button>
+            <button class="cam-pill" data-cam="side" type="button">Side</button>
+            <button class="cam-pill" data-cam="back" type="button">Back</button>
+          </div>
+
+          <!-- CUTAWAY SLIDER (shown when Split Cutaway active) -->
+          <div id="cutawayHud" class="vp-cutaway-hud" hidden>
+            <label for="cutawaySlider">Cut Plane</label>
+            <input id="cutawaySlider" type="range" min="-60" max="60" step="1" value="0" class="forge-slider" aria-label="Split cutaway plane offset" />
+            <select id="cutawayAxis" class="forge-select select-xs" aria-label="Cutaway axis">
+              <option value="x">X Axis</option>
+              <option value="y">Y Axis</option>
+              <option value="z">Z Axis</option>
+            </select>
+          </div>
+
+          <!-- BUILD PROGRESS TOAST OVERLAY -->
+          <div id="forgeJobBanner" class="vp-job-banner" hidden>
+            <span class="spinner"></span>
+            <span id="forgeJobText">Forging watertight CAD...</span>
+          </div>
+
+          <!-- BOTTOM 8-SLOT EQUIPMENT DOCK -->
+          <div class="slot-dock" role="tablist" aria-label="Equipment Slots">
+            <button class="slot-tile" data-slot="helmet" type="button"><span>Helmet</span></button>
+            <button class="slot-tile" data-slot="shoulders" type="button"><span>Shoulders</span></button>
+            <button class="slot-tile" data-slot="chest" type="button"><span>Chest</span></button>
+            <button class="slot-tile active" data-slot="bracers" type="button"><span>Bracers</span></button>
+            <button class="slot-tile" data-slot="belt" type="button"><span>Tassets</span></button>
+            <button class="slot-tile" data-slot="greaves" type="button"><span>Greaves</span></button>
+            <button class="slot-tile" data-slot="right_hand" type="button"><span>Right Hand</span></button>
+            <button class="slot-tile" data-slot="left_hand" type="button"><span>Left Hand</span></button>
+          </div>
+        </section>
+
+        <!-- RIGHT RAIL: PROGRAMMATIC STYLE FORGE / MESH INSPECTOR -->
+        <aside id="studioRightRail" class="forge-card rail-right mob-hidden" aria-label="Style Forge Inspector">
+          <div class="inspector-active-strip">
+            <span id="inspectorDot" class="dot dot-cyan"></span>
+            <span id="inspectorTitle">Bracers — Programmatic</span>
+            <span id="inspectorBadge" class="type-badge badge-prog">PROGRAMMATIC</span>
+          </div>
+
+          <!-- PROGRAMMATIC CONTROLS -->
+          <div id="inspectorProgPane" class="inspector-pane">
+            <div class="mirror-lock-row">
+              <div id="progMirrorGroup" class="seg-group" role="group" aria-label="Mirror Side">
+                <button class="seg-btn" data-side="left" type="button">L</button>
+                <button class="seg-btn active" data-side="right" type="button">R</button>
+                <button class="seg-btn" data-side="both" type="button">Both</button>
+              </div>
+              <button id="lockSlotBtn" class="btn-forge btn-surface btn-xs" type="button" aria-pressed="false">Unlock</button>
+            </div>
+
+            <div class="rand-row">
+              <button id="randomizeDnaBtn" class="btn-forge btn-ember flex-1" type="button">Randomize DNA</button>
+              <button id="randomizeSuitBtn" class="btn-forge btn-surface btn-sm" type="button" title="Randomize All Unlocked Slots">Suit</button>
+            </div>
+
+            <div class="control-group">
+              <span class="field-label">Theme Grammar</span>
+              <div id="themeChips" class="theme-chips"></div>
+            </div>
+
+            <div class="control-group">
+              <span class="field-label">Light Mode</span>
+              <div class="seg-group seg-full" role="group" aria-label="Armor Solid or EmberCore LED Mode">
+                <button id="modeSolidBtn" class="seg-btn" data-ember="false" type="button">Solid Plate</button>
+                <button id="modeEmberBtn" class="seg-btn active-ember" data-ember="true" type="button">EmberCore LED</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="flareSlider">Silhouette Flare</label>
+                <span id="flareVal" class="mono-val">72%</span>
+              </div>
+              <input id="flareSlider" type="range" min="0" max="100" step="1" value="72" class="forge-slider" aria-label="Silhouette Flare percentage" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="openworkSlider">Openwork Glow</label>
+                <span id="openworkVal" class="mono-val">35%</span>
+              </div>
+              <input id="openworkSlider" type="range" min="0" max="55" step="1" value="35" class="forge-slider" aria-label="Openwork Glow density percentage" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="clayMeltSlider">Clay Melt (OpenVDB)</label>
+                <span id="clayMeltVal" class="mono-val">0%</span>
+              </div>
+              <input id="clayMeltSlider" type="range" min="0" max="100" step="5" value="0" class="forge-slider" aria-label="OpenVDB Clay Melt smoothing percentage" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="paddingSlider">Padding Clearance</label>
+                <span id="paddingVal" class="mono-val">8 mm</span>
+              </div>
+              <input id="paddingSlider" type="range" min="0" max="22" step="1" value="8" class="forge-slider" aria-label="Padding Clearance in millimeters" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="tierSlider">Armor Lame Tiers</label>
+                <span id="tierVal" class="mono-val">2</span>
+              </div>
+              <input id="tierSlider" type="range" min="1" max="3" step="1" value="2" class="forge-slider" aria-label="Overlapping armor lame tier count" />
+            </div>
+
+            <div class="inspector-meta mono-val" id="dnaSeedMeta">SEED #42 · 214 mm est.</div>
+
+            <div class="export-stack">
+              <button id="forgeCadBtn" class="btn-forge btn-primary btn-block" type="button">Forge Watertight .3MF / STL</button>
+              <button id="fitRingBtn" class="btn-forge btn-ember-outline btn-block" type="button">Export 5mm Fit-Test Ring</button>
+            </div>
+          </div>
+
+          <!-- PROCESSED MESH CONTROLS -->
+          <div id="inspectorMeshPane" class="inspector-pane" hidden>
+            <div id="meshMirrorRow" class="mirror-lock-row">
+              <div class="seg-group" role="group" aria-label="Mesh Mirror Side">
+                <button class="seg-btn" data-side="left" type="button">L</button>
+                <button class="seg-btn" data-side="right" type="button">R</button>
+                <button class="seg-btn active" data-side="both" type="button">Both</button>
+              </div>
+              <span class="muted-sm">Paired L / R / Both</span>
+            </div>
+            <div class="mesh-info-box">
+              <div id="meshSummaryText" class="muted-sm">Read-only sculpted showcase mesh. Refit creates a new scaled copy without touching source files.</div>
+              <div class="mesh-lock-note" id="meshLockNote">Source: Read-Only Catalog Copy</div>
+            </div>
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="meshPadSlider">Padding Clearance</label>
+                <span id="meshPadVal" class="mono-val">8 mm</span>
+              </div>
+              <input id="meshPadSlider" type="range" min="0" max="22" step="1" value="8" class="forge-slider" aria-label="Processed mesh padding clearance" />
+            </div>
+            <label class="checkbox-row">
+              <input id="preserveStrapCheck" type="checkbox" checked />
+              <span>Preserve 1" Straps &amp; Inner Wear Bore</span>
+            </label>
+            <div class="export-stack">
+              <button id="refitCadBtn" class="btn-forge btn-primary btn-block" type="button">Refit &amp; Export .3MF / STL</button>
+              <button id="meshToPaintBtn" class="btn-forge btn-surface btn-block" type="button">Open in Paint &amp; Kit</button>
+            </div>
+          </div>
+
+          <!-- MODULAR EMBERCORE STAFF BUILDER -->
+          <div id="inspectorStaffPane" class="inspector-pane" hidden>
+            <div class="rand-row">
+              <button id="randomizeStaffBtn" class="btn-forge btn-ember flex-1" type="button">Randomize Staff</button>
+              <button id="matchSuitStaffBtn" class="btn-forge btn-surface btn-sm" type="button" title="Match Staff to Armor Theme">Match Suit</button>
+            </div>
+
+            <div class="control-group">
+              <span class="field-label">EmberCore LED Glow</span>
+              <div class="seg-group seg-full" role="group" aria-label="Staff Solid or EmberCore LED">
+                <button id="staffModeSolidBtn" class="seg-btn" type="button">Solid Metal</button>
+                <button id="staffModeEmberBtn" class="seg-btn active-ember" type="button">EmberCore LED</button>
+              </div>
+              <div id="staffLedSwatches" class="led-swatch-row" role="group" aria-label="EmberCore LED Color"></div>
+            </div>
+
+            <div class="control-group">
+              <span class="field-label">Metal Finish</span>
+              <div id="staffFinishChips" class="theme-chips" role="group" aria-label="Staff Metal Finish"></div>
+            </div>
+
+            <div class="control-group">
+              <label for="staffFinialSelect" class="field-label">Top Finial / Crown</label>
+              <select id="staffFinialSelect" class="forge-select" aria-label="Staff Top Finial"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="staffFocalSelect" class="field-label">Focal / Crown Bay (Top 250 mm)</label>
+              <select id="staffFocalSelect" class="forge-select" aria-label="Staff Top Focal Bay"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="staffGripSelect" class="field-label">Grip &amp; Mid Bays (250 mm)</label>
+              <select id="staffGripSelect" class="forge-select" aria-label="Staff Grip Bays"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="staffLowerSelect" class="field-label">Lower Bay (Bottom 250 mm)</label>
+              <select id="staffLowerSelect" class="forge-select" aria-label="Staff Lower Bay"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="staffPommelSelect" class="field-label">Bottom Pommel</label>
+              <select id="staffPommelSelect" class="forge-select" aria-label="Staff Bottom Pommel"></select>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-row">
+                <label for="staffBaysSlider">Modular 250 mm Bays</label>
+                <span id="staffBaysVal" class="mono-val">6 bays · 188 cm</span>
+              </div>
+              <input id="staffBaysSlider" type="range" min="4" max="7" step="1" value="6" class="forge-slider" aria-label="Modular 250mm staff section count" />
+            </div>
+
+            <div class="inspector-meta mono-val" id="staffSpecMeta">MW_42 · 6 × 250 mm · Ø44mm EmberCore LED</div>
+
+            <div class="export-stack">
+              <button id="forgeStaffBtn" class="btn-forge btn-primary btn-block" type="button">Forge Modular .3MF / STL</button>
+              <button id="staffToPaintBtn" class="btn-forge btn-surface btn-block" type="button">Open Staff in Paint &amp; Kit</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PAINT & KIT STUDIO ==================== -->
+    <section id="view-paint" class="forge-view" role="tabpanel" aria-labelledby="navTab-paint" hidden>
+      <div class="split-2col">
+        <!-- LEFT: 3-LAYER EXPLODED CAD & PRINT KIT -->
+        <div class="forge-card">
+          <div class="card-head">
+            <div>
+              <h2>Forged CAD &amp; 3-Layer Print Kit</h2>
+              <p class="muted-sm">Inspect Shell, Blown-Bubble Diffuser, and LED Backplate layers separately.</p>
+            </div>
+            <span id="kitCodeTag" class="mono-badge">BRACER-V8 // READY</span>
+          </div>
+
+          <div class="kit-viewport-wrap">
+            <div id="kitViewportMount" class="kit-viewport"></div>
+            <div class="layer-toggle-bar">
+              <button class="layer-chip active" data-layer="shell" type="button">1. Outer Shell</button>
+              <button class="layer-chip active-ember" data-layer="diffuser" type="button">2. PETG Diffuser</button>
+              <button class="layer-chip active" data-layer="backplate" type="button">3. LED Backplate</button>
+              <button id="explodeToggleBtn" class="layer-chip" type="button">Explode View</button>
+            </div>
+          </div>
+
+          <div class="qa-pills-grid">
+            <span id="qaWatertightPill" class="status-chip chip-green"><span class="dot dot-green"></span>Watertight (0 errors)</span>
+            <span id="qaClashPill" class="status-chip chip-green"><span class="dot dot-green"></span>0.00 mm³ Body Clash</span>
+            <span id="qaPrinterPill" class="status-chip chip-cyan">Bambu P2S Fit</span>
+            <span id="qaMassPill" class="status-chip chip-slate">Est. 185g PLA · 4h 12m</span>
+          </div>
+
+          <div class="printer-select-row">
+            <label for="printerSelect" class="field-label">Target Printer</label>
+            <select id="printerSelect" class="forge-select" aria-label="Target Bambu Printer">
+              <option value="P2S">Bambu P2S / P1S / X1C / A1 (256mm)</option>
+              <option value="A1mini">Bambu A1 mini (180mm)</option>
+              <option value="H2D">Bambu H2D Large Format (350mm)</option>
+            </select>
+          </div>
+
+          <div class="kit-export-row">
+            <button id="download3mfBtn" class="btn-forge btn-primary flex-1" type="button">Download Bambu .3MF Kit</button>
+            <button id="downloadStlBtn" class="btn-forge btn-surface flex-1" type="button">Download STL Pack</button>
+            <button id="downloadRingBtn" class="btn-forge btn-ember-outline" type="button">5mm Fit Ring</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: AI PAINT & WEATHERING LOOKBOOK -->
+        <div class="forge-card">
+          <div class="card-head">
+            <div>
+              <h2>AI Paint &amp; Weathering Concept Renders</h2>
+              <p id="paintModeNote" class="muted-sm">4 finish studies + Primer-to-Clearcoat Cosplay Paint Recipes.</p>
+            </div>
+            <button id="generatePaintBtn" class="btn-forge btn-ember btn-sm" type="button">Generate 4 Paint Studies</button>
+          </div>
+
+          <div id="paintPresetChips" class="paint-preset-chips"></div>
+
+          <div class="paint-prompt-row">
+            <input id="paintCustomPrompt" type="text" class="forge-input" placeholder="Describe custom paint finish, weathering, or LED hue..." aria-label="Custom paint concept prompt" />
+          </div>
+
+          <div id="paintStudiesGrid" class="paint-studies-grid" aria-live="polite"></div>
+
+          <div class="paint-footer">
+            <span id="paintFooterStatus" class="muted-sm">Select a preset and generate 4 finish studies.</span>
+            <button id="saveLookbookVaultBtn" class="btn-forge btn-surface btn-sm" type="button">Save Build &amp; Lookbook to Vault</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MY FORGE VAULT ==================== -->
+    <section id="view-vault" class="forge-view" role="tabpanel" aria-labelledby="navTab-vault" hidden>
+      <div class="vault-header">
+        <div>
+          <h2>My Cloud Forge Vault</h2>
+          <p class="muted-sm">Synced privately to your Google Account with automatic local browser backup.</p>
+        </div>
+        <div class="vault-actions">
+          <button id="vaultExportBodyBtn" class="btn-forge btn-surface btn-sm" type="button">Export .cd3dbody.json</button>
+          <label class="btn-forge btn-surface btn-sm file-btn">
+            Import Profile
+            <input id="vaultImportBodyInput" type="file" accept=".json" hidden />
+          </label>
+          <button id="vaultSaveCurrentBtn" class="btn-forge btn-primary btn-sm" type="button">Save Current Build</button>
+        </div>
+      </div>
+
+      <div id="vaultAuthNotice" class="vault-auth-notice">
+        <span>Sign in with Google to sync profiles, armor builds, and paint lookbooks across desktop &amp; mobile.</span>
+        <button id="vaultSignInBtn" class="btn-forge btn-primary btn-xs" type="button">Sign In with Google</button>
+      </div>
+
+      <div class="vault-grid">
+        <div class="forge-card">
+          <h3>Saved Body Profiles</h3>
+          <div id="vaultProfilesList" class="vault-list"></div>
+        </div>
+        <div class="forge-card">
+          <h3>Saved 1-of-1 Armor Builds</h3>
+          <div id="vaultBuildsList" class="vault-list"></div>
+        </div>
+        <div class="forge-card vault-span-full">
+          <h3>Saved Paint Lookbooks</h3>
+          <div id="vaultLookbooksList" class="vault-lookbook-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PERSISTENT MOBILE BOTTOM TAB BAR (<= 768px) -->
+  <nav class="mobile-bottom-nav" role="tablist" aria-label="Mobile Navigation">
+    <button class="mob-tab" data-tab="body" type="button"><span>Body</span></button>
+    <button class="mob-tab active" data-tab="studio" type="button"><span>Forge</span></button>
+    <button class="mob-tab" data-tab="paint" type="button"><span>Paint</span></button>
+    <button class="mob-tab" data-tab="vault" type="button"><span>Vault</span></button>
+  </nav>
+
+  <!-- ENGINE SETTINGS MODAL -->
+  <div id="engineModal" class="forge-modal" hidden role="dialog" aria-modal="true" aria-labelledby="engineModalTitle">
+    <div class="forge-modal-card">
+      <div class="modal-head">
+        <h3 id="engineModalTitle">RTX 3090 Forge Engine Connection</h3>
+        <button id="closeEngineModal" class="icon-close" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <p class="muted-sm">On desktop, leave as <code>http://127.0.0.1:5055</code>. On mobile, run <code>Launch_Armor_Forge.bat</code> (Mode 2) and paste your <code>https://*.trycloudflare.com</code> URL below.</p>
+      <label class="field-label" for="engineUrlInput">Engine API URL</label>
+      <input id="engineUrlInput" type="url" class="forge-input" value="http://127.0.0.1:5055" />
+      <div class="modal-actions">
+        <button id="testEngineBtn" class="btn-forge btn-primary btn-sm" type="button">Save &amp; Test Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINT RECIPE MODAL -->
+  <div id="recipeModal" class="forge-modal" hidden role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+    <div class="forge-modal-card">
+      <div class="modal-head">
+        <h3 id="recipeModalTitle">Cosplay Paint Recipe</h3>
+        <button id="closeRecipeModal" class="icon-close" type="button" aria-label="Close recipe">✕</button>
+      </div>
+      <div id="recipeModalBody" class="recipe-body"></div>
+    </div>
+  </div>
+
+  <div id="forgeToast" class="forge-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Firebase Auth Lightweight Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script type="module" src="/forge.js"></script>
+</body>
+</html>

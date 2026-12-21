@@ -1,0 +1,36 @@
+{
+  "mpfb2_available": false,
+  "source_note": "MPFB2 not installed; using v2 athletic 7.5-head CC0 mannequin calibrated to neutral zero-point.",
+  "output_glb": "C:\\P\\CosplayDad3D\\pwa_public\\forge_assets\\digital_human.glb",
+  "bytes": 1507392,
+  "vertices": 5752,
+  "triangles": 9626,
+  "morph_targets": [
+    "height_delta",
+    "silhouette_fem",
+    "shoulder_w",
+    "chest_bulk",
+    "waist_bulk",
+    "hip_bulk",
+    "belly_front",
+    "muscle_tone",
+    "forearm_bulk",
+    "wrist_scale",
+    "calf_bulk",
+    "head_scale"
+  ],
+  "sockets": [
+    "socket_head",
+    "socket_neck",
+    "socket_chest",
+    "socket_shoulder_r",
+    "socket_shoulder_l",
+    "socket_forearm_r",
+    "socket_forearm_l",
+    "socket_waist",
+    "socket_shin_r",
+    "socket_shin_l",
+    "socket_hand_r",
+    "socket_hand_l"
+  ]
+}

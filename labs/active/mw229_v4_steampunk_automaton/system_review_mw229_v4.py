@@ -120,7 +120,7 @@ def draw_section(ax, named_meshes: list[tuple[str, mf.Manifold, str]], axis: str
 
 def run_hostile_system_review() -> None:
     print("=" * 94)
-    print("  MW_229 v4.2 — HOSTILE INDEPENDENT SYSTEM REVIEW (SLICER + GRAVITY + STACK-UP + CUTAWAYS)")
+    print("  MW_229 v4.3 — HOSTILE INDEPENDENT SYSTEM REVIEW (SLICER + GRAVITY + STACK-UP + CUTAWAYS)")
     print("=" * 94)
     parts, rings = a4.load_built_v4_parts()
     P0 = v4.assemble_v4_at_angle(parts, rings, crank_deg=0.0)
@@ -224,11 +224,24 @@ def run_hostile_system_review() -> None:
             z_drop_bevel_hit = float(dz)
             break
     ok_grav = gap_cradle_to_collar < z_drop_bevel_hit - 0.10
-    print(f"  [{'PASS' if ok_grav else 'CRITICAL'}] Gravity Check (Atom+Cradle+07A): cradle-to-collar gap={gap_cradle_to_collar:.2f}mm vs bevel-jam drop={z_drop_bevel_hit:.2f}mm")
+    # Also test 07A Captive Suspension Lock inside 09_Meridian_Cradle (does 07A catch on 09's click ledge BEFORE hitting 05 bevel teeth?!)
+    z_07a_catch = 9.9
+    for dz in np.linspace(0.05, 1.50, 30):
+        if float((P0["Orrery_Bevel_Spindle"].translate([0, 0, -dz]) ^ P0["Meridian_Cradle"]).volume()) > 0.10:
+            z_07a_catch = float(dz)
+            break
+    lock_bite_07a = float((P0["Orrery_Bevel_Spindle"].translate([0, 0, -1.60]) ^ P0["Meridian_Cradle"]).volume())
+    ok_susp = (gap_cradle_to_collar + z_07a_catch) < (z_drop_bevel_hit - 0.15) and lock_bite_07a >= 3.0
+    print(f"  [{'PASS' if ok_grav else 'CRITICAL'}] Gravity Check (Atom+Cradle on Hood Collar): cradle-to-collar gap={gap_cradle_to_collar:.2f}mm vs bevel-jam drop={z_drop_bevel_hit:.2f}mm")
+    print(f"  [{'PASS' if ok_susp else 'CRITICAL'}] Captive Suspension Lock (07A locked in 09): 07A catches @ {z_07a_catch:.2f}mm (total drop={gap_cradle_to_collar+z_07a_catch:.2f}mm << {z_drop_bevel_hit:.2f}mm bevel hit!) | pull-out bite={lock_bite_07a:.1f}mm^3!")
     if not ok_grav:
         phys_flags.append(
             f"GRAVITY BEVEL JAM: Meridian Cradle sits {gap_cradle_to_collar:.2f}mm above Hood collar, "
             f"so Atom+Cradle weight drops 07A {z_drop_bevel_hit:.2f}mm STRAIGHT ONTO BEVEL #1 TEETH instead of riding on the Hood thrust collar!"
+        )
+    if not ok_susp:
+        phys_flags.append(
+            f"07A NOT SUSPENDED BY 09: catches @ {z_07a_catch:.2f}mm (total={gap_cradle_to_collar+z_07a_catch:.2f}mm vs {z_drop_bevel_hit:.2f}mm), bite={lock_bite_07a:.1f}mm^3!"
         )
 
     # 2B. Cantilever Droop of `07D` Captive Skyline Axle Pin inside `02B` Rigid Rear Skyline Bridge (`Y = +48.5..+55.5`)!
@@ -356,10 +369,10 @@ def run_hostile_system_review() -> None:
 
     fig, axes = plt.subplots(4, 2, figsize=(16, 19), dpi=135)
     fig.patch.set_facecolor("#FFFFFF")
-    fig.suptitle("MW_229 v4.2 — 1:1 ENGINEERING X-RAY CUTAWAY SYSTEM REVIEW (ACTUAL BUILT STLs)", fontsize=14, fontweight="bold", color="#0F172A", y=0.992)
+    fig.suptitle("MW_229 v4.3 — 1:1 ENGINEERING X-RAY CUTAWAY SYSTEM REVIEW (ACTUAL BUILT STLs)", fontsize=14, fontweight="bold", color="#0F172A", y=0.992)
 
     draw_section(axes[0, 0], all_col, "Y", v4.Y_CAM, f"A. Front XZ Section @ Y={v4.Y_CAM} (Wave Camshaft, 7 Pistons & 3 Bearings)", xlim=(-122, 122), ylim=(-2, 72))
-    draw_section(axes[0, 1], all_col, "Y", v4.Y_CRANK, f"B. Mid XZ Section @ Y={v4.Y_CRANK} (Crank, Tang, Bevel #1/#2, Thrust Collar & Atom)", xlim=(-165, 5), ylim=(0, 175))
+    draw_section(axes[0, 1], all_col, "Y", v4.Y_CRANK, f"B. Mid XZ Section @ Y={v4.Y_CRANK} (Crank, Bevels, Captive 07A<->09 Snap-Lock & Atom)", xlim=(-165, 5), ylim=(0, 175))
     draw_section(axes[1, 0], all_col, "X", v4.DROP_SPUR_X + 3.1, f"C. Side YZ Section @ X={v4.DROP_SPUR_X+3.1:.1f} (24T <-> 18T Drop Spur & Hood Roof)", xlim=(-58, 58), ylim=(-2, 92))
     draw_section(axes[1, 1], all_col, "X", v4.SKY_IN_X, f"D. Side YZ Section @ X={v4.SKY_IN_X} (Bevel #2, Compound Skyline & Clean Sign)", xlim=(-58, 58), ylim=(-2, 122))
     draw_section(axes[2, 0], all_col, "X", v4.MAIN_BOLT_XYS[0][0], f"E. Side YZ Section @ X={v4.MAIN_BOLT_XYS[0][0]} (Thick 2.4mm Walls: Main Bolt #1 + Hood Bolt #1!)", xlim=(-46, 20), ylim=(14, 68))

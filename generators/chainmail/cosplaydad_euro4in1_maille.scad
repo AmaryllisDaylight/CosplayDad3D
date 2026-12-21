@@ -84,8 +84,11 @@ tack_dot_width = 1.00; // [0.50:0.10:3.00]
 // Border style for standard Solid Sheet mode (Zipper modes always use Weave-Ready Standard Edges)
 edge_mode = "standard"; // [standard:Standard Weave-Ready Sheet Edges, closed:Closed Flush Border (Solid Sheet Only)]
 
-// Snap-slot gap width (mm) at the top crest of pre-cut Zipper Edge rings
-zipper_slot_gap = 0.40; // [0.25:0.05:1.20]
+// Snap-throat gap width (mm) on V-funnel Zipper Edge rings (0.85 mm tilted; flat Free Joiners auto-tighten -0.10 mm!)
+zipper_slot_gap = 0.85; // [0.40:0.05:1.40]
+
+// Add self-supporting outer V-funnel snap lead-in (2.70 mm outer rim mouth + >=1.0 mm retention jaw!)
+zipper_v_funnel = true;
 
 // Number of loose flat-printed Split Joiner Pins when Output Mode = Snap-Fit Split Joiner Pins
 joiner_count = 16; // [1:1:100]
@@ -283,12 +286,12 @@ module master_solid_even() {
     }
 }
 
-// Pre-cut captive Zipper Edge master ring (26-deg self-supporting gable on even N-gons + 16-deg snap slot)
+// Pre-cut captive Zipper Edge master ring (46-deg FULL-SPAN self-supporting gable -> <=45 deg overhang!)
 zip_even_is_even_ngon = ((ring_sides % 2) == 0);
 zip_k_tr = floor(ring_sides / 2);
 zip_k_tl = zip_k_tr + 1;
-zip_u_span = zip_even_is_even_ngon ? max(0.0, abs(centers_3d[zip_k_tr][0]) - r_w) : 0.0;
-zip_z_rise = zip_u_span * tan(26.0);
+zip_u_span = zip_even_is_even_ngon ? abs(centers_3d[zip_k_tr][0]) : 0.0;
+zip_z_rise = zip_u_span * tan(46.0);
 zip_apex_pt = zip_even_is_even_ngon
     ? [0.0, 0.5 * (centers_3d[zip_k_tr][1] + centers_3d[zip_k_tl][1]), centers_3d[zip_k_tr][2] + zip_z_rise]
     : [0.0, 0.0, 0.0];
@@ -304,9 +307,17 @@ zip_centers = zip_even_is_even_ngon
 zip_n_loop = len(zip_centers);
 zip_top_z = max([ for (p = zip_centers) p[2] ]);
 zip_top_idx = [ for (i = [0 : zip_n_loop - 1]) if (abs(zip_centers[i][2] - zip_top_z) < 0.001) i ][0];
-eff_zip_gap = max(0.20, min(zipper_slot_gap, 0.55 * r_u));
+eff_zip_gap = max(0.25, min(zipper_slot_gap, 0.55 * r_u));
+eff_join_gap = max(0.35, eff_zip_gap - 0.10);
+eff_funnel_rim_w = min(max(eff_wd + 0.50, eff_zip_gap + 1.80), 0.80 * abs(pts_u[1] - pts_u[0]));
 
 module master_zipper_even() {
+    v0 = -0.05 * r_w;
+    v_rim = r_w;
+    v1 = r_w + 0.60;
+    hw0 = 0.5 * eff_zip_gap;
+    hw_rim = 0.5 * eff_funnel_rim_w;
+    hw1 = hw0 + (hw_rim - hw0) * ((v1 - v0) / max(0.10, v_rim - v0));
     render(convexity = 6)
     difference() {
         translate([0, 0, z_shift])
@@ -322,17 +333,40 @@ module master_zipper_even() {
         // Z=0 flat bottom cut (identical bed bar to solid ring)
         translate([0, 0, -25.0])
             cube([eff_od * 3.0, eff_od * 3.0, 50.0], center = true);
-        // 16-deg skewed snap-slot at top crest
-        translate([0.0, zip_centers[zip_top_idx][1], zip_centers[zip_top_idx][2] + z_shift])
-            rotate([0, 0, 16.0])
+        if (zipper_v_funnel) {
+            // Crisp straight snap-throat
+            translate([0.0, zip_centers[zip_top_idx][1], zip_centers[zip_top_idx][2] + z_shift])
                 cube([eff_zip_gap, eff_wd * 3.4, eff_wd * 3.8], center = true);
+            // Self-supporting upward-opening outer V-funnel (true 2.70 mm mouth at outer rim!)
+            translate([0.0, zip_centers[zip_top_idx][1], zip_centers[zip_top_idx][2] + z_shift])
+                rotate([tilt_deg, 0, 0])
+                    linear_extrude(height = eff_wd * 4.4, center = true)
+                        polygon([
+                            [-hw0, v0],
+                            [+hw0, v0],
+                            [+hw1, v1],
+                            [-hw1, v1]
+                        ]);
+        } else {
+            // Legacy 16-deg skewed snap-slot at top crest
+            translate([0.0, zip_centers[zip_top_idx][1], zip_centers[zip_top_idx][2] + z_shift])
+                rotate([0, 0, 16.0])
+                    cube([eff_zip_gap, eff_wd * 3.4, eff_wd * 3.8], center = true);
+        }
     }
 }
 
 // Flat-lying N-sided Snap-Fit Open Split Joiner Ring (for connecting separate sheets)
 module master_split_joiner() {
     flat_centers = [ for (i = [0 : ring_sides - 1]) [ pts_u[i], pts_v[i], 0.0 ] ];
-    slot_g = max(0.35, min(0.75 * eff_clr + 0.15, 0.35 * r_u));
+    slot_g = eff_join_gap;
+    y_bar = pts_v[0];
+    y_rim = y_bar - r_w;
+    y_neck = y_bar + 0.05 * r_w;
+    y_outer = y_rim - 0.60;
+    hw0 = 0.5 * slot_g;
+    hw_rim = 0.5 * eff_funnel_rim_w;
+    hw1 = hw0 + (hw_rim - hw0) * ((y_neck - y_outer) / max(0.10, y_neck - y_rim));
     render(convexity = 6)
     difference() {
         translate([0, 0, r_w - eff_flat_cut])
@@ -347,10 +381,25 @@ module master_split_joiner() {
         }
         translate([0, 0, -25.0])
             cube([eff_od * 3.0, eff_od * 3.0, 50.0], center = true);
-        // Angled snap-fit slot across front flat bar
-        translate([0, -0.5 * eff_od, r_w])
-            rotate([0, 0, 16.0])
-                cube([slot_g, eff_wd * 2.8, eff_wd * 3.0], center = true);
+        if (zipper_v_funnel) {
+            translate([0, y_bar, r_w])
+                cube([slot_g, eff_wd * 3.0, eff_wd * 3.4], center = true);
+            translate([0, 0, r_w])
+                linear_extrude(height = eff_wd * 3.4, center = true)
+                    polygon([
+                        [-hw0, y_neck],
+                        [+hw0, y_neck],
+                        [+hw1, y_outer],
+                        [-hw1, y_outer]
+                    ]);
+            // Subtle concave inner retention pocket behind the throat
+            translate([0, y_bar + r_w + 0.18, r_w])
+                cylinder(h = eff_wd * 3.4, r = hw0 + 0.22, center = true, $fn = 20);
+        } else {
+            translate([0, -0.5 * eff_od, r_w])
+                rotate([0, 0, 16.0])
+                    cube([slot_g, eff_wd * 2.8, eff_wd * 3.0], center = true);
+        }
     }
 }
 

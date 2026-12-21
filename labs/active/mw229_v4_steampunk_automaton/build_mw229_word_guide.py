@@ -665,7 +665,7 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         "Step 4 — Tuck In the Atom Spindle & Lock the Left Gearbox Hood",
         step_imgs["Step_4"],
         [
-            ("Slide the 1-Piece Atom Spindle up into the underside of the Gearbox Hood: ", "Push its square top post straight up through the round top hole on the Left Tower until its angled cone gear rests inside the dome."),
+            ("Slide the 1-Piece Atom Spindle up into the underside of the Gearbox Hood: ", "Push its split square top post straight up through the round top hole on the Left Tower until its angled cone gear rests inside the dome. (Pro Tip: you can click the Open Meridian Cradle onto that top post right now if you want them locked together in your hand before lowering the Hood, or wait until Step 8!)"),
             ("Lower the Gearbox Hood straight down over both upper shafts: ", "Its built-in upper bearing caps clamp the Crank Shaft and Back Compound Gear 360° shut!"),
             ("DO NOT GLUE — Lock the last 2 Brass Quarter-Turn Bolts: ", "Drop the remaining 2 brass bolts into the front-left and mid-right hood tabs and twist each one 90° clockwise until snug."),
         ],
@@ -717,7 +717,7 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         "Step 8 — Add the Open Meridian Cradle & Rest the Geared Atom Globe!",
         step_imgs["Step_8"],
         [
-            ("Press the Open Brass Meridian Cradle straight down onto the Left Tower post: ", "Line up the square socket underneath the pedestal with the square brass post sticking out of the Left Tower and push down until it glides gently on the smooth Navy collar ring — turn the crank to watch the entire pierced Victorian arch spin effortlessly!"),
+            ("Click-lock the Open Brass Meridian Cradle straight down onto the Left Tower post: ", "Line up the square socket underneath the pedestal with the split square brass post sticking out of the Left Tower and push down firmly until you hear a crisp CLICK! That internal snap-lock permanently holds both the Cradle AND the Atom Spindle captive right on the smooth Navy collar ring so neither can ever slip or fall out!"),
             ("Gently fan open the 4 Geared Atom Rings: ", "Twist each nested inner ring a quarter-turn by hand until the flat piece opens into a full 3D orbital atom sphere with tiny gear teeth and beads all around the outer ring."),
             ("DO NOT GLUE THE ATOM GLOBE! ", "Simply set its two outer brass side pins right down into the two open U-shaped pillow saddles on the Meridian Cradle! It stays rock-steady while spinning AND Miss Zepp can lift it right off anytime as a handheld fidget spinner!"),
         ],

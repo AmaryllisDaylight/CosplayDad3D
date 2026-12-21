@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T21:35:26+00:00",
+  "updated_at": "2026-12-21T03:47:58+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -460,24 +460,6 @@
       "featured": false
     },
     {
-      "code": "MW_16",
-      "folder": "MW_16_Fantasy_Dagger_Variant_B",
-      "title": "Fantasy Dagger Variant B",
-      "display": "MW_16 — Fantasy Dagger Variant B",
-      "category": "Masks, Props & Decor",
-      "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
-      "kb_thread_id": "kb_shelf_dragons_props_printing",
-      "guide_pdfs": [],
-      "quick_specs": [
-        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
-        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
-        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
-      ],
-      "featured": false
-    },
-    {
       "code": "MW_17",
       "folder": "MW_17_Fantasy_Dagger_Variant_C",
       "title": "Fantasy Dagger Variant C",
@@ -538,8 +520,8 @@
       "display": "MW_201 — Captive Dual Helix Star Passthrough",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3862599-helixlock-12-fin-star-passthrough-fidget-spinner",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -556,8 +538,8 @@
       "display": "MW_202 — Triple Concentric Counter Vortex Spire",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3861988-triple-counter-vortex-spire-3-stage-fidget-cone",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -682,8 +664,8 @@
       "display": "MW_209 — Mechanical 6Blade Twist Iris Vault Box",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3861664-6-blade-twist-iris-vault-box-no-screws-supports",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -754,8 +736,8 @@
       "display": "MW_212 — Topological Truss Clamp Headphone And Cable Dock",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3862553-truss-desk-clamp-headphone-usb-c-cable-dock",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -1006,8 +988,8 @@
       "display": "MW_225 — High Rise Invasion Sniper Mask",
       "category": "Masks, Props & Decor",
       "archetype": "mask",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3870478-high-rise-invasion-sniper-mask-4-5-strap-kit",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_masks_helmets_wig_clasps",
       "guide_pdfs": [],
       "quick_specs": [
@@ -1015,7 +997,7 @@
         "Strap & Wig Mounting: Uses hidden interior strap bridges or flat Wig-Safe Clasp plates so 1-inch elastic slips cleanly under wigs.",
         "Scaling: Measure cheekbone-to-cheekbone width in mm and check the Armor & Mask Fit Calculator before slicing."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_226",
@@ -1024,8 +1006,8 @@
       "display": "MW_226 — Sleeping Shelf Edge Cat",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3870512-sleeping-shelf-edge-cat-print-in-place",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -1060,6 +1042,24 @@
       "display": "MW_228 — Reading Shelf Edge Fairy",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/models/3870576-reading-woodland-fairy-bookshelf-edge-sitter",
+      "has_direct_mw_url": true,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_229",
+      "folder": "MW_229_Miss_Zepp_Clockwork_Velocity_Orrery_Desk_Station",
+      "title": "Miss Zepp Clockwork Velocity Orrery Desk Station",
+      "display": "MW_229 — Miss Zepp Clockwork Velocity Orrery Desk Station",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
       "has_direct_mw_url": false,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
@@ -1069,7 +1069,7 @@
         "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
         "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
-      "featured": true
+      "featured": false
     },
     {
       "code": "MW_22",
@@ -1090,6 +1090,186 @@
       "featured": false
     },
     {
+      "code": "MW_230",
+      "folder": "MW_230_PIP_DoubleShear_Detent_Infinity_Fidget_Cube",
+      "title": "PIP DoubleShear Detent Infinity Fidget Cube",
+      "display": "MW_230 — PIP DoubleShear Detent Infinity Fidget Cube",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_231",
+      "folder": "MW_231_PIP_RollerBearing_Revolving_Card_Game_Shoe",
+      "title": "PIP RollerBearing Revolving Card Game Shoe",
+      "display": "MW_231 — PIP RollerBearing Revolving Card Game Shoe",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_232",
+      "folder": "MW_232_Bambu_5in1_PTFE_And_AMS_QuickRelease_Wrench",
+      "title": "Bambu 5in1 PTFE And AMS QuickRelease Wrench",
+      "display": "MW_232 — Bambu 5in1 PTFE And AMS QuickRelease Wrench",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_233",
+      "folder": "MW_233_DualCore_Compliant_And_Magnetic_Haptic_Slider",
+      "title": "DualCore Compliant And Magnetic Haptic Slider",
+      "display": "MW_233 — DualCore Compliant And Magnetic Haptic Slider",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_234",
+      "folder": "MW_234_DetentStop_UnderDesk_Secret_Slide_Drawer",
+      "title": "DetentStop UnderDesk Secret Slide Drawer",
+      "display": "MW_234 — DetentStop UnderDesk Secret Slide Drawer",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_235",
+      "folder": "MW_235_Helical_Counterweight_SwingLid_Filament_Scrap_Bin",
+      "title": "Helical Counterweight SwingLid Filament Scrap Bin",
+      "display": "MW_235 — Helical Counterweight SwingLid Filament Scrap Bin",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_236",
+      "folder": "MW_236_ColletLock_Articulated_BallSocket_Work_Arm",
+      "title": "ColletLock Articulated BallSocket Work Arm",
+      "display": "MW_236 — ColletLock Articulated BallSocket Work Arm",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_237",
+      "folder": "MW_237_ZeroString_SnapStrut_Tensegrity_Floating_Stand",
+      "title": "ZeroString SnapStrut Tensegrity Floating Stand",
+      "display": "MW_237 — ZeroString SnapStrut Tensegrity Floating Stand",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_238",
+      "folder": "MW_238_AntiJam_FIFO_Dual_AA_AAA_Battery_Vault",
+      "title": "AntiJam FIFO Dual AA AAA Battery Vault",
+      "display": "MW_238 — AntiJam FIFO Dual AA AAA Battery Vault",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_239",
+      "folder": "MW_239_Folded_Exponential_Horn_Acoustic_Phone_Dock",
+      "title": "Folded Exponential Horn Acoustic Phone Dock",
+      "display": "MW_239 — Folded Exponential Horn Acoustic Phone Dock",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
       "code": "MW_23",
       "folder": "MW_23_EmberCore_Staff_Tube_08_Dual_Spine",
       "title": "EmberCore Staff Tube 08 Dual Spine",
@@ -1106,6 +1286,186 @@
         "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
       ],
       "featured": false
+    },
+    {
+      "code": "MW_240",
+      "folder": "MW_240_Airtight_Filament_Drybox_Bulkhead_And_Skate_Kit",
+      "title": "Airtight Filament Drybox Bulkhead And Skate Kit",
+      "display": "MW_240 — Airtight Filament Drybox Bulkhead And Skate Kit",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_241",
+      "folder": "MW_241_Coaxial_Compound_Planetary_Solar_Orrery_Toy",
+      "title": "Coaxial Compound Planetary Solar Orrery Toy",
+      "display": "MW_241 — Coaxial Compound Planetary Solar Orrery Toy",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_242",
+      "folder": "MW_242_ZeroSupport_Scrollwork_Dice_Tower_And_Tray",
+      "title": "ZeroSupport Scrollwork Dice Tower And Tray",
+      "display": "MW_242 — ZeroSupport Scrollwork Dice Tower And Tray",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_243",
+      "folder": "MW_243_Modular_Hex_Honeycomb_Drawer_Organizer_Lock",
+      "title": "Modular Hex Honeycomb Drawer Organizer Lock",
+      "display": "MW_243 — Modular Hex Honeycomb Drawer Organizer Lock",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_244",
+      "folder": "MW_244_Compliant_Thumb_Book_Page_Holder_And_Bookmark",
+      "title": "Compliant Thumb Book Page Holder And Bookmark",
+      "display": "MW_244 — Compliant Thumb Book Page Holder And Bookmark",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_245",
+      "folder": "MW_245_Stackable_TwistLock_MicroSD_And_USB_Tower",
+      "title": "Stackable TwistLock MicroSD And USB Tower",
+      "display": "MW_245 — Stackable TwistLock MicroSD And USB Tower",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_246",
+      "folder": "MW_246_Bambu_Nozzle_Wiper_And_Hotend_Workbench_Tray",
+      "title": "Bambu Nozzle Wiper And Hotend Workbench Tray",
+      "display": "MW_246 — Bambu Nozzle Wiper And Hotend Workbench Tray",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_247",
+      "folder": "MW_247_PrintFlat_Compliant_Carabiner_And_Gear_Clip",
+      "title": "PrintFlat Compliant Carabiner And Gear Clip",
+      "display": "MW_247 — PrintFlat Compliant Carabiner And Gear Clip",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_248",
+      "folder": "MW_248_Optical_Ambiguous_Twist_Pen_And_Brush_Cup",
+      "title": "Optical Ambiguous Twist Pen And Brush Cup",
+      "display": "MW_248 — Optical Ambiguous Twist Pen And Brush Cup",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
+    },
+    {
+      "code": "MW_249",
+      "folder": "MW_249_Geared_SelfCentering_Precision_Soldering_Vise",
+      "title": "Geared SelfCentering Precision Soldering Vise",
+      "display": "MW_249 — Geared SelfCentering Precision Soldering Vise",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": true
     },
     {
       "code": "MW_24",
@@ -1845,7 +2205,7 @@
         "Hidden Rigging: 3-point underside Footman-Bridge loops (26.0 × 3.6mm) for 1-inch (25.4mm) nylon webbing or elastic.",
         "Clean Variant: Includes both _StrapBridges_mm.stl (ready to rig) and _Clean_mm.stl (for custom Velcro/snap harnesses)."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_62",
@@ -2274,8 +2634,8 @@
       "display": "MW_86 — Chubby Baby Pygmy Hippo",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
-      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
-      "has_direct_mw_url": false,
+      "makerworld_url": "https://makerworld.com/en/models/3870827-chubby-baby-pygmy-hippo-bookshelf-edge-sitter",
+      "has_direct_mw_url": true,
       "kb_thread_id": "kb_shelf_dragons_props_printing",
       "guide_pdfs": [],
       "quick_specs": [
@@ -2283,7 +2643,7 @@
         "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
         "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_87",
@@ -2409,7 +2769,7 @@
         "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
         "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
       ],
-      "featured": false
+      "featured": true
     },
     {
       "code": "MW_94",

@@ -1,0 +1,168 @@
+{
+  "version": "v2",
+  "parts": {
+    "CombRail_10Finger_v2": {
+      "file": "Chainmail_SeamLoom_CombRail_10Finger_OD14_v2.stl",
+      "watertight": true,
+      "shells": 1,
+      "faces": 20898,
+      "extents_mm": [
+        172.585,
+        28.15,
+        21.75
+      ],
+      "min_z_mm": 0.0,
+      "z0_area_mm2": 4236.5,
+      "overhang": {
+        "max_overhang_all_deg": 90.0,
+        "max_overhang_body_deg": 64.1,
+        "area_gt_48_body_mm2": 1.76,
+        "area_gt_55_all_mm2": 42.6
+      }
+    },
+    "CombRail_15Finger_v2": {
+      "file": "Chainmail_SeamLoom_CombRail_15Finger_PSeries_OD14_v2.stl",
+      "watertight": true,
+      "shells": 1,
+      "faces": 21792,
+      "extents_mm": [
+        251.785,
+        28.15,
+        21.75
+      ],
+      "min_z_mm": 0.0,
+      "z0_area_mm2": 6382.2,
+      "overhang": {
+        "max_overhang_all_deg": 90.0,
+        "max_overhang_body_deg": 64.1,
+        "area_gt_48_body_mm2": 1.76,
+        "area_gt_55_all_mm2": 42.6
+      }
+    },
+    "EndBridge_HV_v2": {
+      "file": "Chainmail_SeamLoom_EndBridge_HV_OD14_v2.stl",
+      "watertight": true,
+      "shells": 1,
+      "faces": 1412,
+      "extents_mm": [
+        20.0,
+        63.857,
+        8.0
+      ],
+      "min_z_mm": 0.0,
+      "z0_area_mm2": 958.8,
+      "overhang": {
+        "max_overhang_all_deg": 90.0,
+        "max_overhang_body_deg": 63.5,
+        "area_gt_48_body_mm2": 0.81,
+        "area_gt_55_all_mm2": 236.61
+      }
+    },
+    "Single_VFunnel_ZipperRing_v2": {
+      "file": "Hero_Single_VFunnel_ZipperRing_v2.stl",
+      "watertight": true,
+      "shells": 1,
+      "faces": 386,
+      "extents_mm": [
+        14.0,
+        11.866,
+        10.83
+      ],
+      "min_z_mm": 0.0,
+      "z0_area_mm2": 8.7,
+      "overhang": {
+        "max_overhang_all_deg": 66.0,
+        "max_overhang_body_deg": 66.0,
+        "area_gt_48_body_mm2": 13.78,
+        "area_gt_55_all_mm2": 14.88
+      },
+      "gable_cantilever_max_ov_deg": 45.0
+    },
+    "Single_VFunnel_FreeJoiner_v2": {
+      "file": "Hero_Single_VFunnel_FreeJoiner_v2.stl",
+      "watertight": true,
+      "shells": 1,
+      "faces": 332,
+      "extents_mm": [
+        14.0,
+        14.0,
+        1.9
+      ],
+      "min_z_mm": 0.0,
+      "z0_area_mm2": 60.4,
+      "overhang": {
+        "max_overhang_all_deg": 0.0,
+        "max_overhang_body_deg": 0.0,
+        "area_gt_48_body_mm2": 0.0
+      }
+    }
+  },
+  "sheets": {
+    "Demo_8x6_Solid_v2": {
+      "passed": true,
+      "min_clr_mm": 0.557,
+      "links": 48,
+      "error": null
+    },
+    "Demo_8x6_Zip1Side_VFunnel_v2": {
+      "passed": true,
+      "min_clr_mm": 0.557,
+      "links": 48,
+      "error": null
+    },
+    "Demo_8x6_Zip2Side_VFunnel_v2": {
+      "passed": true,
+      "min_clr_mm": 0.557,
+      "links": 48,
+      "error": null
+    }
+  },
+  "split_ring_dims": {
+    "FreeJoiner_v2": {
+      "outer_rim_mouth_mm": 2.383,
+      "throat_min_mm": 0.75,
+      "inner_jaw_thickness_mm": 0.875
+    }
+  },
+  "assemblies": {
+    "H_jig_clashes_mm3": {
+      "RailA_vs_RailB": 0.0,
+      "RailA_vs_BridgeR": 0.0,
+      "RailA_vs_BridgeL": 0.0,
+      "RailB_vs_BridgeR": 0.0,
+      "RailB_vs_BridgeL": 0.0
+    },
+    "V_jig_clashes_mm3": {
+      "RailA_vs_RailB": 0.0,
+      "RailA_vs_BridgeR": 0.0,
+      "RailA_vs_BridgeL": 0.0,
+      "RailB_vs_BridgeR": 0.0,
+      "RailB_vs_BridgeL": 0.0
+    },
+    "dovetail_seated_clr_H_mm": 0.125,
+    "dovetail_seated_clr_V_mm": 0.125,
+    "bridge_topcap_vertical_lock": true,
+    "H_ring_vs_jig_clash_mm3": 0.0,
+    "H_sample_clearances_mm": {
+      "A_edge_mid_vs_RailA": 0.698,
+      "B_edge_mid_vs_RailB": 0.991,
+      "A_prev_mid_vs_RailA": 0.25,
+      "JoinerJ_mid_vs_RailA": 1.357,
+      "JoinerJ_mid_vs_RailB": 0.823,
+      "EndRingA_vs_BridgeR": 4.388
+    },
+    "V_ring_vs_jig_clash_mm3_incl_VAp_VBn": 0.0,
+    "retention_outward_locked": [
+      true,
+      true
+    ],
+    "retention_upward_hooked": [
+      true,
+      true
+    ],
+    "unload_lift_clear": [
+      true,
+      true
+    ]
+  }
+}

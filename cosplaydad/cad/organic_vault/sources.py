@@ -1,20 +1,25 @@
 """
-Multi-Source CC0 Organic 3D Donor Search, Fetch & Ingestion (`sources.py`)
-==========================================================================
-Verified commercial-safe CC0 / Public Domain 3D scan sources:
-  1. `smithsonian`   — Smithsonian 3D Digitization (`codepawl/smithsonian-3d-glb`
-                       metadata.jsonl + direct GLB downloads, 100% CC0-1.0)
-  2. `polyhaven`     — Poly Haven 3D Models API (`api.polyhaven.com`, 100% CC0;
-                       geometry-only `.gltf` + `.bin` download skipping 16k textures!)
-  3. `sketchfab_cc0` — Sketchfab Data API hard-filtered to `licenses=cc0&downloadable=true`
-                       with per-model license double-check (direct download when
-                       `SKETCHFAB_API_TOKEN` is set; verified URL otherwise)
-  4. `local`         — Already-cached vault donors + user's own physical 3D scans
+Multi-Source Organic 3D Donor Search, Fetch & Ingestion (`sources.py`)
+======================================================================
+Open organic & reference 3D mesh sourcing across museum, photogrammetry, CT-scan,
+and free community libraries:
+  1. `smithsonian`  — Smithsonian 3D Digitization (`codepawl/smithsonian-3d-glb`
+                      metadata.jsonl + direct GLB downloads, 100% CC0-1.0)
+  2. `polyhaven`    — Poly Haven 3D Models API (`api.polyhaven.com`, 100% CC0;
+                      geometry-only `.gltf` + `.bin` download skipping 16k textures!)
+  3. `sketchfab`    — Sketchfab Data API (`downloadable=true`, default ALL free
+                      models including CC0 & CC-BY; `sketchfab_cc0` filters CC0-only)
+  4. `morphosource` — MorphoSource public REST API (`/api/media`, real museum CT
+                      scanned skulls, bones, shells & fossils in 3D Mesh format)
+  5. `scantheworld` — Scan The World museum statues/busts/gargoyles (MyMiniFactory
+                      API v2 `cat=112` when `MMF_API_KEY` is set, or direct browse URL)
+  6. `local`        — Already-cached vault donors + ANY local `.stl`/`.glb`/`.obj`/`.ply`
+                      you drop in via `register-local` from anywhere!
 
-All fetched donors are stored on Google Drive in:
+All fetched/imported donors are stored on Google Drive in:
     `<DRIVE_ROOT>/05_Organic_Donor_Vault/<category>/<source>_<id>/`
-with normalized `150 mm` centered watertight binary STL, `provenance.json`, and
-optional GPU-locked 4-view matte-clay audit contact sheet.
+with normalized `150 mm` centered binary STL, `provenance.json`, and optional
+GPU-locked 4-view matte-clay audit contact sheet.
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ from cosplaydad.cad.organic_vault.license_gate import (
     DonorProvenance,
     LicenseViolationError,
     assert_commercial_safe_license,
+    normalize_donor_license,
 )
 from cosplaydad.cad.organic_vault.taxonomy import (
     expand_query_token_groups,
@@ -53,6 +59,8 @@ USER_AGENT = "CosplayDad3D-OrganicVault/1.0"
 SMITHSONIAN_HF_BASE = "https://huggingface.co/datasets/codepawl/smithsonian-3d-glb/resolve/main"
 POLYHAVEN_API_BASE = "https://api.polyhaven.com"
 SKETCHFAB_API_BASE = "https://api.sketchfab.com/v3"
+MORPHOSOURCE_API_BASE = "https://www.morphosource.org/api"
+MMF_API_BASE = "https://www.myminifactory.com/api/v2"
 
 VALID_CATEGORIES = (
     "skulls",
@@ -313,58 +321,81 @@ def _download_polyhaven_geometry_only(asset_id: str, dest_dir: Path) -> Path:
 
 
 # ==============================================================================
-# 3. SKETCHFAB STRICT CC0 PROVIDER (Search Open; Download w/ SKETCHFAB_API_TOKEN)
+# 3. SKETCHFAB FREE DOWNLOADABLE PROVIDER (All Free / CC-BY / CC0)
 # ==============================================================================
-def search_sketchfab_cc0(query: str, limit: int = 10) -> List[SearchResult]:
-    params = urllib.parse.urlencode(
-        {
-            "type": "models",
-            "q": query.strip(),
-            "downloadable": "true",
-            "licenses": "cc0",
-            "count": min(24, max(1, limit)),
-        }
-    )
+def search_sketchfab(
+    query: str,
+    limit: int = 10,
+    license_filter: str = "all",
+) -> List[SearchResult]:
+    """
+    Search Sketchfab's free downloadable 3D catalog (`downloadable=true`).
+      - `license_filter="all"` (default): ALL free downloadable models (CC0, CC-BY, etc.)
+      - `license_filter="by"`: CC-BY attribution models
+      - `license_filter="cc0"`: Strict CC0 models only
+    """
+    q_params: Dict[str, Any] = {
+        "type": "models",
+        "q": query.strip(),
+        "downloadable": "true",
+        "count": min(24, max(1, limit)),
+    }
+    lf = (license_filter or "all").strip().lower()
+    if lf in ("cc0", "by", "by-sa", "by-nc", "by-nc-sa"):
+        q_params["license"] = lf
+
+    params = urllib.parse.urlencode(q_params)
     data = _http_get_json(f"{SKETCHFAB_API_BASE}/search?{params}", timeout=25)
     out: List[SearchResult] = []
+    src_name = "sketchfab_cc0" if lf == "cc0" else "sketchfab"
     for m in data.get("results", [])[:limit]:
         if not m.get("isDownloadable"):
             continue
         uid = str(m.get("uid", ""))
-        lic_slug = (m.get("license") or {}).get("slug") or "cc0"
+        lic_slug = (m.get("license") or {}).get("slug")
+        lic_lbl = str(lic_slug).upper() if lic_slug else (lf.upper() if lf != "all" else "FREE_DOWNLOADABLE")
+        raw_url = str(m.get("viewerUrl") or "")
+        clean_url = f"https://sketchfab.com/models/{uid}" if (not raw_url or "/none-" in raw_url) else raw_url
         out.append(
             SearchResult(
-                source="sketchfab_cc0",
+                source=src_name,
                 item_id=uid,
                 title=str(m.get("name", uid)),
-                license=str(lic_slug).upper(),
+                license=lic_lbl,
                 triangles=int(m.get("faceCount", 0) or 0),
                 categories=[c.get("name", "") for c in m.get("categories", [])],
                 tags=[t.get("name", "") for t in m.get("tags", [])],
                 authors=str((m.get("user") or {}).get("displayName", "")),
-                source_url=str(m.get("viewerUrl") or f"https://sketchfab.com/3d-models/{uid}"),
+                source_url=clean_url,
                 download_url=f"{SKETCHFAB_API_BASE}/models/{uid}/download",
             )
         )
     return out
 
 
-def _download_sketchfab_cc0(uid: str, dest_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+def search_sketchfab_cc0(query: str, limit: int = 10) -> List[SearchResult]:
+    """Convenience wrapper searching strict CC0 Sketchfab models."""
+    return search_sketchfab(query, limit=limit, license_filter="cc0")
+
+
+def _download_sketchfab(uid: str, dest_dir: Path, strict_cc0: bool = False) -> Tuple[Path, Dict[str, Any]]:
     """
-    Double-check model license == `cc0` via `/v3/models/{uid}` BEFORE downloading.
-    Requires `SKETCHFAB_API_TOKEN` in environment for direct archive fetch.
+    Fetch any free downloadable Sketchfab model (`SKETCHFAB_API_TOKEN` required for
+    direct API archive download; otherwise prints the clean model URL for manual download).
     """
     meta = _http_get_json(f"{SKETCHFAB_API_BASE}/models/{uid}", timeout=25)
     lic = meta.get("license") or {}
-    slug = str(lic.get("slug", ""))
-    assert_commercial_safe_license(slug, source_url=str(meta.get("viewerUrl", "")))
+    slug = str(lic.get("slug", "") or "free_downloadable")
+    if strict_cc0:
+        assert_commercial_safe_license(slug, source_url=str(meta.get("viewerUrl", "")), strict_cc0=True)
 
+    viewer = str(meta.get("viewerUrl") or f"https://sketchfab.com/models/{uid}")
     token = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
     if not token:
         raise RuntimeError(
-            f"Verified CC0 Sketchfab model '{meta.get('name')}' ({meta.get('viewerUrl')}). "
-            "Set SKETCHFAB_API_TOKEN in your environment for automatic CLI download, "
-            "or download the GLB manually and run `cd3d vault register-local <file.glb>`."
+            f"Sketchfab model '{meta.get('name')}' ({slug.upper()}) -> {viewer}\n"
+            "Set SKETCHFAB_API_TOKEN for automatic CLI download, or download the GLB/OBJ "
+            "from that page and run `cd3d vault register-local <file> --title \"...\"`."
         )
 
     dl_info = _http_get_json(
@@ -387,12 +418,187 @@ def _download_sketchfab_cc0(uid: str, dest_dir: Path) -> Tuple[Path, Dict[str, A
         with zipfile.ZipFile(raw_path, "r") as zf:
             zf.extractall(extract_dir)
         raw_path.unlink(missing_ok=True)
-        for cand_ext in ("*.glb", "*.gltf", "*.stl", "*.obj"):
+        for cand_ext in ("*.glb", "*.gltf", "*.stl", "*.obj", "*.ply"):
             found = list(extract_dir.rglob(cand_ext))
             if found:
                 return found[0], meta
         raise RuntimeError(f"No mesh found inside Sketchfab archive for '{uid}'.")
     return raw_path, meta
+
+
+# ==============================================================================
+# 3B. MORPHOSOURCE PUBLIC 3D CT-SCAN MESH API (Skulls, Bones, Shells, Fossils)
+# ==============================================================================
+def _ms_first(val: Any, default: str = "") -> str:
+    if isinstance(val, list):
+        return str(val[0]) if val else default
+    return str(val) if val not in (None, "") else default
+
+
+def search_morphosource(query: str, limit: int = 10) -> List[SearchResult]:
+    """
+    Search Duke University's MorphoSource REST API (`/api/media`) for real museum
+    CT-scanned 3D meshes (`media_type=Mesh` -> `.ply`/`.stl`/`.obj`). Automatically
+    tries scientific Latin fallback terms if plain English returns sparse hits.
+    """
+    queries_to_try = [query.strip()]
+    groups = expand_query_token_groups(query)
+    if groups:
+        # Add first Latin/expanded synonym distinct from raw query
+        raw_low = query.strip().lower()
+        for g in groups:
+            for syn in g:
+                if syn != raw_low and len(syn) >= 4:
+                    queries_to_try.append(syn)
+                    break
+            if len(queries_to_try) >= 2:
+                break
+
+    seen: set[str] = set()
+    raw_items: List[Dict[str, Any]] = []
+    for q in queries_to_try:
+        params = urllib.parse.urlencode(
+            [
+                ("q", q),
+                ("f[media_type][]", "Mesh"),
+                ("per_page", str(min(25, max(8, limit * 2)))),
+            ]
+        )
+        data = _http_get_json(f"{MORPHOSOURCE_API_BASE}/media?{params}", timeout=25)
+        media = (data.get("response") or {}).get("media") or []
+        for item in media:
+            mid = _ms_first(item.get("id"))
+            if mid and mid not in seen:
+                seen.add(mid)
+                raw_items.append(item)
+        if len(raw_items) >= limit:
+            break
+
+    # Prioritize open-visibility meshes first
+    raw_items.sort(key=lambda m: (0 if _ms_first(m.get("visibility")).lower() == "open" else 1))
+
+    out: List[SearchResult] = []
+    for item in raw_items[:limit]:
+        mid = _ms_first(item.get("id"))
+        part = _ms_first(item.get("part"))
+        taxon = _ms_first(item.get("physical_object_taxonomy_name"))
+        base_title = _ms_first(item.get("title"), f"MorphoSource Mesh {mid}")
+        title = f"{taxon} — {part}" if (taxon and part and taxon.lower() not in base_title.lower()) else (
+            f"{taxon}: {base_title}" if (taxon and taxon.lower() not in base_title.lower()) else base_title
+        )
+        raw_lic = _ms_first(item.get("license"), "MORPHOSOURCE")
+        if "creativecommons.org/licenses/" in raw_lic:
+            lic_lbl = "CC-" + raw_lic.split("/licenses/")[-1].strip("/").replace("/", "-").upper()
+        elif "publicdomain/zero" in raw_lic:
+            lic_lbl = "CC0-1.0"
+        else:
+            lic_lbl = _ms_first(item.get("visibility"), "MORPHOSOURCE").upper()
+        holder = _ms_first(item.get("ip_holder")) or _ms_first(item.get("physical_object_organization"), "MorphoSource")
+        mime = _ms_first(item.get("mime_type"))
+        out.append(
+            SearchResult(
+                source="morphosource",
+                item_id=mid,
+                title=title,
+                license=lic_lbl,
+                triangles=0,
+                categories=[_ms_first(item.get("physical_object_type"), "CT Mesh")],
+                tags=[t for t in (taxon, part, mime) if t],
+                authors=holder,
+                source_url=f"https://www.morphosource.org/concern/media/{mid}",
+                download_url=f"{MORPHOSOURCE_API_BASE}/download/{mid}",
+                extra={"visibility": _ms_first(item.get("visibility")), "mime_type": mime},
+            )
+        )
+    return out
+
+
+def _download_morphosource(media_id: str, dest_dir: Path) -> Tuple[Path, Dict[str, Any]]:
+    """
+    Download a MorphoSource 3D mesh bundle using `MORPHOSOURCE_API_KEY` (from your
+    free MorphoSource profile), or point directly to the media page for manual grab.
+    """
+    meta_resp = _http_get_json(f"{MORPHOSOURCE_API_BASE}/media/{media_id}", timeout=25)
+    media = (meta_resp.get("response") or {}).get("media") or meta_resp
+    if isinstance(media, list):
+        media = media[0] if media else {}
+    page_url = f"https://www.morphosource.org/concern/media/{media_id}"
+    api_key = os.environ.get("MORPHOSOURCE_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            f"MorphoSource 3D mesh '{_ms_first(media.get('title'), media_id)}' -> {page_url}\n"
+            "Set MORPHOSOURCE_API_KEY for direct CLI download, or download the .ply/.stl/.zip "
+            "from that page and run `cd3d vault register-local <file> --title \"...\"`."
+        )
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    raw_bytes = _http_get_bytes(
+        f"{MORPHOSOURCE_API_BASE}/download/{media_id}",
+        headers={"X-API-KEY": api_key, "Authorization": f"Bearer {api_key}"},
+        timeout=120,
+    )
+    raw_zip = dest_dir / f"morphosource_{media_id}.zip"
+    raw_zip.write_bytes(raw_bytes)
+    import zipfile
+
+    if zipfile.is_zipfile(raw_zip):
+        extract_dir = dest_dir / "extracted"
+        with zipfile.ZipFile(raw_zip, "r") as zf:
+            zf.extractall(extract_dir)
+        raw_zip.unlink(missing_ok=True)
+        for cand_ext in ("*.stl", "*.ply", "*.obj", "*.glb", "*.gltf"):
+            found = list(extract_dir.rglob(cand_ext))
+            if found:
+                return found[0], media
+        raise RuntimeError(f"Downloaded MorphoSource bundle for '{media_id}' contained no 3D mesh file.")
+    # Raw uncompressed PLY/STL
+    ext = ".ply" if raw_bytes[:3] == b"ply" else ".stl"
+    mesh_p = dest_dir / f"morphosource_{media_id}{ext}"
+    raw_zip.rename(mesh_p)
+    return mesh_p, media
+
+
+# ==============================================================================
+# 3C. SCAN THE WORLD (MyMiniFactory API v2 cat=112 Museum Statues & Busts)
+# ==============================================================================
+def search_scantheworld(query: str, limit: int = 10) -> List[SearchResult]:
+    """
+    Search Scan The World's 25,000+ museum statues, busts, and architectural carvings
+    via MyMiniFactory API v2 (`cat=112`) when `MMF_API_KEY` is configured, or return
+    a direct clickable browse link so you can grab and `register-local` any mesh.
+    """
+    api_key = os.environ.get("MMF_API_KEY", "").strip()
+    browse_url = f"https://www.myminifactory.com/scantheworld/full-collection/?search={urllib.parse.quote_plus(query.strip())}"
+    if not api_key:
+        return [
+            SearchResult(
+                source="scantheworld",
+                item_id="browse",
+                title=f"Browse Scan The World for '{query}' (set MMF_API_KEY for live API results)",
+                license="SCAN_THE_WORLD",
+                source_url=browse_url,
+                authors="MyMiniFactory / Scan The World",
+            )
+        ]
+
+    params = urllib.parse.urlencode(
+        {"q": query.strip(), "cat": "112", "rec_cat": "1", "per_page": min(24, max(1, limit)), "key": api_key}
+    )
+    data = _http_get_json(f"{MMF_API_BASE}/search?{params}", timeout=25)
+    out: List[SearchResult] = []
+    for item in (data.get("items") or [])[:limit]:
+        oid = str(item.get("id", ""))
+        out.append(
+            SearchResult(
+                source="scantheworld",
+                item_id=oid,
+                title=str(item.get("name", oid)),
+                license="SCAN_THE_WORLD",
+                authors=str((item.get("designer") or {}).get("name", "Scan The World")),
+                source_url=str(item.get("url") or browse_url),
+            )
+        )
+    return out
 
 
 # ==============================================================================
@@ -439,12 +645,13 @@ def search_local_vault(query: str, vault_root: Path, limit: int = 15) -> List[Se
 
 def search_donors(
     query: str,
-    sources: Sequence[str] = ("smithsonian", "polyhaven", "sketchfab_cc0", "local"),
+    sources: Sequence[str] = ("smithsonian", "polyhaven", "sketchfab", "morphosource", "local"),
     limit: int = 15,
     vault_root: Optional[Path] = None,
     refresh_cache: bool = False,
+    license_filter: str = "all",
 ) -> List[SearchResult]:
-    """Search one or more CC0-verified organic 3D scan sources."""
+    """Search one or more organic 3D mesh & CT-scan sources."""
     root = find_vault_root(vault_root)
     results: List[SearchResult] = []
     per_src = max(5, limit)
@@ -455,8 +662,14 @@ def search_donors(
                 results.extend(search_smithsonian(query, root, limit=per_src, refresh=refresh_cache))
             elif s == "polyhaven":
                 results.extend(search_polyhaven(query, root, limit=per_src, refresh=refresh_cache))
-            elif s in ("sketchfab", "sketchfab_cc0"):
-                results.extend(search_sketchfab_cc0(query, limit=per_src))
+            elif s == "sketchfab":
+                results.extend(search_sketchfab(query, limit=per_src, license_filter=license_filter))
+            elif s == "sketchfab_cc0":
+                results.extend(search_sketchfab(query, limit=per_src, license_filter="cc0"))
+            elif s == "morphosource":
+                results.extend(search_morphosource(query, limit=per_src))
+            elif s in ("scantheworld", "stw"):
+                results.extend(search_scantheworld(query, limit=per_src))
             elif s == "local":
                 results.extend(search_local_vault(query, root, limit=per_src))
         except Exception as exc:
@@ -504,6 +717,8 @@ elif p.lower().endswith(".stl"):
     bpy.ops.wm.stl_import(filepath=p)
 elif p.lower().endswith(".obj"):
     bpy.ops.wm.obj_import(filepath=p)
+elif p.lower().endswith(".ply"):
+    bpy.ops.wm.ply_import(filepath=p)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 if not meshes:
     raise RuntimeError("No mesh objects imported")
@@ -761,8 +976,12 @@ def fetch_donor(
 
     elif source in ("sketchfab", "sketchfab_cc0"):
         tmp_dir = root / "_tmp_sketchfab" / _slugify(item_id)
-        raw_path, meta = _download_sketchfab_cc0(item_id, tmp_dir)
-        lic = assert_commercial_safe_license(str((meta.get("license") or {}).get("slug", "")), source_url=str(meta.get("viewerUrl", "")))
+        raw_path, meta = _download_sketchfab(item_id, tmp_dir, strict_cc0=(source == "sketchfab_cc0"))
+        lic, _ = normalize_donor_license(
+            str((meta.get("license") or {}).get("slug", "") or "free_downloadable"),
+            source_url=str(meta.get("viewerUrl", "")),
+            strict_cc0=(source == "sketchfab_cc0"),
+        )
         title = str(meta.get("name", item_id))
         cat = category or _infer_category(title, [t.get("name", "") for t in meta.get("tags", [])])
         item_dir = root / cat / f"sketchfab_{_slugify(item_id)}"
@@ -772,10 +991,26 @@ def fetch_donor(
         shutil.rmtree(tmp_dir, ignore_errors=True)
         raw_path = final_raw
         authors = str((meta.get("user") or {}).get("displayName", ""))
-        src_url = str(meta.get("viewerUrl", f"https://sketchfab.com/3d-models/{item_id}"))
+        src_url = str(meta.get("viewerUrl") or f"https://sketchfab.com/models/{item_id}")
         dl_url = f"{SKETCHFAB_API_BASE}/models/{item_id}/download"
+
+    elif source == "morphosource":
+        tmp_dir = root / "_tmp_morphosource" / _slugify(item_id)
+        raw_path, meta = _download_morphosource(item_id, tmp_dir)
+        lic, _ = normalize_donor_license(_ms_first(meta.get("license"), "MORPHOSOURCE"), strict_cc0=False)
+        title = _ms_first(meta.get("title"), f"MorphoSource {item_id}")
+        cat = category or _infer_category(title, [_ms_first(meta.get("part")), _ms_first(meta.get("physical_object_taxonomy_name"))])
+        item_dir = root / cat / f"morphosource_{_slugify(item_id)}"
+        item_dir.mkdir(parents=True, exist_ok=True)
+        final_raw = item_dir / raw_path.name
+        shutil.copy2(raw_path, final_raw)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raw_path = final_raw
+        authors = _ms_first(meta.get("ip_holder"), "MorphoSource")
+        src_url = f"https://www.morphosource.org/concern/media/{item_id}"
+        dl_url = f"{MORPHOSOURCE_API_BASE}/download/{item_id}"
     else:
-        raise LicenseViolationError(f"Unsupported or disallowed donor source '{source}'.")
+        raise ValueError(f"Unsupported donor source '{source}'.")
 
     stl_out = item_dir / f"{_slugify(item_id)}_norm{int(target_span_mm)}.stl"
     info = ingest_mesh_to_normalized_stl(raw_path, stl_out, target_span_mm=target_span_mm)
@@ -801,64 +1036,25 @@ def fetch_donor(
     return prov
 
 
-def register_nih3d_scan(
-    mesh_path: Path,
-    nih_entry_id: str,
-    title: str,
-    license_str: str = "CC0-1.0",
-    category: str = "medical",
-    vault_root: Optional[Path] = None,
-    target_span_mm: float = 150.0,
-    render_preview: bool = False,
-) -> DonorProvenance:
-    """
-    Register a verified CC0 / Public-Domain medical or anatomical STL/GLB downloaded
-    from NIH 3D (`https://3d.nih.gov/entries/<nih_entry_id>`) with strict license
-    enforcement (rejects CC-BY-NC / non-commercial entries automatically).
-    """
-    clean_id = nih_entry_id.strip().upper()
-    src_url = f"https://3d.nih.gov/entries/{clean_id}"
-    lic = assert_commercial_safe_license(license_str, source_url=src_url)
-    root = find_vault_root(vault_root)
-    slug = _slugify(f"{clean_id}_{title}")
-    item_dir = root / category / f"nih3d_{slug}"
-    item_dir.mkdir(parents=True, exist_ok=True)
-    stl_out = item_dir / f"{slug}_norm{int(target_span_mm)}.stl"
-    info = ingest_mesh_to_normalized_stl(Path(mesh_path), stl_out, target_span_mm=target_span_mm)
-    if render_preview:
-        render_donor_contact_sheet(stl_out, item_dir / "contact_sheet_clay.jpg", f"NIH 3D ({lic}): {title} [{clean_id}]")
-    prov = DonorProvenance(
-        donor_id=f"nih3d:{clean_id}",
-        source="nih3d",
-        title=title,
-        license=lic,
-        category=category,
-        source_url=src_url,
-        authors="NIH 3D (National Institutes of Health)",
-        raw_triangles=info["tris"],
-        norm_dims_mm=info["norm_dims_mm"],
-        stl_path=str(stl_out),
-        extra={
-            "nih_entry_id": clean_id,
-            "qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")},
-        },
-    )
-    prov.save(item_dir / "provenance.json")
-    return prov
-
-
 def register_local_scan(
     mesh_path: Path,
     title: str,
     category: str = "misc",
-    license_str: str = "user_original",
+    license_str: str = "starting_mesh",
     source_url: str = "",
+    authors: str = "",
     vault_root: Optional[Path] = None,
     target_span_mm: float = 150.0,
     render_preview: bool = False,
+    strict_cc0: bool = False,
 ) -> DonorProvenance:
-    """Register a user-created physical 3D scan or verified CC0 local file into the vault."""
-    lic = assert_commercial_safe_license(license_str, source_url=source_url)
+    """
+    Register ANY local `.stl`/`.glb`/`.obj`/`.ply` starting mesh, reference model,
+    or personal 3D scan into the vault (from Printables, Thingiverse, MorphoSource,
+    Scan The World, Sketchfab, Cults, or your own scanner). Never blocks unless
+    `strict_cc0=True` is explicitly passed.
+    """
+    lic, usage_note = normalize_donor_license(license_str, source_url=source_url, strict_cc0=strict_cc0)
     root = find_vault_root(vault_root)
     slug = _slugify(title)
     item_dir = root / category / f"local_{slug}"
@@ -874,11 +1070,14 @@ def register_local_scan(
         license=lic,
         category=category,
         source_url=source_url or str(Path(mesh_path).resolve()),
-        authors="@CosplayDad3D",
+        authors=authors or "@CosplayDad3D",
         raw_triangles=info["tris"],
         norm_dims_mm=info["norm_dims_mm"],
         stl_path=str(stl_out),
-        extra={"qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")}},
+        extra={
+            "usage_note": usage_note,
+            "qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")},
+        },
     )
     prov.save(item_dir / "provenance.json")
     return prov
@@ -893,15 +1092,16 @@ def register_nih3d_scan(
     vault_root: Optional[Path] = None,
     target_span_mm: float = 150.0,
     render_preview: bool = False,
+    strict_cc0: bool = False,
 ) -> DonorProvenance:
     """
-    Register a verified CC0 / Public-Domain medical or anatomical STL/GLB downloaded
-    from NIH 3D (`https://3d.nih.gov/entries/<nih_entry_id>`) with strict license
-    enforcement (rejects CC-BY-NC / non-commercial entries automatically).
+    Register a medical or anatomical STL/GLB/OBJ downloaded from NIH 3D
+    (`https://3d.nih.gov/entries/<nih_entry_id>`). Records license & usage note
+    in `provenance.json` (pass `strict_cc0=True` to reject non-CC0 entries).
     """
     clean_id = nih_entry_id.strip().upper()
     src_url = f"https://3d.nih.gov/entries/{clean_id}"
-    lic = assert_commercial_safe_license(license_str, source_url=src_url)
+    lic, usage_note = normalize_donor_license(license_str, source_url=src_url, strict_cc0=strict_cc0)
     root = find_vault_root(vault_root)
     slug = _slugify(f"{clean_id}_{title}")
     item_dir = root / category / f"nih3d_{slug}"
@@ -923,6 +1123,7 @@ def register_nih3d_scan(
         stl_path=str(stl_out),
         extra={
             "nih_entry_id": clean_id,
+            "usage_note": usage_note,
             "qa_summary": {k: info["qa"].get(k) for k in ("open_edges", "nonmanifold_edges", "islands", "is_closed_manifold")},
         },
     )

@@ -869,20 +869,16 @@ def verify_transformative_divergence(
     final_mesh: Path | str | trimesh.Trimesh | mf.Manifold,
     raw_donor_meshes: Sequence[Path | str | trimesh.Trimesh | mf.Manifold],
     transforms_applied: Sequence[str] = (),
-    min_chamfer_pct: float = 12.0,
-    min_silhouette_diff_pct: float = 18.0,
-    min_substantive_transforms: int = 2,
+    min_chamfer_pct: float = 6.0,
+    min_silhouette_diff_pct: float = 10.0,
+    min_substantive_transforms: int = 0,
 ) -> NoveltyAuditResult:
     """
-    Hard Anti-Clone Novelty Gate.
+    Practical "Actually Modified?" Sanity Check.
 
-    Merely scaling, rotating, translating, or slapping a tiny logo onto a raw donor
-    scan produces `chamfer_pct ~ 0–3%` and FAILS unconditionally. Passing requires:
-      - `>= min_substantive_transforms` registered structural transforms (e.g.
-        `tps_anatomical_warp`, `spine_twist_bend`, `chimera_splice`, `hardware_fusion`,
-        `embercore_hollow`, `battle_scar_carve`), AND
-      - Against EVERY raw donor mesh: `chamfer_divergence >= min_chamfer_pct` OR
-        (`hausdorff90 >= 25%` AND `silhouette_diff >= min_silhouette_diff_pct`).
+    Verifies that the exported STL genuinely changed from the raw starting mesh
+    (catching untouched copies or trivial scale/rotate-only edits, which score
+    `chamfer ~ 0–2%`), without forcing rigid multi-transform label paperwork.
     """
     if not raw_donor_meshes:
         raise ValueError("verify_transformative_divergence requires at least one raw donor mesh.")
@@ -919,18 +915,18 @@ def verify_transformative_divergence(
             }
         )
 
-    if len(substantive) < min_substantive_transforms:
+    if min_substantive_transforms > 0 and len(substantive) < min_substantive_transforms:
         reasons.append(
-            f"Only {len(substantive)} substantive transform(s) logged ({substantive}); "
-            f"need >= {min_substantive_transforms} from {sorted(SUBSTANTIVE_TRANSFORMS)}."
+            f"Only {len(substantive)} transform label(s) logged ({substantive}); "
+            f"need >= {min_substantive_transforms}."
         )
 
-    geom_ok = (min_ch >= min_chamfer_pct) or (min_h90 >= 25.0 and min_sil >= min_silhouette_diff_pct)
+    geom_ok = (min_ch >= min_chamfer_pct) or (min_h90 >= 18.0 and min_sil >= min_silhouette_diff_pct)
     if not geom_ok:
         reasons.append(
-            f"Geometry too close to raw donor (min_chamfer={min_ch:.1f}% < {min_chamfer_pct}%, "
+            f"Output looks nearly unmodified vs starting mesh (min_chamfer={min_ch:.1f}% < {min_chamfer_pct}%, "
             f"min_sil_diff={min_sil:.1f}% < {min_silhouette_diff_pct}%, max_sim={max_sim:.1f}%). "
-            "Apply stronger anatomical warping, chimera splicing, or hardware fusion!"
+            "Apply a real warp, cut, relief, splice, or CAD hardware fusion before shipping!"
         )
 
     novelty_score = float(np.clip(100.0 - max_sim, 0.0, 100.0))
@@ -948,22 +944,40 @@ def verify_transformative_divergence(
     )
 
 
+def check_mesh_modified(
+    final_mesh: Path | str | trimesh.Trimesh | mf.Manifold,
+    starting_meshes: Sequence[Path | str | trimesh.Trimesh | mf.Manifold],
+    min_chamfer_pct: float = 6.0,
+    min_silhouette_diff_pct: float = 10.0,
+) -> NoveltyAuditResult:
+    """Simple alias for `verify_transformative_divergence` focused purely on geometry change."""
+    return verify_transformative_divergence(
+        final_mesh,
+        starting_meshes,
+        transforms_applied=(),
+        min_chamfer_pct=min_chamfer_pct,
+        min_silhouette_diff_pct=min_silhouette_diff_pct,
+        min_substantive_transforms=0,
+    )
+
+
 def export_forged_derivative(
     final_solid: mf.Manifold,
     out_stl: Path,
     donors: Sequence[DonorProvenance | Path | str],
-    transforms_applied: Sequence[str],
+    transforms_applied: Sequence[str] = (),
     hardware_fused: Sequence[str] = (),
     max_tris: int = 340_000,
     notes: str = "",
+    warn_only: bool = False,
 ) -> Tuple[Path, NoveltyAuditResult, Dict[str, Any]]:
     """
-    The ONLY sanctioned way to export a donor-derived STL:
-      1. Runs the hard Anti-Clone Novelty Gate against all raw donor meshes
-         (raises `NoveltyGateError` if too close to any raw scan!).
+    Export a modified donor-derived STL with automatic modified-check + watertight QA:
+      1. Runs the geometry-diff sanity check against starting donor mesh(es)
+         (raises `NoveltyGateError` if unmodified unless `warn_only=True`).
       2. Exports a guaranteed `0/0/0/1` closed 2-manifold STL via the `0.3s`
          float32 vertex-collision nudger.
-      3. Runs `audit_prop_stl` watertight QA and saves full `provenance.json`.
+      3. Runs `audit_prop_stl` watertight QA and saves full `.provenance.json`.
     """
     donor_paths: List[Path] = []
     donor_dicts: List[Dict[str, Any]] = []
@@ -983,9 +997,9 @@ def export_forged_derivative(
         donor_paths,
         transforms_applied=transforms_applied,
     )
-    if not audit.passed:
+    if not audit.passed and not warn_only:
         raise NoveltyGateError(
-            "ANTI-CLONE NOVELTY GATE FAILED — refusing to export unmodified donor!\n  - "
+            "MODIFIED SANITY CHECK FAILED — output looks identical to the starting mesh!\n  - "
             + "\n  - ".join(audit.reasons)
         )
 

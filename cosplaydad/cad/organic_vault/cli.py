@@ -1,19 +1,19 @@
 """
-CLI for the @CosplayDad3D Organic CC0 Donor Vault & Chimera Forge (`cd3d vault`)
-================================================================================
+CLI for the @CosplayDad3D Organic 3D Donor Vault & Forge (`cd3d vault`)
+=======================================================================
 Examples:
-    cd3d vault search "whale"                          # Plain English -> Latin auto-expansion!
-    cd3d vault search "shark" --sources smithsonian
-    cd3d vault search "plant" --sources polyhaven
+    cd3d vault search "dragon skull"                   # Searches Smithsonian, Poly Haven, Sketchfab, MorphoSource & local!
+    cd3d vault search "whale" --sources smithsonian,morphosource
+    cd3d vault search "gargoyle" --sources sketchfab,scantheworld
+    cd3d vault search "skull" --license-filter cc0     # Optional CC0-only filter
     cd3d vault fetch polyhaven:anthurium_botany_01 --category plants
     cd3d vault generate-human --part bust --style elf --render
-    cd3d vault generate-human --part hand_right --style demon --render
     cd3d vault solidify leaf.stl --out leaf_solid_2mm.stl --wall-mm 2.0
-    cd3d vault stamp-relief bark.stl --out bark_sleeve.stl --kind cylinder --depth-mm 2.8
-    cd3d vault register-nih skull.stl --id 3DPX-000315 --title "Human Cranium" --license CC0-1.0
-    cd3d vault register-local my_scan.stl --title "Backyard Gnarled Root" --category wood
+    cd3d vault stamp-relief bark.stl --out bark_sleeve.stl --kind cylinder --depth-mm 3.2
+    cd3d vault register-local downloaded.stl --title "Dragon Head Base" --category creatures --source-url "https://..."
+    cd3d vault register-nih skull.stl --id 3DPX-000315 --title "Human Cranium"
     cd3d vault list
-    cd3d vault audit-novelty forged.stl --donors raw1.stl --transforms tps_anatomical_warp hardware_fusion
+    cd3d vault check-modified final.stl --donors starting_base.stl
 """
 
 from __future__ import annotations
@@ -54,19 +54,20 @@ def _cmd_search(args: argparse.Namespace) -> int:
         sources=sources,
         limit=args.limit,
         refresh_cache=args.refresh,
+        license_filter=args.license_filter,
     )
     if args.json:
         print(json.dumps([r.to_dict() for r in results], indent=2))
         return 0
     if not results:
-        print(f"No CC0 results for {args.query!r} across {sources}.")
+        print(f"No results for {args.query!r} across {sources}.")
         return 0
-    print(f"Found {len(results)} CC0 donor candidates for {args.query!r}:")
+    print(f"Found {len(results)} 3D mesh candidates for {args.query!r}:")
     for r in results:
         tris = f"{r.triangles:,} tris" if r.triangles else "mesh"
         print(f"  [{r.qualified_id}]  {r.title}  |  {r.license}  |  {tris}")
-        if r.authors:
-            print(f"      by {r.authors}  ({r.source_url})")
+        if r.authors or r.source_url:
+            print(f"      by {r.authors or r.source}  ({r.source_url})")
     return 0
 
 
@@ -87,9 +88,9 @@ def _cmd_list(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps([d.to_dict() for d in donors], indent=2))
         return 0
-    print(f"Organic CC0 Donor Vault ({root}) — {len(donors)} cached donor(s):")
+    print(f"Organic 3D Donor Vault ({root}) — {len(donors)} cached mesh(es):")
     for d in donors:
-        print(f"  [{d.category:<9}] {d.donor_id:<52} | {d.license:<13} | {d.raw_triangles:>7,} tris | {d.title}")
+        print(f"  [{d.category:<9}] {d.donor_id:<52} | {d.license:<14} | {d.raw_triangles:>7,} tris | {d.title}")
     return 0
 
 
@@ -118,8 +119,11 @@ def _cmd_register_local(args: argparse.Namespace) -> int:
         title=args.title,
         category=args.category,
         license_str=args.license,
+        source_url=args.source_url or "",
+        authors=args.authors or "",
         target_span_mm=args.span_mm,
         render_preview=args.render,
+        strict_cc0=args.strict_cc0,
     )
     print(json.dumps(prov.to_dict(), indent=2))
     return 0
@@ -134,6 +138,7 @@ def _cmd_register_nih(args: argparse.Namespace) -> int:
         category=args.category,
         target_span_mm=args.span_mm,
         render_preview=args.render,
+        strict_cc0=args.strict_cc0,
     )
     print(json.dumps(prov.to_dict(), indent=2))
     return 0
@@ -175,31 +180,36 @@ def _cmd_audit_novelty(args: argparse.Namespace) -> int:
         Path(args.final_stl),
         [Path(p) for p in args.donors],
         transforms_applied=args.transforms or [],
+        min_chamfer_pct=args.min_chamfer,
+        min_silhouette_diff_pct=args.min_sil_diff,
     )
     print(json.dumps(res.to_dict(), indent=2))
+    if args.warn_only:
+        return 0
     return 0 if res.passed else 1
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="cd3d vault", description="CC0 Organic Donor Vault & Chimera Forge")
+    ap = argparse.ArgumentParser(prog="cd3d vault", description="Open Organic 3D Donor Vault & Forge")
     sub = ap.add_subparsers(dest="action", required=True)
 
-    p_search = sub.add_parser("search", help="Search verified CC0 organic scan sources (auto Latin expansion)")
-    p_search.add_argument("query", help="Plain English or Latin query (e.g. 'whale', 'shark', 'dog', 'plant')")
-    p_search.add_argument("--sources", default="smithsonian,polyhaven,sketchfab_cc0,local")
-    p_search.add_argument("--limit", type=int, default=12)
+    p_search = sub.add_parser("search", help="Search open 3D mesh libraries (auto Plain-English -> Latin expansion)")
+    p_search.add_argument("query", help="Plain English or Latin query (e.g. 'dragon skull', 'whale', 'plant')")
+    p_search.add_argument("--sources", default="smithsonian,polyhaven,sketchfab,morphosource,local")
+    p_search.add_argument("--license-filter", choices=("all", "by", "cc0"), default="all", help="Sketchfab license filter")
+    p_search.add_argument("--limit", type=int, default=10)
     p_search.add_argument("--refresh", action="store_true", help="Force refresh cached remote catalogs")
     p_search.add_argument("--json", action="store_true")
     p_search.set_defaults(func=_cmd_search)
 
-    p_fetch = sub.add_parser("fetch", help="Download a CC0 donor into the Drive vault as normalized STL")
+    p_fetch = sub.add_parser("fetch", help="Download a donor into the Drive vault as normalized 150mm STL")
     p_fetch.add_argument("qualified_id", help="Format: '<source>:<item_id>' (e.g. 'polyhaven:dead_tree_trunk')")
     p_fetch.add_argument("--category", choices=VALID_CATEGORIES, default=None)
     p_fetch.add_argument("--span-mm", type=float, default=150.0)
     p_fetch.add_argument("--render", action="store_true", help="Also render a 4-view matte-clay contact sheet")
     p_fetch.set_defaults(func=_cmd_fetch)
 
-    p_list = sub.add_parser("list", help="List cached CC0/user-owned donors in the Drive vault")
+    p_list = sub.add_parser("list", help="List cached meshes in the Drive vault")
     p_list.add_argument("--category", choices=VALID_CATEGORIES, default=None)
     p_list.add_argument("--json", action="store_true")
     p_list.set_defaults(func=_cmd_list)
@@ -218,21 +228,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_hum.add_argument("--render", action="store_true")
     p_hum.set_defaults(func=_cmd_generate_human)
 
-    p_reg = sub.add_parser("register-local", help="Register your own physical 3D scan or local CC0 mesh")
-    p_reg.add_argument("mesh", help="Path to .stl/.glb/.obj/.gltf")
+    p_reg = sub.add_parser("register-local", help="Import ANY local starting/reference mesh (.stl/.glb/.obj/.ply)")
+    p_reg.add_argument("mesh", help="Path to .stl/.glb/.obj/.gltf/.ply")
     p_reg.add_argument("--title", required=True)
     p_reg.add_argument("--category", choices=VALID_CATEGORIES, default="misc")
-    p_reg.add_argument("--license", default="user_original")
+    p_reg.add_argument("--license", default="starting_mesh", help="Optional info tag (cc0, cc-by, starting_mesh, reference)")
+    p_reg.add_argument("--source-url", default="", help="Optional origin URL for provenance notes")
+    p_reg.add_argument("--authors", default="", help="Optional original creator name (useful for CC-BY credit)")
+    p_reg.add_argument("--strict-cc0", action="store_true", help="Opt-in strict CC0 enforcement")
     p_reg.add_argument("--span-mm", type=float, default=150.0)
     p_reg.add_argument("--render", action="store_true")
     p_reg.set_defaults(func=_cmd_register_local)
 
-    p_nih = sub.add_parser("register-nih", help="Register a verified CC0/Public-Domain NIH 3D (3DPX-...) mesh")
+    p_nih = sub.add_parser("register-nih", help="Import a downloaded NIH 3D (3DPX-...) medical mesh")
     p_nih.add_argument("mesh", help="Path to downloaded .stl/.glb/.obj from 3d.nih.gov")
     p_nih.add_argument("--id", required=True, help="NIH 3D Entry ID (e.g. 3DPX-000315)")
     p_nih.add_argument("--title", required=True)
     p_nih.add_argument("--license", default="CC0-1.0")
     p_nih.add_argument("--category", choices=VALID_CATEGORIES, default="medical")
+    p_nih.add_argument("--strict-cc0", action="store_true")
     p_nih.add_argument("--span-mm", type=float, default=150.0)
     p_nih.add_argument("--render", action="store_true")
     p_nih.set_defaults(func=_cmd_register_nih)
@@ -257,11 +271,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_st.add_argument("--tile-v", type=int, default=1)
     p_st.set_defaults(func=_cmd_stamp_relief)
 
-    p_aud = sub.add_parser("audit-novelty", help="Run the hard Anti-Clone Transformative Novelty Gate")
-    p_aud.add_argument("final_stl", help="Path to transformed derivative STL")
-    p_aud.add_argument("--donors", nargs="+", required=True, help="Paths to raw donor STLs")
-    p_aud.add_argument("--transforms", nargs="*", default=[], help="Substantive transforms applied")
-    p_aud.set_defaults(func=_cmd_audit_novelty)
+    for cmd_name, help_txt in (
+        ("check-modified", "Quick sanity check confirming output actually changed vs starting mesh"),
+        ("audit-novelty", "Alias for check-modified"),
+    ):
+        p_aud = sub.add_parser(cmd_name, help=help_txt)
+        p_aud.add_argument("final_stl", help="Path to modified output STL")
+        p_aud.add_argument("--donors", nargs="+", required=True, help="Path(s) to starting mesh STL(s)")
+        p_aud.add_argument("--transforms", nargs="*", default=[], help="Optional list of transforms applied")
+        p_aud.add_argument("--min-chamfer", type=float, default=6.0)
+        p_aud.add_argument("--min-sil-diff", type=float, default=10.0)
+        p_aud.add_argument("--warn-only", action="store_true", help="Always exit 0; print diff report as warning only")
+        p_aud.set_defaults(func=_cmd_audit_novelty)
 
     args = ap.parse_args(argv)
     return int(args.func(args))

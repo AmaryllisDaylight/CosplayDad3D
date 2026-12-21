@@ -1,11 +1,12 @@
 """
-@CosplayDad3D Organic CC0 Donor Vault & Chimera Forge (`cosplaydad.cad.organic_vault`)
-======================================================================================
-License-locked CC0 / Public Domain organic 3D scan sourcing (Smithsonian 3D w/
-Plain-English <-> Latin biology translator, Poly Haven 3D, Sketchfab CC0, NIH 3D
-CC0 bridge, MakeHuman/MPFB2 parametric human/face/bust/hand generator, & Local
-User Scans) paired with botanical solidification, organic relief stamping,
-chimera mutation operators, and the mathematical Anti-Clone Novelty Gate.
+@CosplayDad3D Organic 3D Donor Vault & Chimera Forge (`cosplaydad.cad.organic_vault`)
+=====================================================================================
+Open organic & reference 3D mesh sourcing (Smithsonian 3D w/ Plain-English <-> Latin
+biology search, Poly Haven 3D, Sketchfab free/CC-BY/CC0, MorphoSource museum CT scans,
+Scan The World statues, NIH 3D medical bridge, MakeHuman/MPFB2 parametric human/face/
+bust/hand generator, & unrestricted Local Starting Mesh imports) paired with botanical
+solidification, organic relief stamping, chimera mutation operators, and a lightweight
+"Actually Modified?" geometry-diff sanity check.
 """
 
 from .chimera import (
@@ -13,6 +14,7 @@ from .chimera import (
     NoveltyAuditResult,
     NoveltyGateError,
     carve_asymmetric_battle_scars,
+    check_mesh_modified,
     export_forged_derivative,
     fuse_with_hardware,
     load_trimesh,
@@ -32,11 +34,13 @@ from .human_anatomy import (
 )
 from .license_gate import (
     ALLOWED_LICENSES,
+    ATTRIBUTION_LICENSES,
     BLOCKED_DOMAINS,
     DerivativeProvenance,
     DonorProvenance,
     LicenseViolationError,
     assert_commercial_safe_license,
+    normalize_donor_license,
 )
 from .sources import (
     VALID_CATEGORIES,
@@ -50,7 +54,10 @@ from .sources import (
     render_donor_contact_sheet,
     search_donors,
     search_local_vault,
+    search_morphosource,
     search_polyhaven,
+    search_scantheworld,
+    search_sketchfab,
     search_sketchfab_cc0,
     search_smithsonian,
 )
@@ -62,6 +69,7 @@ from .taxonomy import (
 
 __all__ = [
     "ALLOWED_LICENSES",
+    "ATTRIBUTION_LICENSES",
     "BLOCKED_DOMAINS",
     "HUMAN_PARTS",
     "HUMAN_STYLE_PRESETS",
@@ -76,6 +84,7 @@ __all__ = [
     "SearchResult",
     "assert_commercial_safe_license",
     "carve_asymmetric_battle_scars",
+    "check_mesh_modified",
     "expand_query_token_groups",
     "export_forged_derivative",
     "fetch_donor",
@@ -86,13 +95,17 @@ __all__ = [
     "list_vault_donors",
     "load_trimesh",
     "matches_expanded_query",
+    "normalize_donor_license",
     "register_local_scan",
     "register_nih3d_scan",
     "render_donor_contact_sheet",
     "sample_organic_heightmap",
     "search_donors",
     "search_local_vault",
+    "search_morphosource",
     "search_polyhaven",
+    "search_scantheworld",
+    "search_sketchfab",
     "search_sketchfab_cc0",
     "search_smithsonian",
     "solidify_botanical_donor",

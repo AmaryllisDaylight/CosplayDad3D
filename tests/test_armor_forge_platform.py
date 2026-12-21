@@ -150,7 +150,12 @@ def test_paint_studio_recipes(tmp_path: Path):
         assert "clearcoat" in s["recipe"]
 
 
-def test_fastapi_endpoints():
+def test_fastapi_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import forge_studio.server as forge_server
+
+    test_jobs = tmp_path / "forge_jobs"
+    test_jobs.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(forge_server, "JOBS_ROOT", test_jobs)
     client = TestClient(app)
     h = client.get("/api/health")
     assert h.status_code == 200

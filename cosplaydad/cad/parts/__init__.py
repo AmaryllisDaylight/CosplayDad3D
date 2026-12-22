@@ -15,17 +15,26 @@ Core V2–V3 Master LEGO Parts + V4–V7 Domain Foundry SDKs:
 - V8 2D-to-3D Sculpted Relief & Hybrid Fusion SDKs:
   - `image_relief` (Border-floodfill dark-BG segmentation, Depth-Anything-V2 ONNX + mirror photometric stereo, guided filter, gradient-gated shock)
   - `hybrid_relief_fusion` (Regional adaptive micro-remesh, linear-knee thickness-limited relief projection, SIGGRAPH bilateral normal filter, flat-back/bilateral zero-chassis slab, 0-deg ortho clay Cycles renderer)
+- V9 Organic Creature & Local RTX 3090 Hybrid Sculpt SDKs:
+  - `horn_forge` (Unified beveled-keratin dragon/demon/ram horns, longitudinal striations, flared bony pedicles, curved alveolar fangs)
+  - `local_3d_sculpt` (Zero-credit local RTX 3090 Hunyuan3D-2mv multi-view shape forge, bilateral X-symmetry weld, curvature-gated bone-crest sharpening, non-periodic branching cranial sutures, Horn Forge hybrid surgery)
+  - `ortho_sculpt` (Adaptive-fillet Dual-Ortho 3D voxel SDF SculptVolume + concave boolean junction filleting)
+  - `skull_forge` (Pure-parametric 3D anatomical lofted creature skull generator)
 """
 
 from . import (
     arcane_botanical,
+    horn_forge,
     hybrid_relief_fusion,
     image_relief,
+    local_3d_sculpt,
     mechanisms,
     organic_sculpt,
+    ortho_sculpt,
     print_assembly,
     selective_finish,
     shields,
+    skull_forge,
     wearable_armor,
 )
 from .arcane_botanical import (
@@ -56,6 +65,14 @@ from .gothic_cathedral import (
     lego_cathedral_tabernacle_pommel,
     lego_gothic_winged_socket,
 )
+from .horn_forge import (
+    HORN_PRESETS,
+    HornSpec,
+    build_curved_dragon_fang,
+    build_horn_socket_boss,
+    build_sculpted_horn,
+    mirror_x_manifold,
+)
 from .hybrid_relief_fusion import (
     ReliefProjectionConfig,
     build_watertight_bilateral_relief_slab,
@@ -65,6 +82,29 @@ from .hybrid_relief_fusion import (
 from .image_relief import (
     ReliefExtractionConfig,
     extract_sculpted_relief,
+)
+from .local_3d_sculpt import (
+    Local3DSculptConfig,
+    find_hy3d_python,
+    generate_local_3d_sculpt,
+    load_and_canonicalize_hy3d_mesh,
+    prepare_clean_rgba_concept,
+    replace_region_with_horn_forge,
+    run_local_hy3d_shape_raw,
+    sculpt_cranial_osteology_and_sutures,
+    sharpen_bone_crests_mesh,
+    symmetrize_manifold_x,
+)
+from .ortho_sculpt import (
+    DualOrthoConfig,
+    SculptVolume,
+    apply_concave_junction_fillet,
+    build_dual_ortho_sculpt_volume,
+)
+from .skull_forge import (
+    DragonSkullForgeSpec,
+    add_anatomical_loft_sdf,
+    build_dragon_skull_forge,
 )
 from .mechanisms import (
     ClearanceSpec,
@@ -154,13 +194,17 @@ from .wearable_armor import (
 __all__ = [
     # Domain submodules
     "arcane_botanical",
+    "horn_forge",
     "hybrid_relief_fusion",
     "image_relief",
+    "local_3d_sculpt",
     "mechanisms",
     "organic_sculpt",
+    "ortho_sculpt",
     "print_assembly",
     "selective_finish",
     "shields",
+    "skull_forge",
     "wearable_armor",
     # Core V2-V3 exports
     "apply_blender_finish",
@@ -256,4 +300,28 @@ __all__ = [
     "project_relief_onto_chassis_stl",
     "render_ortho_clay_0deg",
     "tps_warp_points",
+    # V9 Organic Creature & Local RTX 3090 Hybrid Sculpt exports
+    "DragonSkullForgeSpec",
+    "DualOrthoConfig",
+    "HORN_PRESETS",
+    "HornSpec",
+    "Local3DSculptConfig",
+    "SculptVolume",
+    "add_anatomical_loft_sdf",
+    "apply_concave_junction_fillet",
+    "build_curved_dragon_fang",
+    "build_dragon_skull_forge",
+    "build_dual_ortho_sculpt_volume",
+    "build_horn_socket_boss",
+    "build_sculpted_horn",
+    "find_hy3d_python",
+    "generate_local_3d_sculpt",
+    "load_and_canonicalize_hy3d_mesh",
+    "mirror_x_manifold",
+    "prepare_clean_rgba_concept",
+    "replace_region_with_horn_forge",
+    "run_local_hy3d_shape_raw",
+    "sculpt_cranial_osteology_and_sutures",
+    "sharpen_bone_crests_mesh",
+    "symmetrize_manifold_x",
 ]

@@ -637,3 +637,46 @@ def replace_region_with_horn_forge(
         res = apply_concave_junction_fillet(res, concave_deg=concave_deg, taubin_iters=fillet_iters)
     return res
 
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="cd3d sculpt-3d",
+        description="Local zero-credit RTX 3090 Multi-View 3D Concept Sculptor (Hunyuan3D-2mv + CAD symmetry & QA)",
+    )
+    ap.add_argument("front_image", help="Path to 0-deg front orthographic studio concept image")
+    ap.add_argument("--side", default=None, help="Optional matched 90-deg side-profile concept image (facing left)")
+    ap.add_argument("--out", required=True, help="Output watertight binary STL path")
+    ap.add_argument("--height", type=float, default=210.0, help="Target physical height in mm (default 210)")
+    ap.add_argument("--octree", type=int, default=384, help="Isosurface octree resolution (default 384)")
+    ap.add_argument("--steps", type=int, default=50, help="Diffusion steps (default 50)")
+    ap.add_argument("--seed", type=int, default=42, help="Random seed")
+    ap.add_argument("--no-sym", action="store_true", help="Disable bilateral X-symmetry welding")
+    ap.add_argument("--sharpen", type=float, default=0.0, help="Optional bone-crest sharpening gain (e.g. 0.55)")
+    args = ap.parse_args(list(argv) if argv is not None else None)
+
+    cfg = Local3DSculptConfig(
+        target_height_mm=args.height,
+        octree_resolution=args.octree,
+        num_inference_steps=args.steps,
+        seed=args.seed,
+        enforce_symmetry=not args.no_sym,
+    )
+    solid, info = generate_local_3d_sculpt(
+        Path(args.front_image),
+        Path(args.out),
+        side_img_path=Path(args.side) if args.side else None,
+        cfg=cfg,
+    )
+    if args.sharpen > 0.01:
+        solid = sharpen_bone_crests_mesh(solid, strength=args.sharpen)
+        export_binary_stl_from_manifold(solid, Path(args.out), keep_largest_island=True, max_tris=cfg.max_tris)
+    print(json.dumps({"ok": True, "out_stl": str(args.out), **info}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+

@@ -103,11 +103,13 @@ def pack_plates(
         shutil.copy2(out_path, extra_p)
 
     if run_audit:
-        audit_res = plate_audit.audit_3mf_file(out_path)
-        if audit_res.get("failures"):
+        audit_res = plate_audit.audit_3mf(out_path)
+        if isinstance(audit_res, dict) and audit_res.get("failures"):
             raise RuntimeError(
                 f"3MF build-plate audit failed for {out_path.name}: {audit_res['failures']}"
             )
+        if isinstance(audit_res, int) and audit_res != 0:
+            raise RuntimeError(f"3MF build-plate audit failed for {out_path.name} (code={audit_res})")
     return out_path
 
 

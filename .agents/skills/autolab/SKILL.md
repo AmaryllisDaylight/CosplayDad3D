@@ -19,6 +19,7 @@ description: Self-grading, self-correcting programmatic 3D CAD R&D lab engine (`
      - **Twisted Botanical & Arcane Lighting (`arcane_botanical`):** `build_sdf_gnarled_root_cluster`, `build_brilliant_briolette_teardrop`, `build_stepped_natural_quartz`, `make_hollow_diffuser_shell` (`1.64 mm`), `build_engraved_astral_ring`, `build_embercore_socket_collar` (`32/38 mm`).
      - **Doubly-Curved Shields (`shields`):** `ShieldDomeSurface` (compound & `radial_dome=True`), `eval_multiscale_forge_peen`, `lego_shield_dome_shell`, `lego_shield_riveted_rim_band`, `lego_shield_umbo_boss`, `lego_shield_rear_forearm_straps`.
      - **Organic & 3D Donor Hybrid (`organic_sculpt` + `cosplaydad.cad.organic_vault` / `cd3d vault`):** `OrganicSDFScene`, `tps_warp_points`, `fuse_organic_with_forged_metal`, `build_analytical_fang`, `clean_hybrid_manifold`, PLUS open multi-source mesh search/fetch w/ plain-English→Latin biology expansion (`search_donors`, `fetch_donor` across Smithsonian 3D, Poly Haven 3D, Sketchfab free/CC-BY/CC0, MorphoSource CT meshes, Scan The World statues, NIH 3D medical bridge, and unrestricted local imports via `register-local`), parametric human/face/bust/hand generation via MakeHuman/MPFB2 (`generate_human_donor`), botanical solidification & organic relief stamping (`solidify_botanical_donor`, `stamp_organic_relief_onto_surface`), and a lightweight "Actually Modified?" geometry-diff sanity check (`check_mesh_modified`, `export_forged_derivative`).
+     - **V9 Local RTX 3090 Multi-View Sculpt + `Horn Forge` + `Fang Forge` (`local_3d_sculpt` / `cd3d sculpt-3d`, `horn_forge`, `fang_forge`, `ortho_sculpt`, `skull_forge`):** Zero-credit local RTX 3090 `Hunyuan3D-2mv` multi-view base sculpts (`Front + Side` concepts at `384³` -> `symmetrize_manifold_x` exact bilateral weld -> `sharpen_bone_crests_mesh` + non-periodic branching cranial sutures `sculpt_cranial_osteology_and_sutures`), paired with programmatic 3-tier FDM-safe beveled-keratin horns (`horn_forge.build_sculpted_horn`, `replace_region_with_horn_forge`) and anatomical interlocking predator dentition (`fang_forge.build_sculpted_tooth`, `build_dental_arcade`, `replace_neural_teeth_with_fang_forge` — enamel-fluted carina saber canines, spatulate incisors, multi-cusped carnassial cheek molars, boar tusks, scalloped alveolar sockets). Proven on `MW_300` ObsidianWyrm Dragon Skull (`9.0/10` Senior Pro 6-view sign-off, `0/0/0/1` watertight, anti-spin D-key display stand + 2-plate Bambu `.3mf`).
 2. **Run Forensic Concept Deconstruction + Sub-mm Void Extraction FIRST (`extract_concept_blueprint`):**
    - Generate `0°` orthographic studio concepts on uniform `#181B20` dark background (zero floor/shadows) and extract mm bounds, 41-station curves, and exact void contours before writing CAD.
 3. **Enforce Zero-Quota Hard Mechanical & Print QA Before Judging:**
@@ -71,7 +72,8 @@ from cosplaydad.labs.autolab import (
     route_next_bottleneck,
     unshuffle_and_decide,
 )
-# Domain SDKs: parts.image_relief, parts.hybrid_relief_fusion, parts.print_assembly,
+# Domain SDKs: parts.horn_forge, parts.fang_forge, parts.local_3d_sculpt, parts.ortho_sculpt,
+# parts.skull_forge, parts.image_relief, parts.hybrid_relief_fusion, parts.print_assembly,
 # parts.selective_finish, parts.subd_sculpt, parts.mechanisms, parts.wearable_armor,
 # parts.arcane_botanical, parts.shields, parts.organic_sculpt
 ```

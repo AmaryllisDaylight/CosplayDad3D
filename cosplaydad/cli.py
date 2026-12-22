@@ -10,6 +10,7 @@ Examples:
     cd3d qa path/to/file.3mf            # Auto-runs 3D build-plate audit (.3mf) or preprint QA gate
     cd3d render model.stl --preset clay # Unified headless Blender studio render
     cd3d pack-3mf kit.json --audit      # Unified native Bambu multi-plate .3mf packager
+    cd3d sculpt-3d front.jpg --out a.stl # Local RTX 3090 Multi-View 3D Concept Sculptor
     cd3d vault [search|fetch|list|...]  # CC0 Organic Donor Vault & Anti-Clone Chimera Forge
     cd3d inbox [convert-inbox|...]      # Run CMS inbox processor
     cd3d support [check|view|reply]     # Builder Support Forum CLI
@@ -145,6 +146,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return _delegate_module("cosplaydad.cad.render", rest)
     if cmd == "pack-3mf":
         return _delegate_module("cosplaydad.cad.pack_3mf", rest)
+    if cmd == "sculpt-3d":
+        return _delegate_module("cosplaydad.cad.parts.local_3d_sculpt", rest or ["--help"])
     if cmd == "vault":
         return _delegate_module("cosplaydad.cad.organic_vault.cli", rest or ["--help"])
     if cmd == "inbox":

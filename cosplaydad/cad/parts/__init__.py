@@ -18,6 +18,7 @@ Core V2–V3 Master LEGO Parts + V4–V7 Domain Foundry SDKs:
   - `hybrid_relief_fusion` (Regional adaptive micro-remesh, linear-knee thickness-limited relief projection, SIGGRAPH bilateral normal filter, flat-back/bilateral zero-chassis slab, 0-deg ortho clay Cycles renderer)
 - V9 Organic Creature & Local RTX 3090 Hybrid Sculpt SDKs:
   - `horn_forge` (Unified beveled-keratin dragon/demon/ram horns, longitudinal striations, flared bony pedicles, curved alveolar fangs)
+  - `fang_forge` (Anatomical creature dentition: enamel-fluted carina saber canines, spatulate incisors, multi-cusped carnassial cheek molars, boar/orc tusks, scalloped alveolar sockets & interlocking 3D dental arcades)
   - `local_3d_sculpt` (Zero-credit local RTX 3090 Hunyuan3D-2mv multi-view shape forge, bilateral X-symmetry weld, curvature-gated bone-crest sharpening, non-periodic branching cranial sutures, Horn Forge hybrid surgery)
   - `ortho_sculpt` (Adaptive-fillet Dual-Ortho 3D voxel SDF SculptVolume + concave boolean junction filleting)
   - `skull_forge` (Pure-parametric 3D anatomical lofted creature skull generator)
@@ -25,6 +26,7 @@ Core V2–V3 Master LEGO Parts + V4–V7 Domain Foundry SDKs:
 
 from . import (
     arcane_botanical,
+    fang_forge,
     horn_forge,
     hybrid_relief_fusion,
     image_relief,

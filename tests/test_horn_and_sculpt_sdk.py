@@ -6,14 +6,21 @@ import manifold3d as mf
 import numpy as np
 
 from cosplaydad.cad.parts import (
+    FANG_PRESETS,
+    FangSpec,
     HORN_PRESETS,
     HornSpec,
     SculptVolume,
+    ToothStation,
     apply_concave_junction_fillet,
+    build_alveolar_socket,
     build_curved_dragon_fang,
+    build_dental_arcade,
     build_horn_socket_boss,
     build_sculpted_horn,
+    build_sculpted_tooth,
     mirror_x_manifold,
+    replace_neural_teeth_with_fang_forge,
     replace_region_with_horn_forge,
     sculpt_cranial_osteology_and_sutures,
     sharpen_bone_crests_mesh,
@@ -110,3 +117,53 @@ def test_sculpt_volume_and_concave_fillet() -> None:
     assert m.status() == mf.Error.NoError
     m2 = apply_concave_junction_fillet(m, concave_deg=30.0, taubin_iters=1)
     assert m2.status() == mf.Error.NoError
+
+
+def test_fang_forge_all_presets_arcade_and_surgery() -> None:
+    # Verify all 6 anatomical dental presets build clean watertight manifolds!
+    for preset_name in (
+        "dragon_saber_canine",
+        "dragon_incisor",
+        "dragon_carnassial_molar",
+        "boar_tusk",
+        "shark_serrated",
+        "venom_fang",
+    ):
+        sp = FangSpec(**FANG_PRESETS[preset_name].to_dict())
+        sp.n_samples = 24
+        sp.n_circ = 24
+        tooth = build_sculpted_tooth(
+            base_pt=(12.0, -40.0, 40.0),
+            tip_dir=(0.0, 0.15, -1.0),
+            length_mm=15.0,
+            base_r=3.2,
+            curve_dir=(0.0, 1.0, 0.0),
+            curve_amt=2.2,
+            jaw_tangent=(0.35, 0.94, 0.0),
+            spec=sp,
+            add_socket=(preset_name == "dragon_saber_canine"),
+        )
+        assert tooth.status() == mf.Error.NoError
+        assert not tooth.is_empty()
+        assert tooth.volume() > 80.0
+
+    sock = build_alveolar_socket((10.0, -30.0, 35.0), (0.0, 0.0, -1.0), (0.3, -0.95, 0.0), base_r=3.4)
+    assert sock.status() == mf.Error.NoError
+    assert sock.volume() > 50.0
+
+    # Build a full curved interlocking dental arcade + test neural-tooth trim-and-replace surgery!
+    jaw = mf.Manifold.cylinder(14.0, 24.0, 22.0, 36).translate([0.0, -35.0, 38.0])
+    arch = [(0.0, -56.0, 39.0), (12.0, -50.0, 39.5), (20.0, -38.0, 41.0), (22.0, -24.0, 42.0)]
+    stations = [
+        ToothStation(u=0.08, preset="dragon_incisor", length_mm=8.5, base_r=2.0, add_socket=False),
+        ToothStation(u=0.28, preset="dragon_saber_canine", length_mm=18.0, base_r=3.6, add_socket=True),
+        ToothStation(u=0.58, preset="dragon_carnassial_molar", length_mm=11.0, base_r=2.3, add_socket=True),
+        ToothStation(u=0.88, preset="dragon_carnassial_molar", length_mm=9.0, base_r=2.0, add_socket=False),
+    ]
+    arcade = build_dental_arcade(arch, stations, bite_sign=-1.0, mirror_x=True)
+    assert arcade.status() == mf.Error.NoError
+    trim = mf.Manifold.cube([30.0, 12.0, 8.0], center=True).translate([0.0, -56.0, 34.0])
+    out = replace_neural_teeth_with_fang_forge(jaw, [trim], [arcade], fillet_iters=1)
+    assert out.status() == mf.Error.NoError
+    assert len(out.decompose()) == 1
+

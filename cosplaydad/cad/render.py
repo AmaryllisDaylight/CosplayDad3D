@@ -31,6 +31,11 @@ for _anc in Path(__file__).resolve().parents:
             sys.path.insert(0, str(_anc))
         break
 
+from cosplaydad.cad.edge_audit_render import (
+    render_edge_on_audit4,
+    render_zone_pbr_batch,
+    save_zone_ids_for_stl,
+)
 from cosplaydad.config import find_blender_exe
 
 PRESETS: Dict[str, Dict[str, object]] = {
@@ -190,6 +195,12 @@ PRESETS: Dict[str, Dict[str, object]] = {
         "angles": [(-22.0, 8.0), (42.0, 10.0), (-14.0, 8.0), (154.0, 14.0)],
         "floating": False,
     },
+    "edge_audit4": {
+        "mode": "edge_audit_4panel",
+        "bg_rgba": (0.026, 0.030, 0.038, 1.0),
+        "angles": [(-14.0, 5.0), (18.0, 5.5), (90.0, 1.0), (-15.0, 8.0)],
+        "floating": False,
+    },
 }
 
 
@@ -209,6 +220,16 @@ def render_stl(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if not stl_path.exists():
         raise FileNotFoundError(f"STL not found: {stl_path}")
+
+    if preset == "edge_audit4":
+        return render_edge_on_audit4(
+            stl_path=stl_path,
+            out_path=out_path,
+            edge_azim_deg=90.0 if azim_deg is None else float(azim_deg),
+            width=max(int(width), 1600) if int(width) == 1200 else int(width),
+            height=860 if int(height) == 1200 else int(height),
+            samples=min(44, int(samples)),
+        )
 
     payload = {
         "stl": str(stl_path),

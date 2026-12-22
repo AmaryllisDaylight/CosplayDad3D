@@ -7,6 +7,7 @@ Core V2–V3 Master LEGO Parts + V4–V7 Domain Foundry SDKs:
 - V4–V7 Promoted Domain SDKs:
   - `shields` (Doubly-curved shield domes, Darboux sweeps, forge peening)
   - `selective_finish` (Zero-QEM regional isotropic remesh & 0.000mm edge lock)
+  - `subd_sculpt` (Creased Catmull-Clark SubD guards, bolsters & pommels)
   - `organic_sculpt` (TPS scan warping, SDF scenes, organic-to-metal fusion)
   - `wearable_armor` (Mannequin clearance fields, 0.3s float32 STL nudger)
   - `print_assembly` (Collar auto-splitting, spine rods, Bambu 3MF & GPU lock)
@@ -35,6 +36,7 @@ from . import (
     selective_finish,
     shields,
     skull_forge,
+    subd_sculpt,
     wearable_armor,
 )
 from .arcane_botanical import (
@@ -64,6 +66,15 @@ from .gothic_cathedral import (
     lego_cathedral_ricasso_shrine,
     lego_cathedral_tabernacle_pommel,
     lego_gothic_winged_socket,
+)
+from .fang_forge import (
+    FANG_PRESETS,
+    FangSpec,
+    ToothStation,
+    build_alveolar_socket,
+    build_dental_arcade,
+    build_sculpted_tooth,
+    replace_neural_teeth_with_fang_forge,
 )
 from .horn_forge import (
     HORN_PRESETS,
@@ -161,6 +172,13 @@ from .shields import (
     outline_gothic_kite,
     outline_round,
 )
+from .subd_sculpt import (
+    build_subd_elven_beak_pommel,
+    build_subd_elven_saber_guard,
+    build_subd_viking_bolster,
+    build_subd_viking_cocked_hat_pommel,
+    subd_cage_to_manifold,
+)
 from .v3_museum import (
     build_analytical_wrapped_leather_grip,
     build_angular_dwarven_fretwork_panel,
@@ -194,6 +212,7 @@ from .wearable_armor import (
 __all__ = [
     # Domain submodules
     "arcane_botanical",
+    "fang_forge",
     "horn_forge",
     "hybrid_relief_fusion",
     "image_relief",
@@ -205,6 +224,7 @@ __all__ = [
     "selective_finish",
     "shields",
     "skull_forge",
+    "subd_sculpt",
     "wearable_armor",
     # Core V2-V3 exports
     "apply_blender_finish",
@@ -279,6 +299,10 @@ __all__ = [
     "build_sculpted_ergonomic_strap_channel",
     "build_sdf_gnarled_root_cluster",
     "build_stepped_natural_quartz",
+    "build_subd_elven_beak_pommel",
+    "build_subd_elven_saber_guard",
+    "build_subd_viking_bolster",
+    "build_subd_viking_cocked_hat_pommel",
     "build_watertight_bilateral_relief_slab",
     "eval_multiscale_forge_peen",
     "export_binary_stl_from_manifold",
@@ -299,26 +323,34 @@ __all__ = [
     "pack_and_audit_3mf",
     "project_relief_onto_chassis_stl",
     "render_ortho_clay_0deg",
+    "subd_cage_to_manifold",
     "tps_warp_points",
     # V9 Organic Creature & Local RTX 3090 Hybrid Sculpt exports
     "DragonSkullForgeSpec",
     "DualOrthoConfig",
+    "FANG_PRESETS",
+    "FangSpec",
     "HORN_PRESETS",
     "HornSpec",
     "Local3DSculptConfig",
     "SculptVolume",
+    "ToothStation",
     "add_anatomical_loft_sdf",
     "apply_concave_junction_fillet",
+    "build_alveolar_socket",
     "build_curved_dragon_fang",
+    "build_dental_arcade",
     "build_dragon_skull_forge",
     "build_dual_ortho_sculpt_volume",
     "build_horn_socket_boss",
     "build_sculpted_horn",
+    "build_sculpted_tooth",
     "find_hy3d_python",
     "generate_local_3d_sculpt",
     "load_and_canonicalize_hy3d_mesh",
     "mirror_x_manifold",
     "prepare_clean_rgba_concept",
+    "replace_neural_teeth_with_fang_forge",
     "replace_region_with_horn_forge",
     "run_local_hy3d_shape_raw",
     "sculpt_cranial_osteology_and_sutures",

@@ -22,6 +22,11 @@ Prop-agnostic iterative visual CAD engine implementing 5 core pillars:
   5. Prop-Agnostic Watertight STL IO & QA (`mesh_io`).
 """
 
+from cosplaydad.cad.edge_audit_render import (
+    render_edge_on_audit4,
+    render_zone_pbr_batch,
+    save_zone_ids_for_stl,
+)
 from .interior_diff import compare_interior_relief
 from .judge import (
     build_blind_judge_prompt,
@@ -60,7 +65,10 @@ __all__ = [
     "extract_concept_mask",
     "grade_process",
     "rasterize_stl_front_mask",
+    "render_edge_on_audit4",
     "render_process_scorecard_image",
+    "render_zone_pbr_batch",
     "route_next_bottleneck",
+    "save_zone_ids_for_stl",
     "unshuffle_and_decide",
 ]

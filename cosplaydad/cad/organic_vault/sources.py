@@ -50,10 +50,9 @@ from cosplaydad.cad.organic_vault.taxonomy import (
     expand_query_token_groups,
     matches_expanded_query,
 )
-from cosplaydad.cad.parts.print_assembly import acquire_blender_gpu_lock
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+from cosplaydad.cad.stl_io import audit_prop_stl, export_binary_stl_from_manifold
 from cosplaydad.config import find_blender_exe, find_drive_root
-from cosplaydad.labs.autolab.mesh_io import audit_prop_stl
 
 USER_AGENT = "CosplayDad3D-OrganicVault/1.0"
 SMITHSONIAN_HF_BASE = "https://huggingface.co/datasets/codepawl/smithsonian-3d-glb/resolve/main"

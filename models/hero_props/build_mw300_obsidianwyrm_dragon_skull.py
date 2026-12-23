@@ -44,6 +44,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+from cosplaydad.cad.mesh_filters import (
+    compute_vertex_normals,
+    taubin_smooth_masked,
+)
 from cosplaydad.cad.pack_3mf import pack_from_manifest
 from cosplaydad.cad.parts.fang_forge import (
     ToothStation,
@@ -56,10 +61,6 @@ from cosplaydad.cad.parts.horn_forge import (
     build_sculpted_horn,
     mirror_x_manifold,
 )
-from cosplaydad.cad.parts.hybrid_relief_fusion import (
-    _compute_vertex_normals,
-    _taubin_smooth_masked,
-)
 from cosplaydad.cad.parts.local_3d_sculpt import (
     Local3DSculptConfig,
     load_and_canonicalize_hy3d_mesh,
@@ -70,12 +71,11 @@ from cosplaydad.cad.parts.local_3d_sculpt import (
     symmetrize_manifold_x,
 )
 from cosplaydad.cad.parts.print_assembly import (
-    acquire_blender_gpu_lock,
     apply_foundry_mark_to_flat_face,
 )
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
+from cosplaydad.cad.stl_io import audit_prop_stl, export_binary_stl_from_manifold
 from cosplaydad.config import find_blender_exe, find_drive_root
-from cosplaydad.labs.autolab import audit_prop_stl, compare_stl_to_concept
+from cosplaydad.labs.autolab import compare_stl_to_concept
 
 
 MW_FOLDER_NAME = "MW_300_ObsidianWyrm_Dragon_Skull"
@@ -120,7 +120,7 @@ def _sculpt_seamless_macro_anatomy(solid: mf.Manifold) -> mf.Manifold:
     mesh = solid.to_mesh()
     v = np.array(mesh.vert_properties[:, :3], dtype=np.float64, copy=True, order="C")
     f = np.array(mesh.tri_verts, dtype=np.int32, copy=True, order="C")
-    vn = _compute_vertex_normals(v, f)
+    vn = compute_vertex_normals(v, f)
 
     ax = np.abs(v[:, 0])
     sx = np.sign(v[:, 0])
@@ -172,7 +172,7 @@ def _sculpt_seamless_macro_anatomy(solid: mf.Manifold) -> mf.Manifold:
     # 4. Gently smooth minor cheek-bridge crease behind eye
     w_slit = np.exp(-(((ax - 35.0) / 8.0) ** 2 + ((yy + 10.0) / 10.0) ** 2 + ((zz - 81.0) / 9.0) ** 2))
     if float(w_slit.max()) > 0.05:
-        v = _taubin_smooth_masked(v, f, w_slit.astype(np.float32), iters=4, lam=0.40, mu=-0.41)
+        v = taubin_smooth_masked(v, f, w_slit.astype(np.float32), iters=4, lam=0.40, mu=-0.41)
 
     out = mf.Manifold(
         mf.Mesh(
@@ -193,7 +193,7 @@ def _blend_horn_contact_bands(solid: mf.Manifold, root_centers: List[Tuple[float
             d = np.sqrt((v[:, 0] - s * cx) ** 2 + (v[:, 1] - cy) ** 2 + (v[:, 2] - cz) ** 2)
             band = np.exp(-((d - rad * 0.90) / (rad * 0.36)) ** 2)
             w = np.maximum(w, band)
-    v = _taubin_smooth_masked(v, f, w.astype(np.float32), iters=7, lam=0.44, mu=-0.45)
+    v = taubin_smooth_masked(v, f, w.astype(np.float32), iters=7, lam=0.44, mu=-0.45)
     out = mf.Manifold(
         mf.Mesh(
             vert_properties=np.array(v, dtype=np.float32, copy=True, order="C"),

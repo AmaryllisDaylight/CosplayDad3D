@@ -36,6 +36,7 @@ from cosplaydad.cad.edge_audit_render import (
     render_zone_pbr_batch,
     save_zone_ids_for_stl,
 )
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
 from cosplaydad.config import find_blender_exe
 
 PRESETS: Dict[str, Dict[str, object]] = {
@@ -246,12 +247,15 @@ def render_stl(
         blender_exe,
         "--background",
         "--factory-startup",
+        "--python-exit-code",
+        "1",
         "--python",
         str(Path(__file__).resolve()),
         "--",
         json.dumps(payload),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    with acquire_blender_gpu_lock():
+        res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(
             f"Blender studio render failed (exit {res.returncode}):\n{res.stderr[-1200:]}"
@@ -305,6 +309,8 @@ def render_stl(
                     draw.line([(idx * pw, 0), (idx * pw, ph + hdr_h)], fill=(50, 58, 72), width=2)
                 tp.unlink(missing_ok=True)
             sheet.save(out_path)
+    if not out_path.is_file():
+        raise RuntimeError(f"Blender studio render completed without creating expected output: {out_path}")
     return out_path
 
 
@@ -341,12 +347,15 @@ def render_weapon_batch(
         blender_exe,
         "--background",
         "--factory-startup",
+        "--python-exit-code",
+        "1",
         "--python",
         str(Path(__file__).resolve()),
         "--",
         json.dumps(payload),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    with acquire_blender_gpu_lock():
+        res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(
             f"Blender batch render failed (exit {res.returncode}):\n{res.stderr[-1600:]}"
@@ -396,6 +405,8 @@ def render_weapon_batch(
                         draw.line([(idx * pw, 0), (idx * pw, ph + hdr_h)], fill=(50, 58, 72), width=2)
                     tp.unlink(missing_ok=True)
                 sheet.save(op)
+        if not op.is_file():
+            raise RuntimeError(f"Blender batch render completed without creating expected output: {op}")
         out_paths.append(op)
     return out_paths
 

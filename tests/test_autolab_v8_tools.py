@@ -218,7 +218,7 @@ def test_judge_unshuffle_defect_key_fallback() -> None:
 
 
 def test_promoted_gothic_dagger_v8_chassis_manifold() -> None:
-    from models.autolab_v4.build_gothic_reliquary_dagger_v8 import (
+    from models.weapons.build_gothic_reliquary_dagger_v8 import (
         build_true3d_gothic_dagger_chassis,
     )
 

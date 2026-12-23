@@ -355,8 +355,12 @@ def run_hostile_system_review() -> None:
         ("Sky20", P0["Skyline_Crown_20T"], C_GOLD2),
         ("AxA", P0["Skyline_Axle_A"], C_RED),
         ("AxB", P0["Skyline_Axle_B"], C_RED),
-        ("CupCage", P0["Horology_Cup_Cage"], C_GOLD),
+        ("CupCage", P0["Tesla_Cup_Cage"], C_GOLD),
         ("NavyCup", P0["Navy_Inner_Cup"], C_NAVY),
+        ("CupHub", P0["Cup_Bayonet_Hub"], C_TEAL),
+        ("Con14A", P0["Console_Pressure_Gauge"], C_GOLD2),
+        ("Con14B", P0["Console_Gear_Window"], C_GOLD2),
+        ("Esc14C", P0["Piston_Escutcheon_Plate"], C_GOLD),
         ("Plq1", P0["Plaque_MISS_ZEPP"], C_GOLD),
         ("Plq2", P0["Plaque_TEAM_VELOCITY"], C_GOLD2),
     ]
@@ -369,15 +373,15 @@ def run_hostile_system_review() -> None:
 
     fig, axes = plt.subplots(4, 2, figsize=(16, 19), dpi=135)
     fig.patch.set_facecolor("#FFFFFF")
-    fig.suptitle("MW_229 v4.3 — 1:1 ENGINEERING X-RAY CUTAWAY SYSTEM REVIEW (ACTUAL BUILT STLs)", fontsize=14, fontweight="bold", color="#0F172A", y=0.992)
+    fig.suptitle("MW_229 v5.0 — 1:1 ENGINEERING X-RAY CUTAWAY SYSTEM REVIEW (ACTUAL BUILT STLs)", fontsize=14, fontweight="bold", color="#0F172A", y=0.992)
 
-    draw_section(axes[0, 0], all_col, "Y", v4.Y_CAM, f"A. Front XZ Section @ Y={v4.Y_CAM} (Wave Camshaft, 7 Pistons & 3 Bearings)", xlim=(-122, 122), ylim=(-2, 72))
+    draw_section(axes[0, 0], all_col, "Y", v4.Y_CAM, f"A. Front XZ Section @ Y={v4.Y_CAM} (Wave Camshaft, 7 Pistons & Countersunk 14C Brass Plate!)", xlim=(-122, 122), ylim=(-2, 72))
     draw_section(axes[0, 1], all_col, "Y", v4.Y_CRANK, f"B. Mid XZ Section @ Y={v4.Y_CRANK} (Crank, Bevels, Captive 07A<->09 Snap-Lock & Atom)", xlim=(-165, 5), ylim=(0, 175))
     draw_section(axes[1, 0], all_col, "X", v4.DROP_SPUR_X + 3.1, f"C. Side YZ Section @ X={v4.DROP_SPUR_X+3.1:.1f} (24T <-> 18T Drop Spur & Hood Roof)", xlim=(-58, 58), ylim=(-2, 92))
-    draw_section(axes[1, 1], all_col, "X", v4.SKY_IN_X, f"D. Side YZ Section @ X={v4.SKY_IN_X} (Bevel #2, Compound Skyline & Clean Sign)", xlim=(-58, 58), ylim=(-2, 122))
-    draw_section(axes[2, 0], all_col, "X", v4.MAIN_BOLT_XYS[0][0], f"E. Side YZ Section @ X={v4.MAIN_BOLT_XYS[0][0]} (Thick 2.4mm Walls: Main Bolt #1 + Hood Bolt #1!)", xlim=(-46, 20), ylim=(14, 68))
+    draw_section(axes[1, 1], all_col, "X", v4.SKY_IN_X, f"D. Side YZ Section @ X={v4.SKY_IN_X} (Open Cam Gallery, 14C Plate, Compound Skyline & Sign)", xlim=(-58, 58), ylim=(-2, 122))
+    draw_section(axes[2, 0], all_col, "X", v4.MAIN_BOLT_XYS[0][0], f"E. Side YZ Section @ X={v4.MAIN_BOLT_XYS[0][0]} (2.4mm Bolt Walls + Captive 14B Gear Window + Gothic Arch!)", xlim=(-52, 24), ylim=(8, 88))
     draw_section(axes[2, 1], all_col, "X", v4.SKY_G2_XZ[0], f"F. Side YZ Section @ X={v4.SKY_G2_XZ[0]} (Rigid 02B Rear Bridge + Captive Split-Collet Pin -> 24T!)", xlim=(-12, 60), ylim=(32, 124))
-    draw_section(axes[3, 0], all_col, "X", v4.CUP_XY[0], f"G. Side YZ Section @ X={v4.CUP_XY[0]} (Zero-Float Geneva Horology Cup Cage + Navy Liner)", xlim=(-58, 58), ylim=(-2, 142))
+    draw_section(axes[3, 0], all_col, "X", v4.CUP_XY[0], f"G. Side YZ Section @ X={v4.CUP_XY[0]} (Bayonet Hub 10C + Tesla Cellular Lab 10A/B + Captive 14A Gauge!)", xlim=(-58, 58), ylim=(-2, 142))
     # H: Print-bed XZ cutaway directly through `08_Geared_SidePin_Atom_Gyro` (`Y = 0`) showing PIP rings + continuous breakaway rail!
     draw_section(axes[3, 1], [("Atom08_Bed", m08, C_GOLD)], "Y", 0.0, "H. Print-Bed XZ Cutaway @ Y=0 of 08_Geared_Atom (4 PIP Rings + Breakaway Pin Rail)", xlim=(-44, 44), ylim=(-1, 16))
 

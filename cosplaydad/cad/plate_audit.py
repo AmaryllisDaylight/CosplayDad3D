@@ -38,7 +38,12 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
-BLENDER_BIN = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+try:
+    from cosplaydad.config import find_blender_exe as _find_blender_exe
+
+    BLENDER_BIN = Path(_find_blender_exe())
+except Exception:
+    BLENDER_BIN = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 
 
 def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[dict]]:
@@ -365,9 +370,15 @@ def setup_scene():
     sc.render.engine = 'CYCLES'
     prefs = bpy.context.preferences.addons['cycles'].preferences
     try:
-        prefs.compute_device_type = 'CUDA'; prefs.get_devices()
-        for d in prefs.devices: d.use = True
-        sc.cycles.device = 'GPU'
+        for dt in ('OPTIX', 'CUDA'):
+            try:
+                prefs.compute_device_type = dt; prefs.get_devices()
+                if any(d.type == dt for d in prefs.devices):
+                    for d in prefs.devices: d.use = (d.type == dt)
+                    sc.cycles.device = 'GPU'
+                    break
+            except Exception:
+                continue
     except Exception:
         sc.cycles.device = 'CPU'
     sc.cycles.samples = 28; sc.cycles.use_denoising = True
@@ -441,10 +452,27 @@ for pl in data['plates']:
 """
         bl_py = tmp_p / "render_plates.py"
         bl_py.write_text(bl_code, encoding="utf-8")
-        subprocess.run(
-            [str(BLENDER_BIN), "--background", "--python", str(bl_py), "--", str(man_p)],
-            capture_output=True, text=True, timeout=240, check=True,
-        )
+        from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
+        with acquire_blender_gpu_lock():
+            res = subprocess.run(
+                [
+                    str(BLENDER_BIN),
+                    "--background",
+                    "--factory-startup",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    str(bl_py),
+                    "--",
+                    str(man_p),
+                ],
+                capture_output=True, text=True, timeout=240,
+            )
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"3D plate audit Blender render failed (rc={res.returncode}):\n{res.stderr[-1800:]}"
+            )
 
         # Composite into crisp vertical plate-by-plate sheet via Pillow!
         n_p = len(plates)

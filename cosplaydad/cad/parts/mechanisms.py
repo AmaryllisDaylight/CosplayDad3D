@@ -1561,27 +1561,16 @@ def audit_kinematic_assembly(
 # 6. BINARY STL & MULTI-PART SCENE EXPORT HELPERS
 # ==============================================================================
 def write_binary_stl(m: mf.Manifold, out_path: Path) -> Path:
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    from cosplaydad.cad.stl_io import write_binary_stl as _write_stl
+
     mesh = m.to_mesh()
     verts = np.asarray(mesh.vert_properties[:, :3], dtype=np.float32)
     tris = np.asarray(mesh.tri_verts, dtype=np.int64)
     p0, p1, p2 = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
     nrm = np.cross(p1 - p0, p2 - p0)
-    lens = np.linalg.norm(nrm, axis=1, keepdims=True)
-    good = lens[:, 0] > 1e-10
-    p0, p1, p2 = p0[good], p1[good], p2[good]
-    nrm = (nrm[good] / lens[good]).astype(np.float32)
-    rec = np.zeros(len(p0), dtype=np.dtype([("n", "<3f4"), ("v", "<3f4", (3,)), ("a", "<u2")]))
-    rec["n"] = nrm
-    rec["v"][:, 0, :] = p0
-    rec["v"][:, 1, :] = p1
-    rec["v"][:, 2, :] = p2
-    with open(out_path, "wb") as fp:
-        fp.write(b"CosplayDad3D AutoLab V4 Mechanisms STL".ljust(80, b"\x00")[:80])
-        fp.write(struct.pack("<I", len(p0)))
-        fp.write(rec.tobytes())
-    return out_path
+    lens = np.linalg.norm(nrm, axis=1)
+    tris = tris[lens > 1e-10]
+    return _write_stl(verts, tris, out_path, header=b"CosplayDad3D AutoLab V4 Mechanisms STL")
 
 
 def export_pose_scene_manifest(

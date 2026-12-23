@@ -1,0 +1,86 @@
+{
+  "version": "v4",
+  "spec": {
+    "pitch": 30.0,
+    "k_post_r": 2.15,
+    "k_ring_r_in": 6.8,
+    "k_ring_r_out": 9.15,
+    "k_ring_h": 2.85,
+    "k_ring_chamfer": 0.35,
+    "k_cap_z_top": 7.75,
+    "k_buttress_half_w": 2.15,
+    "s_foot_r_in": 2.88,
+    "s_foot_r_out": 6.0,
+    "s_foot_h": 2.3,
+    "s_foot_half_ang_deg": 37.0,
+    "s_leg_w": 4.2,
+    "bed_chamfer": 0.35,
+    "snap_xy_clr": 0.22,
+    "snap_post_clr": 0.22,
+    "snap_barb_rad": 0.32,
+    "strap_slot_w": 27.8,
+    "strap_slot_h": 3.8
+  },
+  "parts": {
+    "Solo_DragonScale_Accent": {
+      "faces": 10938,
+      "extents_mm": [
+        27.75,
+        25.22,
+        12.8
+      ]
+    },
+    "SnapK_Base": {
+      "faces": 1208,
+      "extents_mm": [
+        18.3,
+        18.3,
+        4.95
+      ]
+    },
+    "SnapK_Cap_PrintFlipped": {
+      "faces": 458,
+      "extents_mm": [
+        20.46,
+        17.72,
+        7.75
+      ]
+    },
+    "Cosplay_Strap_Anchor_1Inch": {
+      "faces": 2764,
+      "extents_mm": [
+        48.3,
+        34.65,
+        5.65
+      ]
+    },
+    "WyrmPeak_PIP_Swatch_4x4": {
+      "cols": 4,
+      "rows": 4,
+      "domain": "Shift2_ZeroBlock_Periodic",
+      "num_scales": 16,
+      "num_pip_locks": 9,
+      "num_total_islands": 25,
+      "num_open_seam_sites": 16,
+      "extents_mm": [
+        132.75,
+        129.12,
+        12.8
+      ]
+    },
+    "WyrmPeak_PIP_HeroSheet_7x6": {
+      "cols": 7,
+      "rows": 6,
+      "domain": "Shift2_ZeroBlock_Periodic",
+      "num_scales": 42,
+      "num_pip_locks": 30,
+      "num_total_islands": 72,
+      "num_open_seam_sites": 26,
+      "extents_mm": [
+        222.75,
+        181.08,
+        12.8
+      ]
+    }
+  }
+}

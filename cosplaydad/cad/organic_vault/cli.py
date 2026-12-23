@@ -43,8 +43,7 @@ from cosplaydad.cad.organic_vault.sources import (
     register_nih3d_scan,
     search_donors,
 )
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
-from cosplaydad.labs.autolab.mesh_io import audit_prop_stl
+from cosplaydad.cad.stl_io import audit_prop_stl, export_binary_stl_from_manifold
 
 
 def _cmd_search(args: argparse.Namespace) -> int:

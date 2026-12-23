@@ -42,11 +42,26 @@ import numpy as np
 import pymeshlab
 import trimesh
 
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+from cosplaydad.cad.mesh_filters import (
+    bilateral_normal_mesh_filter,
+    compute_vertex_normals,
+    detect_concave_boolean_junctions,
+    taubin_smooth_masked,
+)
 from cosplaydad.cad.mesh_qa import audit_stl_watertight
-from cosplaydad.cad.parts.print_assembly import acquire_blender_gpu_lock
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
+from cosplaydad.cad.stl_io import (
+    audit_prop_stl,
+    export_binary_stl_from_manifold,
+    write_binary_stl,
+)
 from cosplaydad.config import find_blender_exe
-from cosplaydad.labs.autolab.mesh_io import audit_prop_stl
+
+# Backwards-compatible aliases for legacy/archived scripts
+_compute_vertex_normals = compute_vertex_normals
+_detect_concave_boolean_junctions = detect_concave_boolean_junctions
+_bilateral_normal_mesh_filter = bilateral_normal_mesh_filter
+_taubin_smooth_masked = taubin_smooth_masked
 
 
 @dataclass
@@ -131,223 +146,15 @@ def _bilinear_sample_grid(
     ).astype(np.float32)
 
 
-def _compute_vertex_normals(verts: np.ndarray, faces: np.ndarray) -> np.ndarray:
-    p0 = verts[faces[:, 0]]
-    p1 = verts[faces[:, 1]]
-    p2 = verts[faces[:, 2]]
-    fn = np.cross(p1 - p0, p2 - p0)
-    vn = np.zeros_like(verts, dtype=np.float64)
-    np.add.at(vn, faces[:, 0], fn)
-    np.add.at(vn, faces[:, 1], fn)
-    np.add.at(vn, faces[:, 2], fn)
-    lens = np.linalg.norm(vn, axis=1, keepdims=True)
-    return (vn / np.maximum(lens, 1e-12)).astype(np.float64)
-
-
-def _detect_concave_boolean_junctions(verts: np.ndarray, faces: np.ndarray, concave_deg: float = 28.0) -> np.ndarray:
-    """
-    Identify vertices lying on harsh concave internal boolean creases (where two joined solids
-    meet at an inward angle > `concave_deg`) so we can apply targeted cast-metal weld fillets
-    STRICTLY to junctions without touching crisp convex ridges or razor cutting edges!
-    """
-    p0, p1, p2 = verts[faces[:, 0]], verts[faces[:, 1]], verts[faces[:, 2]]
-    fn = np.cross(p1 - p0, p2 - p0)
-    fn_len = np.linalg.norm(fn, axis=1, keepdims=True)
-    fn_u = fn / np.maximum(fn_len, 1e-12)
-    fc = (p0 + p1 + p2) / 3.0
-
-    # Build undirected edge -> incident face pair map using sorted packed int64 keys
-    n_v = len(verts)
-    e0 = np.stack([faces[:, 0], faces[:, 1]], axis=1)
-    e1 = np.stack([faces[:, 1], faces[:, 2]], axis=1)
-    e2 = np.stack([faces[:, 2], faces[:, 0]], axis=1)
-    all_e = np.vstack([e0, e1, e2])
-    f_ids = np.concatenate([np.arange(len(faces)), np.arange(len(faces)), np.arange(len(faces))])
-    lo = np.minimum(all_e[:, 0], all_e[:, 1]).astype(np.int64)
-    hi = np.maximum(all_e[:, 0], all_e[:, 1]).astype(np.int64)
-    keys = lo * (n_v + 1) + hi
-
-    order = np.argsort(keys)
-    keys_s = keys[order]
-    f_s = f_ids[order]
-    lo_s = lo[order]
-    hi_s = hi[order]
-
-    same = keys_s[:-1] == keys_s[1:]
-    idx = np.where(same)[0]
-    fa = f_s[idx]
-    fb = f_s[idx + 1]
-
-    # Dihedral angle + concavity sign: edge is CONCAVE when `(fc_b - fc_a) . fn_a > 0`!
-    dots = np.clip(np.sum(fn_u[fa] * fn_u[fb], axis=1), -1.0, 1.0)
-    ang_deg = np.degrees(np.arccos(dots))
-    vec_ab = fc[fb] - fc[fa]
-    is_concave = (np.sum(vec_ab * fn_u[fa], axis=1) > 0.0) & (ang_deg >= concave_deg)
-
-    mask = np.zeros(n_v, dtype=np.float32)
-    mask[lo_s[idx[is_concave]]] = 1.0
-    mask[hi_s[idx[is_concave]]] = 1.0
-    return mask
-
-
-def _bilateral_normal_mesh_filter(
-    verts: np.ndarray,
-    faces: np.ndarray,
-    weight_mask: np.ndarray,
-    normal_iters: int = 5,
-    vertex_iters: int = 8,
-    sigma_s_mm: float = 1.45,
-    sigma_n: float = 0.36,
-    max_step_mm: float = 0.22,
-) -> np.ndarray:
-    """
-    SIGGRAPH Bilateral Face-Normal Mesh Denoising (Sun et al. 2007 / Zheng et al. 2011)
-    in pure vectorized NumPy!
-      - Flattens micro-pitting & specular chatter on smooth forged/clay planes to mirror perfection
-      - Preserves AND sharpens crisp Gothic ribs, rose petals, lancet bevels & step corners (`||dn|| > sigma_n`)
-      - 100% topologically watertight (vertex positions only, locked edges at exact `0.0000 mm` drift)!
-    """
-    if normal_iters <= 0 or vertex_iters <= 0 or float(weight_mask.max()) <= 1e-4:
-        return verts
-
-    v = verts.astype(np.float64, copy=True)
-    n_v = len(v)
-    n_f = len(faces)
-    f0, f1, f2 = faces[:, 0], faces[:, 1], faces[:, 2]
-
-    # 1. Build undirected edge-adjacent face pairs `(fa, fb)` once!
-    e_a = np.concatenate([f0, f1, f2])
-    e_b = np.concatenate([f1, f2, f0])
-    f_ids = np.concatenate([np.arange(n_f), np.arange(n_f), np.arange(n_f)])
-    lo = np.minimum(e_a, e_b).astype(np.int64)
-    hi = np.maximum(e_a, e_b).astype(np.int64)
-    keys = lo * (n_v + 1) + hi
-    order = np.argsort(keys)
-    keys_s = keys[order]
-    f_s = f_ids[order]
-    same = keys_s[:-1] == keys_s[1:]
-    idx = np.where(same)[0]
-    fa = f_s[idx]
-    fb = f_s[idx + 1]
-
-    # Initial face centroids, areas & unit normals
-    p0, p1, p2 = v[f0], v[f1], v[f2]
-    fn_raw = np.cross(p1 - p0, p2 - p0)
-    f_area = np.maximum(1e-10, 0.5 * np.linalg.norm(fn_raw, axis=1))
-    fn = fn_raw / np.maximum(2.0 * f_area[:, None], 1e-12)
-    fc = (p0 + p1 + p2) / 3.0
-
-    # Precompute spatial Gaussian edge weights across adjacent faces
-    dc2 = np.sum((fc[fa] - fc[fb]) ** 2, axis=1)
-    ws_edge = np.exp(-dc2 / max(1e-6, 2.0 * sigma_s_mm * sigma_s_mm))
-    inv_2sn2 = 1.0 / max(1e-6, 2.0 * sigma_n * sigma_n)
-
-    # 2. Iterative Bilateral Face-Normal Filtering (smooths coplanar chatter, locks sharp creases!)
-    fn_filt = fn.copy()
-    for _ in range(normal_iters):
-        dn2 = np.sum((fn_filt[fa] - fn_filt[fb]) ** 2, axis=1)
-        wn = np.exp(-dn2 * inv_2sn2)
-        w_ab = (ws_edge * wn * f_area[fb])[:, None]
-        w_ba = (ws_edge * wn * f_area[fa])[:, None]
-
-        acc = fn_filt * f_area[:, None]
-        np.add.at(acc, fa, w_ab * fn_filt[fb])
-        np.add.at(acc, fb, w_ba * fn_filt[fa])
-        lens = np.linalg.norm(acc, axis=1, keepdims=True)
-        fn_filt = acc / np.maximum(lens, 1e-12)
-
-    # 3. Sun-et-al. Normal-Aligned Least-Squares Vertex Position Updates (with safe step clamp!)
-    w_v = np.clip(weight_mask, 0.0, 1.0).astype(np.float64)[:, None]
-    v_area_sum = np.zeros(n_v, dtype=np.float64)
-    np.add.at(v_area_sum, f0, f_area)
-    np.add.at(v_area_sum, f1, f_area)
-    np.add.at(v_area_sum, f2, f_area)
-    inv_va = (1.0 / np.maximum(v_area_sum, 1e-10))[:, None]
-
-    for _ in range(vertex_iters):
-        fc_cur = (v[f0] + v[f1] + v[f2]) / 3.0
-        dv = np.zeros_like(v)
-        for fi in (f0, f1, f2):
-            proj = np.sum((fc_cur - v[fi]) * fn_filt, axis=1, keepdims=True)
-            np.add.at(dv, fi, (f_area[:, None] * proj) * fn_filt)
-        step = (0.68 * w_v) * (dv * inv_va)
-        step_len = np.linalg.norm(step, axis=1, keepdims=True)
-        clamp = np.minimum(1.0, max_step_mm / np.maximum(step_len, 1e-12))
-        v = v + step * clamp
-
-    return v
-
-
-def _taubin_smooth_masked(
-    verts: np.ndarray,
-    faces: np.ndarray,
-    weight_mask: np.ndarray,
-    iters: int = 2,
-    lam: float = 0.32,
-    mu: float = -0.34,
-) -> np.ndarray:
-    """
-    Shrink-free, strictly topological (zero crack / zero non-manifold risk!) weighted Taubin
-    Laplacian smoother. Vertices with `weight_mask == 0.0` stay LOCKED at exact `0.0000 mm` drift!
-    """
-    if iters <= 0 or float(weight_mask.max()) <= 1e-4:
-        return verts
-    v = verts.astype(np.float64, copy=True)
-    n_v = len(v)
-    # Build unique undirected adjacency edges once
-    i0 = np.concatenate([faces[:, 0], faces[:, 1], faces[:, 2]])
-    i1 = np.concatenate([faces[:, 1], faces[:, 2], faces[:, 0]])
-    w = np.clip(weight_mask, 0.0, 1.0).astype(np.float64)[:, None]
-    deg = np.zeros(n_v, dtype=np.float64)
-    np.add.at(deg, i0, 1.0)
-    inv_deg = (1.0 / np.maximum(deg, 1.0))[:, None]
-
-    for _ in range(iters):
-        for step in (lam, mu):
-            acc = np.zeros_like(v)
-            np.add.at(acc, i0, v[i1])
-            lap = acc * inv_deg - v
-            v = v + (step * w) * lap
-    return v
-
-
 def _write_clean_binary_stl_fast(verts: np.ndarray, faces: np.ndarray, out_path: Path) -> Path:
     """Write binary STL directly and verify/repair float32 vertex collisions cleanly (0/0/0/1!)."""
-    import struct
-
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    v = np.asarray(verts, dtype=np.float32)
-    f = np.asarray(faces, dtype=np.int64)
-
-    # Check if float32 quantization created any degenerate triangles and gently nudge colliding vertices!
-    for _pass in range(3):
-        p0, p1, p2 = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
-        nrm = np.cross(p1 - p0, p2 - p0)
-        lens = np.linalg.norm(nrm, axis=1)
-        bad = (lens < 1e-7) | (f[:, 0] == f[:, 1]) | (f[:, 1] == f[:, 2]) | (f[:, 2] == f[:, 0])
-        if not np.any(bad):
-            break
-        # Gently nudge vertices belonging ONLY to degenerate tris by ~0.002 mm along radial/normal jitter
-        bad_verts = np.unique(f[bad].ravel())
-        rng = np.random.default_rng(42 + _pass)
-        v[bad_verts] += rng.uniform(-0.0022, 0.0022, size=(len(bad_verts), 3)).astype(np.float32)
-
-    p0, p1, p2 = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
-    nrm = np.cross(p1 - p0, p2 - p0)
-    lens = np.linalg.norm(nrm, axis=1, keepdims=True)
-    nrm = np.divide(nrm, np.maximum(lens, 1e-12)).astype(np.float32)
-
-    rec = np.zeros(len(f), dtype=np.dtype([("n", "<3f4"), ("v", "<3f4", (3,)), ("a", "<u2")]))
-    rec["n"] = nrm
-    rec["v"][:, 0, :] = p0
-    rec["v"][:, 1, :] = p1
-    rec["v"][:, 2, :] = p2
-    with open(out_path, "wb") as fp:
-        fp.write(b"CosplayDad3D AutoLab V8 Hybrid Relief STL".ljust(80, b"\x00")[:80])
-        fp.write(struct.pack("<I", len(f)))
-        fp.write(rec.tobytes())
-    return out_path
+    return write_binary_stl(
+        verts=verts,
+        tris=faces,
+        out_path=out_path,
+        header=b"CosplayDad3D AutoLab V8 Hybrid Relief STL",
+        nudge_degenerate=True,
+    )
 
 
 def project_relief_onto_chassis_stl(
@@ -894,11 +701,21 @@ bpy.ops.render.render(write_still=True)
         payload = json.dumps({"stl": str(stl_path), "out": str(out_png), "w": width, "h": height, "samples": samples, "bg_white": bg_white})
         with acquire_blender_gpu_lock():
             res = subprocess.run(
-                [find_blender_exe(), "--background", "--factory-startup", "--python", str(script_p), "--", payload],
+                [
+                    find_blender_exe(),
+                    "--background",
+                    "--factory-startup",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    str(script_p),
+                    "--",
+                    payload,
+                ],
                 capture_output=True, text=True,
             )
-            if res.returncode != 0:
-                raise RuntimeError(f"Ortho clay render failed:\n{res.stderr[-1200:]}")
+            if res.returncode != 0 or not out_png.is_file():
+                raise RuntimeError(f"Ortho clay render failed (rc={res.returncode}):\n{res.stderr[-1200:]}")
     finally:
         script_p.unlink(missing_ok=True)
     return out_png

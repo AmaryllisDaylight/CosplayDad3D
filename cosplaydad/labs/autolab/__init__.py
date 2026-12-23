@@ -34,6 +34,7 @@ from .judge import (
     compose_blind_tournament_sheet,
     compose_evolution_strip,
     compose_showdown_board,
+    decide_dual_tier,
     unshuffle_and_decide,
 )
 from .ledger import AutoLabLedger, route_next_bottleneck
@@ -60,6 +61,7 @@ __all__ = [
     "compose_part_macro_blind_ab",
     "compose_showdown_board",
     "compute_relief_contrast",
+    "decide_dual_tier",
     "export_manifold_stl",
     "extract_concept_blueprint",
     "extract_concept_mask",

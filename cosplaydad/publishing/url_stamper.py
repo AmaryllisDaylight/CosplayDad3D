@@ -40,18 +40,14 @@ from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx.shared import Pt, RGBColor
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
-
-from build_facebook_community_ready import (  # noqa: E402
+from cosplaydad.config import find_drive_root, find_workspace_root
+from cosplaydad.publishing.facebook_community import (
     URL_DETECTOR_RE,
     URL_PLACEHOLDER,
     build_facebook_ready,
     extract_model_specs,
     resolve_model_folder,
 )
-from path_config import find_drive_root, find_workspace_root  # noqa: E402
 
 MAKERWORLD_MODEL_URL_RE = re.compile(
     r"^https://(?:www\.)?makerworld\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?models/\d+[^\s]*$",
@@ -429,14 +425,116 @@ def update_bio_link_hub_html(
     return updated_paths
 
 
+def remove_bio_link_hub_card(
+    funnel_dir: Path,
+    workspace_root: Path,
+    folder_name: str,
+    stale_url: str | None = None,
+) -> list[Path]:
+    """
+    Idempotently remove a model card from `MakerWorld_Bio_Link_Hub_Preview.html`
+    (e.g. when a listing is marked RESTRICTED/VERIFYING) and mirror to `pwa_public/links.html`.
+    """
+    hub_path = funnel_dir / "MakerWorld_Bio_Link_Hub_Preview.html"
+    if not hub_path.exists():
+        return []
+
+    raw_html = hub_path.read_text(encoding="utf-8")
+    card_pattern = re.compile(
+        r"\s*<a\s+class=\"btn\"[^>]*>(?:(?!</a\s*>).)*?</a\s*>",
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    def _should_remove(match: re.Match) -> bool:
+        block = match.group(0)
+        if f'data-model="{folder_name}"' in block:
+            return True
+        if stale_url and stale_url in block:
+            return True
+        return False
+
+    cleaned_html = card_pattern.sub(lambda m: "" if _should_remove(m) else m.group(0), raw_html)
+    updated_paths: list[Path] = []
+    if cleaned_html != raw_html:
+        hub_path.write_text(cleaned_html, encoding="utf-8")
+        updated_paths.append(hub_path)
+
+    pwa_dir = workspace_root / "pwa_public"
+    if pwa_dir.exists():
+        pwa_links = pwa_dir / "links.html"
+        if updated_paths or (pwa_links.exists() and (folder_name in pwa_links.read_text(encoding="utf-8", errors="ignore") or (stale_url and stale_url in pwa_links.read_text(encoding="utf-8", errors="ignore")))):
+            shutil.copy2(hub_path, pwa_links)
+            updated_paths.append(pwa_links)
+
+    return updated_paths
+
+
+def scrub_url_from_guides(model_dir: Path, stale_url: str) -> list[Path]:
+    """Replace an invalidated/restricted URL in FB & IG `.docx` guides back to placeholder."""
+    if not stale_url:
+        return []
+    touched: list[Path] = []
+    for rel in (
+        Path("Facebook_And_Community_Ready") / "00_FACEBOOK_GROUP_BRAG_GUIDE.docx",
+        Path("Instagram_Ready") / "00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx",
+    ):
+        dp = model_dir / rel
+        if not dp.is_file():
+            continue
+        try:
+            doc = docx.Document(dp)
+        except Exception:
+            continue
+        changed = False
+        for para in doc.paragraphs:
+            if stale_url in para.text:
+                if len(para.runs) == 1:
+                    para.runs[0].text = para.runs[0].text.replace(stale_url, URL_PLACEHOLDER)
+                else:
+                    hit = False
+                    for r in para.runs:
+                        if stale_url in r.text:
+                            r.text = r.text.replace(stale_url, URL_PLACEHOLDER)
+                            hit = True
+                    if not hit:
+                        para.text = para.text.replace(stale_url, URL_PLACEHOLDER)
+                changed = True
+        for tbl in doc.tables:
+            for row in tbl.rows:
+                for cell in row.cells:
+                    for para in cell.paragraphs:
+                        if stale_url in para.text:
+                            if len(para.runs) == 1:
+                                para.runs[0].text = para.runs[0].text.replace(stale_url, URL_PLACEHOLDER)
+                            else:
+                                hit = False
+                                for r in para.runs:
+                                    if stale_url in r.text:
+                                        r.text = r.text.replace(stale_url, URL_PLACEHOLDER)
+                                        hit = True
+                                if not hit:
+                                    para.text = para.text.replace(stale_url, URL_PLACEHOLDER)
+                            changed = True
+        if changed:
+            doc.save(dp)
+            touched.append(dp)
+    return touched
+
+
 def stamp_makerworld_url(
     target: str,
     raw_url: str,
     dm_keyword: str | None = None,
     drive_root: Path | None = None,
+    workspace_root: Path | None = None,
+    short_id_override: str | None = None,
+    title_override: str | None = None,
+    publish_date: str | None = None,
+    publish_notes: str | None = None,
+    run_downstream_sync: bool = True,
 ) -> dict[str, object]:
     root = drive_root or find_drive_root()
-    ws_root = find_workspace_root()
+    ws_root = workspace_root or find_workspace_root()
     live_url = validate_makerworld_model_url(raw_url)
     model_dir = resolve_model_folder(target, drive_root=root)
 
@@ -445,8 +543,10 @@ def stamp_makerworld_url(
 
     existing_entry = reg_data["models"].get(model_dir.name, {})
     specs = extract_model_specs(model_dir, drive_root=root)
+    final_short_id = (short_id_override or "").strip() or specs.short_id
+    final_title = (title_override or "").strip() or specs.mw_title
     final_kw = infer_dm_keyword(
-        specs.short_id,
+        final_short_id,
         model_dir.name,
         existing_kw=dm_keyword or existing_entry.get("dm_keyword"),
     )
@@ -455,8 +555,8 @@ def stamp_makerworld_url(
     now_iso = dt.datetime.now().isoformat(timespec="seconds")
     reg_data["updated_at"] = now_iso
     reg_data["models"][model_dir.name] = {
-        "short_id": specs.short_id,
-        "mw_title": specs.mw_title,
+        "short_id": final_short_id,
+        "mw_title": final_title,
         "url": live_url,
         "dm_keyword": final_kw,
         "archetype": specs.archetype,
@@ -471,20 +571,22 @@ def stamp_makerworld_url(
     ig_docx = update_instagram_instructions_docx(
         model_dir=model_dir,
         short_id=specs.short_id,
-        mw_title=specs.mw_title,
+        mw_title=final_title,
         live_url=live_url,
         dm_keyword=final_kw,
     )
-    html_paths = update_bio_link_hub_html(
-        funnel_dir=funnel_dir,
-        workspace_root=ws_root,
-        folder_name=model_dir.name,
-        mw_title=specs.mw_title,
-        live_url=live_url,
-        emoji=emoji,
-        tag_line=tag_line,
-        desc_line=desc_line,
-    )
+    html_paths: list[Path] = []
+    if (funnel_dir / "MakerWorld_Bio_Link_Hub_Preview.html").exists():
+        html_paths = update_bio_link_hub_html(
+            funnel_dir=funnel_dir,
+            workspace_root=ws_root,
+            folder_name=model_dir.name,
+            mw_title=final_title,
+            live_url=live_url,
+            emoji=emoji,
+            tag_line=tag_line,
+            desc_line=desc_line,
+        )
 
     # Keep pipeline_state.json, MAKERWORLD_STATUS_TRACKER.md, and cosplaydad_models.json in sync!
     state_path = root / "pipeline_state.json"
@@ -495,39 +597,45 @@ def stamp_makerworld_url(
             entry = st_models.setdefault(model_dir.name, {})
             entry["completed"] = True
             entry["published_mw"] = True
+            entry["publish_status"] = "LIVE"
             entry["printed"] = True
             entry["shot_emberstage"] = True
-            entry.setdefault("completed_date", dt.date.today().isoformat())
+            entry.setdefault("completed_date", publish_date or dt.date.today().isoformat())
+            if publish_date:
+                entry["publish_date"] = publish_date
+            if publish_notes:
+                entry["publish_notes"] = publish_notes
             entry["makerworld_url"] = live_url
-            entry["makerworld_title"] = specs.mw_title
+            entry["makerworld_title"] = final_title
             st_data["updated_at"] = dt.datetime.now().isoformat(timespec="seconds")
             state_path.write_text(json.dumps(st_data, indent=2, ensure_ascii=False), encoding="utf-8")
         except Exception as exc:
             print(f"[WARN] Could not update pipeline_state.json: {exc}")
 
-    try:
-        from command_center import export_makerworld_tracker_md
-        export_makerworld_tracker_md()
-    except Exception:
-        pass
+    if run_downstream_sync:
+        try:
+            from cosplaydad.ops.command_center import export_makerworld_tracker_md
+            export_makerworld_tracker_md()
+        except Exception:
+            pass
 
-    try:
-        from emberstage_ingest import sync_catalog_to_emberstage
-        sync_catalog_to_emberstage()
-    except Exception:
-        pass
+        try:
+            from cosplaydad.media.emberstage_ingest import sync_catalog_to_emberstage
+            sync_catalog_to_emberstage()
+        except Exception:
+            pass
 
-    # Keep pwa_public/catalog.json in sync with newly stamped MakerWorld URLs
-    try:
-        from sync_support_catalog import sync_catalog
-        sync_catalog()
-    except Exception:
-        pass
+        # Keep pwa_public/catalog.json in sync with newly stamped MakerWorld URLs
+        try:
+            from cosplaydad.catalog.sync_support import sync_catalog
+            sync_catalog()
+        except Exception:
+            pass
 
     return {
         "model_dir": model_dir,
         "short_id": specs.short_id,
-        "mw_title": specs.mw_title,
+        "mw_title": final_title,
         "live_url": live_url,
         "dm_keyword": final_kw,
         "fb_docx": fb_docx,

@@ -29,10 +29,10 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
 from cosplaydad.cad.organic_vault.license_gate import DerivativeProvenance, DonorProvenance
 from cosplaydad.cad.parts.organic_sculpt import tps_warp_points
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
-from cosplaydad.labs.autolab.mesh_io import audit_prop_stl
+from cosplaydad.cad.stl_io import audit_prop_stl, export_binary_stl_from_manifold
 
 # Substantive structural transforms (trivial scale/rotate/translate do NOT count!)
 SUBSTANTIVE_TRANSFORMS = frozenset(
@@ -373,11 +373,12 @@ bpy.ops.wm.stl_export(filepath=cfg["out_stl"], export_selected_objects=True, asc
         sp = Path(td) / "sol.py"
         mesh.export(str(in_p))
         sp.write_text(script, encoding="utf-8")
-        res = subprocess.run(
-            [find_blender_exe(), "--background", "--factory-startup", "--python-exit-code", "1", "--python", str(sp), "--",
-             json.dumps({"in_stl": str(in_p), "out_stl": str(out_p), "wall_mm": float(wall_mm)})],
-            capture_output=True, text=True, timeout=120,
-        )
+        with acquire_blender_gpu_lock():
+            res = subprocess.run(
+                [find_blender_exe(), "--background", "--factory-startup", "--python-exit-code", "1", "--python", str(sp), "--",
+                 json.dumps({"in_stl": str(in_p), "out_stl": str(out_p), "wall_mm": float(wall_mm)})],
+                capture_output=True, text=True, timeout=120,
+            )
         if res.returncode != 0:
             raise RuntimeError(f"Blender solidify failed:\n{res.stderr[-1000:]}")
         out_tm = load_trimesh(out_p)

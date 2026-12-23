@@ -124,6 +124,9 @@ def run_v4_pla_tough_audit() -> int:
         ("Wave Piston 1 <-> Deck Guide Sleeve", "Wave_Piston_1", "Clamshell_Deck", 0.36),
         ("Wave Piston 4 <-> Deck Guide Sleeve", "Wave_Piston_4", "Clamshell_Deck", 0.36),
         ("Wave Piston 7 <-> Deck Guide Sleeve", "Wave_Piston_7", "Clamshell_Deck", 0.36),
+        ("Wave Piston 1 <-> Brass Escutcheon 14C", "Wave_Piston_1", "Piston_Escutcheon_Plate", 0.36),
+        ("Wave Piston 4 <-> Brass Escutcheon 14C", "Wave_Piston_4", "Piston_Escutcheon_Plate", 0.36),
+        ("Wave Piston 7 <-> Brass Escutcheon 14C", "Wave_Piston_7", "Piston_Escutcheon_Plate", 0.36),
         ("Wave Piston 1 <-> Monolithic Camshaft", "Wave_Piston_1", "Monolithic_Wave_Camshaft", 0.20),
         ("Wave Piston 4 <-> Monolithic Camshaft", "Wave_Piston_4", "Monolithic_Wave_Camshaft", 0.20),
         ("Geared Atom Side Pins <-> Meridian Cradle", "Geared_Atom_Globe", "Meridian_Cradle", 0.34),
@@ -175,8 +178,8 @@ def run_v4_pla_tough_audit() -> int:
         if not ok_b:
             failures.append(f"Bayonet {bname}: entry={max_entry_ov:.4f}, rot={max_rot_ov:.4f}, bite={lock_bite:.1f}")
 
-    # 4. Removable Drop-On Steampunk Sign Path & Exact Plaque Fit + Horology Cup Fit
-    print("\n[4/6] Removable Drop-On Steampunk Sign, Plaque Pockets & Geneva Horology Pen Cup Fit:")
+    # 4. Removable Drop-On Steampunk Sign, Consoles (`14A/B/C`) & Modular Bayonet Tesla Cellular Lab Cup (`10A/B/C`)
+    print("\n[4/6] Removable Sign, Pop-In Consoles (14A/B/C) & Bayonet Tesla Cellular Lab Pen Cup Fit:")
     max_sign_ov = 0.0
     for dz in (0.0, 3.0, 8.0, 18.0, 32.0):
         ms = P0["Sign_Housing"].translate([0.0, 0.0, dz])
@@ -185,12 +188,40 @@ def run_v4_pla_tough_audit() -> int:
     sign_gap = approx_surface_min_gap_mm(P0["Sign_Housing"], P0["Clamshell_Deck"], n_samples=6000)
     plq1_gap = approx_surface_min_gap_mm(P0["Plaque_MISS_ZEPP"], P0["Sign_Housing"], n_samples=6000)
     plq2_gap = approx_surface_min_gap_mm(P0["Plaque_TEAM_VELOCITY"], P0["Sign_Housing"], n_samples=6000)
-    cup_gap = approx_surface_min_gap_mm(P0["Navy_Inner_Cup"], P0["Horology_Cup_Cage"], n_samples=6000)
+    cup_gap = approx_surface_min_gap_mm(P0["Navy_Inner_Cup"], P0["Tesla_Cup_Cage"], n_samples=6000)
+    hub_deck_gap = approx_surface_min_gap_mm(P0["Cup_Bayonet_Hub"], P0["Clamshell_Deck"], n_samples=5000)
+    c14a_gap = approx_surface_min_gap_mm(P0["Console_Pressure_Gauge"], P0["Boiler_Chassis"], n_samples=5000)
+    c14b_gap = approx_surface_min_gap_mm(P0["Console_Gear_Window"], P0["Boiler_Chassis"], n_samples=5000)
+    c14c_gap = approx_surface_min_gap_mm(P0["Piston_Escutcheon_Plate"], P0["Clamshell_Deck"], n_samples=5000)
+
+    # Verify 10A Tesla Cup Bayonet Twist-Lock on 10C Hub (entry @ +42 deg CCW, twist CW -> 0 deg, pull-up lock bite >= 50 mm^3!)
+    cx_cup, cy_cup = v4_mod.CUP_XY
+    m10a_orig = parts["10A_Gold_Tesla_Cellular_Lab_Cage"]
+    max_cup_entry_ov = 0.0
+    for dz in (0.0, 4.0, 12.0, 24.0):
+        mc_ent = v4_mod._rot_z(m10a_orig, +v4_mod.CUP_BAYONET_TWIST_DEG).translate([cx_cup, cy_cup, v4_mod.Z_DECK_TOP + 0.15 + dz])
+        for tk in ("Cup_Bayonet_Hub", "Clamshell_Deck", "Main_Bolt_2", "Main_Bolt_3", "Sign_Housing"):
+            max_cup_entry_ov = max(max_cup_entry_ov, float((mc_ent ^ P0[tk]).volume()))
+    max_cup_twist_ov = 0.0
+    for ang in (+v4_mod.CUP_BAYONET_TWIST_DEG, +28.0, +14.0, 0.0):
+        mc_tw = v4_mod._rot_z(m10a_orig, ang).translate([cx_cup, cy_cup, v4_mod.Z_DECK_TOP + 0.15])
+        for tk in ("Cup_Bayonet_Hub", "Clamshell_Deck", "Main_Bolt_2", "Main_Bolt_3", "Sign_Housing"):
+            max_cup_twist_ov = max(max_cup_twist_ov, float((mc_tw ^ P0[tk]).volume()))
+    cup_pull_bite = float((P0["Tesla_Cup_Cage"].translate([0.0, 0.0, +3.50]) ^ P0["Cup_Bayonet_Hub"]).volume())
+    ok_cup_bay = (max_cup_entry_ov < 1e-3) and (max_cup_twist_ov < 1e-3) and (cup_pull_bite >= 50.0)
+    print(f"  [{'PASS' if ok_cup_bay else 'FAIL'}] Tesla Cup 10A <-> 10C Bayonet Twist-Lock     | entry={max_cup_entry_ov:.4f} | twist={max_cup_twist_ov:.4f} | pull_bite={cup_pull_bite:.1f} mm^3")
+    if not ok_cup_bay:
+        failures.append(f"Tesla Cup Bayonet: entry={max_cup_entry_ov:.4f}, twist={max_cup_twist_ov:.4f}, bite={cup_pull_bite:.1f}")
+
     for lbl, val, req, ov_v in [
         ("Sign Drop-In Socket Fit", sign_gap, 0.22, max_sign_ov),
         ("Plaque MISS ZEPP Pocket Fit", plq1_gap, 0.28, float((P0["Plaque_MISS_ZEPP"] ^ P0["Sign_Housing"]).volume())),
         ("Plaque TEAM VELOCITY Pocket Fit", plq2_gap, 0.28, float((P0["Plaque_TEAM_VELOCITY"] ^ P0["Sign_Housing"]).volume())),
-        ("Navy Fluted Cup inside Gold Horology Cage", cup_gap, 0.35, float((P0["Navy_Inner_Cup"] ^ P0["Horology_Cup_Cage"]).volume())),
+        ("Navy Hex Cup inside Tesla Cellular Cage", cup_gap, 0.35, float((P0["Navy_Inner_Cup"] ^ P0["Tesla_Cup_Cage"]).volume())),
+        ("Bayonet Hub 10C inside 02A Hex Bore", hub_deck_gap, 0.32, float((P0["Cup_Bayonet_Hub"] ^ P0["Clamshell_Deck"]).volume())),
+        ("Console 14A Pressure Gauge Slide Slot", c14a_gap, 0.18, float((P0["Console_Pressure_Gauge"] ^ P0["Boiler_Chassis"]).volume())),
+        ("Console 14B Gear Window Slide Slot", c14b_gap, 0.18, float((P0["Console_Gear_Window"] ^ P0["Boiler_Chassis"]).volume())),
+        ("Countersunk Brass Escutcheon 14C in 02A", c14c_gap, 0.05, float((P0["Piston_Escutcheon_Plate"] ^ P0["Clamshell_Deck"]).volume())),
     ]:
         ok_f = (ov_v < 1e-3) and (val >= req)
         print(f"  [{'PASS' if ok_f else 'FAIL'}] {lbl:44s} | ov={ov_v:.4f} mm^3 | min_gap={val:.3f} mm (req>={req:.2f})")

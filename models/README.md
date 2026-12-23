@@ -1,11 +1,17 @@
-# Promoted Production Models (`models/`)
+# Canonical Graduated Model Recipes (`models/`)
 
-Only **canonical, winning, reproducible** model recipes live here (one final winning builder per collection/model — intermediate R&D rounds live in `labs/archive/`):
+Self-contained winning production CAD recipes organized by **product domain** (not historical lab version numbers), importing strictly from `cosplaydad.*`:
 
-- **`embercore_staffs/`** — Locked `MW_42` Modular LED Staff collections (`V4.4` Living Bronze through `V15` Gothic Cathedral `9.37/10` cold record).
-- **`embercore_bracers/`** — Locked Programmatic Bracer collections (`V4` Organic Backlit, `V5` Dual-Mode Solid/EmberCore `9.00–9.35/10`, `V6` `MW_49` Druid `C10`, `V7` Irish Celtic `R10` `9.40/10`, plus classic `MW_01`/`MW_02` EmberCore v3).
-- **`hero_props/`** — Canonical winning hero prop builders (`MW_95 v5` Flush Micro Saw-Tooth Dragon, `MW_225` High Rise Mask, `MW_35` Holy Hand Grenade, `MW_201`/`MW_212` native Bambu rebuilds).
-- **`autolab_v4/`** — Graduated zero-Tripo AutoLab V4–V7 self-contained production kit builders (`EmberCore Illuminated Arcane Lantern` 13/13 zero-support 7-plate `.3mf`, `A1`/`S2` `9.0/10` invisible-seam Bambu weapon kits, and `M1`/`M2`/`M3` 32/32-clearance moving cosplay mechanisms).
-- **`mannequins/`** — Parametric adult cosplay head, female bust, and custom forearm fit mannequin builders.
-
-*(Parametric OpenSCAD/Python suites remain in `generators/` and franchise collections remain in `scripts/franchises/` to preserve existing desktop `.bat` launchers and test fixtures.)*
+- **`models/weapons/`** — Graduated zero-Tripo cosplay weapons & multi-part `.3mf` weapon kits:
+  - `build_gothic_reliquary_dagger_v8.py` — AutoLab V8 Gothic Cathedral Reliquary Dagger (`8.3F / 8.0P`, `95.7%` Sil-IoU, `56.47` Interior CV, `0/0/0/1`).
+  - `build_dwarven_weapon_kits.py` — `A1` Dwarven Bearded Axe & `S2` Runic Greatsword Bambu `256 mm` `.3mf` kits (`9.0/10` indistinguishable seams, steel spine bores).
+- **`models/lamps/`** — Illuminated lanterns & arcane lighting kits:
+  - `build_embercore_arcane_lantern.py` — EmberCore Illuminated Arcane Lantern (`9.2P / 9.6F`, `13/13` zero-support, `1.64 mm` PETG diffuser, `28 mm` `COSPLAY / DAD 3D` shield).
+- **`models/mechanisms/`** — Moving print-in-place mechanical & kinetic assemblies:
+  - `build_hinged_gothic_lantern.py` — Hinged Gothic Reliquary Lantern (`45°` conical PIP hinge, C-flex latch, `0.000000 mm³` overlap).
+  - `build_clockwork_planetary_astrolabe.py` — Clockwork Steampunk Planetary Astrolabe (`30T/3×36T/102T` planetary train + `45°` bevel winding crown, `10/10` clearances).
+  - `build_articulated_plate_gauntlet.py` — Articulated Milanese-Gothic Plate Gauntlet (19 moving watertight bodies, `16/16` clearances).
+- **`models/hero_props/`** — Flagship MakerWorld hero props (`MW_300` ObsidianWyrm Dragon Skull, `MW_301` Wyrm-Peak Dragon Mountain Armor, `MW_262`, `MW_225`, `MW_95`, `MW_35`, etc.).
+- **`models/embercore_staffs/`** — Canonical `MW_42` EmberCore modular LED staff suites (`V4–V15`).
+- **`models/embercore_bracers/`** — Canonical `MW_01–MW_58` EmberCore & Celtic/Druid cosplay armor recipes.
+- **`models/mannequins/`** — Adult cosplay head, bust, and fit mannequin builders.

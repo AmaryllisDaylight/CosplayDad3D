@@ -37,7 +37,9 @@ import numpy as np
 import trimesh
 
 from cosplaydad.cad import maker_mark, pack_3mf, plate_audit
+from cosplaydad.cad.gpu_lock import GPU_LOCK_PATH, _pid_alive, acquire_blender_gpu_lock
 from cosplaydad.cad.mesh_qa import audit_stl_watertight
+from cosplaydad.cad.stl_io import export_watertight_stl
 
 # Studio Goldilocks engineering constants (`prop-qa-gate`)
 GOLDILOCKS_XY_PER_SIDE_MM = 0.15   # +0.30 mm total XY slip fit
@@ -45,76 +47,13 @@ GOLDILOCKS_Z_END_MM = 0.28         # +0.28 mm end clearance per socket bottom
 DEFAULT_DIFFUSER_WALL_MM = 1.64    # 4 x 0.41 mm pure concentric walls, 0% sparse infill
 MIN_FOUNDRY_SHIELD_W_MM = 20.0     # Full COSPLAY / DAD 3D shield minimum (never CD3D!)
 BAMBU_BED_MM = (256.0, 256.0, 256.0)
-GPU_LOCK_PATH = Path(tempfile.gettempdir()) / "cd3d_blender_gpu.lock"
 
 
 # ==============================================================================
-# 1. GPU MUTEX LOCK (Concurrent Multi-Chat Safety)
+# 1. GPU MUTEX LOCK (Re-exported from `cosplaydad.cad.gpu_lock`)
 # ==============================================================================
-def _pid_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    try:
-        if os.name == "nt":
-            import ctypes
-
-            kernel32 = ctypes.windll.kernel32
-            handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-            if not handle:
-                return False
-            code = ctypes.c_ulong()
-            ok = kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
-            kernel32.CloseHandle(handle)
-            return bool(ok and code.value == 259)  # STILL_ACTIVE
-        os.kill(pid, 0)
-        return True
-    except Exception:
-        return True
-
-
-@contextlib.contextmanager
-def acquire_blender_gpu_lock(
-    timeout_s: float = 1200.0,
-    poll_s: float = 1.2,
-    stale_age_s: float = 900.0,
-    lock_path: Optional[Path] = None,
-) -> Iterator[Path]:
-    """
-    Exclusive cross-process lock around `%TEMP%/cd3d_blender_gpu.lock` so only ONE
-    Blender Cycles OPTIX render executes on the GPU at a time.
-    """
-    lp = Path(lock_path) if lock_path else GPU_LOCK_PATH
-    lp.parent.mkdir(parents=True, exist_ok=True)
-    t0 = time.monotonic()
-    fd: Optional[int] = None
-    while fd is None:
-        try:
-            fd = os.open(str(lp), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()}\n{time.time():.3f}\n".encode("ascii"))
-            os.close(fd)
-            fd = -1
-            break
-        except FileExistsError:
-            # Recover stale locks only if holder PID is dead or file is far older than stale_age_s
-            try:
-                age = time.time() - lp.stat().st_mtime
-                raw = lp.read_text(encoding="ascii", errors="ignore").strip().splitlines()
-                holder_pid = int(raw[0]) if raw and raw[0].isdigit() else -1
-                if (holder_pid > 0 and not _pid_alive(holder_pid)) or (age > stale_age_s):
-                    lp.unlink(missing_ok=True)
-                    continue
-            except Exception:
-                pass
-            if time.monotonic() - t0 > timeout_s:
-                raise TimeoutError(f"Timed out waiting for GPU lock after {timeout_s:.0f}s: {lp}")
-            time.sleep(poll_s)
-    try:
-        yield lp
-    finally:
-        try:
-            lp.unlink(missing_ok=True)
-        except Exception:
-            pass
+# `GPU_LOCK_PATH`, `_pid_alive`, and `acquire_blender_gpu_lock` live in
+# `cosplaydad.cad.gpu_lock` (re-entrant same-process, cross-process file lock).
 
 
 # ==============================================================================
@@ -192,62 +131,15 @@ def export_part_stl(
         dz = -bb[2] if ground_z else 0.0
         m = m.translate([dx, dy, dz])
 
-    mesh = m.to_mesh()
-    verts = np.asarray(mesh.vert_properties[:, :3], dtype=np.float64)
-    tris = np.asarray(mesh.tri_verts, dtype=np.int64)
-    p0, p1, p2 = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
-    areas2 = np.linalg.norm(np.cross(p1 - p0, p2 - p0), axis=1)
-    good = (
-        (tris[:, 0] != tris[:, 1])
-        & (tris[:, 1] != tris[:, 2])
-        & (tris[:, 2] != tris[:, 0])
-        & (areas2 > 1e-10)
+    export_watertight_stl(
+        m=m,
+        out_path=out_path,
+        keep_largest_island=keep_largest,
+        max_tris=max_tris,
+        ground_z=False,
+        center_xy=False,
     )
-    tm = trimesh.Trimesh(vertices=verts, faces=tris[good], process=True)
-    tm.export(str(out_path), file_type="stl")
-
     topo = audit_stl_watertight(out_path)
-    if (not topo["is_closed_manifold"]) or (topo["triangles"] > max_tris):
-        import pymeshlab
-
-        ms = pymeshlab.MeshSet()
-        ms.load_new_mesh(str(out_path))
-        ms.meshing_remove_duplicate_vertices()
-        ms.meshing_remove_duplicate_faces()
-        ms.meshing_remove_null_faces()
-        try:
-            ms.meshing_merge_close_vertices(threshold=pymeshlab.PureValue(0.0004))
-        except Exception:
-            pass
-        ms.meshing_repair_non_manifold_edges()
-        ms.meshing_repair_non_manifold_vertices()
-        if keep_largest:
-            try:
-                ms.meshing_remove_connected_component_by_diameter(
-                    mincomponentdiag=pymeshlab.PercentageValue(20.0)
-                )
-            except Exception:
-                pass
-        try:
-            ms.meshing_close_holes(maxholesize=100)
-        except Exception:
-            pass
-        if ms.current_mesh().face_number() > max_tris:
-            ms.meshing_decimation_quadric_edge_collapse(
-                targetfacenum=int(max_tris * 0.90),
-                preserveboundary=True,
-                preservenormal=True,
-                preservetopology=True,
-                qualitythr=0.55,
-            )
-            ms.meshing_repair_non_manifold_edges()
-            ms.meshing_remove_null_faces()
-            try:
-                ms.meshing_close_holes(maxholesize=100)
-            except Exception:
-                pass
-        ms.save_current_mesh(str(out_path), binary=True)
-        topo = audit_stl_watertight(out_path)
 
     tm_final = trimesh.load_mesh(str(out_path), force="mesh", process=True)
     ext = [round(float(x), 2) for x in tm_final.extents]

@@ -67,18 +67,34 @@ def run_reality_audit() -> int:
             failures.append(f"Assembly path {name}: max_ov={max_ov:.3f} mm^3 {w_str}")
 
     zs = [(0.0, 0.0, float(z)) for z in (2, 5, 10, 18, 30, 45, 65)]
-    check_path("Step 1: Wave Camshaft drop into Boiler", ["Monolithic_Wave_Camshaft"], ["Boiler_Chassis"], zs)
-    check_path("Step 2: Clamshell Deck drop over Boiler+Cam", ["Clamshell_Deck"], ["Boiler_Chassis", "Monolithic_Wave_Camshaft"], zs)
+    check_path("Step 1a: Wave Camshaft drop into Boiler", ["Monolithic_Wave_Camshaft"], ["Boiler_Chassis"], zs)
+    check_path("Step 1b: Consoles 14A/14B slide DOWN into Boiler", ["Console_Pressure_Gauge", "Console_Gear_Window"], ["Boiler_Chassis"], [(0.0, 0.0, float(z)) for z in (2, 6, 14, 25, 40)])
+    check_path("Step 1c: Cup Bayonet Hub 10C rests on Boiler right", ["Cup_Bayonet_Hub"], ["Boiler_Chassis"], zs)
+    check_path("Step 2: Clamshell Deck drop over Boiler+Cam+14A/B+10C", ["Clamshell_Deck"], ["Boiler_Chassis", "Monolithic_Wave_Camshaft", "Console_Pressure_Gauge", "Console_Gear_Window", "Cup_Bayonet_Hub"], zs)
+    # Confirm 14A & 14B are LOCKED CAPTIVE under 02A front cornice (cannot pull straight UP!)
+    for cname in ("Console_Pressure_Gauge", "Console_Gear_Window"):
+        cap_bite = float((P0[cname].translate([0.0, 0.0, +2.50]) ^ P0["Clamshell_Deck"]).volume())
+        ok_cap = cap_bite >= 5.0
+        print(f"  [{'PASS' if ok_cap else 'FAIL'}] Captive Lock Check: {cname:28s} trapped under 02A cornice (up-bite={cap_bite:.1f} mm^3)")
+        if not ok_cap:
+            failures.append(f"CONSOLE NOT CAPTIVE: {cname} up-bite={cap_bite:.1f} < 5.0 mm^3!")
     check_path("Step 3a: Crank Shaft drop into Boiler+Deck", ["Monolithic_Crank_Shaft"], ["Boiler_Chassis", "Clamshell_Deck"], zs)
     check_path("Step 3b: Compound Skyline drop into Boiler+Deck", ["Compound_Skyline_Drive"], ["Boiler_Chassis", "Clamshell_Deck"], zs)
     check_path("Step 4a: Orrery Spindle UP into Hood (dz=-2..-28)", ["Orrery_Bevel_Spindle"], ["Gearbox_Hood"], [(0.0, 0.0, float(z)) for z in (-2, -5, -10, -18, -28)])
     check_path("Step 4b: Hood+Orrery drop over Base+Deck+Bolts+Shafts", ["Gearbox_Hood", "Orrery_Bevel_Spindle"], ["Boiler_Chassis", "Clamshell_Deck", "Monolithic_Crank_Shaft", "Compound_Skyline_Drive", "Main_Bolt_1", "Main_Bolt_2", "Main_Bolt_3", "Main_Bolt_4"], zs)
     check_path("Step 5a: Crank Arm push-in vs Chassis+Hood (NO snap)", ["Victorian_Hand_Crank"], ["Boiler_Chassis", "Clamshell_Deck", "Gearbox_Hood"], [(-float(x), 0.0, 0.0) for x in (2, 5, 10, 16, 22, 30)])
-    check_path("Step 5b: Wave Pistons drop into Deck+Cam", [f"Wave_Piston_{i}" for i in range(1, 8)], ["Clamshell_Deck", "Monolithic_Wave_Camshaft"], [(0.0, 0.0, float(z)) for z in (2, 6, 14, 25)])
+    check_path("Step 5a2: Countersunk Brass Plate 14C drop into 02A", ["Piston_Escutcheon_Plate"], ["Clamshell_Deck", "Gearbox_Hood", "Main_Bolt_1", "Main_Bolt_2"], [(0.0, 0.0, float(z)) for z in (1, 4, 12, 24)])
+    check_path("Step 5b: Wave Pistons drop through 14C+Deck onto Cam", [f"Wave_Piston_{i}" for i in range(1, 8)], ["Clamshell_Deck", "Piston_Escutcheon_Plate", "Monolithic_Wave_Camshaft"], [(0.0, 0.0, float(z)) for z in (2, 6, 14, 25)])
     check_path("Step 5c: Skyline 24T & 20T drop DOWN in front of 02B Bridge", ["Skyline_Crown_24T", "Skyline_Crown_20T"], ["Boiler_Chassis", "Clamshell_Deck", "Gearbox_Hood", "Compound_Skyline_Drive"], [(0.0, 0.0, float(z)) for z in (2, 6, 14, 25, 45)])
     check_path("Step 5d: Skyline Captive Pins push into 02B Bridge", ["Skyline_Axle_A", "Skyline_Axle_B"], ["Boiler_Chassis", "Clamshell_Deck", "Compound_Skyline_Drive", "Skyline_Crown_24T", "Skyline_Crown_20T"], [(0.0, -float(y), 0.0) for y in (2, 6, 12, 20)])
-    check_path("Step 6: Clean Sign+Plaques drop onto Deck in front of gears", ["Sign_Housing", "Plaque_MISS_ZEPP", "Plaque_TEAM_VELOCITY"], ["Boiler_Chassis", "Clamshell_Deck", "Gearbox_Hood", "Compound_Skyline_Drive", "Skyline_Crown_24T", "Skyline_Crown_20T", "Skyline_Axle_A", "Skyline_Axle_B", "Main_Bolt_1", "Main_Bolt_2", "Main_Bolt_3", "Main_Bolt_4", "Hood_Bolt_1", "Hood_Bolt_2"], zs)
-    check_path("Step 7: Horology Cup drop onto Deck", ["Horology_Cup_Cage", "Navy_Inner_Cup"], ["Clamshell_Deck", "Main_Bolt_2", "Main_Bolt_3"], zs)
+    check_path("Step 6: Clean Sign+Plaques drop onto Deck in front of gears", ["Sign_Housing", "Plaque_MISS_ZEPP", "Plaque_TEAM_VELOCITY"], ["Boiler_Chassis", "Clamshell_Deck", "Gearbox_Hood", "Piston_Escutcheon_Plate", "Compound_Skyline_Drive", "Skyline_Crown_24T", "Skyline_Crown_20T", "Skyline_Axle_A", "Skyline_Axle_B", "Main_Bolt_1", "Main_Bolt_2", "Main_Bolt_3", "Main_Bolt_4", "Hood_Bolt_1", "Hood_Bolt_2"], zs)
+    check_path("Step 7a: Navy Hex Liner 10B drops into Tesla Cage 10A", ["Navy_Inner_Cup"], ["Tesla_Cup_Cage", "Cup_Bayonet_Hub", "Clamshell_Deck"], zs)
+    # Confirm 10B Navy Cup is tucked invisibly >= 2.5 mm BELOW 10A's single beveled brass crown rim!
+    rim_drop_mm = P0["Tesla_Cup_Cage"].bounding_box()[5] - P0["Navy_Inner_Cup"].bounding_box()[5]
+    ok_rim = rim_drop_mm >= 2.5
+    print(f"  [{'PASS' if ok_rim else 'FAIL'}] Single-Rim Aesthetic: Navy Hex Cup tucked {rim_drop_mm:.2f} mm BELOW 10A Brass Crown (req >= 2.5 mm)")
+    if not ok_rim:
+        failures.append(f"DOUBLE RIM: Navy inner cup only {rim_drop_mm:.2f} mm below 10A brass rim!")
     # Note: Step 8a clicks `09_Meridian_Cradle` down over `07A`'s compliant split-collet barb (`allow_snap_vol = 6.0 mm^3` for the 0.24mm snap flex!)
     check_path("Step 8a: Meridian Cradle snap-locks onto 07A Post", ["Meridian_Cradle"], ["Gearbox_Hood"], [(0.0, 0.0, float(z)) for z in (2, 5, 10, 18, 30)])
     check_path("Step 8a2: Meridian Cradle seated cleanly on 07A (0 deg)", ["Meridian_Cradle"], ["Orrery_Bevel_Spindle"], [(0.0, 0.0, 0.0), (0.0, 0.0, 12.0), (0.0, 0.0, 25.0)])

@@ -61,7 +61,13 @@ SIGN_Y_FRONT = -4.00
 SIGN_Y_BACK = +5.50
 SUB_Z0_ASSY, SUB_Z1_ASSY = 66.00, 83.60
 MAIN_Z0_ASSY, MAIN_Z1_ASSY = 87.00, 111.00
-CUP_XY = (+85.00, +10.00)
+CUP_XY = (+83.50, +10.00)
+CONSOLE_L_XC = -82.00
+CONSOLE_R_XC = +80.50
+CONSOLE_ZC = 26.20
+CONSOLE_Y_BACK = -38.20
+ESCUTCHEON_XC = -1.00
+ESCUTCHEON_POCKET_DEPTH = 1.00
 MAIN_BOLT_XYS = [(-78.0, -28.8), (+106.5, -28.8), (+106.5, +46.8), (-82.0, +46.8)]
 HOOD_BOLT_XYS = [(-78.0, -10.5), (-9.0, +28.0)]
 
@@ -278,17 +284,41 @@ def render_step_0_parts_map(anchors: dict) -> None:
     p03.location = (+180.0, +6.0, 0.0)
     objs_pos["p03"] = (+180.0, +6.0, 8.0)
 
-    cage = import_stl("MW_229_10A_Gold_Geneva_Horology_Cup_Cage.stl", "cage")
+    cage = import_stl("MW_229_10A_Gold_Tesla_Cellular_Lab_Cage.stl", "cage")
     recenter_xy_origin(cage)
     set_single_mat(cage, mats["gold"])
     cage.location = (+275.0, +8.0, 0.0)
     objs_pos["cage"] = (+275.0, +8.0, 44.0)
 
-    cup = import_stl("MW_229_10B_Navy_Fluted_Inner_Pen_Cup.stl", "cup")
+    cup = import_stl("MW_229_10B_Navy_Hex_Inner_Pen_Cup.stl", "cup")
     recenter_xy_origin(cup)
     set_single_mat(cup, mats["navy"])
     cup.location = (+275.0, -82.0, 0.0)
     objs_pos["cup"] = (+275.0, -82.0, 42.0)
+
+    hub = import_stl("MW_229_10C_Navy_Cup_Bayonet_Hub.stl", "cup_hub")
+    recenter_xy_origin(hub)
+    set_single_mat(hub, mats["navy"])
+    hub.location = (+275.0, -148.0, 0.0)
+    objs_pos["cup_hub"] = (+275.0, -148.0, 10.0)
+
+    esc = import_stl("MW_229_14C_Gold_Piston_Escutcheon_Plate.stl", "esc_plate")
+    recenter_xy_origin(esc)
+    set_single_mat(esc, mats["gold"])
+    esc.location = (-156.0, -34.0, 0.0)
+    objs_pos["esc_plate"] = (-156.0, -34.0, 6.0)
+
+    c14a = import_stl("MW_229_14A_Console_Pressure_Gauge.stl", "con_14a")
+    recenter_xy_origin(c14a)
+    assign_z_split_materials(c14a, 3.60, mats["navy"], mats["gold"])
+    c14a.location = (+162.0, -152.0, 0.0)
+    objs_pos["con_14a"] = (+162.0, -152.0, 4.0)
+
+    c14b = import_stl("MW_229_14B_Console_Gear_Window.stl", "con_14b")
+    recenter_xy_origin(c14b)
+    assign_z_split_materials(c14b, 3.60, mats["navy"], mats["gold"])
+    c14b.location = (+214.0, -152.0, 0.0)
+    objs_pos["con_14b"] = (+214.0, -152.0, 4.0)
 
     # Front row (Y = -98): Crank Set (`11A/B/C`), 7 Wave Pistons (`04B`), 6 Brass Cam-Lock Bolts (`12`), Atom + Cradle (`08/09`), Skyline Gears (`07B/C/D`), Name Banners (`13A/B`)
     front_items = [
@@ -333,7 +363,7 @@ def render_step_0_parts_map(anchors: dict) -> None:
 
     pl2 = import_stl("MW_229_13B_Subtitle_TeamVelocity_7thGradeScience.stl", "pl_sub")
     recenter_xy_origin(pl2)
-    assign_z_split_materials(pl2, 3.60, mats["gold"], mats["navy"])
+    assign_z_split_materials(pl2, 3.60, mats["navy"], mats["gold"])
     pl2.location = (+188.0, -116.0, 0.0)
     objs_pos["pl_sub"] = (+188.0, -116.0, 4.0)
 
@@ -370,8 +400,12 @@ def render_progressive_steps(anchors: dict) -> None:
     ax_a = import_stl("MW_229_07D_Gold_Skyline_Standoff_Axle.stl", "ax_a")
     ax_b = import_stl("MW_229_07D_Gold_Skyline_Standoff_Axle.stl", "ax_b")
     merid = import_stl("MW_229_09_Gold_Steampunk_Meridian_Cradle.stl", "merid")
-    cage = import_stl("MW_229_10A_Gold_Geneva_Horology_Cup_Cage.stl", "cage")
-    cup = import_stl("MW_229_10B_Navy_Fluted_Inner_Pen_Cup.stl", "cup")
+    cage = import_stl("MW_229_10A_Gold_Tesla_Cellular_Lab_Cage.stl", "cage")
+    cup = import_stl("MW_229_10B_Navy_Hex_Inner_Pen_Cup.stl", "cup")
+    cup_hub = import_stl("MW_229_10C_Navy_Cup_Bayonet_Hub.stl", "cup_hub")
+    con_gauge = import_stl("MW_229_14A_Console_Pressure_Gauge.stl", "con_gauge")
+    con_gears = import_stl("MW_229_14B_Console_Gear_Window.stl", "con_gears")
+    esc_plate = import_stl("MW_229_14C_Gold_Piston_Escutcheon_Plate.stl", "esc_plate")
 
     hcrk = import_stl("MW_229_11A_Gold_Victorian_SCurve_HandCrank.stl", "hcrk")
     hgrip = import_stl("MW_229_11B_Gold_Turned_Crank_Grip.stl", "hgrip")
@@ -412,8 +446,8 @@ def render_progressive_steps(anchors: dict) -> None:
 
     all_objs = [
         p01, p02a, p02b, p03, pl_main, pl_sub, cam_m, crk_sh, comp_sky, orr_sp,
-        sky2, sky3, ax_a, ax_b, merid, cage, cup, hcrk, hgrip, hpin,
-        *pistons, *main_bolts, *hood_bolts, *gyro_rings,
+        sky2, sky3, ax_a, ax_b, merid, cage, cup, cup_hub, con_gauge, con_gears, esc_plate,
+        hcrk, hgrip, hpin, *pistons, *main_bolts, *hood_bolts, *gyro_rings,
     ]
 
     # Helpers for exact assembled poses
@@ -471,27 +505,45 @@ def render_progressive_steps(anchors: dict) -> None:
             r.matrix_world = Matrix.Translation(Vector((ORRERY_X, Y_CRANK, z_cradle + 54.00 + dz_atom))) @ tilt_z @ stand_upright @ cur_r
 
     # Initialize default colors & poses
-    for o in [p01, p02a, p02b, p03, cup]:
+    for o in [p01, p02a, p02b, p03, cup, cup_hub]:
         set_single_mat(o, mats["navy"])
-    for o in [cam_m, crk_sh, comp_sky, orr_sp, sky2, sky3, ax_a, ax_b, merid, cage, hcrk, hgrip, hpin, *pistons, *main_bolts, *hood_bolts, *gyro_rings]:
+    for o in [cam_m, crk_sh, comp_sky, orr_sp, sky2, sky3, ax_a, ax_b, merid, cage, esc_plate, hcrk, hgrip, hpin, *pistons, *main_bolts, *hood_bolts, *gyro_rings]:
         set_single_mat(o, mats["gold"])
     assign_z_split_materials(pl_main, 3.60, mats["navy"], mats["gold"])
-    assign_z_split_materials(pl_sub, 3.60, mats["gold"], mats["navy"])
+    assign_z_split_materials(pl_sub, 3.60, mats["navy"], mats["gold"])
+    assign_z_split_materials(con_gauge, 3.60, mats["navy"], mats["gold"])
+    assign_z_split_materials(con_gears, 3.60, mats["navy"], mats["gold"])
+
+    def seat_consoles(dz: float = 0.0) -> None:
+        con_gauge.matrix_world = Matrix.Translation(Vector((CONSOLE_R_XC, CONSOLE_Y_BACK, CONSOLE_ZC + dz))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
+        con_gears.matrix_world = Matrix.Translation(Vector((CONSOLE_L_XC, CONSOLE_Y_BACK, CONSOLE_ZC + dz))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
+
+    def seat_cup_hub(dz: float = 0.0) -> None:
+        cup_hub.location = (CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW + 0.15 + dz)
+
+    def seat_escutcheon(dz: float = 0.0) -> None:
+        esc_plate.location = (ESCUTCHEON_XC, Y_CAM, Z_DECK_TOP - ESCUTCHEON_POCKET_DEPTH + 0.06 + dz)
 
     p01.location = (0.0, 0.0, 0.0)
     seat_02a(0.0); seat_02b(0.0); seat_main_bolts(0.0); seat_hood_bolts(0.0)
     seat_camshaft(0.0); seat_upper_rotors(0.0, 0.0); seat_orrery_spindle(0.0)
     seat_crank_kit(0.0, 0.0, 0.0); seat_skyline_on_bridge(0.0, 0.0); seat_sign_assembly(0.0, 0.0); seat_atom_and_cradle(0.0, 0.0)
-    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP - 1.55)
-    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 2.85)
+    seat_consoles(0.0); seat_cup_hub(0.0); seat_escutcheon(0.0)
+    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15)
+    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15 + 9.80)
     for wp, cx, rz in zip(pistons, CAM_XS, piston_rest_z):
         wp.location = (cx, Y_CAM, rz)
 
-    # ---- STEP 1: Drop 1-Piece Wave Camshaft Into 3 Round Saddles ----
+    # ---- STEP 1: Drop 1-Piece Wave Camshaft + Slide In 2 Consoles + Place Twist-Lock Cup Hub ----
     seat_camshaft(dz=38.0)
+    seat_consoles(dz=26.0)
+    seat_cup_hub(dz=28.0)
     set_single_mat(cam_m, mats["gold_active"])
-    set_only_visible(all_objs, [p01, cam_m])
-    set_cam(cam, (-32.0, -310.0, 205.0), (-26.0, -6.0, 34.0), lens=50.0)
+    set_single_mat(cup_hub, mats["navy_active"])
+    assign_z_split_materials(con_gauge, 3.60, mats["navy_active"], mats["gold_active"])
+    assign_z_split_materials(con_gears, 3.60, mats["navy_active"], mats["gold_active"])
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub])
+    set_cam(cam, (-14.0, -340.0, 200.0), (0.0, -6.0, 34.0), lens=46.0)
     anchors["Step_1_Wave_Camshaft"] = {
         "gear_18": proj_px(scene, cam, (DROP_SPUR_X, Y_CAM, Z_CAM + 38.0)),
         "cams_mid": proj_px(scene, cam, (-8.0, Y_CAM, Z_CAM + 48.0)),
@@ -499,11 +551,19 @@ def render_progressive_steps(anchors: dict) -> None:
         "saddle_R": proj_px(scene, cam, (+54.0, Y_CAM, Z_CAM)),
         "shaft_L": proj_px(scene, cam, (-96.0, Y_CAM, Z_CAM + 38.0)),
         "shaft_R": proj_px(scene, cam, (+54.0, Y_CAM, Z_CAM + 38.0)),
+        "con_L_hi": proj_px(scene, cam, (CONSOLE_L_XC, CONSOLE_Y_BACK, CONSOLE_ZC + 26.0)),
+        "con_L_lo": proj_px(scene, cam, (CONSOLE_L_XC, CONSOLE_Y_BACK, CONSOLE_ZC)),
+        "con_R_hi": proj_px(scene, cam, (CONSOLE_R_XC, CONSOLE_Y_BACK, CONSOLE_ZC + 26.0)),
+        "con_R_lo": proj_px(scene, cam, (CONSOLE_R_XC, CONSOLE_Y_BACK, CONSOLE_ZC)),
+        "hub_hi": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW + 34.0)),
+        "hub_lo": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW + 2.0)),
     }
     scene.render.filepath = str(RAW_DIR / "Step_1_Wave_Camshaft.jpg")
     bpy.ops.render.render(write_still=True)
-    seat_camshaft(dz=0.0)
-    set_single_mat(cam_m, mats["gold"])
+    seat_camshaft(dz=0.0); seat_consoles(dz=0.0); seat_cup_hub(dz=0.0)
+    set_single_mat(cam_m, mats["gold"]); set_single_mat(cup_hub, mats["navy"])
+    assign_z_split_materials(con_gauge, 3.60, mats["navy"], mats["gold"])
+    assign_z_split_materials(con_gears, 3.60, mats["navy"], mats["gold"])
 
     # ---- STEP 2: Lower Clamshell Deck & Twist 4 Brass Quarter-Turn Bolts 90° ----
     seat_02a(dz=36.0)
@@ -511,7 +571,7 @@ def render_progressive_steps(anchors: dict) -> None:
     set_single_mat(p02a, mats["navy_active"])
     for b in main_bolts:
         set_single_mat(b, mats["gold_active"])
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts])
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts])
     set_cam(cam, (-42.0, -380.0, 240.0), (0.0, +4.0, 56.0), lens=48.0)
     anchors["Step_2_Lock_Clamshell_Deck"] = {
         "deck_mid": proj_px(scene, cam, (+12.0, +6.0, Z_DECK_TOP + 36.0)),
@@ -532,7 +592,7 @@ def render_progressive_steps(anchors: dict) -> None:
     seat_upper_rotors(dz_crk=38.0, dz_sky=38.0)
     set_single_mat(crk_sh, mats["gold_active"])
     set_single_mat(comp_sky, mats["gold_active"])
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts, crk_sh, comp_sky])
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts, crk_sh, comp_sky])
     set_cam(cam, (-118.0, -295.0, 225.0), (-68.0, +16.0, 62.0), lens=50.0)
     anchors["Step_3_Upper_Rotors"] = {
         "crk_24t": proj_px(scene, cam, (DROP_SPUR_X, Y_CRANK, Z_CRANK + 38.0)),
@@ -555,7 +615,7 @@ def render_progressive_steps(anchors: dict) -> None:
     set_single_mat(p02b, mats["navy_active"])
     for b in hood_bolts:
         set_single_mat(b, mats["gold_active"])
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts])
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts])
     set_cam(cam, (-135.0, -345.0, 235.0), (-64.0, +16.0, 82.0), lens=48.0)
     anchors["Step_4_Gearbox_Hood"] = {
         "spindle": proj_px(scene, cam, (ORRERY_X, Y_CRANK, Z_CRANK + BEVEL_Z_MOUNT + 24.0)),
@@ -572,22 +632,24 @@ def render_progressive_steps(anchors: dict) -> None:
     for b in hood_bolts:
         set_single_mat(b, mats["gold"])
 
-    # ---- STEP 5: Click Victorian Hand-Crank, Drop 7 Pistons & Snap 2 Skyline Gears Onto Rear Bridge -> TEST CRANK! ----
+    # ---- STEP 5: Click Hand-Crank, Drop Brass Piston Plate + 7 Pistons & Snap 2 Skyline Gears -> TEST CRANK! ----
     seat_crank_kit(dx_crk=12.0, dx_grp=10.0, dx_pin=10.0)
     seat_skyline_on_bridge(dz_gears=0.0, dy_pins=16.0)
-    for o in [hcrk, hgrip, hpin, *pistons, sky2, sky3, ax_a, ax_b]:
+    seat_escutcheon(dz=12.0)
+    for o in [hcrk, hgrip, hpin, esc_plate, *pistons, sky2, sky3, ax_a, ax_b]:
         set_single_mat(o, mats["gold_active"])
     for wp, cx, rz in zip(pistons, CAM_XS, piston_rest_z):
-        wp.location = (cx, Y_CAM, rz + 26.0)
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, *pistons, sky2, sky3, ax_a, ax_b])
+        wp.location = (cx, Y_CAM, rz + 32.0)
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, esc_plate, *pistons, sky2, sky3, ax_a, ax_b])
     set_cam(cam, (-148.0, -445.0, 210.0), (-56.0, +4.0, 68.0), lens=44.0)
     anchors["Step_5_Crank_And_Pistons"] = {
         "crk_arm": proj_px(scene, cam, (-142.0, Y_CRANK - 8.0, Z_CRANK + 10.0)),
         "crk_sock": proj_px(scene, cam, (-120.0, Y_CRANK, Z_CRANK)),
         "crk_grp": proj_px(scene, cam, (-168.0, Y_CRANK - 14.0, Z_CRANK + 12.0)),
         "crk_pin": proj_px(scene, cam, (-192.0, Y_CRANK - 16.0, Z_CRANK + 12.0)),
-        "piston_mid_hi": proj_px(scene, cam, (CAM_XS[3], Y_CAM, piston_rest_z[3] + 36.0)),
+        "piston_mid_hi": proj_px(scene, cam, (CAM_XS[3], Y_CAM, piston_rest_z[3] + 40.0)),
         "piston_mid_lo": proj_px(scene, cam, (CAM_XS[3], Y_CAM, Z_DECK_TOP + 2.0)),
+        "esc_mid": proj_px(scene, cam, (ESCUTCHEON_XC, Y_CAM, Z_DECK_TOP + 12.0)),
         "sky_pin_out": proj_px(scene, cam, (SKY_G3_XZ[0], +23.0, SKY_G3_XZ[1])),
         "sky_pin_in": proj_px(scene, cam, (SKY_G3_XZ[0], +46.0, SKY_G3_XZ[1])),
     }
@@ -595,17 +657,18 @@ def render_progressive_steps(anchors: dict) -> None:
     bpy.ops.render.render(write_still=True)
     seat_crank_kit(0.0, 0.0, 0.0)
     seat_skyline_on_bridge(0.0, 0.0)
+    seat_escutcheon(0.0)
     for wp, cx, rz in zip(pistons, CAM_XS, piston_rest_z):
         wp.location = (cx, Y_CAM, rz)
-    for o in [hcrk, hgrip, hpin, *pistons, sky2, sky3, ax_a, ax_b]:
+    for o in [hcrk, hgrip, hpin, esc_plate, *pistons, sky2, sky3, ax_a, ax_b]:
         set_single_mat(o, mats["gold"])
 
     # ---- STEP 6: Clean Drop-On Sign Assembly (Front Pockets Only -> Drops Right In Front of Spinning Skyline Gears!) ----
     seat_sign_assembly(dz=44.0, dy_plq=22.0)
     set_single_mat(p03, mats["navy_active"])
     assign_z_split_materials(pl_main, 3.60, mats["navy_active"], mats["gold_active"])
-    assign_z_split_materials(pl_sub, 3.60, mats["gold_active"], mats["navy_active"])
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, *pistons, sky2, sky3, ax_a, ax_b, p03, pl_main, pl_sub])
+    assign_z_split_materials(pl_sub, 3.60, mats["navy_active"], mats["gold_active"])
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, esc_plate, *pistons, sky2, sky3, ax_a, ax_b, p03, pl_main, pl_sub])
     set_cam(cam, (+92.0, -365.0, 215.0), (+6.0, +4.0, 102.0), lens=46.0)
     anchors["Step_6_DropOn_Sign"] = {
         "pl_main_now": proj_px(scene, cam, (BANNER_XC, SIGN_Y_FRONT - 22.0, 0.5 * (MAIN_Z0_ASSY + MAIN_Z1_ASSY) + 44.0)),
@@ -621,24 +684,26 @@ def render_progressive_steps(anchors: dict) -> None:
     seat_sign_assembly(0.0, 0.0)
     set_single_mat(p03, mats["navy"])
     assign_z_split_materials(pl_main, 3.60, mats["navy"], mats["gold"])
-    assign_z_split_materials(pl_sub, 3.60, mats["gold"], mats["navy"])
+    assign_z_split_materials(pl_sub, 3.60, mats["navy"], mats["gold"])
 
-    # ---- STEP 7: Nest Navy Fluted Cup Inside Geneva Horology Gold Cage & Seat on Right! ----
+    # ---- STEP 7: Twist-Lock Tesla Cellular Lab Cage Onto Bayonet Hub & Drop Navy Hex Liner Inside! ----
     set_single_mat(cage, mats["gold_active"])
     set_single_mat(cup, mats["navy_active"])
-    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 10.0)
-    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 42.0)
-    set_only_visible(all_objs, [p01, cam_m, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, *pistons, p03, pl_main, pl_sub, sky2, sky3, ax_a, ax_b, cage, cup])
-    set_cam(cam, (+248.0, -405.0, 225.0), (+70.0, +10.0, 92.0), lens=44.0)
+    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 14.0)
+    cage.rotation_euler = Euler((0.0, 0.0, math.radians(+42.0)), "XYZ")
+    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 54.0)
+    set_only_visible(all_objs, [p01, cam_m, con_gauge, con_gears, cup_hub, p02a, *main_bolts, crk_sh, comp_sky, orr_sp, p02b, *hood_bolts, hcrk, hgrip, hpin, esc_plate, *pistons, p03, pl_main, pl_sub, sky2, sky3, ax_a, ax_b, cage, cup])
+    set_cam(cam, (+248.0, -405.0, 225.0), (+70.0, +10.0, 96.0), lens=44.0)
     anchors["Step_7_Horology_Pen_Cup"] = {
-        "cup_hi": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 98.0)),
-        "cage_mid": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 44.0)),
-        "seat_rim": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 2.0)),
+        "cup_hi": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 108.0)),
+        "cage_mid": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 48.0)),
+        "seat_rim": proj_px(scene, cam, (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 4.0)),
     }
     scene.render.filepath = str(RAW_DIR / "Step_7_Horology_Pen_Cup.jpg")
     bpy.ops.render.render(write_still=True)
-    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP - 1.55)
-    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 2.85)
+    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15)
+    cage.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
+    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15 + 10.20)
     set_single_mat(cage, mats["gold"]); set_single_mat(cup, mats["navy"])
 
     # ---- STEP 8: Press Pierced Meridian Cradle Onto Tower Post & Rest Geared Atom Pins In Open Saddles! ----

@@ -261,7 +261,10 @@ def apply_selective_finish(
         "--",
         json.dumps(payload),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
+    with acquire_blender_gpu_lock():
+        res = subprocess.run(cmd, capture_output=True, text=True)
     if remesh_tmp is not None:
         remesh_tmp.unlink(missing_ok=True)
     if res.returncode != 0 or not stl_out.is_file():

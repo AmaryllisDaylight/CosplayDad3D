@@ -134,13 +134,31 @@ def scan_model_entry(
     link = live_links.get(name) or {}
     cov = cover_entries.get(name) or {}
 
-    makerworld_url = str(link.get("url") or st.get("makerworld_url") or "").strip()
-    published_mw = bool(st.get("published_mw") or makerworld_url)
+    publish_status = str(st.get("publish_status") or "").strip().upper()
+    publish_date = str(st.get("publish_date") or "").strip()
+    publish_notes = str(st.get("publish_notes") or "").strip()
+
+    if publish_status == "RESTRICTED":
+        makerworld_url = str(st.get("makerworld_url") or link.get("url") or "").strip()
+        published_mw = False
+    elif publish_status == "VERIFYING":
+        makerworld_url = str(st.get("makerworld_url") or "").strip()
+        published_mw = False
+    else:
+        makerworld_url = str(link.get("url") or st.get("makerworld_url") or "").strip()
+        published_mw = bool(st.get("published_mw") or makerworld_url)
+        if published_mw and not publish_status:
+            publish_status = "LIVE"
+
     printed = bool(st.get("printed", real_photos > 0))
     shot_emberstage = bool(st.get("shot_emberstage", shot_emberstage_detected))
 
     stl_total = len(stls) + len(scads)
-    if published_mw:
+    if publish_status == "RESTRICTED":
+        stage = "restricted"
+    elif publish_status == "VERIFYING":
+        stage = "verifying"
+    elif published_mw:
         stage = "published"
     elif has_ready:
         stage = "ready_to_upload"
@@ -167,6 +185,9 @@ def scan_model_entry(
         "stl_locked": stl_locked,
         "stage": stage,
         "published_mw": published_mw,
+        "publish_status": publish_status,
+        "publish_date": publish_date,
+        "publish_notes": publish_notes,
         "makerworld_url": makerworld_url,
         "dm_keyword": str(link.get("dm_keyword") or ""),
         "cover_category": str(cov.get("category") or ""),

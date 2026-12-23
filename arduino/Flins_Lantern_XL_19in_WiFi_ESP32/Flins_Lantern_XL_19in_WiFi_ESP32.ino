@@ -29,6 +29,7 @@
 
 #include <Arduino.h>
 #include <ArduinoOTA.h>
+#include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <FastLED.h>
 #include <Preferences.h>
@@ -41,9 +42,10 @@
 #include "esp_rom_gpio.h"
 #include "soc/spi_periph.h"
 
-#define FW_VERSION             "2.5-wifi"
+#define FW_VERSION             "2.6-wifi-dual"
 #define HOSTNAME_MDNS          "flins-lantern"
 #define AP_FALLBACK_SSID       "EmberCore-FlinsXL"
+#define WIFI_TX_POWER_LEVEL    WIFI_POWER_18_5dBm
 
 #define STRIP_DATA_PIN         33     // Primary 5V level-shifted NeoPixel pad '33'
 #define STRIP_MIRROR_PIN       32     // Secondary 5V-shifted pad mirrored via SPI2
@@ -73,8 +75,8 @@
 
 #define UDP_LISTEN_PORT        21324
 #define UDP_BEACON_PORT        21325
-#define AP_FALLBACK_DELAY_MS   22000UL
-#define WIFI_RETRY_INTERVAL_MS 20000UL
+#define AP_FALLBACK_DELAY_MS   0UL
+#define WIFI_RETRY_INTERVAL_MS 60000UL
 
 DMA_ATTR static uint8_t spiDmaBuf[TOTAL_DMA_BYTES];
 static spi_device_handle_t spiStrip = nullptr;
@@ -88,6 +90,7 @@ CRGBPalette16 targetPalette;
 Preferences wifiPrefs;
 Preferences tunePrefs;
 WebServer server(80);
+DNSServer dnsServer;
 WiFiUDP udpRx;
 WiFiUDP udpBeacon;
 
@@ -891,11 +894,32 @@ void setupWebRoutes() {
   });
   server.onNotFound([]() {
     sendCorsHeaders();
-    server.send(404, "application/json", "{\"error\":\"not_found\"}");
+    String uri = server.uri();
+    if (uri.startsWith("/api/")) {
+      server.send(404, "application/json", "{\"error\":\"not_found\"}");
+      return;
+    }
+    // Captive portal & hotspot convenience: redirect/serve the Lantern PWA cleanly
+    if (apFallbackActive && server.client().localIP() == WiFi.softAPIP()) {
+      server.sendHeader("Location", "http://192.168.4.1/", true);
+      server.send(302, "text/plain", "");
+      return;
+    }
+    server.send_P(200, "text/html; charset=utf-8", PWA_INDEX_HTML);
   });
 }
 
 // ==================== NETWORK, BEACON, OTA & SERIAL =========================
+void startAlwaysOnAp() {
+  if (apFallbackActive) return;
+  WiFi.softAP(AP_FALLBACK_SSID);
+  delay(50);
+  dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
+  dnsServer.start(53, "*", WiFi.softAPIP());
+  apFallbackActive = true;
+  Serial.printf("AP_READY SSID=%s IP=%s\n", AP_FALLBACK_SSID, WiFi.softAPIP().toString().c_str());
+}
+
 void sendDiscoveryBeaconNow() {
   if (WiFi.status() != WL_CONNECTED) return;
   lastBeaconMs = millis();
@@ -913,13 +937,8 @@ void sendDiscoveryBeaconNow() {
 
 void ensureNetServices() {
   if (WiFi.status() == WL_CONNECTED) {
-    if (apFallbackActive) {
-      WiFi.softAPdisconnect(true);
-      WiFi.mode(WIFI_STA);
-      apFallbackActive = false;
-    }
     if (!netServicesStarted) {
-      WiFi.setTxPower(WIFI_POWER_13dBm);
+      WiFi.setTxPower(WIFI_TX_POWER_LEVEL);
       udpRx.stop();
       udpRx.begin(UDP_LISTEN_PORT);
       MDNS.end();
@@ -940,7 +959,7 @@ void ensureNetServices() {
       netServicesStarted = true;
       redBlinkUntil = millis() + 180;
       IPAddress ip = WiFi.localIP();
-      Serial.printf("WIFI_OK IP=%u.%u.%u.%u HOST=%s.local\n", ip[0], ip[1], ip[2], ip[3], HOSTNAME_MDNS);
+      Serial.printf("WIFI_OK IP=%u.%u.%u.%u HOST=%s.local AP=%s\n", ip[0], ip[1], ip[2], ip[3], HOSTNAME_MDNS, AP_FALLBACK_SSID);
       sendDiscoveryBeaconNow();
     }
   } else {
@@ -949,16 +968,8 @@ void ensureNetServices() {
 }
 
 void startConModeApIfNeeded(uint32_t now) {
-  if (WiFi.status() == WL_CONNECTED || apFallbackActive) return;
-  if (wifiSsid.length() == 0 || (now - bootMs) >= AP_FALLBACK_DELAY_MS) {
-    WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(AP_FALLBACK_SSID);
-    server.begin();
-    udpRx.stop();
-    udpRx.begin(UDP_LISTEN_PORT);
-    apFallbackActive = true;
-    Serial.printf("AP_FALLBACK SSID=%s IP=%s\n", AP_FALLBACK_SSID, WiFi.softAPIP().toString().c_str());
-  }
+  (void)now;
+  startAlwaysOnAp();
 }
 
 void handleSerialCommands() {
@@ -977,11 +988,11 @@ void handleSerialCommands() {
       wifiPrefs.putString("ssid", wifiSsid);
       wifiPrefs.putString("pass", wifiPass);
       netServicesStarted = false;
-      WiFi.mode(WIFI_STA);
+      WiFi.mode(WIFI_AP_STA);
       WiFi.disconnect();
       delay(60);
       WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-      WiFi.setTxPower(WIFI_POWER_13dBm);
+      WiFi.setTxPower(WIFI_TX_POWER_LEVEL);
       Serial.printf("WIFI_SAVED SSID=%s\n", wifiSsid.c_str());
       uint32_t t0 = millis();
       while (WiFi.status() != WL_CONNECTED && (millis() - t0) < 12000) {
@@ -1138,12 +1149,18 @@ void setup() {
 
   setupWebRoutes();
 
-  WiFi.mode(WIFI_STA);
+  WiFi.mode(WIFI_AP_STA);
   WiFi.setSleep(false);
   WiFi.setHostname(HOSTNAME_MDNS);
+  WiFi.setTxPower(WIFI_TX_POWER_LEVEL);
+  startAlwaysOnAp();
+  server.begin();
+  udpRx.begin(UDP_LISTEN_PORT);
+  MDNS.begin(HOSTNAME_MDNS);
+  MDNS.addService("http", "tcp", 80);
   if (wifiSsid.length() > 0) {
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-    WiFi.setTxPower(WIFI_POWER_13dBm);
+    WiFi.setTxPower(WIFI_TX_POWER_LEVEL);
   }
 }
 
@@ -1154,6 +1171,9 @@ void loop() {
   ensureNetServices();
   startConModeApIfNeeded(now);
 
+  if (apFallbackActive) {
+    dnsServer.processNextRequest();
+  }
   if (netServicesStarted) {
     ArduinoOTA.handle();
   }
@@ -1169,10 +1189,11 @@ void loop() {
   handleSerialCommands();
   handleUdpCommands();
 
-  if (wifiSsid.length() > 0 && WiFi.status() != WL_CONNECTED && (now - lastWifiRetryMs >= WIFI_RETRY_INTERVAL_MS)) {
+  // Only retry home Wi-Fi when NO phone is connected to the EmberCore-FlinsXL hotspot!
+  if (wifiSsid.length() > 0 && WiFi.status() != WL_CONNECTED && WiFi.softAPgetStationNum() == 0 && (now - lastWifiRetryMs >= WIFI_RETRY_INTERVAL_MS)) {
     lastWifiRetryMs = now;
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-    WiFi.setTxPower(WIFI_POWER_13dBm);
+    WiFi.setTxPower(WIFI_TX_POWER_LEVEL);
   }
 
   if (WiFi.status() == WL_CONNECTED && (now - lastBeaconMs >= 3000)) {

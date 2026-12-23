@@ -44,8 +44,9 @@ from typing import Any
 
 import manifold3d as mf
 import numpy as np
+from scipy.spatial import Voronoi
 from shapely import affinity
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box as shapely_box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 import trimesh
@@ -139,8 +140,20 @@ SIGN_Y_BACK = +5.50
 SUB_Z0_ASSY, SUB_Z1_ASSY = 66.00, 83.60
 MAIN_Z0_ASSY, MAIN_Z1_ASSY = 87.00, 111.00
 
-# Right Geneva Horology Steampunk Pen Cup (`CUP_XY`)
-CUP_XY = (+85.00, +10.00)
+# Right Tesla Cellular Lab Modular Bayonet Pen Cup (`CUP_XY`, clears ALL bolts & Sign through full 360-deg twist!)
+CUP_XY = (+83.50, +10.00)
+
+# Front Pop-In 2-Color Console Bays (`14B` Left Gear Window, `14A` Right Pressure Gauge, `Z_swap = 3.60 mm`!)
+CONSOLE_L_XC = -82.00
+CONSOLE_R_XC = +80.50
+CONSOLE_ZC = 26.20
+CONSOLE_Y_BACK = -38.20
+
+# Countersunk Riveted Brass Piston Escutcheon Plate (`14C`, recessed 1.00 mm into `02A` -> `04B` length UNCHANGED!)
+ESCUTCHEON_XC = -1.00
+ESCUTCHEON_POCKET_W = 103.60
+ESCUTCHEON_POCKET_D = 13.60
+ESCUTCHEON_POCKET_DEPTH = 1.00
 
 # Quarter-Turn Bayonet Cam-Lock Bolt Positions (100% clear of ALL gears, shafts, walls, portholes & Sign legs; >= 2.4 mm boss walls!)
 MAIN_BOLT_XYS = [(-78.0, -28.8), (+106.5, -28.8), (+106.5, +46.8), (-82.0, +46.8)]
@@ -846,118 +859,558 @@ def build_part09_steampunk_meridian_cradle() -> mf.Manifold:
 
 
 # ==============================================================================
-# 4. MUSEUM-GRADE GENEVA HOROLOGY WRAPPED STEAMPUNK PEN CUP (`10A` + `10B`)!
+# 4. MODULAR BAYONET #5 TESLA CELLULAR LAB PEN CUP (`10A` + `10B` + `10C`)!
 # ==============================================================================
-def build_part10_geneva_horology_pen_cup() -> tuple[mf.Manifold, mf.Manifold]:
-    """
-    Uses our `MW_42` V11 `steampunk_clockwork_lib` + `wrap_periodic_360` engine — hardened for ZERO
-    mid-air floating islands and ZERO supports (`enable_support = 0`, `max_oh <= 1.15 mm`!):
-    - `10A_Gold_Geneva_Horology_Cup_Cage` (`Ø66.8 x 88.0 mm`):
-        Continuous solid recessed brass watch-movement barrel wall (`1.35 mm`) pierced with 6 steep
-        `58-deg` Gothic pointed-arch lancet viewing windows (showing the Midnight Navy fluted liner!),
-        3 full bays of meshing CNC-beveled watchmaker gear cascades in crisp relief, pointed-arch
-        watchmaker bridges, riveted vertical stiles, and `45-deg` precision-lathed coin-edge collars!
-    - `10B_Navy_Fluted_Inner_Pen_Cup` (`Ø56.6 x 85.0 mm`):
-        Deeply 24-fluted Midnight Navy inner cup that nests snugly inside `10A`!
-    """
-    tile_h = 110.0
-    r_in_cage = 28.80  # `Ø57.6 mm` inner bore (`0.50 mm` radial slip around `Ø56.6 mm` Navy inner cup!)
-    # Continuous solid recessed brass watch-movement inner wall (`Z_flat = -1.20 .. +0.75`) -> ZERO floating gear islands!
-    m_base_wall = mf.Manifold.cube([sp.TILE_W + 24.0, tile_h + 6.0, 1.95], False).translate([-12.0, -3.0, -1.20])
-
-    parts_flat: list[mf.Manifold] = [
-        mf.Manifold.cube([sp.TILE_W + 24.0, 6.0, 3.0], False).translate([-12.0, -2.0, -1.2]),
-        mf.Manifold.cube([sp.TILE_W + 24.0, 6.0, 3.0], False).translate([-12.0, tile_h - 4.0, -1.2]),
+def _hex_poly(apothem: float, cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.0) -> Polygon:
+    """Regular hexagon with FLAT FRONT/BACK faces (`normals at ±90 deg`, corners at `0, ±60, ±120, 180 deg`)."""
+    r_c = apothem / math.cos(math.radians(30.0))
+    pts = [
+        (cx + r_c * math.cos(math.radians(rot_deg + k * 60.0)), cy + r_c * math.sin(math.radians(rot_deg + k * 60.0)))
+        for k in range(6)
     ]
-    window_cuts: list[mf.Manifold] = []
-    bay_w = sp.TILE_W / 3.0
-    mod = 1.48
+    return Polygon(pts)
 
-    for k in range(-1, 4):
-        xl = k * bay_w
-        xc = xl + 0.5 * bay_w
-        # Riveted Watchmaker Upright Stiles (smooth `<= 1.2 mm` relief above barrel wall -> `0` overhang!)
-        parts_flat.append(fp.sweep_openwork_bar(np.array([[xl, 0.0], [xl, tile_h]]), half_w=3.20, height_z=3.05, profile_kind="molded_tracery", z_bot=-1.2, cap_round_ends=False, name="cup_up"))
-        for ym in (16.0, 42.0, 68.0, 94.0):
-            parts_flat.append(sp.make_rivet_dome_flat(xl, ym, r_rivet=1.55, z_base=1.70, h_dome=0.90))
 
-        # 5-Gear Zero-Clipping Meshing Watchmaker Cascade inside each bay (`Y = 18 .. 92`)!
-        # Relief proud by `~1.15 mm` above barrel wall w/ crisp `0.62 mm` CNC bevel -> razor-sharp support-free vertical print!
-        ym0 = 55.0
-        ph0 = k * 0.35
-        parts_flat.append(sp_r4._make_cnc_beveled_gear_flat(xc, ym0, module=mod, n_teeth=18, z_bot=-1.1, z_top=1.80, n_spokes=5, rim_width=2.3, hub_r=3.2, hub_z_extra=0.0, phase_rad=ph0, chamfer=0.62, rim_step_extra=0.0))
-        ux, uy, uph = sp.meshing_gear_center(xc, ym0, mod, 18, 13, angle_deg=62.0, phase1_rad=ph0)
-        lx, ly, lph = sp.meshing_gear_center(xc, ym0, mod, 18, 13, angle_deg=242.0, phase1_rad=ph0)
-        for gx, gy, gph in [(ux, uy, uph), (lx, ly, lph)]:
-            parts_flat.append(sp_r4._make_cnc_beveled_gear_flat(gx, gy, module=mod, n_teeth=13, z_bot=-1.1, z_top=1.95, n_spokes=4, rim_width=2.0, hub_r=2.6, hub_z_extra=0.0, phase_rad=gph, chamfer=0.62, rim_step_extra=0.0))
-        u2x, u2y, u2ph = sp.meshing_gear_center(ux, uy, mod, 13, 12, angle_deg=142.0, phase1_rad=uph)
-        l2x, l2y, l2ph = sp.meshing_gear_center(lx, ly, mod, 13, 12, angle_deg=-38.0, phase1_rad=lph)
-        for gx, gy, gph in [(u2x, u2y, u2ph), (l2x, l2y, l2ph)]:
-            parts_flat.append(sp_r4._make_cnc_beveled_gear_flat(gx, gy, module=mod, n_teeth=12, z_bot=-1.1, z_top=1.85, n_spokes=4, rim_width=1.9, hub_r=2.5, hub_z_extra=0.0, phase_rad=gph, chamfer=0.62, rim_step_extra=0.0))
+def _enforce_steep_roof_on_cell(poly: Polygon, min_slope: float = 1.15) -> Polygon:
+    """
+    Convex roof-cap INTERSECTION strictly inside the shrunk Voronoi cell (`poly`):
+    Guarantees every upper-facing cutout edge has slope >= atan(min_slope) (~49 deg+)
+    while NEVER expanding into neighboring brass ribs -> mathematically ZERO mid-air floats!
+    """
+    if poly.is_empty or poly.area < 1.2:
+        return poly
+    minx, miny, maxx, maxy = poly.bounds
+    coords = list(poly.exterior.coords)
+    # Pick highest point (or midpoint of top flat chord) as the Gothic/benzene apex `(u_top, v_top)`
+    top_pts = [c for c in coords if c[1] >= maxy - 0.15]
+    u_top = float(np.mean([c[0] for c in top_pts])) if top_pts else 0.5 * (minx + maxx)
+    v_top = float(maxy)
+    span = max(maxx - minx, maxy - miny) + 20.0
+    y_bot = min(miny - 20.0, v_top - min_slope * span - 5.0)
+    # Convex downward wedge `v <= v_top - min_slope * |u - u_top|`
+    wedge = Polygon([
+        (u_top, v_top),
+        (u_top + span, v_top - min_slope * span),
+        (u_top + span, y_bot),
+        (u_top - span, y_bot),
+        (u_top - span, v_top - min_slope * span),
+    ])
+    res = poly.intersection(wedge).buffer(0)
+    if res.is_empty:
+        return Polygon()
+    best = _largest_polygon(res)
+    return best if best.area >= 2.8 else Polygon()
 
-        # Steep >=53-deg Pointed-Arch Watchmaker Bridges spanning upright-to-upright over gear pivots!
-        for px, py in [(xc, ym0), (ux, uy), (lx, ly)]:
-            yl, yr = max(2.0, py - 24.0), max(2.0, py - 24.0)
-            xr = xl + bay_w
-            pts_l = np.array([[xl, yl], [0.5 * (xl + px), 0.5 * (yl + py) + 2.0], [px, py]])
-            pts_r = np.array([[px, py], [0.5 * (px + xr), 0.5 * (py + yr) + 2.0], [xr, yr]])
-            parts_flat.append(fp.sweep_openwork_bar(pts_l, half_w=2.30, height_z=3.15, profile_kind="molded_tracery", z_bot=-1.0, cap_round_ends=False, name="br_l"))
-            parts_flat.append(fp.sweep_openwork_bar(pts_r, half_w=2.30, height_z=3.15, profile_kind="molded_tracery", z_bot=-1.0, cap_round_ends=False, name="br_r"))
-            parts_flat.append(sp_r4._corbeled_chaton_boss(px, py, r_base=3.5, r_top=2.4, z_bot=-0.2, z_top=2.35, name="cup_ch"))
 
-        # Carve 1 clean steep 58-deg Gothic Pointed-Arch Lancet Window per bay (3 around cup!) in the wide-open upper-left zone (ZERO gear overlap!)
-        for (wx, wy0, wy1, ww) in [(xl + 8.4, 78.0, 100.0, 4.0)]:
-            w_pts = [
-                (wx - ww, wy0 + ww), (wx - ww, wy1 - 1.6 * ww),
-                (wx, wy1),
-                (wx + ww, wy1 - 1.6 * ww), (wx + ww, wy0 + ww),
-                (wx, wy0),
-            ]
-            window_cuts.append(shapely_to_cross_section(Polygon(w_pts)).extrude(6.0).translate([0.0, 0.0, -2.5]))
+def _build_cellular_voronoi_panel_2d(win_w: float, v0: float, v1: float, rib_half_w: float = 0.90) -> list[Polygon]:
+    """
+    Deterministic organic biological/benzene Voronoi cellular cutouts for one flat hex wall of `10A`!
+    Produces ~17 pierced cells per wall with `>= 1.80 mm` brass struts & `>= 47 deg` peaked cell tops (`0` floats!).
+    """
+    rng = np.random.default_rng(22905)
+    seeds: list[tuple[float, float]] = []
+    # Staggered vertical benzene grid (`3` columns x `7` rows, stretched vertically for naturally steep roofs)
+    u_pitch = 7.40
+    v_pitch = 8.40
+    for row in range(-2, 11):
+        vc = v0 + 1.5 + row * v_pitch
+        u_shift = 0.5 * u_pitch if (row % 2 == 1) else 0.0
+        for col in range(-3, 4):
+            uc = col * u_pitch + u_shift
+            # Organic jitter bounded so cell struts stay chunky & balanced
+            du = float(rng.uniform(-1.35, +1.35))
+            dv = float(rng.uniform(-1.10, +1.10))
+            seeds.append((uc + du, vc + dv))
 
-    m_flat = (m_base_wall - cp.batch_add(window_cuts)) + cp.batch_add(parts_flat)
-    lift = 1.00
-    m_wrapped = wrap3.wrap_periodic_360(
-        m_flat.translate([0.0, 0.0, lift]),
-        y0_src=0.0, y1_src=tile_h, z0_dst=11.0, z1_dst=77.0,
-        r_zero=r_in_cage - lift * 0.85, z_scale=0.85, max_edge=1.60, flip_y=False,
+    pts = np.asarray(seeds, dtype=np.float64)
+    # Stretch Y mildly during Voronoi tessellation -> naturally taller, steeper cellular polygons!
+    pts_scaled = np.column_stack([pts[:, 0], pts[:, 1] * 0.84])
+    vor = Voronoi(pts_scaled)
+
+    # Outer clip window with pointed 50-deg top gable so even top-row cells have zero flat bridge overhang!
+    hw = 0.5 * win_w
+    gable_h = 3.20
+    clip_win = Polygon([
+        (-hw, v0), (+hw, v0),
+        (+hw, v1 - gable_h), (+hw - gable_h, v1),
+        (-hw + gable_h, v1), (-hw, v1 - gable_h),
+    ])
+
+    holes: list[Polygon] = []
+    for reg_idx in vor.point_region:
+        reg = vor.regions[reg_idx]
+        if not reg or -1 in reg:
+            continue
+        verts = [(float(vor.vertices[vi][0]), float(vor.vertices[vi][1] / 0.84)) for vi in reg]
+        if len(verts) < 3:
+            continue
+        p = Polygon(verts).buffer(0)
+        if p.is_empty:
+            continue
+        p_clip = p.intersection(clip_win)
+        if p_clip.is_empty:
+            continue
+        # Shrink inward by `rib_half_w` to leave solid `>= 1.8 mm` brass ribs, then round inner corners!
+        p_in = p_clip.buffer(-rib_half_w, join_style=2)
+        if p_in.is_empty:
+            continue
+        # Round corners subtly (`0.42 mm`) then enforce steep `>= 48 deg` upper roofs!
+        p_rnd = p_in.buffer(-0.42, join_style=1, quad_segs=6).buffer(+0.42, join_style=1, quad_segs=6)
+        if p_rnd.is_empty:
+            continue
+        sub_polys = [p_rnd] if isinstance(p_rnd, Polygon) else [g for g in getattr(p_rnd, "geoms", []) if isinstance(g, Polygon)]
+        for sp_poly in sub_polys:
+            if sp_poly.area < 3.2:
+                continue
+            sp_steep = _enforce_steep_roof_on_cell(sp_poly, min_slope=1.10)
+            # Re-clip cleanly inside window ceiling (keeping >= 1.6 mm top brass rail below `v1`)
+            sp_steep = sp_steep.intersection(clip_win.buffer(-0.20))
+            if not sp_steep.is_empty and sp_steep.area >= 3.0:
+                holes.append(_largest_polygon(sp_steep))
+    return holes
+
+
+def _bayonet_lug_sector(r_in: float, r_out: float, ang_center_deg: float, ang_width_deg: float, n_arc: int = 16) -> Polygon:
+    a0 = math.radians(ang_center_deg - 0.5 * ang_width_deg)
+    a1 = math.radians(ang_center_deg + 0.5 * ang_width_deg)
+    angs = np.linspace(a0, a1, n_arc)
+    outer = [(r_out * math.cos(a), r_out * math.sin(a)) for a in angs]
+    inner = [(r_in * math.cos(a), r_in * math.sin(a)) for a in reversed(angs)]
+    return Polygon(outer + inner)
+
+
+# Indexed 3-Lug Quarter-Turn Bayonet Twist-Lock Specs (`Lug #1` wider = dead-front index key!)
+CUP_BAYONET_LUGS = [(0.0, 38.0), (120.0, 26.0), (240.0, 26.0)]
+CUP_BAYONET_TWIST_DEG = 42.0  # Drop cup on rotated +42 deg CCW, twist 42 deg CW (righty-tighty!) to lock dead-front!
+
+
+def build_part10c_cup_bayonet_hub() -> mf.Manifold:
+    """
+    `10C_Navy_Cup_Bayonet_Hub` — Captive Modular Quarter-Turn Bayonet Turret (`sup=0`, `0.0%` overhang!):
+      - Trapped permanently between `01_Boiler_Chassis` (`Z=40.0`) and `02A_Clamshell_Deck` (`Z=40.06..48.50`)!
+      - Hexagonal lower anti-rotation flange (`Z_print = 0..4.05`, smooth `45-deg` taper) locks rotationally in `02A`!
+      - 3 asymmetric `45-deg`-flared bayonet lugs (`Z_print = 11.4..15.3`, `0%` overhang) lock `10A`
+        (and any future Teacher Subject Cylinder!) dead-front with a crisp 35-deg twist!
+    """
+    # `Z_print = 0.00` seats at `Z_assy = 40.15 mm` (`+0.15 mm` clear above `01` solid deck!)
+    # Smooth lofted Hex lower flange (`apothem = 18.60 mm` at Z=0..1.35 -> `15.90 mm` at Z=4.05) -> ZERO tangent seams!
+    def _hex_ring_xy(ap: float, zv: float) -> np.ndarray:
+        rc = ap / math.cos(math.radians(30.0))
+        pts = [(rc * math.cos(math.radians(k * 60.0)), rc * math.sin(math.radians(k * 60.0)), zv) for k in range(6)]
+        # Subdivide each hex edge into 4 segments (24 pts) for crisp watertight lofting
+        out = []
+        for i in range(6):
+            p0, p1 = pts[i], pts[(i + 1) % 6]
+            for j in range(4):
+                t = j / 4.0
+                out.append((p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1]), zv))
+        return np.asarray(out, dtype=np.float64)
+
+    m_hex = cp.build_lofted_solid([
+        _hex_ring_xy(18.70, 0.00),
+        _hex_ring_xy(19.05, 0.35),
+        _hex_ring_xy(19.05, 1.35),
+        _hex_ring_xy(16.35, 4.05),
+    ], cap_ends=True, name="hub_hex_flange")
+
+    # Smooth cylindrical neck (`R=18.55` inside `02A`'s `R=19.10` bore, tapering to `R=15.40` turret stem by `Z_assy=48.55`!)
+    m_body = revolve_profile_z([
+        (0.0, 0.0), (18.20, 0.0), (18.55, 0.35),
+        (18.55, 7.90), (15.40, 8.40),
+        (15.40, 14.75), (14.80, 15.30), (0.0, 15.30),
+    ], n_theta=72, name="cup_hub_body")
+
+    # 3 Indexed `45-deg`-flared bayonet lugs (`R = 15.40 -> 18.45 mm`, strictly `< 19.10 mm` `02A` bore so `02A` drops straight over!)
+    lugs: list[mf.Manifold] = []
+    n_arc = 16
+    for li, (ang_c, ang_w) in enumerate(CUP_BAYONET_LUGS):
+        a0 = math.radians(ang_c - 0.5 * ang_w)
+        a1 = math.radians(ang_c + 0.5 * ang_w)
+
+        def _lug_ring(r_out: float, zv: float, shrink_ang: float = 0.0) -> np.ndarray:
+            aa = np.linspace(a0 + shrink_ang, a1 - shrink_ang, n_arc)
+            pts = [(r_out * math.cos(a), r_out * math.sin(a), zv) for a in aa]
+            pts += [(13.80 * math.cos(a), 13.80 * math.sin(a), zv) for a in reversed(aa)]
+            return np.asarray(pts, dtype=np.float64)
+
+        lugs.append(cp.build_lofted_solid([
+            _lug_ring(15.20, 11.20),
+            _lug_ring(18.45, 14.45),
+            _lug_ring(18.45, 14.95),
+            _lug_ring(18.05, 15.30, shrink_ang=0.02),
+        ], cap_ends=True, name=f"bay_lug_{li}"))
+
+    return cp.batch_add([m_hex, m_body, *lugs])
+
+
+def build_part10_tesla_cellular_lab_cup() -> tuple[mf.Manifold, mf.Manifold]:
+    """
+    `10A_Gold_Tesla_Cellular_Lab_Cage` & `10B_Navy_Hex_Inner_Pen_Cup` (`v5.1` Dramatic Outboard Tesla Coils!):
+      - `10A` (`H = 88.0 mm`, `R_max = 33.85 mm` -> clears ALL bolts & Sign through full 360-deg bayonet twist!):
+        * Slimmer hexagonal cellular core (`a_wall = 22.90`, corner `26.44 mm`) so all 6 outboard vertical ribbed
+          Tesla ceramic-insulator coils (`R_ins = 31.00`, `R_fin = 2.85`, `13` deep-cut biconical `45-deg` fins!)
+          stand proudly outboard with **`3.65 mm` of open daylight** behind every coil tube and **`2.35 mm` of
+          clear air** behind every cooling disc — connected by bold `48-deg` swept brass pipe elbows & union collars!
+        * Wide-open pierced organic cellular/Voronoi brass windows (`20.6 x 58.0 mm`, sleek `1.60 mm` struts,
+          `49-deg+` convex roof caps -> `0` mid-air floats, `sup = 0`!) revealing rich Midnight Navy behind every cell!
+        * Single sleek beveled hexagonal brass crown rim (`a = 25.80`, tucked INSIDE the outboard Tesla coils!)
+          hiding `10B`'s top rim `3.60 mm` invisibly beneath it!
+      - `10B` (`H = 74.6 mm`, smooth corner-filleted Midnight Navy hex liner):
+        * Drops into `10A` (`0.48 mm` slip), seats on `10A`'s `45-deg` hex shelf at `Z_local = 9.80 mm`!
+    """
+    a_in = 20.60      # Inner smooth hexagonal cavity apothem (`corner R = 23.79`)
+    a_wall = 22.90    # Slimmer outer cellular wall apothem (`2.30 mm` brass lattice wall, `corner R = 26.44`)
+
+    def _hex_loft_ring(ap: float, zv: float) -> np.ndarray:
+        rc = ap / math.cos(math.radians(30.0))
+        pts = [(rc * math.cos(math.radians(k * 60.0)), rc * math.sin(math.radians(k * 60.0)), zv) for k in range(6)]
+        out = []
+        for i in range(6):
+            p0, p1 = pts[i], pts[(i + 1) % 6]
+            for j in range(4):
+                t = j / 4.0
+                out.append((p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1]), zv))
+        return np.asarray(out, dtype=np.float64)
+
+    # --- 1. Gear-Toothed Hexagonal Base Pedestal (`Z = 0.0 .. 14.4 mm`, `R_gear = 30.2 mm` < outboard coils `33.85 mm`!) ---
+    gear_base_2d = build_involute_spur_2d(36, module=1.60, addendum_factor=0.68, dedendum_factor=0.78, flank_inset=0.04)
+    m_gear_skirt = extrude_shapely(gear_base_2d, 4.60, chamfer_bot=0.50, chamfer_top=0.55)
+    m_ped_loft = cp.build_lofted_solid([
+        _hex_loft_ring(25.20, 3.80),
+        _hex_loft_ring(25.60, 4.20),
+        _hex_loft_ring(25.60, 7.60),
+        _hex_loft_ring(24.20, 9.00),
+        _hex_loft_ring(24.20, 10.60),
+        _hex_loft_ring(25.50, 11.90),
+        _hex_loft_ring(25.50, 13.80),
+        _hex_loft_ring(a_wall, 14.80),
+    ], cap_ends=True, name="cup_ped_loft")
+
+    # --- 2. Six Slim Hexagonal Walls (`Z = 13.0 .. 74.5 mm`) + Single Sleek Beveled Hex Crown (`a = 25.80 < coils!`) ---
+    m_hex_solid = cp.build_lofted_solid([
+        _hex_loft_ring(a_wall, 13.00),
+        _hex_loft_ring(a_wall, 74.50),
+        _hex_loft_ring(25.80, 77.40),
+        _hex_loft_ring(25.80, 80.70),
+        _hex_loft_ring(25.05, 81.45),
+        _hex_loft_ring(25.05, 82.45),
+        _hex_loft_ring(25.80, 83.20),
+        _hex_loft_ring(25.80, 87.05),
+        _hex_loft_ring(24.85, 88.00),
+    ], cap_ends=True, name="cup_hex_body")
+
+    # Wider, sleeker organic Voronoi cellular windows (`20.6 x 58.0 mm`, `1.60 mm` brass struts, `49-deg+` roofs -> `0` floats!)
+    cell_holes = _build_cellular_voronoi_panel_2d(win_w=20.60, v0=15.20, v1=73.20, rib_half_w=0.80)
+    cell_cut_2d = unary_union(cell_holes)
+    m_panel_cut_front = _rot_x(shapely_to_cross_section(cell_cut_2d).extrude(10.0), 90.0).translate([0.0, -(a_in - 2.0), 0.0])
+    all_panel_cuts = [_rot_z(m_panel_cut_front, k * 60.0) for k in range(6)]
+
+    # Thin crisp architectural window trim stiles flanking each open cellular bay (never encroaching on the outboard coil gap!)
+    frame_bars: list[mf.Manifold] = []
+    for k in range(6):
+        ang = k * 60.0
+        for su in (-11.1, +11.1):
+            bar = mf.Manifold.cube([1.15, 0.90, 60.5], False).translate([su - 0.575, -a_wall - 0.35, 14.2])
+            frame_bars.append(_rot_z(bar, ang))
+
+    # --- 3. SIX DRAMATIC FREE-STANDING OUTBOARD TESLA CERAMIC-INSULATOR COIL BUTTRESSES (`3.65 mm` OPEN DAYLIGHT GAP!) ---
+    # Coil centerline at `R_ins = 31.00 mm`, chunky `R_fin = 2.85 mm` biconical discs -> `R_max = 33.85 mm < 34.42 mm`!
+    # Clear air behind coil core (`29.45 - 26.44 = +3.01 mm` past sharp corner, `+3.65 mm` past bevel!) & behind discs (`+1.71 mm`!)
+    r_ins = 31.00
+    r_core = 1.55
+    r_fin = 2.85
+    # 13 chunky deep-cut biconical `45-deg` ceramic insulator discs (`Z = 19.6 .. 68.8 mm`, `4.10 mm` pitch) + top/bottom union collars!
+    ins_rz: list[tuple[float, float]] = [
+        (0.0, 16.40), (r_core, 16.40),
+        # Lower brass pipe-union collar nut (`Z = 16.6 .. 18.2`)
+        (r_core, 16.60), (2.40, 17.25), (2.40, 17.85), (r_core, 18.40),
+    ]
+    for fi in range(13):
+        zf = 19.80 + fi * 4.05  # 19.80 .. 68.40 mm (13 dramatic deep-shadow ceramic discs!)
+        ins_rz.extend([
+            (r_core, zf - 1.60),
+            (r_fin, zf - 0.25),
+            (r_fin, zf + 0.25),
+            (r_core, zf + 1.60),
+        ])
+    ins_rz.extend([
+        # Upper brass pipe-union collar nut (`Z = 69.8 .. 71.4`)
+        (r_core, 69.90), (2.40, 70.50), (2.40, 71.10), (r_core, 71.65),
+        (r_core, 72.10), (0.0, 72.10),
+    ])
+    m_ins_col = revolve_profile_z(ins_rz, n_theta=28, name="tesla_col").translate([r_ins, 0.0, 0.0])
+
+    # Bold Swept `48-deg` Outboard Pipe Elbows connecting Hex Pedestal (`R=24.8, Z=10.2`) -> Coil (`R=31.0, Z=17.0`) & Top (`Z=71.5 -> 78.2`)!
+    n_el = 24
+    th_el = np.linspace(0.0, 2.0 * math.pi, n_el, endpoint=False)
+
+    def _elbow_ring(rc: float, zc: float, r_tube: float) -> np.ndarray:
+        return np.column_stack([rc + r_tube * np.cos(th_el), r_tube * np.sin(th_el), np.full(n_el, zc)])
+
+    low_rings = [
+        _elbow_ring(24.60, 10.20, 2.40),
+        _elbow_ring(26.10, 11.75, 2.20),
+        _elbow_ring(27.80, 13.55, 2.00),
+        _elbow_ring(29.50, 15.35, 1.85),
+        _elbow_ring(r_ins, 17.00, 1.75),
+    ]
+    top_rings = [
+        _elbow_ring(r_ins, 71.40, 1.75),
+        _elbow_ring(29.50, 73.05, 1.85),
+        _elbow_ring(27.80, 74.85, 2.00),
+        _elbow_ring(26.10, 76.65, 2.20),
+        _elbow_ring(24.60, 78.20, 2.40),
+    ]
+    m_el_low = cp.build_lofted_solid(low_rings, cap_ends=True, name="tel_low")
+    m_el_top = cp.build_lofted_solid(top_rings, cap_ends=True, name="tel_top")
+    # Sculpted brass bulkhead socket flanges where each elbow enters the pedestal & crown (`0%` overhang!)
+    m_fl_low = _rot_y(revolve_profile_z([(0, 0), (2.95, 0), (2.95, 1.2), (2.20, 2.0), (0, 2.0)], n_theta=20, name="fll"), 90.0).translate([25.2, 0.0, 11.8])
+    m_fl_top = _rot_y(revolve_profile_z([(0, 0), (2.95, 0), (2.95, 1.2), (2.20, 2.0), (0, 2.0)], n_theta=20, name="flt"), 90.0).translate([25.2, 0.0, 76.6])
+    m_one_buttress = m_ins_col + m_el_low + m_el_top + m_fl_low + m_fl_top
+    all_buttresses = [_rot_z(m_one_buttress, k * 60.0) for k in range(6)]
+
+    # --- 4. Zero-Overhang Female 3-Lug Quarter-Turn Bayonet Socket (`Z = 0.0 .. 9.8 mm`) + Smooth Hex Cavity (`Z = 7.2..88.0`) ---
+    entry_polys = [Point(0, 0).buffer(16.00, quad_segs=64)]
+    for ang_c, ang_w in CUP_BAYONET_LUGS:
+        entry_polys.append(_bayonet_lug_sector(13.5, 19.20, ang_c - CUP_BAYONET_TWIST_DEG, ang_w + 4.5))
+    m_bay_entry = extrude_shapely(unary_union(entry_polys), 6.50).translate([0.0, 0.0, -0.40])
+
+    m_bay_cham = revolve_profile_z([
+        (0.0, 2.30), (16.00, 2.30),
+        (19.20, 5.50), (19.20, 8.20), (0.0, 8.20),
+    ], n_theta=72, name="bay_ch")
+    # Smooth lofted `45-deg` Hex Cavity (`18.40 @ 7.20 -> a_in=20.60 @ 9.60 -> 20.60 @ 87.10 -> 21.60 @ 88.20`)!
+    m_hex_cav = cp.build_lofted_solid([
+        _hex_loft_ring(18.40, 7.20),
+        _hex_loft_ring(a_in, 9.60),
+        _hex_loft_ring(a_in, 87.10),
+        _hex_loft_ring(a_in + 1.00, 88.20),
+        _hex_loft_ring(a_in + 1.00, 90.00),
+    ], cap_ends=True, name="cup_hex_cav")
+
+    # 3 Hard-Stop Ribs inside bayonet lock chamber (`Z = 2.00..7.35`), embedded cleanly into solid outer wall (`R = 16.10..21.8`)!
+    stops: list[mf.Manifold] = []
+    for ang_c, ang_w in CUP_BAYONET_LUGS:
+        stop_ang = ang_c + 0.5 * ang_w + 5.5
+        s_poly = _bayonet_lug_sector(16.10, 21.8, stop_ang, 7.0)
+        stops.append(extrude_shapely(s_poly, 5.35, chamfer_top=0.45).translate([0.0, 0.0, 2.00]))
+
+    m_cage_raw = (
+        cp.batch_add([m_gear_skirt, m_ped_loft, m_hex_solid, *frame_bars, *all_buttresses])
+        - cp.batch_add([*all_panel_cuts, m_bay_entry, m_bay_cham, m_hex_cav])
     )
-
-    # 3-Step Precision-Lathed Geneva Watch-Case Bottom Pedestal & `45-deg`-Ramped Top Crown Collar (ZERO horizontal overhang!)
-    r_col_in = r_in_cage - 0.60
-    bot_rz = [
-        (0.0, 0.0), (32.8, 0.0), (33.5, 0.7), (33.5, 4.0), (31.8, 5.2), (31.8, 9.4),
-        (33.0, 10.6), (33.0, 12.2), (30.2, 13.6), (r_col_in, 13.6), (r_col_in, 4.0), (0.0, 4.0),
-    ]
-    top_rz = [
-        (r_col_in, 73.0), (29.9, 73.0), (33.2, 76.6), (33.2, 79.0), (31.8, 80.2),
-        (31.8, 84.0), (33.4, 85.6), (33.4, 87.2), (32.6, 88.0), (r_col_in, 88.0),
-    ]
-    m_collars = revolve_profile_z(bot_rz, n_theta=128, name="cup_bot") + revolve_profile_z(top_rz, n_theta=128, name="cup_top")
-    # 36 milled coin-edge watch flutes around top collar band (`Z = 82.0`) + 12 slotted machine screws around bottom collar (`Z = 7.3`)!
-    collar_det = [m_collars]
-    for k in range(36):
-        collar_det.append(mf.Manifold.cylinder(3.4, 0.65, 0.65, 8).translate([32.0, 0.0, 80.4]).rotate([0, 0, k * 10.0]))
-    screw_cuts = []
-    for k in range(12):
-        ang = k * 30.0
-        collar_det.append(mf.Manifold.cylinder(1.1, 1.85, 1.25, 16).rotate([0, 90, 0]).translate([31.6, 0.0, 7.3]).rotate([0, 0, ang]))
-        screw_cuts.append(mf.Manifold.cube([2.2, 0.55, 2.8], center=True).rotate([45, 0, 0]).translate([32.7, 0.0, 7.3]).rotate([0, 0, ang]))
-
-    # Clean cylindrical bore cut (`R = r_in_cage` above `Z = 4.0`) so Navy cup slides smoothly inside!
-    m_inner_clear = revolve_profile_z([(0, 4.0), (r_in_cage, 4.0), (r_in_cage, 90.0), (0, 90.0)], n_theta=96, name="cup_ic")
-    m_cage = (m_wrapped + cp.batch_add(collar_det)) - cp.batch_add([m_inner_clear, *screw_cuts])
+    m_cage = m_cage_raw + cp.batch_add(stops)
     comps = sorted(m_cage.decompose(), key=lambda c: c.volume(), reverse=True)
     m_cage = comps[0]
 
-    # Deeply 24-Fluted Midnight Navy Inner Pen Cup (`10B`, `R_out = 28.30`, `H = 85.0 mm`, `0.50 mm` slip inside `10A`!)
-    r_cup_out, r_cup_in = 28.30, 23.60
-    outer_c = Point(0, 0).buffer(r_cup_out, quad_segs=72)
-    flutes = [affinity.rotate(Point(r_cup_out + 0.55, 0.0).buffer(1.45, quad_segs=14), k * 15.0, origin=(0, 0)) for k in range(24)]
-    fluted_2d = outer_c.difference(unary_union(flutes))
-    m_cup_floor = extrude_shapely(fluted_2d, 5.00, chamfer_bot=0.60)
-    m_cup_wall = extrude_shapely(fluted_2d.difference(Point(0, 0).buffer(r_cup_in, quad_segs=64)), 85.0 - 4.4, chamfer_top=0.85).translate([0, 0, 4.4])
+    # --- 5. Smooth Corner-Filleted Midnight Navy Hexagonal Inner Pen Cup (`10B`, `H = 74.6 mm`, tucked `3.6 mm` below brass rim!) ---
+    # Seats cleanly at `Z_local = 9.80 mm` (`Z_top = 84.40 < 88.00`) with `0.48 mm` radial slip!
+    a_cup_out = 20.12
+    a_cup_in = 17.90
+    h_cup = 74.60
+    hex_out_rnd = _hex_poly(a_cup_out).buffer(-1.30, join_style=1, quad_segs=10).buffer(+1.30, join_style=1, quad_segs=10)
+    hex_in_rnd = _hex_poly(a_cup_in).buffer(-1.30, join_style=1, quad_segs=10).buffer(+1.30, join_style=1, quad_segs=10)
+    m_cup_floor = extrude_shapely(hex_out_rnd, 4.80, chamfer_bot=1.80)
+    m_cup_wall = extrude_shapely(hex_out_rnd.difference(hex_in_rnd), h_cup - 4.20, chamfer_top=0.65).translate([0.0, 0.0, 4.20])
     return m_cage, m_cup_floor + m_cup_wall
+
+
+# ==============================================================================
+# 4B. TWO FLAT 2-COLOR POP-IN CONSOLES (`14A`, `14B`, `Z_swap = 3.60 mm`) +
+#     COUNTERSUNK RIVETED BRASS PISTON ESCUTCHEON PLATE (`14C`)!
+# ==============================================================================
+def build_part14a_console_pressure_gauge() -> mf.Manifold:
+    """
+    `14A_Console_Pressure_Gauge` — Flat 2-Color Print on Plate 4 (Navy -> Brass Gold @ `Z = 3.60 mm`, `0.0%` overhang!):
+      - Slides straight DOWN into Right Front Console Frame of `01_Boiler_Chassis`, locked 100% captive by `02A`!
+      - `Z = 0.00 .. 2.25`: Navy slide flange (`41.0 x 26.2 mm`)
+      - `Z = 2.25 .. 3.60`: Navy stepped front dial window (`35.4 x 23.4 mm`, shifted `+1.25 mm` up to center in window!)
+      - `Z = 3.60 .. 5.40`: Gleaming Brass Pressure Gauge Bezel, 9 radial ticks, angled pointer needle, bottom crescent
+        scale plate, flanking toggle/valve controls, and riveted brass border!
+    """
+    z_swap = 3.60
+    y_win = +1.25
+    flange_2d = rounded_rect_poly(41.0, 26.2, r=1.0, cx=0.0, cy=0.0)
+    win_2d = rounded_rect_poly(35.4, 23.4, r=1.2, cx=0.0, cy=y_win)
+    m_flange = extrude_shapely(flange_2d, 2.25, chamfer_bot=0.30)
+    m_win = extrude_shapely(win_2d, z_swap - 1.95).translate([0.0, 0.0, 1.95])
+
+    gold_parts: list[mf.Manifold] = []
+    # Crisp Brass inner window trim border + 4 corner rivets
+    trim_2d = win_2d.difference(win_2d.buffer(-1.15, join_style=2))
+    gold_parts.append(extrude_shapely(trim_2d, 1.05, chamfer_top=0.25).translate([0.0, 0.0, z_swap - 0.25]))
+    for sx in (-1.0, +1.0):
+        for sy in (-1.0, +1.0):
+            gold_parts.append(
+                extrude_shapely(Point(sx * 15.6, y_win + sy * 9.6).buffer(0.95, quad_segs=16), 1.15, chamfer_top=0.35)
+                .translate([0.0, 0.0, z_swap - 0.25])
+            )
+
+    # Center Victorian Pressure Gauge Bezel (`R_out = 9.4`, `R_in = 7.4`, `Z = 3.60 .. 5.45`)!
+    gx, gy = 0.0, y_win
+    bezel_2d = Point(gx, gy).buffer(9.40, quad_segs=56).difference(Point(gx, gy).buffer(7.35, quad_segs=48))
+    gold_parts.append(extrude_shapely(bezel_2d, 2.10, chamfer_top=0.65).translate([0.0, 0.0, z_swap - 0.25]))
+    # 8 miniature bezel rivets around gauge ring
+    for k in range(8):
+        a = math.radians(22.5 + k * 45.0)
+        gold_parts.append(
+            extrude_shapely(Point(gx + 8.35 * math.cos(a), gy + 8.35 * math.sin(a)).buffer(0.65, quad_segs=12), 2.25, chamfer_top=0.25)
+            .translate([0.0, 0.0, z_swap - 0.25])
+        )
+    # 9 Radial Dial Ticks (`-30 .. +210 deg`)
+    for tk in range(9):
+        ta = math.radians(-30.0 + tk * 30.0)
+        seg = LineString([(gx + 5.1 * math.cos(ta), gy + 5.1 * math.sin(ta)), (gx + 7.0 * math.cos(ta), gy + 7.0 * math.sin(ta))]).buffer(0.45)
+        gold_parts.append(extrude_shapely(seg, 0.95, chamfer_top=0.20).translate([0.0, 0.0, z_swap - 0.25]))
+    # Bottom Crescent Maker-Dial Plate (6 o'clock accent just like reference!)
+    cresc_pts = [(gx + 6.9 * math.cos(math.radians(a)), gy + 6.9 * math.sin(math.radians(a))) for a in np.linspace(-145.0, -35.0, 18)]
+    cresc_2d = Polygon(cresc_pts).intersection(shapely_box(gx - 8.0, gy - 8.0, gx + 8.0, gy - 3.0))
+    if not cresc_2d.is_empty:
+        gold_parts.append(extrude_shapely(cresc_2d, 0.95, chamfer_top=0.20).translate([0.0, 0.0, z_swap - 0.25]))
+    # Angled Brass Pointer Needle + Central Turned Pivot Hub!
+    needle = LineString([(gx - 2.2, gy - 1.5), (gx + 5.6, gy + 4.3)]).buffer(0.68)
+    gold_parts.append(extrude_shapely(needle, 1.30, chamfer_top=0.28).translate([0.0, 0.0, z_swap - 0.25]))
+    gold_parts.append(extrude_shapely(Point(gx, gy).buffer(1.90, quad_segs=24), 1.60, chamfer_top=0.45).translate([0.0, 0.0, z_swap - 0.25]))
+
+    # Flanking Steampunk Controls (Left: Rotary Dial + Toggle Switch; Right: Dual Pressure Valve Knobs!)
+    # Left Upper Rotary Indicator (`u = -13.0, v = y_win + 4.2`)
+    gold_parts.append(extrude_shapely(Point(-13.0, y_win + 4.2).buffer(2.35, quad_segs=24).difference(Point(-13.0, y_win + 4.2).buffer(1.25, quad_segs=20)), 1.55, chamfer_top=0.35).translate([0.0, 0.0, z_swap - 0.25]))
+    gold_parts.append(extrude_shapely(Point(-13.0, y_win + 4.2).buffer(0.90, quad_segs=16), 1.85, chamfer_top=0.30).translate([0.0, 0.0, z_swap - 0.25]))
+    # Left Lower Toggle Switch (`u = -13.0, v = y_win - 4.2`)
+    gold_parts.append(extrude_shapely(Point(-13.0, y_win - 4.2).buffer(2.25, quad_segs=24), 1.25, chamfer_top=0.35).translate([0.0, 0.0, z_swap - 0.25]))
+    tog_arm = LineString([(-13.0, y_win - 4.2), (-11.6, y_win - 6.6)]).buffer(0.75)
+    gold_parts.append(extrude_shapely(unary_union([tog_arm, Point(-11.6, y_win - 6.6).buffer(1.05, quad_segs=16)]), 1.90, chamfer_top=0.40).translate([0.0, 0.0, z_swap - 0.25]))
+    # Right Upper & Lower Brass Knurled Valve Knobs (`u = +13.0, v = y_win ± 4.2`)
+    for sy in (+4.2, -4.2):
+        gold_parts.append(extrude_shapely(Point(+13.0, y_win + sy).buffer(2.20, quad_segs=24), 1.45, chamfer_top=0.35).translate([0.0, 0.0, z_swap - 0.25]))
+        gold_parts.append(extrude_shapely(Point(+13.0, y_win + sy).buffer(1.15, quad_segs=16), 1.95, chamfer_top=0.35).translate([0.0, 0.0, z_swap - 0.25]))
+
+    return cp.batch_add([m_flange, m_win, *gold_parts])
+
+
+def build_part14b_console_gear_window() -> mf.Manifold:
+    """
+    `14B_Console_Gear_Window` — Flat 2-Color Print on Plate 4 (Navy -> Brass Gold @ `Z = 3.60 mm`, `0.0%` overhang!):
+      - Slides straight DOWN into Left Front Console Frame of `01_Boiler_Chassis`, locked 100% captive by `02A`!
+      - Showcases a riveted brass viewing bezel enclosing 5 multi-level interlocking spoked Brass watchmaker gears
+        popping out of a deep Midnight Navy shadow box!
+    """
+    z_swap = 3.60
+    y_win = +1.25
+    flange_2d = rounded_rect_poly(37.0, 26.2, r=1.0, cx=0.0, cy=0.0)
+    win_2d = rounded_rect_poly(31.4, 23.4, r=1.2, cx=0.0, cy=y_win)
+    m_flange = extrude_shapely(flange_2d, 2.25, chamfer_bot=0.30)
+    m_win = extrude_shapely(win_2d, z_swap - 1.95).translate([0.0, 0.0, 1.95])
+
+    gold_parts: list[mf.Manifold] = []
+    # Proud Beveled Brass Viewing-Window Aperture Frame (`31.4 x 23.4` outer, `26.8 x 18.8` inner shadow box!)
+    inner_ap = rounded_rect_poly(26.8, 18.8, r=1.8, cx=0.0, cy=y_win)
+    bezel_2d = win_2d.difference(inner_ap)
+    gold_parts.append(extrude_shapely(bezel_2d, 1.85, chamfer_top=0.50).translate([0.0, 0.0, z_swap - 0.25]))
+    # 8 brass rivets around the bezel frame
+    for rx in (-13.8, -4.6, +4.6, +13.8):
+        for sy in (-1.0, +1.0):
+            gold_parts.append(
+                extrude_shapely(Point(rx, y_win + sy * 10.5).buffer(0.70, quad_segs=14), 2.05, chamfer_top=0.25)
+                .translate([0.0, 0.0, z_swap - 0.25])
+            )
+
+    # 5 Interlocking Spoked Brass Watchmaker Gears Clipped Cleanly Inside the Shadow-Box Aperture!
+    def _spoked_gear_2d(nt: int, mod: float, cx: float, cy: float, ph: float, n_sp: int = 5) -> Polygon:
+        g = build_involute_spur_2d(nt, module=mod, addendum_factor=0.75, dedendum_factor=0.95, flank_inset=0.04)
+        g = affinity.rotate(g, ph, origin=(0.0, 0.0))
+        r_f = 0.5 * mod * nt - 0.95 * mod
+        r_rim = r_f - 1.35
+        r_hub = max(1.60, 0.30 * r_f)
+        if r_rim > r_hub + 1.20:
+            ann = Point(0, 0).buffer(r_rim, quad_segs=32).difference(Point(0, 0).buffer(r_hub, quad_segs=24))
+            spokes = [
+                affinity.rotate(Polygon([(0, -0.55), (r_rim + 1.0, -0.55), (r_rim + 1.0, +0.55), (0, +0.55)]), k * 360.0 / n_sp + ph, origin=(0, 0))
+                for k in range(n_sp)
+            ]
+            g = g.difference(ann.difference(unary_union(spokes)))
+        g = g.difference(Point(0, 0).buffer(0.75, quad_segs=16))
+        return affinity.translate(g, xoff=cx, yoff=cy)
+
+    # Layer 1 (deeper recessed gears: `Z = 3.60 .. 4.65`) & Layer 2 (foreground meshing gears: `Z = 3.60 .. 5.15`)!
+    clip_box = inner_ap.buffer(+0.30)  # Slight embed into brass bezel wall -> zero disconnected slivers!
+    gear_specs = [
+        # (n_teeth, mod, cx, cy, phase_deg, n_spokes, h_above_swap)
+        (16, 0.95, -8.5, y_win - 3.0, 12.0, 5, 1.05),
+        (14, 0.95, +8.8, y_win + 3.2, 24.0, 5, 1.05),
+        (15, 0.92, -0.2, y_win - 4.4, 8.0, 5, 1.50),
+        (12, 0.92, -7.2, y_win + 4.4, 18.0, 4, 1.50),
+        (13, 0.92, +7.6, y_win - 4.6, 5.0, 4, 1.45),
+    ]
+    for nt, mod, gcx, gcy, ph, nsp, hz in gear_specs:
+        g2 = _spoked_gear_2d(nt, mod, gcx, gcy, ph, nsp).intersection(clip_box)
+        if not g2.is_empty and g2.area > 1.0:
+            gold_parts.append(extrude_shapely(g2, hz + 0.25, chamfer_top=0.22).translate([0.0, 0.0, z_swap - 0.25]))
+            # Tiny brass axle pin hub in center if inside aperture
+            if inner_ap.contains(Point(gcx, gcy)):
+                gold_parts.append(
+                    extrude_shapely(Point(gcx, gcy).buffer(1.30, quad_segs=18), hz + 0.45, chamfer_top=0.30)
+                    .translate([0.0, 0.0, z_swap - 0.25])
+                )
+
+    return cp.batch_add([m_flange, m_win, *gold_parts])
+
+
+def build_part14c_piston_escutcheon_plate() -> mf.Manifold:
+    """
+    `14C_Gold_Piston_Escutcheon_Plate` — Countersunk Riveted Brass Escutcheon Rail (`Plate 3`, `0.0%` overhang!):
+      - Drops `1.00 mm` countersunk into `02A_Clamshell_Deck`'s top pocket (`Z_assy = 47.56 .. 49.26`),
+        protruding a sleek `0.76 mm` chamfered brass reveal above the Midnight Navy deck!
+      - 7 sculpted turned brass collar bushings (`R_bore = 3.35`, `45-deg` inner top lead-in `R=3.85 @ Z_assy=50.20`)
+        clear ALL 7 UNCHANGED `04B` Wave Pistons by `>= 0.60 mm` even at dead-bottom cam stroke!
+      - 6 domed brass corner & center-span rivets matching Kevin's closeup reference!
+    """
+    # Built in local print coords (`Z_print = 0` = bottom face sitting at `Z_assy = 47.56 mm`, centered at `(0, 0)`!)
+    # Mapped in assembly to `(ESCUTCHEON_XC = -1.0, Y_CAM = -13.0, Z_assy = 47.56)`!
+    plate_w = ESCUTCHEON_POCKET_W - 0.72  # 102.88 mm (`0.36 mm`/side snug fit inside `103.60` pocket!)
+    plate_d = ESCUTCHEON_POCKET_D - 0.72  # 12.88 mm (`0.36 mm`/side snug fit inside `13.60` pocket!)
+    plate_h = 1.70                        # `Z_assy = 47.56 .. 49.26` (`0.76 mm` proud reveal above `48.50` deck!)
+
+    # Octagonal/chamfered-corner brass base rail
+    hw, hd, ch = 0.5 * plate_w, 0.5 * plate_d, 1.50
+    rail_poly = Polygon([
+        (-hw + ch, -hd), (+hw - ch, -hd), (+hw, -hd + ch), (+hw, +hd - ch),
+        (+hw - ch, +hd), (-hw + ch, +hd), (-hw, +hd - ch), (-hw, -hd + ch),
+    ])
+    m_rail = extrude_shapely(rail_poly, plate_h, chamfer_bot=0.40, chamfer_top=0.60)
+
+    # 7 Sculpted Turned Brass Collar Bushings (`X_local = cx - ESCUTCHEON_XC` -> `-42, -28, -14, 0, +14, +28, +42`)
+    # Outer turned shoulder rises to `Z_print = 2.64 mm` (`Z_assy = 50.20 mm`); `45-deg` inner bevel (`R=3.35 -> 3.85`)
+    # gives `0.60 mm` radial/diagonal clearance to `04B`'s unchanged `45-deg` flare (`R=2.90 @ Z=50.10`)!
+    collars: list[mf.Manifold] = []
+    bores: list[mf.Manifold] = []
+    col_rz = [
+        (3.35, 0.00), (5.20, 0.00), (5.20, 1.55),
+        (5.05, 1.85), (5.05, 2.30), (4.65, 2.64),
+        (3.85, 2.64), (3.35, 2.14),
+    ]
+    m_one_collar = revolve_profile_z(col_rz, n_theta=48, name="esc_col")
+    m_one_bore = revolve_profile_z([
+        (0.0, -0.50), (3.35, -0.50), (3.35, 2.14), (3.95, 2.74), (3.95, 3.50), (0.0, 3.50),
+    ], n_theta=48, name="esc_bore")
+    for cx in CAM_XS:
+        xl = cx - ESCUTCHEON_XC
+        collars.append(m_one_collar.translate([xl, 0.0, 0.0]))
+        bores.append(m_one_bore.translate([xl, 0.0, 0.0]))
+
+    # 6 Domed Brass Rivets (4 corners + 2 center-front/back accents!)
+    rivs: list[mf.Manifold] = []
+    for rx, ry in [
+        (-hw + 3.2, -hd + 2.4), (-hw + 3.2, +hd - 2.4),
+        (+hw - 3.2, -hd + 2.4), (+hw - 3.2, +hd - 2.4),
+        (0.0, -hd + 1.8), (0.0, +hd - 1.8),
+    ]:
+        rivs.append(
+            revolve_profile_z([(0.0, 1.0), (1.10, 1.0), (1.10, 1.85), (0.70, 2.25), (0.0, 2.38)], n_theta=20, name="esc_riv")
+            .translate([rx, ry, 0.0])
+        )
+
+    return (cp.batch_add([m_rail, *collars, *rivs]) - cp.batch_add(bores))
 
 
 # ==============================================================================
@@ -965,18 +1418,18 @@ def build_part10_geneva_horology_pen_cup() -> tuple[mf.Manifold, mf.Manifold]:
 # ==============================================================================
 def build_part01_steampunk_boiler_chassis() -> mf.Manifold:
     """
-    `01_Navy_Steampunk_Boiler_Chassis`:
-      - Stepped Victorian ogee base plinth + 4 sculpted corner gear-feet + 3 bolted Jules Verne
-        teardrop-arch front viewing portholes (`>=48 deg` roofs -> ZERO spaghetti!) + swept side steam pipes
-        with flanged union couplings + front-right bolted pressure gauge medallion!
-      - 3 Lower Half-Round Wave Camshaft Saddles (`Z_CAM = 26.00`, `R = 5.38 mm`) +
-        2 Lower Half-Round Upper Crank Shaft Engine-Block Webs (`Z_CRANK = 55.74`) +
-        1 Lower Half-Round Compound Skyline Front Saddle (`Z_CRANK = 55.74`)!
-      - 4 Corner Quarter-Turn Bayonet Cam-Lock Chambers!
+    `01_Navy_Steampunk_Boiler_Chassis` (v5.0 Skeletonized Exhibition Gallery + Pop-In Console Frames!):
+      - Stepped Victorian ogee base plinth + 4 sculpted corner gear-feet (clean marker-free front terrace!)
+      - Wide-open `100 mm` Open-Top Center Camshaft Exhibition Gallery (`X = -53 .. +47, Z = 13 .. 40`, `0%` bridge overhang!)
+        framing all 7 gleaming golden wave cams in full daylight with chamfered riveted boiler molding!
+      - Left (`14B` Gear Window) & Right (`14A` Pressure Gauge) proud beveled slide-in front console frames
+        (`Y = -42.8 .. -38.0`, sitting flat on plinth step -> `0%` overhang, `Main_Bolt_1/2` `2.40 mm` walls 100% intact!),
+        locked permanently captive from above by `02A_Clamshell_Deck`'s front cornice brow!
+      - 3 Lower Half-Round Wave Camshaft Saddles + 2 Upper Crank Engine-Block Webs + 2 Skyline Webs + 4 Bayonet Chambers!
     """
     base_foot = rounded_rect_poly(PLINTH_W, PLINTH_D, r=14.0, cx=0.0, cy=0.0)
     base_tier2 = rounded_rect_poly(PLINTH_W - 5.0, PLINTH_D - 5.0, r=12.5, cx=0.0, cy=0.0)
-    body_outer = rounded_rect_poly(BODY_W, BODY_D, r=11.0, cx=0.0, cy=BODY_CY)  # X in [-118, +118], Y in [-38, +56]
+    body_outer = rounded_rect_poly(BODY_W, BODY_D, r=11.0, cx=0.0, cy=BODY_CY)  # X in [-117, +117], Y in [-38, +56]
 
     m_foot1 = extrude_shapely(base_foot, 6.20, chamfer_bot=0.60, chamfer_top=0.85)
     m_foot2 = extrude_shapely(base_tier2, 5.20, chamfer_top=1.00).translate([0.0, 0.0, 5.40])
@@ -989,60 +1442,60 @@ def build_part01_steampunk_boiler_chassis() -> mf.Manifold:
         for sx in (-1.0, +1.0) for sy in (-1.0, +1.0)
     ]
 
-    # Front Dry-Erase Marker Cradle (`X in [-72, +48]`, `Y in [-52.5, -42.5]`)
-    trough_yz = [(-52.5, 11.2), (-47.5, 5.5), (-42.5, 11.2)]
-    m_trough = _rot_z(_rot_x(shapely_to_cross_section(Polygon(trough_yz)).extrude(122.0), 90.0), 90.0)
-    bb_t = m_trough.bounding_box()
-    m_trough = m_trough.translate([-10.0 - 0.5 * (bb_t[0] + bb_t[3]), -47.5 - 0.5 * (bb_t[1] + bb_t[4]), 0.0])
-
     # Main Open-Top Automaton Gearbox Chamber (`X in [-112.5, +50.0]`, `Y in [-34.0, +52.0]`, `Z = 3.8 .. 44.0`)
     # Clears 18T Cam Gear (`Y=-32.6`), 24T Crank Gear (`Y=+42.6`), & Right Cam Thrust Collar (`X=+49.5`)!
     cav_main = rounded_rect_poly(162.5, 86.0, r=5.0, cx=-31.25, cy=+9.0)
     m_cav = extrude_shapely(cav_main, 44.0).translate([0.0, 0.0, FLOOR_H])
 
-    # 3 Bolted Jules Verne Nautilus Portholes Across Front Wall (`Y = -38.0`, centered at `X = -32, -1, +30`, `Z = 24.0`)!
-    # Teardrop-topped circular arch (`R = 10.6 mm` + 45-deg tangent peak at `Z = 24 + 10.6*sqrt(2) = 38.99` -> ZERO spaghetti!)
-    porthole_adds: list[mf.Manifold] = []
-    porthole_cuts: list[mf.Manifold] = []
-    for px in (-32.0, -1.0, +30.0):
-        zc = 23.0
-        r_ph = 9.60
-        # Teardrop-arch sight glass cutter (`>= 45 deg` everywhere -> prints crisp with ZERO supports!)
-        arch_pts = [(px + r_ph * math.cos(math.radians(a)), zc + r_ph * math.sin(math.radians(a))) for a in np.linspace(135.0, 405.0, 28)]
-        arch_pts.append((px, zc + r_ph * math.sqrt(2.0)))
-        porthole_cuts.append(_rot_x(shapely_to_cross_section(Polygon(arch_pts)).extrude(14.0), 90.0).translate([0.0, -30.0, 0.0]))
-        # Raised Bolted Brass-Style Marine Porthole Flange Ring (`Y = -37.8 .. -39.9` w/ crisp 45-deg bevel -> <= 1.0 mm step!) + 8 hex bolts!
-        flange_2d = Point(px, zc).buffer(r_ph + 3.4, quad_segs=40).difference(Polygon(arch_pts))
-        porthole_adds.append(_rot_x(extrude_shapely(flange_2d, 2.10, chamfer_top=1.25), 90.0).translate([0.0, -37.8, 0.0]))
-        for bk in range(8):
-            ba = math.radians(22.5 + bk * 45.0)
-            bx, bz = px + (r_ph + 2.0) * math.cos(ba), zc + (r_ph + 2.0) * math.sin(ba)
-            porthole_adds.append(_rot_x(mf.Manifold.cylinder(1.3, 1.30, 0.90, 6), 90.0).translate([bx, -39.0, bz]))
+    front_adds: list[mf.Manifold] = []
+    front_cuts: list[mf.Manifold] = []
 
-    # Front-Right Bolted Steampunk Pressure-Gauge Medallion (`X = +85.0, Y = -38.0, Z = 24.5`, crisp 45-deg bezel -> <= 1.0 mm step!)
-    gx, gz = +85.0, 24.5
-    g_ring = Point(gx, gz).buffer(13.2, quad_segs=48).difference(Point(gx, gz).buffer(9.6, quad_segs=48))
-    porthole_adds.append(_rot_x(extrude_shapely(g_ring, 2.20, chamfer_top=1.30), 90.0).translate([0.0, -37.8, 0.0]))
-    # Gauge dial ticks + angled brass pointer needle + center boss!
-    for tk in range(9):
-        ta = math.radians(-30.0 + tk * 30.0)
-        seg = LineString([(gx + 6.8 * math.cos(ta), gz + 6.8 * math.sin(ta)), (gx + 9.2 * math.cos(ta), gz + 9.2 * math.sin(ta))]).buffer(0.55)
-        porthole_adds.append(_rot_x(extrude_shapely(seg, 1.10, chamfer_top=0.35), 90.0).translate([0.0, -37.8, 0.0]))
-    needle = LineString([(gx - 2.5, gz - 1.5), (gx + 6.8, gz + 5.2)]).buffer(0.85)
-    porthole_adds.append(_rot_x(extrude_shapely(unary_union([needle, Point(gx, gz).buffer(2.2)]), 1.50, chamfer_top=0.60), 90.0).translate([0.0, -37.8, 0.0]))
-    for bk in range(8):
-        ba = math.radians(bk * 45.0)
-        porthole_adds.append(_rot_x(mf.Manifold.cylinder(1.3, 1.25, 0.85, 6), 90.0).translate([gx + 11.4 * math.cos(ba), -39.1, gz + 11.4 * math.sin(ba)]))
+    # 1. WIDE-OPEN `100 mm` OPEN-TOP CENTER CAMSHAFT EXHIBITION GALLERY (`X = -53.0 .. +47.0`, `Z = 13.0 .. 40.0`)!
+    #    ZERO bridge overhang on `01` — `02A_Clamshell_Deck`'s smooth underside forms the razor-sharp top lintel!
+    # Proud riveted U-frame surround (`X = -56.4 .. +50.4`, `Y = -40.2 .. -37.2`, `Z = 9.5 .. 39.95`, sits solid on plinth -> 0% overhang!)
+    m_gal_frame = mf.Manifold.cube([106.8, 3.00, 30.45], False).translate([-56.4, -40.20, 9.50])
+    front_adds.append(m_gal_frame)
+    # Chamfered-corner open-top gallery window cutter (`X = -53.0 .. +47.0`, `Z = 13.0 .. 41.5`, 45-deg lower corners!)
+    gal_win_xz = [
+        (-53.0, 41.5), (-53.0, 16.5), (-49.5, 13.0),
+        (+43.5, 13.0), (+47.0, 16.5), (+47.0, 41.5),
+    ]
+    front_cuts.append(_rot_x(shapely_to_cross_section(Polygon(gal_win_xz)).extrude(14.0), 90.0).translate([0.0, -30.5, 0.0]))
+    # Crisp 45-deg outer bevel lip around gallery bottom sill (`Y = -40.2 -> -41.4`? No, flush boiler rivets along bottom & jambs!)
+    for rx in np.linspace(-51.0, +45.0, 7):
+        front_adds.append(mf.Manifold.sphere(1.05, 10).scale([1.0, 0.65, 1.0]).translate([float(rx), -40.15, 11.55]))
+    for rx in (-54.7, +48.7):
+        for rz in (16.5, 25.0, 33.5, 38.2):
+            front_adds.append(mf.Manifold.sphere(1.05, 10).scale([1.0, 0.65, 1.0]).translate([rx, -40.15, rz]))
 
-    # Side Swept Steampunk Steam-Conduit Pipes & Boiler Rivets along Right & Front Boiler Walls (`X = +117.0`)!
+    # 2. LEFT (`14B` Gear Window) & RIGHT (`14A` Pressure Gauge) PROUD BEVELED SLIDE-IN CONSOLE FRAMES (`0.0%` OVERHANG!)
+    #    Built proud on `Y = -42.8 .. -37.2` resting solidly on plinth (`Z = 9.5 .. 39.95`) so `Main_Bolt_1/2` `2.40 mm` walls stay 100% SOLID!
+    for c_xc, outer_w, slot_w, win_w in [
+        (CONSOLE_L_XC, 44.0, 37.80, 32.20),   # Left Bay (`14B` Gear Window, X in [-104.0, -60.0])
+        (CONSOLE_R_XC, 48.0, 41.80, 36.20),   # Right Bay (`14A` Pressure Gauge, X in [+56.5, +104.5])
+    ]:
+        # Solid proud bezel housing rising straight off the flat plinth step (`Z = 9.5 .. 39.95`, `Y = -42.80 .. -37.20`)
+        front_adds.append(mf.Manifold.cube([outer_w, 5.60, 30.45], False).translate([c_xc - 0.5 * outer_w, -42.80, 9.50]))
+        # Back slide-flange channel (`Y = -40.70 .. -38.00`, `Z = 12.80 .. 41.50` -> strictly in front of `-38.0` wall!)
+        front_cuts.append(mf.Manifold.cube([slot_w, 2.70, 28.70], False).translate([c_xc - 0.5 * slot_w, -40.70, 12.80]))
+        # Front viewing aperture through bezel lips (`Y = -44.00 .. -40.55`, `Z = 15.20 .. 41.50` -> 0% overhang vertical lips!)
+        front_cuts.append(mf.Manifold.cube([win_w, 3.45, 26.30], False).translate([c_xc - 0.5 * win_w, -44.00, 15.20]))
+        # Riveted Victorian boiler plate border studs around frame (`Y = -42.75`)
+        for rx in np.linspace(c_xc - 0.5 * outer_w + 2.6, c_xc + 0.5 * outer_w - 2.6, 5):
+            front_adds.append(mf.Manifold.sphere(1.05, 10).scale([1.0, 0.65, 1.0]).translate([float(rx), -42.75, 12.60]))
+        for sx in (-1.0, +1.0):
+            rx = c_xc + sx * (0.5 * outer_w - 1.9)
+            for rz in (20.0, 28.5, 37.0):
+                front_adds.append(mf.Manifold.sphere(1.05, 10).scale([1.0, 0.65, 1.0]).translate([rx, -42.75, rz]))
+        # Decorative low-profile plinth sill plate accent right in front of each console (`Z = 10.0 .. 12.2`, `0%` overhang!)
+        sill_2d = rounded_rect_poly(22.0, 4.4, r=0.8, cx=c_xc, cy=-47.2)
+        sill_in = rounded_rect_poly(18.6, 2.0, r=0.4, cx=c_xc, cy=-47.2)
+        front_adds.append(extrude_shapely(sill_2d.difference(sill_in), 2.10, chamfer_top=0.45).translate([0.0, 0.0, 10.0]))
+
+    # Side Swept Steampunk Steam-Conduit Pipes along Right Boiler Wall (`X = +117.0`)!
     pipe_pts_r = np.array([[-24.0, 17.0], [-10.0, 17.0], [+4.0, 31.0], [+42.0, 31.0]])
     m_pipe_r = sp.make_swept_steam_pipe_flat(pipe_pts_r, pipe_r=1.80, z_center=0.70, z_bot=-1.00, coupling_ts=[0.18, 0.82], hex_nut_ts=[0.50], name="rpipe")
-    porthole_adds.append(_rot_z(_rot_x(m_pipe_r, 90.0), 90.0).translate([+116.6, 0.0, 0.0]))
-    for rx in np.linspace(-106.0, +106.0, 19):
-        if abs(rx - (-32)) < 13 or abs(rx - (-1)) < 13 or abs(rx - (+30)) < 13 or abs(rx - (+85)) < 14:
-            continue
-        for rz in (13.2, 36.8):
-            porthole_adds.append(mf.Manifold.sphere(1.25, 10).scale([1.0, 0.65, 1.0]).translate([rx, -37.9, rz]))
+    front_adds.append(_rot_z(_rot_x(m_pipe_r, 90.0), 90.0).translate([+116.6, 0.0, 0.0]))
 
     # --- INTERNAL ENGINE-BLOCK BEARING WEBS (TRUE HALF-ROUND `R = 5.38 mm` LOWER SADDLES!) ---
     webs: list[mf.Manifold] = []
@@ -1080,8 +1533,8 @@ def build_part01_steampunk_boiler_chassis() -> mf.Manifold:
 
     m_shield = _load_maker_mark_cutter_at_z0(shield_width_mm=28.0, max_depth_mm=0.72)
     return (
-        cp.batch_add([m_foot1, m_foot2, m_body, *corner_gears, *porthole_adds])
-        - cp.batch_add([m_trough, m_cav, *porthole_cuts, r_brg_pocket, m_shield])
+        cp.batch_add([m_foot1, m_foot2, m_body, *corner_gears, *front_adds])
+        - cp.batch_add([m_cav, *front_cuts, r_brg_pocket, m_shield])
         + cp.batch_add([*webs, *bolt_bosses])
         - cp.batch_add([cam_cyl, cam_open_top, crk_l_cyl, crk_l_top, crk_m_cyl, crk_m_top, sky_f_cyl, sky_f_top, *bolt_cuts])
     )
@@ -1089,23 +1542,25 @@ def build_part01_steampunk_boiler_chassis() -> mf.Manifold:
 
 def build_part02a_upper_clamshell_deck() -> mf.Manifold:
     """
-    `02A_Navy_Upper_Clamshell_Bearing_Deck` (returned in ASSEMBLY coords `Z_DECK_TOP = 46.50`,
-    flipped UPSIDE-DOWN at STL export so `Z_DECK_TOP` prints GLASS-SMOOTH on `Z_print = 0` with `0%` overhang!!):
-      - 3 integral downward upper half-round bearing caps (`Z = 26.0 .. 40.0`) clamping ALL 3 journals
-        of the Monolithic Wave Camshaft **360-deg shut**!
-      - 7 deep `14.5 mm` downward anti-bind wave-piston guide sleeves (`R = 4.00 mm`, `L/D = 1.81`!)
-      - Clean pass-through openings for the 4 Upper Engine-Block Bearing Webs + `24T/18T` Drop-Spur mesh!
-      - 4 corner keyhole slots for the 4 Main Brass Quarter-Turn Bayonet Cam-Lock Bolts!
-      - 2 rear bayonet lock chambers for clamping `Part 02B_Steampunk_Gearbox_Hood`!
-      - 2 deep keyed locking sockets (`X = -18.0, +40.0`) for the separate Drop-On Steampunk Sign (`Part 03`)!
-      - Circular stepped deck rim on right (`CUP_XY`) for the Geneva Horology Pen Cup!
+    `02A_Navy_Upper_Clamshell_Bearing_Deck` (v5.0 — flipped UPSIDE-DOWN at STL export so `Z_DECK_TOP` prints GLASS-SMOOTH!):
+      - Sculpted Victorian Front Console Cornice Brow (`Y = -43.2 .. -37.0`) forms the razor-sharp top lintel over the
+        `100 mm` Camshaft Exhibition Gallery AND traps both pop-in front consoles (`14A` & `14B`) 100% captive!
+      - Shallow `1.00 mm` countersunk beveled rectangular pocket on top (`Z = 47.50 .. 48.50`) for `14C_Gold_Piston_Escutcheon_Plate`!
+      - Zero-overhang stepped hex-keyed through-bore at `CUP_XY` trapping `10C_Navy_Cup_Bayonet_Hub` permanently!
+      - 3 integral downward upper half-round Camshaft bearing caps + 7 anti-bind wave-piston sleeves + 4 Main Bolt keyholes
+        + 2 Hood Bayonet chambers + 2 Sign locking sockets!
     """
-    deck_poly = rounded_rect_poly(BODY_W - 0.6, BODY_D - 0.6, r=10.8, cx=0.0, cy=BODY_CY)
+    deck_base = rounded_rect_poly(BODY_W - 0.6, BODY_D - 0.6, r=10.8, cx=0.0, cy=BODY_CY)
+    # Sculpted Front Console Cornice Brow (`X = -105.0 .. +105.0`, `Y = -43.2 .. -35.0`, 45-deg side returns -> 0% overhang!)
+    front_brow = Polygon([
+        (-110.5, -36.0), (-105.0, -43.2), (+105.0, -43.2), (+110.5, -36.0),
+    ])
+    deck_poly = _largest_polygon(unary_union([deck_base, front_brow]))
 
-    # Cutouts through deck slab (`X in [-117, +117]`, `Y in [-38, +56]`):
+    # Cutouts through deck slab (`X in [-117, +117]`, `Y in [-43.2, +56]`):
     gb_open_l = rounded_rect_poly(54.0, 36.0, r=3.5, cx=-90.0, cy=+18.0)              # X in [-117, -63], Y in [0, +36]
-    gb_open_r = rounded_rect_poly(47.5, 52.0, r=3.5, cx=-44.25, cy=+29.0)            # X in [-68, -20.5], Y in [+3, +55] (cleanly clear of Sign boss & Hood Bolt 2!)
-    sky_spur_open = rounded_rect_poly(42.0, 14.0, r=2.0, cx=SKY_IN_X, cy=+45.0)      # X in [-56.5, -14.5], Y in [+38, +52] (clears 16T Skyline Spur teeth cleanly!)
+    gb_open_r = rounded_rect_poly(47.5, 52.0, r=3.5, cx=-44.25, cy=+29.0)            # X in [-68, -20.5], Y in [+3, +55]
+    sky_spur_open = rounded_rect_poly(42.0, 14.0, r=2.0, cx=SKY_IN_X, cy=+45.0)      # X in [-56.5, -14.5], Y in [+38, +52]
     drop_open = rounded_rect_poly(12.0, 78.0, r=2.0, cx=-105.9, cy=+4.5)             # X in [-111.9, -99.9], Y in [-34.5, +43.5]
 
     deck_2d = deck_poly.difference(unary_union([gb_open_l, gb_open_r, sky_spur_open, drop_open]))
@@ -1119,7 +1574,7 @@ def build_part02a_upper_clamshell_deck() -> mf.Manifold:
     cam_cap_cut = _rot_y(mf.Manifold.cylinder(175.0, R_BRG, R_BRG, 56), 90.0).translate([-106.0, Y_CAM, Z_CAM])
     cam_bot_cut = mf.Manifold.cube([175.0, 2.0 * R_BRG, 10.0], False).translate([-106.0, Y_CAM - R_BRG, Z_CAM - 9.94])
 
-    # 2. Seven Deep Downward Anti-Bind Wave-Piston Guide Sleeves (`10.0 mm` seamless bore `R = 3.30` cut cleanly once -> `nm = 0` & `L/D = 1.52`!)
+    # 2. Seven Deep Downward Anti-Bind Wave-Piston Guide Sleeves (`10.0 mm` seamless bore `R = 3.30` -> `L/D = 1.52`!)
     sleeves = [
         revolve_profile_z([(0.0, 38.5), (5.20, 38.5), (5.80, Z_SPLIT_LOW + 1.0), (0.0, Z_SPLIT_LOW + 1.0)], n_theta=40, name=f"slv_{i}").translate([cx, Y_CAM, 0.0])
         for i, cx in enumerate(CAM_XS)
@@ -1146,37 +1601,63 @@ def build_part02a_upper_clamshell_deck() -> mf.Manifold:
         adds.append(mf.Manifold.cube([18.4, 11.6, 11.5], False).translate([sx - 9.2, -3.6, Z_DECK_TOP - 11.5]))
         cuts.append(extrude_shapely(rounded_rect_poly(14.9, 7.9, r=0.8, cx=sx, cy=+2.0), 11.0).translate([0.0, 0.0, Z_DECK_TOP - 10.2]))
 
-    # 5. Recessed Circular Seat Pocket (`R = 34.0 mm`, `1.8 mm` deep) on right deck (`CUP_XY`) for Geneva Horology Pen Cup!
-    cup_seat = extrude_shapely(Point(CUP_XY[0], CUP_XY[1]).buffer(34.0, quad_segs=72), 2.2).translate([0.0, 0.0, Z_DECK_TOP - 1.8])
-    cuts.append(cup_seat)
+    # 5. Shallow `1.00 mm`-Deep Countersunk Rectangular Pocket on Top of Deck (`Z = 47.50 .. 48.50`) for `14C` Brass Escutcheon!
+    hw, hd, ch = 0.5 * ESCUTCHEON_POCKET_W, 0.5 * ESCUTCHEON_POCKET_D, 1.65
+    pock_2d = Polygon([
+        (ESCUTCHEON_XC - hw + ch, Y_CAM - hd), (ESCUTCHEON_XC + hw - ch, Y_CAM - hd),
+        (ESCUTCHEON_XC + hw, Y_CAM - hd + ch), (ESCUTCHEON_XC + hw, Y_CAM + hd - ch),
+        (ESCUTCHEON_XC + hw - ch, Y_CAM + hd), (ESCUTCHEON_XC - hw + ch, Y_CAM + hd),
+        (ESCUTCHEON_XC - hw, Y_CAM + hd - ch), (ESCUTCHEON_XC - hw, Y_CAM - hd + ch),
+    ])
+    # Chamfer bottom edge of pocket (`Z_assy = 47.50`) so upside-down print tapers inward + self-centers `14C`!
+    cuts.append(extrude_shapely(pock_2d, ESCUTCHEON_POCKET_DEPTH + 0.50, chamfer_bot=0.45).translate([0.0, 0.0, Z_DECK_TOP - ESCUTCHEON_POCKET_DEPTH]))
+
+    # 6. Zero-Overhang Stepped Hex-Keyed Bayonet Hub Through-Bore at `CUP_XY` (`10C_Navy_Cup_Bayonet_Hub`, ZERO bridge!)
+    #    Smooth lofted hex pocket (`apothem = 19.25` at `Z_assy = 39.5..42.10` tapering at `45-deg` to `16.40` at `44.95`)
+    #    meeting smooth upper round bore `R = 18.80` (`0.60 mm` radial slip around `10C` `R = 18.20` neck!)
+    def _hex_bore_ring(ap: float, zv: float) -> np.ndarray:
+        rc = ap / math.cos(math.radians(30.0))
+        pts = [(CUP_XY[0] + rc * math.cos(math.radians(k * 60.0)), CUP_XY[1] + rc * math.sin(math.radians(k * 60.0)), zv) for k in range(6)]
+        out = []
+        for i in range(6):
+            p0, p1 = pts[i], pts[(i + 1) % 6]
+            for j in range(4):
+                t = j / 4.0
+                out.append((p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1]), zv))
+        return np.asarray(out, dtype=np.float64)
+
+    hub_bore_top = mf.Manifold.cylinder(10.0, 19.10, 19.10, 72).translate([CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW - 0.50])
+    hub_hex_bot = cp.build_lofted_solid([
+        _hex_bore_ring(19.65, Z_SPLIT_LOW - 0.50),
+        _hex_bore_ring(19.65, Z_SPLIT_LOW + 2.10),
+        _hex_bore_ring(16.55, Z_SPLIT_LOW + 5.60),
+    ], cap_ends=True, name="hub_hex_pock")
+    cuts.extend([hub_bore_top, hub_hex_bot])
 
     return (m_deck + cp.batch_add(adds)) - cp.batch_add(cuts)
 
 
 def build_part02b_steampunk_gearbox_hood() -> mf.Manifold:
     """
-    `02B_Navy_Steampunk_Gearbox_Hood` (`X in [-118.0, -21.0]`, `Y in [-6.0, +54.5]`, `Z = Z_DECK_TOP .. Z_HOOD_TOP`!):
-      - Clamps ALL FIVE upper smooth round journals (`Left Crank`, `Mid Crank`, `Right Crank`, `Front Skyline`,
-        AND `Rear Skyline Fixed Pilot Boss`!) **360-deg shut** when locked down with its 2 chunky Brass Quarter-Turn Bolts!
-      - Houses `Part 07A_Orrery_Bevel_Spindle` cleanly in its `Ø10.76 mm` smooth vertical top bearing collar!
-      - Steampunk architectural details: riveted stepped roof cornice, bolted side inspection plate, open
-        skeleton-watch gear viewing arch on the far-left shoulder (`24T` Crank Spur), & rear Skyline gear exit arch!
+    `02B_Navy_Steampunk_Gearbox_Hood` (v5.0 — with Pointed `48-deg` Gothic Bevel-Gear Observatory Arch under the Atom!):
+      - Clamps ALL FIVE upper smooth round journals 360-deg shut + Monoblock Rear Skyline Bridge!
+      - NEW Pointed `48-deg` Gothic Bevel-Gear Observatory Arch (`X = -100.5 .. -75.5`, `Z = 58.2 .. 81.2`) right under
+        the spinning Geared Atom, proudly exposing the meshing `45-deg` golden Bevel #1 gears in full daylight!
     """
-    # Left Orrery Tower (`X in [-117.0, -56.0]`, `Y in [-0.3, +36.4]` -> +1.5 mm clear of Main Bolt 4 & solid 3.3 mm roof bridge!)
-    tower_2d = rounded_rect_poly(61.0, 36.7, r=6.5, cx=-86.5, cy=+18.05)
+    # Left Orrery Tower (`X in [-117.0, -56.0]`, `Y in [-0.70, +36.40]` -> sturdy `2.2 mm` front arch wall, `+0.82 mm` clear of Hood Bolt 1!)
+    tower_2d = rounded_rect_poly(61.0, 37.1, r=6.5, cx=-86.5, cy=+17.85)
     m_tower = extrude_shapely(tower_2d, Z_HOOD_TOP - Z_DECK_TOP, chamfer_top=2.0).translate([0.0, 0.0, Z_DECK_TOP])
 
     # Mid/Rear Bevel #2 & Skyline Drive Housing (`X in [-58.0, -19.5]`, `Y in [+6.5, +55.5]`, `Z = 48.5 .. 76.0` -> solid `3.4 mm` roof!)
     rear_2d = rounded_rect_poly(38.5, 49.0, r=5.5, cx=-38.75, cy=+31.0)
     m_rear = extrude_shapely(rear_2d, 76.0 - Z_DECK_TOP, chamfer_top=1.6).translate([0.0, 0.0, Z_DECK_TOP])
 
-    # Two Compact Bolt-Flange Ears for `HOOD_BOLT_XYS = [(-78.0, -10.5), (-9.0, +28.0)]` (+2.3 mm clear of Main Bolt 1, solid overlap into tower!)
+    # Two Compact Bolt-Flange Ears for `HOOD_BOLT_XYS = [(-78.0, -10.5), (-9.0, +28.0)]`
     ear1 = extrude_shapely(rounded_rect_poly(19.0, 19.0, r=4.5, cx=-78.0, cy=-8.0), DECK_THICK, chamfer_top=0.60).translate([0.0, 0.0, Z_DECK_TOP])
     ear2 = extrude_shapely(rounded_rect_poly(25.0, 22.0, r=5.0, cx=-10.5, cy=+28.0), DECK_THICK, chamfer_top=0.60).translate([0.0, 0.0, Z_DECK_TOP])
     m_flange = ear1 + ear2
 
     # --- RIGID MONOBLOCK REAR SKYLINE BRIDGE (`Y = +48.5 .. +55.5`, ZERO CANTILEVER, 0% OVERHANG!) ---
-    # Indexes `16T` (`06`), `24T` (`07B`), and `20T` (`07C`) inside ONE SINGLE RIGID NAVY PART (`±0.05 mm` Bambu precision!)
     g2x, g2z = SKY_G2_XZ
     g3x, g3z = SKY_G3_XZ
     bridge_base = Polygon([
@@ -1185,9 +1666,7 @@ def build_part02b_steampunk_gearbox_hood() -> mf.Manifold:
     ])
     boss_g2 = Point(g2x, g2z).buffer(11.6, quad_segs=48)
     boss_g3 = Point(g3x, g3z).buffer(11.6, quad_segs=48)
-    # Sculpted Victorian dip between the two gear bosses + steep teardrop lightening arch under bridge so golden teeth shine!
     bridge_2d = unary_union([bridge_base, boss_g2, boss_g3])
-    # Carve a dramatic steep teardrop Victorian arch under the right bridge span (`X = -4..+14, Z = 55..82`, `>= 50-deg` peak!)
     arch_r = 8.2
     axc, azc = +5.0, 64.0
     v_arch_pts = [(axc + arch_r * math.cos(math.radians(a)), azc + arch_r * math.sin(math.radians(a))) for a in np.linspace(135.0, 405.0, 28)]
@@ -1195,34 +1674,42 @@ def build_part02b_steampunk_gearbox_hood() -> mf.Manifold:
     bridge_2d = bridge_2d.difference(Polygon(v_arch_pts))
     m_sky_bridge = _rot_x(extrude_shapely(bridge_2d, 7.00, chamfer_bot=0.60, chamfer_top=0.45), 90.0).translate([0.0, +55.50, 0.0])
 
-    # Steampunk rivets along top cornice of Left Tower + rear face of Skyline Bridge (`Y = +55.5`, clear of gears!)
+    # Steampunk rivets along top cornice of Left Tower (cleanly above Gothic Observatory Arch peak!) + rear face of Skyline Bridge
     rivs: list[mf.Manifold] = []
-    for rx in (-111, -97, -83, -69, -60):
-        rivs.append(mf.Manifold.sphere(1.25, 10).scale([1.0, 0.65, 1.0]).translate([rx, -0.1, 80.5]))
+    for rx in (-111, -104, -71, -62):
+        rivs.append(mf.Manifold.sphere(1.20, 10).scale([1.0, 0.65, 1.0]).translate([rx, -0.65, 81.2]))
     for (bx, bz) in (SKY_G2_XZ, SKY_G3_XZ):
         for rk in range(6):
             ra = math.radians(rk * 60.0)
             rivs.append(mf.Manifold.sphere(1.15, 10).scale([1.0, 0.60, 1.0]).translate([bx + 8.6 * math.cos(ra), +55.45, bz + 8.6 * math.sin(ra)]))
     # Dedicated flat top gravity thrust bearing collar (`Z = 87.85 mm`, ONLY `0.15 mm` below Meridian Cradle `88.00 mm` -> ZERO bevel jam!)
-    # Inner top `45-deg` lead-in (`R = 5.38 @ 87.0 -> 5.85 @ 87.85`) keeps `>= 0.38 mm` clear of both round journal AND square post corners!
     tur_collar = revolve_profile_z([(5.38, 85.0), (14.8, 85.0), (14.8, 86.8), (13.6, 87.85), (5.95, 87.85), (5.95, 87.10), (5.38, 86.50)], n_theta=64, name="tcol").translate([ORRERY_X, Y_CRANK, 0.0])
     rivs.append(tur_collar)
 
     # --- INTERNAL AUTOMATON CHAMBERS & MATCHING UPPER HALF-ROUND BEARING CAPS ---
     cuts: list[mf.Manifold] = []
-    # 1. Left/Mid Crank & Bevel #1 Internal Chamber (`X in [-109.8, -71.0]`, `Y in [Y_CRANK-16.5, Y_CRANK+16.5]`, `Z = 45.5 .. 75.5`)
-    cuts.append(mf.Manifold.cube([38.8, 33.0, 31.0], False).translate([-109.8, Y_CRANK - 16.5, Z_DECK_TOP - 1.0]))
+    # 1. Left/Mid Crank & Bevel #1 Internal Chamber (`X in [-109.8, -71.0]`, `Y in [Y_CRANK-16.0, Y_CRANK+16.5]`, `Z = 45.5 .. 75.5`)
+    cuts.append(mf.Manifold.cube([38.8, 32.5, 31.0], False).translate([-109.8, Y_CRANK - 16.0, Z_DECK_TOP - 1.0]))
     # Open Skeleton-Watch Arch for `24T` Crank Spur (`X in [-109.8, -102.0]`, `Z = 45.5 .. 82.2` -> leaves solid `3.3 mm` roof bridge!)
     cuts.append(mf.Manifold.cube([7.8, 55.0, 82.2 - (Z_DECK_TOP - 1.0)], False).translate([-109.8, Y_CRANK - 27.5, Z_DECK_TOP - 1.0]))
-    # Conical top clearance pocket for `B2` (`Bevel #3`) cleanly clearing `Part 07A`'s bevel OD & smooth 47-deg cone (`>= 0.38 mm`!)
-    b2_dome = revolve_profile_z([(0, 50.0), (17.2, 50.0), (17.2, 74.5), (14.7, 76.2), (5.38, 83.4), (5.38, 86.50), (5.95, 87.10), (5.95, 89.0), (0, 89.0)], n_theta=64, name="b2_dm").translate([ORRERY_X, Y_CRANK, 0.0])
+    # Conical top clearance pocket for `B2` (`Bevel #3`) cleanly clearing `Part 07A`'s bevel OD (`15.0`) & 47-deg cone!
+    b2_dome = revolve_profile_z([(0, 50.0), (16.4, 50.0), (16.4, 74.5), (14.7, 76.2), (5.38, 83.4), (5.38, 86.50), (5.95, 87.10), (5.95, 89.0), (0, 89.0)], n_theta=64, name="b2_dm").translate([ORRERY_X, Y_CRANK, 0.0])
     cuts.append(b2_dome)
 
-    # 2. Bevel #2 Chamber (`X in [-64.0, -28.5]`, `Y in [+5.0, +36.8]`, `Z = 47.5 .. 72.6` -> leaves solid `3.4 mm` roof connecting to m_tower!)
-    #    PLUS full Rear-Bevel `B3` Chamber behind Right Crank Cap (`X in [-52.5, -18.0]`, `Y in [+26.8, +36.8]`, `Z = 47.5 .. 72.6`!)
+    # NEW v5.0: POINTED `48-DEG` GOTHIC BEVEL-GEAR OBSERVATORY ARCH UNDER THE SPINNING ATOM (`X = -100.5 .. -75.5, Z = 58.2 .. 81.2`)!
+    # Exposes BOTH meshing `45-deg` golden Miter Bevel #1 gears (`05` horizontal + `07A` vertical) in full daylight (`0%` overhang)!
+    goth_arch_xz = [
+        (-100.5, 58.2), (-75.5, 58.2),
+        (-75.5, 67.2), (-88.0, 81.2), (-100.5, 67.2),
+    ]
+    cuts.append(_rot_x(shapely_to_cross_section(Polygon(goth_arch_xz)).extrude(8.5), 90.0).translate([0.0, +4.0, 0.0]))
+    # Subtle `45-deg` recessed bevel surround on front face (`Y = -0.7 .. +0.2`) so the Gothic Observatory Arch catches studio highlights!
+    goth_bevel_xz = Polygon(goth_arch_xz).buffer(+1.10, join_style=2)
+    cuts.append(_rot_x(extrude_shapely(goth_bevel_xz, 1.30, chamfer_bot=0.90), 90.0).translate([0.0, +0.20, 0.0]))
+
+    # 2. Bevel #2 Chamber + Rear-Bevel `B3` Chamber + Rear `16T` Compound Skyline Gear Bay
     cuts.append(mf.Manifold.cube([35.5, 31.8, 72.6 - (Z_DECK_TOP - 1.0)], False).translate([-64.0, +5.0, Z_DECK_TOP - 1.0]))
     cuts.append(mf.Manifold.cube([34.5, 10.0, 72.6 - (Z_DECK_TOP - 1.0)], False).translate([-52.5, +26.8, Z_DECK_TOP - 1.0]))
-    # Rear `16T` Compound Skyline Gear Bay (`X in [-55.0, -18.0]`, `Y in [+41.2, +48.4]`, `Z = 45.5 .. 76.0`, open UPWARD for `SKY_G2` mesh!)
     cuts.append(mf.Manifold.cube([37.0, 7.2, 34.0], False).translate([-55.0, +41.2, Z_DECK_TOP - 1.0]))
 
     # 3. Cut the 5 exact `Z_CRANK = 55.74` Upper Half-Round Bearing Caps (`Z <= Z_CRANK` cleared cleanly!):
@@ -1231,7 +1718,6 @@ def build_part02b_steampunk_gearbox_hood() -> mf.Manifold:
     cuts.append(_rot_y(mf.Manifold.cylinder(55.0, R_BRG, R_BRG, 56), 90.0).translate([-73.0, Y_CRANK, Z_CRANK]))
     cuts.append(mf.Manifold.cube([9.0, 19.0, Z_CRANK - Z_DECK_TOP + 1.0], False).translate([-72.0, Y_CRANK - 9.5, Z_DECK_TOP - 1.0]))
     cuts.append(mf.Manifold.cube([10.5, 19.0, Z_CRANK - Z_DECK_TOP + 1.0], False).translate([-29.0, Y_CRANK - 9.5, Z_DECK_TOP - 1.0]))
-    # Front & Rear Skyline Caps (`Y = +36.8..+41.2` & `+48.4..+55.5`)!
     cuts.append(_rot_x(mf.Manifold.cylinder(26.0, R_BRG, R_BRG, 56), -90.0).translate([SKY_IN_X, +34.0, Z_CRANK]))
     cuts.append(mf.Manifold.cube([18.0, 5.2, Z_CRANK - Z_DECK_TOP + 1.0], False).translate([SKY_IN_X - 9.0, +36.4, Z_DECK_TOP - 1.0]))
     cuts.append(mf.Manifold.cube([18.0, 9.0, Z_CRANK - Z_DECK_TOP + 1.0], False).translate([SKY_IN_X - 9.0, +48.0, Z_DECK_TOP - 1.0]))
@@ -1241,7 +1727,6 @@ def build_part02b_steampunk_gearbox_hood() -> mf.Manifold:
         m_kh, _ = make_camlock_keyhole_cutter(Z_DECK_TOP + DECK_THICK, shank_depth=20.5)
         cuts.append(m_kh.translate([hx, hy, 0.0]))
     for (ex, ez) in (SKY_G2_XZ, SKY_G3_XZ):
-        # Smooth cylindrical bore (`R = 4.24 mm`) through `Y = +48.5 .. +55.5` + rear click-lock counterbore (`R = 5.15`, `Y = +53.8 .. +56.2`)!
         cuts.append(_rot_x(mf.Manifold.cylinder(12.0, 4.24, 4.24, 48), -90.0).translate([ex, +46.0, ez]))
         cuts.append(_rot_x(revolve_profile_z([(0, 0), (4.24, 0), (5.15, 0.8), (5.15, 3.0), (0, 3.0)], n_theta=48, name="skcb"), -90.0).translate([ex, +53.3, ez]))
 
@@ -1385,9 +1870,17 @@ def assemble_v4_at_angle(parts: dict[str, mf.Manifold], gyro_rings: list[mf.Mani
     P["Plaque_MISS_ZEPP"] = _rot_x(parts["13A_Plaque_MISS_ZEPP_Wave_Crest"], 90.0).translate([BANNER_XC, SIGN_Y_FRONT + 2.85, 0.5 * (MAIN_Z0_ASSY + MAIN_Z1_ASSY)])
     P["Plaque_TEAM_VELOCITY"] = _rot_x(parts["13B_Subtitle_TeamVelocity_7thGradeScience"], 90.0).translate([BANNER_XC, SIGN_Y_FRONT + 2.85, 0.5 * (SUB_Z0_ASSY + SUB_Z1_ASSY)])
 
-    # Geneva Horology Pen Cup on Right Pedestal (`Z = Z_DECK_TOP - 1.55`)
-    P["Horology_Cup_Cage"] = parts["10A_Gold_Geneva_Horology_Cup_Cage"].translate([CUP_XY[0], CUP_XY[1], Z_DECK_TOP - 1.55])
-    P["Navy_Inner_Cup"] = parts["10B_Navy_Fluted_Inner_Pen_Cup"].translate([CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 2.85])
+    # Modular Quarter-Turn Bayonet #5 Tesla Cellular Lab Pen Cup (`10C` Hub + `10A` Cage + `10B` Hex Liner!)
+    P["Cup_Bayonet_Hub"] = parts["10C_Navy_Cup_Bayonet_Hub"].translate([CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW + 0.15])
+    P["Tesla_Cup_Cage"] = parts["10A_Gold_Tesla_Cellular_Lab_Cage"].translate([CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15])
+    P["Navy_Inner_Cup"] = parts["10B_Navy_Hex_Inner_Pen_Cup"].translate([CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15 + 9.80])
+
+    # Two Pop-In Flat 2-Color Front Consoles (`14A` Right Pressure Gauge, `14B` Left Gear Window) — locked captive under `02A`!
+    P["Console_Pressure_Gauge"] = _rot_x(parts["14A_Console_Pressure_Gauge"], 90.0).translate([CONSOLE_R_XC, CONSOLE_Y_BACK, CONSOLE_ZC])
+    P["Console_Gear_Window"] = _rot_x(parts["14B_Console_Gear_Window"], 90.0).translate([CONSOLE_L_XC, CONSOLE_Y_BACK, CONSOLE_ZC])
+
+    # Countersunk Riveted Brass Piston Escutcheon Plate (`14C`, recessed 1.00 mm into `02A` -> `04B` length UNCHANGED!)
+    P["Piston_Escutcheon_Plate"] = parts["14C_Gold_Piston_Escutcheon_Plate"].translate([ESCUTCHEON_XC, Y_CAM, Z_DECK_TOP - ESCUTCHEON_POCKET_DEPTH + 0.06])
 
     # 6 Chunky Brass Quarter-Turn Bayonet Cam-Lock Bolts (turned 90-deg into locked position!)
     for idx, (bx, by) in enumerate(MAIN_BOLT_XYS):
@@ -1480,9 +1973,14 @@ def build_and_verify_v4(out_root: Path | None = None) -> dict[str, Any]:
     parts["08_Gold_Steampunk_Geared_SidePin_Atom_Gyro"] = qa.ground_manifold(m_gyro, center_xy=False)
     parts["09_Gold_Steampunk_Meridian_Cradle"] = qa.ground_manifold(build_part09_steampunk_meridian_cradle(), center_xy=False)
 
-    m_cage, m_cup = build_part10_geneva_horology_pen_cup()
-    parts["10A_Gold_Geneva_Horology_Cup_Cage"] = qa.ground_manifold(m_cage, center_xy=False)
-    parts["10B_Navy_Fluted_Inner_Pen_Cup"] = qa.ground_manifold(m_cup, center_xy=False)
+    m_cage, m_cup = build_part10_tesla_cellular_lab_cup()
+    parts["10A_Gold_Tesla_Cellular_Lab_Cage"] = qa.ground_manifold(m_cage, center_xy=False)
+    parts["10B_Navy_Hex_Inner_Pen_Cup"] = qa.ground_manifold(m_cup, center_xy=False)
+    parts["10C_Navy_Cup_Bayonet_Hub"] = qa.ground_manifold(build_part10c_cup_bayonet_hub(), center_xy=False)
+
+    parts["14A_Console_Pressure_Gauge"] = qa.ground_manifold(build_part14a_console_pressure_gauge(), center_xy=True)
+    parts["14B_Console_Gear_Window"] = qa.ground_manifold(build_part14b_console_gear_window(), center_xy=True)
+    parts["14C_Gold_Piston_Escutcheon_Plate"] = qa.ground_manifold(build_part14c_piston_escutcheon_plate(), center_xy=False)
 
     m_crk, m_grp, m_hpn = build_part11_victorian_hand_crank_and_grip()
     parts["11A_Gold_Victorian_SCurve_HandCrank"] = qa.ground_manifold(m_crk, center_xy=False)
@@ -1534,6 +2032,8 @@ def build_and_verify_v4(out_root: Path | None = None) -> dict[str, Any]:
         ("Orrery Spindle <-> Gearbox Hood", "Orrery_Bevel_Spindle", "Gearbox_Hood"),
         ("Wave Piston 1 <-> Camshaft", "Wave_Piston_1", "Monolithic_Wave_Camshaft"),
         ("Wave Piston 1 <-> Clamshell Deck", "Wave_Piston_1", "Clamshell_Deck"),
+        ("Wave Piston 1 <-> Piston Escutcheon Plate", "Wave_Piston_1", "Piston_Escutcheon_Plate"),
+        ("Wave Piston 4 <-> Piston Escutcheon Plate", "Wave_Piston_4", "Piston_Escutcheon_Plate"),
         ("Turned Grip <-> Crank & Boiler", "Turned_Crank_Grip", "Boiler_Chassis"),
         ("Geared Atom <-> Meridian Cradle", "Geared_Atom_Globe", "Meridian_Cradle"),
         ("Geared Atom <-> Sign Housing", "Geared_Atom_Globe", "Sign_Housing"),
@@ -1586,12 +2086,14 @@ def build_and_verify_v4(out_root: Path | None = None) -> dict[str, Any]:
     plate2_items = [
         ("02B_Navy_Steampunk_Gearbox_Hood", "02B_Navy_Steampunk_Gearbox_Hood"),
         ("03_Navy_Steampunk_Sign_Housing", "03_Navy_Steampunk_Sign_Housing"),
-        ("10B_Navy_Fluted_Inner_Pen_Cup", "10B_Navy_Fluted_Inner_Pen_Cup"),
+        ("10B_Navy_Hex_Inner_Pen_Cup", "10B_Navy_Hex_Inner_Pen_Cup"),
+        ("10C_Navy_Cup_Bayonet_Hub", "10C_Navy_Cup_Bayonet_Hub"),
     ]
     plate3_items = [
-        ("10A_Gold_Geneva_Horology_Cup_Cage", "10A_Gold_Geneva_Horology_Cup_Cage"),
+        ("10A_Gold_Tesla_Cellular_Lab_Cage", "10A_Gold_Tesla_Cellular_Lab_Cage"),
         ("08_Gold_Steampunk_Geared_SidePin_Atom_Gyro", "08_Gold_Steampunk_Geared_SidePin_Atom_Gyro"),
         ("09_Gold_Steampunk_Meridian_Cradle", "09_Gold_Steampunk_Meridian_Cradle"),
+        ("14C_Gold_Piston_Escutcheon_Plate", "14C_Gold_Piston_Escutcheon_Plate"),
         ("04A_Gold_Monolithic_Wave_Camshaft", "04A_Gold_Monolithic_Wave_Camshaft"),
         ("05_Gold_Monolithic_Main_Crank_Shaft", "05_Gold_Monolithic_Main_Crank_Shaft"),
         ("06_Gold_Compound_Skyline_BevelSpur", "06_Gold_Compound_Skyline_BevelSpur"),
@@ -1612,18 +2114,20 @@ def build_and_verify_v4(out_root: Path | None = None) -> dict[str, Any]:
     plate4_items = [
         ("13A_Plaque_MISS_ZEPP_Wave_Crest", "13A_Plaque_MISS_ZEPP_Wave_Crest"),
         ("13B_Subtitle_TeamVelocity_7thGradeScience", "13B_Subtitle_TeamVelocity_7thGradeScience"),
+        ("14A_Console_Pressure_Gauge", "14A_Console_Pressure_Gauge"),
+        ("14B_Console_Gear_Window", "14B_Console_Gear_Window"),
     ]
 
     plates = []
     plates.extend(pack_group_onto_plates("Plate 1 - Navy Boiler Chassis & Clamshell Deck", COLOR_NAVY_HEX, 1, _ents(plate1_items), margin=5.0, gap=4.5))
-    plates.extend(pack_group_onto_plates("Plate 2 - Navy Gearbox Hood, Sign Frame & Pen Cup", COLOR_NAVY_HEX, 1, _ents(plate2_items), margin=6.0, gap=6.0))
-    plates.extend(pack_group_onto_plates("Plate 3 - Brass Steampunk Rotors, Atom & Horology Cup", COLOR_GOLD_HEX, 2, _ents(plate3_items), margin=6.0, gap=4.0))
-    plates.extend(pack_group_onto_plates("Plate 4 - Flat 3.6mm Swap Name Banners", COLOR_NAVY_HEX, 1, _ents(plate4_items), margin=10.0, gap=8.0))
+    plates.extend(pack_group_onto_plates("Plate 2 - Navy Hood, Sign, Hex Cup & Bayonet Hub", COLOR_NAVY_HEX, 1, _ents(plate2_items), margin=5.5, gap=5.0))
+    plates.extend(pack_group_onto_plates("Plate 3 - Brass Rotors, Atom, Escutcheon & Tesla Cup", COLOR_GOLD_HEX, 2, _ents(plate3_items), margin=4.5, gap=3.5))
+    plates.extend(pack_group_onto_plates("Plate 4 - Flat 3.6mm Swap Banners & Front Consoles", COLOR_NAVY_HEX, 1, _ents(plate4_items), margin=8.0, gap=7.0))
 
     print(f"\n  [3MF] Total packed plates = {len(plates)}")
     if len(plates) <= 4:
         out_3mf = tmf_dir / f"{MODEL_CODE}_Miss_Zepp_Clockwork_Velocity_Orrery_MultiPlate.3mf"
-        build_native_multiplate_3mf(plates, [COLOR_NAVY_HEX, COLOR_GOLD_HEX], out_3mf, "Miss Zepp Steampunk Science Automaton v4")
+        build_native_multiplate_3mf(plates, [COLOR_NAVY_HEX, COLOR_GOLD_HEX], out_3mf, "Miss Zepp Steampunk Science Automaton v5.0")
         print(f"  [3MF] Wrote Native {len(plates)}-Plate Bambu Studio 3MF -> {out_3mf}")
     else:
         issues.append(f"Plate count {len(plates)} > 4!")

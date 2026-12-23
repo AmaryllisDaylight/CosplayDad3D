@@ -121,7 +121,7 @@ def render_zone_pbr_batch(
     Render one or more STL audit4 / hero plates inside a single headless Blender session.
     If a job omits `zones_npy` (or sets it to `None`), renders in honest monochrome metal/clay.
     """
-    from cosplaydad.cad.parts.print_assembly import acquire_blender_gpu_lock
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
     from cosplaydad.config import find_blender_exe
 
     clamped = min(44, max(16, int(samples)))

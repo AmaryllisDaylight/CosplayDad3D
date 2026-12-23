@@ -70,7 +70,13 @@ SIGN_Y_FRONT = -4.00
 SIGN_Y_BACK = +5.50
 SUB_Z0_ASSY, SUB_Z1_ASSY = 66.00, 83.60
 MAIN_Z0_ASSY, MAIN_Z1_ASSY = 87.00, 111.00
-CUP_XY = (+85.00, +10.00)
+CUP_XY = (+83.50, +10.00)
+CONSOLE_L_XC = -82.00
+CONSOLE_R_XC = +80.50
+CONSOLE_ZC = 26.20
+CONSOLE_Y_BACK = -38.20
+ESCUTCHEON_XC = -1.00
+ESCUTCHEON_POCKET_DEPTH = 1.00
 MAIN_BOLT_XYS = [(-78.0, -28.8), (+106.5, -28.8), (+106.5, +46.8), (-82.0, +46.8)]
 HOOD_BOLT_XYS = [(-78.0, -10.5), (-9.0, +28.0)]
 
@@ -167,33 +173,20 @@ def split_and_unfold_gyro(obj: bpy.types.Object, mat_gold: bpy.types.Material, c
     return parts
 
 
-def add_scale_pens_and_marker(mat_navy: bpy.types.Material, mat_gold: bpy.types.Material, mat_white: bpy.types.Material, mat_wood_pen: bpy.types.Material) -> list[bpy.types.Object]:
+def add_scale_pens(mat_navy: bpy.types.Material, mat_gold: bpy.types.Material, mat_wood_pen: bpy.types.Material) -> list[bpy.types.Object]:
     props: list[bpy.types.Object] = []
     cx, cy = CUP_XY
     pen_specs = [
-        (cx - 10.0, cy + 5.0, 146.0, 4.3, (-0.16, -0.10, 0.0), mat_navy),
-        (cx + 8.0, cy + 6.0, 152.0, 4.0, (-0.12, +0.14, 0.0), mat_gold),
-        (cx + 2.0, cy - 8.0, 158.0, 3.8, (+0.14, +0.06, 0.0), mat_wood_pen),
+        (cx - 8.0, cy + 4.0, 146.0, 4.1, (-0.14, -0.09, 0.0), mat_navy),
+        (cx + 7.0, cy + 5.0, 152.0, 3.8, (-0.11, +0.12, 0.0), mat_gold),
+        (cx + 1.0, cy - 6.0, 158.0, 3.6, (+0.12, +0.05, 0.0), mat_wood_pen),
     ]
     for px, py, plen, prad, rot, pmat in pen_specs:
-        bpy.ops.mesh.primitive_cylinder_add(radius=prad, depth=plen, vertices=32, location=(px, py, Z_DECK_TOP + 22.0 + 0.5 * plen * 0.84))
+        bpy.ops.mesh.primitive_cylinder_add(radius=prad, depth=plen, vertices=32, location=(px, py, Z_DECK_TOP + 26.0 + 0.5 * plen * 0.84))
         pen = bpy.context.active_object
         pen.rotation_euler = Euler(rot, "XYZ")
         pen.data.materials.append(pmat)
         props.append(pen)
-
-    # Dry-erase marker resting cleanly on the front terrace cradle
-    bpy.ops.mesh.primitive_cylinder_add(radius=6.6, depth=116.0, vertices=32, location=(-12.0, -47.5, 13.0))
-    mk = bpy.context.active_object
-    mk.rotation_euler = Euler((0.0, math.radians(90.0), 0.0), "XYZ")
-    mk.data.materials.append(mat_white)
-    props.append(mk)
-
-    bpy.ops.mesh.primitive_cylinder_add(radius=6.9, depth=26.0, vertices=32, location=(+36.0, -47.5, 13.0))
-    cap = bpy.context.active_object
-    cap.rotation_euler = Euler((0.0, math.radians(90.0), 0.0), "XYZ")
-    cap.data.materials.append(mat_navy)
-    props.append(cap)
     return props
 
 
@@ -294,8 +287,21 @@ def build_scene() -> None:
     pl_main.matrix_world = Matrix.Translation(Vector((BANNER_XC, SIGN_Y_FRONT + 2.85, 0.5 * (MAIN_Z0_ASSY + MAIN_Z1_ASSY)))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
 
     pl_sub = import_stl("MW_229_13B_Subtitle_TeamVelocity_7thGradeScience.stl", "Plaque_TEAM_VELOCITY")
-    assign_z_split_materials(pl_sub, z_threshold=3.60, mat_lo=mat_gold, mat_hi=mat_navy)
+    assign_z_split_materials(pl_sub, z_threshold=3.60, mat_lo=mat_navy, mat_hi=mat_gold)
     pl_sub.matrix_world = Matrix.Translation(Vector((BANNER_XC, SIGN_Y_FRONT + 2.85, 0.5 * (SUB_Z0_ASSY + SUB_Z1_ASSY)))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
+
+    # 2B. Pop-In Flat 2-Color Front Consoles (`14A` Pressure Gauge, `14B` Gear Window) & Countersunk Brass Escutcheon (`14C`)!
+    con_gauge = import_stl("MW_229_14A_Console_Pressure_Gauge.stl", "Console_Pressure_Gauge")
+    assign_z_split_materials(con_gauge, z_threshold=3.60, mat_lo=mat_navy, mat_hi=mat_gold)
+    con_gauge.matrix_world = Matrix.Translation(Vector((CONSOLE_R_XC, CONSOLE_Y_BACK, CONSOLE_ZC))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
+
+    con_gears = import_stl("MW_229_14B_Console_Gear_Window.stl", "Console_Gear_Window")
+    assign_z_split_materials(con_gears, z_threshold=3.60, mat_lo=mat_navy, mat_hi=mat_gold)
+    con_gears.matrix_world = Matrix.Translation(Vector((CONSOLE_L_XC, CONSOLE_Y_BACK, CONSOLE_ZC))) @ Matrix.Rotation(math.radians(90.0), 4, "X")
+
+    esc_plate = import_stl("MW_229_14C_Gold_Piston_Escutcheon_Plate.stl", "Piston_Escutcheon_Plate")
+    esc_plate.data.materials.append(mat_gold)
+    esc_plate.location = (ESCUTCHEON_XC, Y_CAM, Z_DECK_TOP - ESCUTCHEON_POCKET_DEPTH + 0.06)
 
     # 3. Four Monolithic Rotors (`04A`, `05`, `06`, `07A`) + 7 Steampunk Wave Pistons (`04B`)
     cam_m = import_stl("MW_229_04A_Gold_Monolithic_Wave_Camshaft.stl", "Monolithic_Wave_Camshaft")
@@ -352,14 +358,18 @@ def build_scene() -> None:
     gyro_raw = import_stl("MW_229_08_Gold_Steampunk_Geared_SidePin_Atom_Gyro.stl", "Geared_Atom_Globe")
     gyro_objs = split_and_unfold_gyro(gyro_raw, mat_gold, (ORRERY_X, Y_CRANK, z_cradle + 54.00), spin_z_deg=+crank_deg)
 
-    # 6. Geneva Horology Wrapped Pen Cup (`10A` Gold Cage + `10B` Navy Fluted Cup)
-    cage = import_stl("MW_229_10A_Gold_Geneva_Horology_Cup_Cage.stl", "Horology_Cup_Cage")
-    cage.data.materials.append(mat_gold)
-    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP - 1.55)
+    # 6. Modular Bayonet #5 Tesla Cellular Lab Pen Cup (`10C` Navy Hub + `10A` Gold Cellular Cage + `10B` Navy Hex Liner)
+    cup_hub = import_stl("MW_229_10C_Navy_Cup_Bayonet_Hub.stl", "Cup_Bayonet_Hub")
+    cup_hub.data.materials.append(mat_navy)
+    cup_hub.location = (CUP_XY[0], CUP_XY[1], Z_SPLIT_LOW + 0.15)
 
-    cup = import_stl("MW_229_10B_Navy_Fluted_Inner_Pen_Cup.stl", "Navy_Inner_Cup")
+    cage = import_stl("MW_229_10A_Gold_Tesla_Cellular_Lab_Cage.stl", "Tesla_Cup_Cage")
+    cage.data.materials.append(mat_gold)
+    cage.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15)
+
+    cup = import_stl("MW_229_10B_Navy_Hex_Inner_Pen_Cup.stl", "Navy_Inner_Cup")
     cup.data.materials.append(mat_navy)
-    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 2.85)
+    cup.location = (CUP_XY[0], CUP_XY[1], Z_DECK_TOP + 0.15 + 9.80)
 
     # 7. Victorian S-Curve Hand-Crank (`11A`), Chunky Turned Grip (`11B`), Captive Handle Pin (`11C` -> +90 Y inward into 11A!)
     hcrk = import_stl("MW_229_11A_Gold_Victorian_SCurve_HandCrank.stl", "Victorian_Hand_Crank")
@@ -391,7 +401,7 @@ def build_scene() -> None:
         hb.matrix_world = Matrix.Translation(Vector((hx, hy, Z_DECK_TOP + DECK_THICK + 4.20))) @ Matrix.Rotation(math.radians(-90.0), 4, "Z") @ Matrix.Rotation(math.radians(180.0), 4, "X")
         hood_bolts.append(hb)
 
-    scale_props = add_scale_pens_and_marker(mat_navy, mat_gold, mat_white, mat_pencil)
+    scale_props = add_scale_pens(mat_navy, mat_gold, mat_pencil)
 
     # Camera Setup
     cam_data = bpy.data.cameras.new("StudioCam")
@@ -400,17 +410,19 @@ def build_scene() -> None:
     scene.collection.objects.link(cam)
     scene.camera = cam
 
-    # RENDER 1: Hero 3/4 Victorian Classroom Desk Showcase (full uncropped silhouette including S-curve crank & turned grip!)
-    cam.location = (-125.0, -595.0, 215.0)
-    look_at = Vector((-14.0, 0.0, 86.0))
+    # RENDER 1: Hero 3/4 Victorian Classroom Desk Showcase (revealing Open Cam Gallery, 2-Color Consoles, Countersunk Brass Plate, Gothic Bevel Arch & Tesla Cellular Lab Cup!)
+    cam.location = (-86.0, -565.0, 178.0)
+    look_at = Vector((-8.0, 0.0, 76.0))
     cam.rotation_euler = (look_at - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(OUT_DIR / "MW_229_Hero_Studio_Showcase.jpg")
     bpy.ops.render.render(write_still=True)
 
     # RENDER 2: Open 3-Tier Engine-Block Clamshell Internals View (zero top cropping!)
-    for uo in [p02a, *main_bolts, *wave_pistons, cage, cup]:
+    for uo in [p02a, *main_bolts, esc_plate, *wave_pistons, cage, cup]:
         uo.location.y += 145.0
         uo.location.z += 16.0
+    for uo in [con_gauge, con_gears]:
+        uo.location.z += 22.0
     for uo in [p02b, *hood_bolts, orr_sp, merid, *gyro_objs, sky2, sky3, ax_a, ax_b]:
         uo.location.z += 54.0
         uo.location.y += 65.0
@@ -425,7 +437,7 @@ def build_scene() -> None:
     cam.rotation_euler = (look_at2 - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(OUT_DIR / "MW_229_Open_Clockwork_Drivetrain_View.jpg")
     bpy.ops.render.render(write_still=True)
-    print("[MW_229 v4] Rendered Hero & Open-Clamshell Studio Views successfully!")
+    print("[MW_229 v5.0] Rendered Hero & Open-Clamshell Studio Views successfully!")
 
 
 if __name__ == "__main__":

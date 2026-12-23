@@ -46,13 +46,16 @@ import manifold3d as mf
 import numpy as np
 from scipy import ndimage
 
-from cosplaydad.cad.parts.hybrid_relief_fusion import (
-    _bilateral_normal_mesh_filter,
-    _detect_concave_boolean_junctions,
-    _taubin_smooth_masked,
+from cosplaydad.cad.concept_mask import extract_concept_mask
+from cosplaydad.cad.geom_utils import (
+    sdf_intersect_neg_inside as _smax,
+    sdf_union_neg_inside as _smin,
+)
+from cosplaydad.cad.mesh_filters import (
+    apply_concave_junction_fillet,
+    bilateral_normal_mesh_filter,
 )
 from cosplaydad.cad.parts.image_relief import _predict_neural_macro_depth
-from cosplaydad.labs.autolab.vision_diff import extract_concept_mask
 
 
 @dataclass
@@ -89,19 +92,10 @@ class DualOrthoConfig:
     side_keep_mask_fn: Optional[Callable[[np.ndarray, np.ndarray], np.ndarray]] = None
 
 
-def _smin(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
-    """Smooth polynomial C2 union `min(a, b)` in mm SDF space."""
-    if k <= 1e-4:
-        return np.minimum(a, b)
-    h = np.clip(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
-    return b * (1.0 - h) + a * h - k * h * (1.0 - h)
-
-
-def _smax(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
-    """Smooth polynomial C2 intersection/subtraction `max(a, b)` in mm SDF space."""
-    if k <= 1e-4:
-        return np.maximum(a, b)
-    return -_smin(-a, -b, k)
+# Sign convention (standard Euclidean SDF for marching cubes):
+#   NEGATIVE (< 0.0) = INSIDE solid material; POSITIVE (> 0.0) = OUTSIDE (air).
+# `_smin` (`sdf_union_neg_inside`) and `_smax` (`sdf_intersect_neg_inside`) are
+# imported from `cosplaydad.cad.geom_utils` so sign polarity is unambiguous.
 
 
 def _rotate_rgb_and_mask(rgb: np.ndarray, mask_u8: np.ndarray, angle_deg: float) -> Tuple[np.ndarray, np.ndarray]:
@@ -568,7 +562,7 @@ class SculptVolume:
             v = np.array(mesh.vert_properties[:, :3], dtype=np.float64, copy=True, order="C")
             f = np.array(mesh.tri_verts, dtype=np.int32, copy=True, order="C")
             w_all = np.ones(len(v), dtype=np.float32)
-            v = _bilateral_normal_mesh_filter(
+            v = bilateral_normal_mesh_filter(
                 v,
                 f,
                 w_all,
@@ -705,28 +699,3 @@ def build_dual_ortho_sculpt_volume(
         front_meta={"u_mm": f_meta["u_mm"], "z_mm": f_meta["z_mm"], "mask": f_mask},
         side_meta={"y_mm": s_y_mm, "z_mm": s_z_mm, "mask": s_mask},
     )
-
-
-def apply_concave_junction_fillet(
-    solid: mf.Manifold,
-    concave_deg: float = 28.0,
-    taubin_iters: int = 2,
-) -> mf.Manifold:
-    """
-    Smooth ONLY sharp concave boolean seams (e.g., where horn-socket bosses or alveolar fang
-    collars meet the skull cranium) while keeping crisp convex edges 100% locked!
-    """
-    mesh = solid.to_mesh()
-    v = np.array(mesh.vert_properties[:, :3], dtype=np.float64, copy=True, order="C")
-    f = np.array(mesh.tri_verts, dtype=np.int32, copy=True, order="C")
-    mask = _detect_concave_boolean_junctions(v, f, concave_deg=concave_deg)
-    if float(mask.max()) <= 1e-4:
-        return solid
-    v_f = _taubin_smooth_masked(v, f, mask, iters=taubin_iters, lam=0.35, mu=-0.36)
-    out = mf.Manifold(
-        mf.Mesh(
-            vert_properties=np.array(v_f, dtype=np.float32, copy=True, order="C"),
-            tri_verts=np.array(f, dtype=np.uint32, copy=True, order="C"),
-        )
-    )
-    return out if (out.status() == mf.Error.NoError and not out.is_empty()) else solid

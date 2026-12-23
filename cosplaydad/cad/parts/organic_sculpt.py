@@ -37,52 +37,29 @@ import numpy as np
 import pymeshlab
 from scipy.interpolate import CubicSpline
 
+from cosplaydad.cad.geom_utils import (
+    basis_from_vec as _basis_from_vec,
+    clamp01,
+    sdf_intersect_pos_inside as smin,
+    sdf_subtract_pos_inside as ssub,
+    sdf_union_pos_inside as smax,
+    smoothstep,
+)
 from cosplaydad.cad.libs import dagger_geometry as dg
 
 
 # ==============================================================================
 # 1. INIGO QUILEZ SMOOTH BOOLEAN OPERATORS (POSITIVE-INSIDE SIGN CONVENTION)
 # ==============================================================================
-def clamp01(x: float) -> float:
-    return 0.0 if x <= 0.0 else (1.0 if x >= 1.0 else x)
-
-
-def smoothstep(e0: float, e1: float, x: float) -> float:
-    t = clamp01((x - e0) / max(1e-9, e1 - e0))
-    return t * t * (3.0 - 2.0 * t)
-
-
-def smax(a: float, b: float, k: float) -> float:
-    """Smooth UNION in positive-inside SDF with tight fillet blend radius `k` mm."""
-    if k <= 0.0:
-        return a if a > b else b
-    h = 0.5 + 0.5 * (b - a) / k
-    if h < 0.0:
-        h = 0.0
-    elif h > 1.0:
-        h = 1.0
-    return a + (b - a) * h + k * h * (1.0 - h)
-
-
-def smin(a: float, b: float, k: float) -> float:
-    """Smooth INTERSECTION in positive-inside SDF with radius `k` mm."""
-    return -smax(-a, -b, k)
-
-
-def ssub(base: float, cut: float, k: float) -> float:
-    """Smooth SUBTRACTION (`base \\ cut`) in positive-inside SDF."""
-    return -smax(-base, cut, k)
-
-
+# Canonical positive-inside (`> 0` inside solid) operators imported from
+# `cosplaydad.cad.geom_utils` (`sdf_union_pos_inside` / `sdf_intersect_pos_inside`
+# / `sdf_subtract_pos_inside`). NumPy aliases kept for backwards compatibility:
 def smax_np(a: np.ndarray, b: np.ndarray, k: float) -> np.ndarray:
-    if k <= 0.0:
-        return np.maximum(a, b)
-    h = np.clip(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
-    return a + (b - a) * h + k * h * (1.0 - h)
+    return smax(a, b, k)
 
 
 def ssub_np(base: np.ndarray, cut: np.ndarray, k: float) -> np.ndarray:
-    return -smax_np(-base, cut, k)
+    return ssub(base, cut, k)
 
 
 def _rot_matrix_xyz(rx_deg: float = 0.0, ry_deg: float = 0.0, rz_deg: float = 0.0) -> np.ndarray:
@@ -94,16 +71,6 @@ def _rot_matrix_xyz(rx_deg: float = 0.0, ry_deg: float = 0.0, rz_deg: float = 0.
     Ry = np.array([[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]])
     Rz = np.array([[cz, -sz, 0.0], [sz, cz, 0.0], [0.0, 0.0, 1.0]])
     return Rz @ Ry @ Rx
-
-
-def _basis_from_vec(d: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    t = d / max(1e-12, float(np.linalg.norm(d)))
-    ref = np.array([0.0, 0.0, 1.0]) if abs(float(t[2])) < 0.85 else np.array([1.0, 0.0, 0.0])
-    b = np.cross(t, ref)
-    b /= max(1e-12, float(np.linalg.norm(b)))
-    n = np.cross(b, t)
-    n /= max(1e-12, float(np.linalg.norm(n)))
-    return t, b, n
 
 
 def resample_cubic_curve(
@@ -894,23 +861,18 @@ def build_analytical_fang(
     curve_amt: float = 1.8,
     segs: int = 10,
 ) -> mf.Manifold:
-    """Razor-crisp analytical curved canine fang / claw talon (post-SDF overlay!)."""
-    p0 = np.asarray(base_pt, dtype=np.float64)
-    td = np.asarray(tip_dir, dtype=np.float64)
-    td /= max(1e-9, float(np.linalg.norm(td)))
-    if curve_dir is None:
-        cv = np.array([0.0, 0.0, 0.0])
-    else:
-        cv = np.asarray(curve_dir, dtype=np.float64)
-        cv /= max(1e-9, float(np.linalg.norm(cv)))
-    pts = [
-        p0 - td * 1.8,  # Embed root firmly inside gumline/jawbone!
-        p0 + td * (0.35 * length_mm) + cv * (0.25 * curve_amt),
-        p0 + td * (0.72 * length_mm) + cv * (0.65 * curve_amt),
-        p0 + td * length_mm + cv * curve_amt,
-    ]
-    rads = [base_r * 1.05, base_r * 0.78, base_r * 0.42, 0.22]
-    return sweep_ribbed_tapered_tube(pts, rads, n_samples=10, n_circ=segs, name="analytical_fang")
+    """Backwards-compatible alias — canonical implementation lives in `cosplaydad.cad.parts.fang_forge`."""
+    from cosplaydad.cad.parts.fang_forge import build_analytical_fang as _build_fang
+
+    return _build_fang(
+        base_pt=base_pt,
+        tip_dir=tip_dir,
+        length_mm=length_mm,
+        base_r=base_r,
+        curve_dir=curve_dir,
+        curve_amt=curve_amt,
+        segs=segs,
+    )
 
 
 def build_analytical_dome_rivet(

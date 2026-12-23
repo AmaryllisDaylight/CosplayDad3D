@@ -19,7 +19,7 @@
 
 Every project gets **THREE** flat, sequentially numbered sibling folders inside `<Target_Model_Folder>/`:
 1. **`<Target_Model_Folder>/MakerWorld_Ready/`** — Every file needed for MakerWorld (`00_MAKERWORLD_UPLOAD_ANSWERS.docx`, `01_`–`02_` covers, `03_`–`05_` un-annotated real photos, `06_+` `2400×1800` `4:3` Exploded/X-Ray/Callout story slides, AND `DOC_*.pdf` Build Guide / BOM / Code PDFs for MakerWorld's `Documentation` upload slot!).
-2. **`<Target_Model_Folder>/Instagram_Ready/`** — Native **`1440×1800` (`4:5`)** vertical Instagram carousel slides (`01_IG_Hero_...` through `06_IG_MakerWorld_Download_CTA_4x5_1440x1800.jpg` + `00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx`), never letterboxed or side-clipped `4:3` crops!
+2. **`<Target_Model_Folder>/Instagram_Ready/`** — Native **`1440×1920` (`3:4`)** vertical Instagram carousel slides (NEVER square or `4:5` — Instagram's `3:4` profile grid crops titles on other ratios!) + `00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx`, never letterboxed `4:3` crops!
 3. **`<Target_Model_Folder>/Facebook_And_Community_Ready/`** — Built automatically via `python c:\P\CosplayDad3D\scripts\build_facebook_community_ready.py <MODEL_ID> [--archetype cosplay_led|holiday_gag|utility_parametric]`. Contains **ONLY** clean, un-annotated physical print photos (`01_FB_Hero_RealPrint.jpg`, `02_FB_Bambu_PEI_BuildPlate.jpg`, `03_FB_Context_Or_WIP_Detail.jpg`), optional clean text-free video (`04_FB_Clean_Video.mp4`), and `00_FACEBOOK_GROUP_BRAG_GUIDE.docx` (smart group/subreddit routing table, anti-throttle checklist, and 3 `--- START COPY ---` / `--- END COPY ---` variants with **zero external URLs** in any main post body!).
 
 ### Two-Stage Workflow (When Real Print / Painted Photos Are Not Uploaded Yet):
@@ -163,9 +163,10 @@ Generate **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** inside `MakerWorld_Ready/` usin
 ### Section 3 — Model Information, IP-Safe Tags & License
 1. **`* Model Name` (`0/50` — STRICT 50-CHARACTER HARD LIMIT!)**:
    - Provide **3 strong SEO title options**, and assert in Python `assert len(title) <= 50` (printing exact `[XX/50 chars]` next to each)!
-2. **`* Category`**:
-   - Exact MakerWorld category search keyword & path (e.g., `Toys & Games > Miniatures`, `Toys & Games > Board Games`, `Hobby & DIY > Cosplay`, `Household > Decor`, etc.).
-3. **`Tags (0/50)` — STRICT IP-SAFE TRADEMARK RULE**:
+2. **`* Category` (VERIFIED LIVE MAKERWORLD TAXONOMY ONLY — NO GUESSES)**:
+   - Verified live paths on `https://makerworld.com/en/3d-models`: **`Props & Cosplays > Costumes`** (`Masks & Helmets`, `Cosplay Weapons`, `Other Props & Cosplays`), **`Household > Decor`** (`Festivities`, `Garden`, `Office`, `Pets`, `Other House Models`), **`Art > Sculptures`** (`2D Art`, `Coin & Badges`, `Signs & Logos`), **`Fashion > ...`**. Never invent categories like `"Costumes & Accessories > Cosplay Props"`; verify any other path live or flag `UNVERIFIED`.
+3. **`Tags` (EXACTLY 10 TAGS — STRICT MAKERWORLD CAP & ZERO BRAND WASTE)**:
+   - MakerWorld hard cap is **10 tags** (comma-separated, zero duplicates, zero brand tags like `cosplaydad3d`/`bambulab` unless requested).
    - **NEVER include Games Workshop / Citadel, Wizards of the Coast, Catalyst, Disney, or aggressive IP-enforcer trademarks in Tags, Title, or Description** unless explicitly requested!
    - **BANNED TAGS FOR TABLETOP/WARGAMING**: `warhammer`, `warhammer 40k`, `40k`, `age of sigmar`, `aos`, `citadel`, `space marine`, `kill team`, `the old world`, `necromunda`, `horus heresy`, `dnd`, `dungeons and dragons`, `battletech`.
    - **USE HIGH-TRAFFIC IP-SAFE TAGS INSTEAD**: `wargaming`, `wargame`, `tabletop`, `tabletop gaming`, `miniatures`, `miniature base`, `skirmish`, `grimdark`, `fantasy wargame`, `scifi wargame`, `ttrpg`, `rpg`, `28mm`, `32mm`, `cavalry base`, `rank and flank`, `hex base`, `mecha`, `slotta base`, `magnet base`, `parametric`, `customizable`, `openscad`, `no supports`, etc.
@@ -240,3 +241,16 @@ This idempotently:
 2. Updates `Facebook_And_Community_Ready/00_FACEBOOK_GROUP_BRAG_GUIDE.docx` (Variant A & B 1st-comment blocks).
 3. Adds/updates the **`"$5/Day Desktop Meta Ads Manager & Story Checklist"`** table inside `Instagram_Ready/00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx` (PC Meta Ads Manager `Learn More` destination URL avoiding the 30% iOS Boost fee, Story Link Sticker URL + label, and Comment-to-DM keyword + mobile `Collect / Save` reply).
 4. Prepends/updates the model card at the top of `08_Instagram_Advertising_And_MakerWorld_Funnel/MakerWorld_Bio_Link_Hub_Preview.html` (and mirrors to `c:\P\CosplayDad3D\pwa_public\links.html`) and records the URL in `08_Instagram_Advertising_And_MakerWorld_Funnel/live_makerworld_links.json`.
+
+---
+
+## 7. Mandatory Pre-Handoff Reality Audit Gate (`cd3d audit` — NO EXCEPTIONS)
+
+Before telling the user or Muse ANY MakerWorld, Cults3D, or Instagram package is `"ready"`, run `cd3d audit <MODEL_FOLDER_OR_ID>` and visually inspect the rendered 120px thumbnails + real photos + gallery slides:
+1. **3MF is Truth:** Read actual saved XML/JSON values (overridden `layer_height`, `wall_loops`, `sparse_infill_density/pattern`, `support_type/style`, `support_on_build_plate_only`, `support_top_z_distance`, global + per-object `brim`, `filament`, `printer`, `plates`, `objects`). Never quote preset names when overridden.
+2. **STL Geometry & Fit Arithmetic:** Measure bbox `X/Y/Z mm`, triangle count, watertightness, units, 3MF object face-count match, and verify all scale claims with explicit math (e.g., `height × scale% <= 180 mm` for A1 Mini).
+3. **Exact 10 Tags & Verified Live Category:** Exactly 10 comma-separated unique IP-safe tags; verified live MakerWorld category only.
+4. **Real, Complete, Upright Photos & 120px Thumbnail Check:** >=3 distinct upright uncropped angles of the complete real print (with straps/hardware attached), >=1 off-plate real-world context photo, renders/GIFs explicitly labeled, covers exact `2400×1800` & `1800×2400` visually verified at 120px.
+5. **Cross-File Consistency & Live Duplicate Check:** Sweep `MODEL_LISTING.md`, all `.docx`/`.pdf` files, covers, and filenames for contradictions; check live `https://makerworld.com/en/@CosplayDad3D` and trackers so duplicates are never queued.
+6. **Instagram & Cults3D (Nora) Extensions:** `3:4` Instagram carousels (`1440×1920`, never square or `4:5`); `1600×1600` EXIF-stripped square Cults3D galleries, zero em/en dashes, zero VelvetCaliper firewall strings, zeroed binary STL headers, and zip file-count/price match.
+7. **Strict Verdict Rule:** Deliver the full Audit Table (`| Check | Copy claims | Actual file value | Pass/Fail |`) + `FAILS` / `FIXED` / `UNVERIFIED`. **0 fails + 0 unverified = READY; anything else = BLOCKED.** Always re-audit after fixing any file.

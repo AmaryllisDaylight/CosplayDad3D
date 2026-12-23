@@ -122,7 +122,12 @@ def pack_group_onto_plates(
 # ---------------------------------------------------------------------------
 # 2. Load Native Multi-Slot Bambu Studio P2S Project Settings Template
 # ---------------------------------------------------------------------------
-def load_bambu_p2s_settings_template(filament_colors: list[str], any_supports: bool) -> tuple[bytes, str]:
+def load_bambu_p2s_settings_template(
+    filament_colors: list[str],
+    any_supports: bool,
+    plate_count: int = 1,
+    project_overrides: dict | None = None,
+) -> tuple[bytes, str]:
     """
     Clone `MW_94`'s 100%-verified native Bambu Studio `02.08.02.61` P2S (`256x256x256 mm`,
     exact 2-slot schema) `project_settings.config` WITHOUT altering any internal filament
@@ -138,6 +143,7 @@ def load_bambu_p2s_settings_template(filament_colors: list[str], any_supports: b
     ps["printable_area"] = ["0x0", "256x0", "256x256", "0x256"]
     ps["printable_height"] = "256"
     ps["curr_bed_type"] = "Textured PEI Plate"
+    ps["print_settings_id"] = "0.12mm High Quality @BBL P2S"
     ps["layer_height"] = "0.12"
     ps["initial_layer_print_height"] = "0.2"
     ps["wall_loops"] = "3"
@@ -154,9 +160,22 @@ def load_bambu_p2s_settings_template(filament_colors: list[str], any_supports: b
     ps["brim_width"] = "5"
     ps["brim_object_gap"] = "0.1"
 
+    # Match wipe_tower_x/y array lengths cleanly to actual plate count
+    n_pl = max(1, int(plate_count))
+    if isinstance(ps.get("wipe_tower_x"), list) and ps["wipe_tower_x"]:
+        wx0 = str(ps["wipe_tower_x"][0])
+        ps["wipe_tower_x"] = [wx0] * n_pl
+    if isinstance(ps.get("wipe_tower_y"), list) and ps["wipe_tower_y"]:
+        wy0 = str(ps["wipe_tower_y"][0])
+        ps["wipe_tower_y"] = [wy0] * n_pl
+
     # Update ONLY the existing 2 filament color slots in-place (never change array length!)
     for i in range(min(2, len(filament_colors), len(ps["filament_colour"]))):
         ps["filament_colour"][i] = filament_colors[i]
+
+    if project_overrides:
+        for k, v in project_overrides.items():
+            ps[k] = v
 
     return json.dumps(ps, indent=4).encode("utf-8"), ver
 
@@ -236,6 +255,7 @@ def build_native_multiplate_3mf(
     filament_colors: list[str],
     out_3mf: Path,
     title: str,
+    project_overrides: dict | None = None,
 ) -> dict:
     assert BAMBU_BIN.exists(), f"Bambu Studio CLI not found at {BAMBU_BIN}"
 
@@ -244,7 +264,12 @@ def build_native_multiplate_3mf(
         for _, _, _, p_lay in plates_spec
         for _, _, _, _, ov, _, _ in p_lay
     )
-    proj_bytes, bbl_ver = load_bambu_p2s_settings_template(filament_colors, any_supports)
+    proj_bytes, bbl_ver = load_bambu_p2s_settings_template(
+        filament_colors,
+        any_supports,
+        plate_count=len(plates_spec),
+        project_overrides=project_overrides,
+    )
     today_str = datetime.date.today().isoformat()
 
     # Cache welded mesh XML per unique STL path so repeated pieces (e.g. x8 studs) serialize instantly!
@@ -283,9 +308,11 @@ def build_native_multiplate_3mf(
     next_id = 1
     identify_id = 100
 
+    # Bambu Studio lays out 1-4 plates on a 2-column grid and 5-9 plates on a 3-column grid!
+    n_cols = 3 if len(plates_spec) >= 5 else 2
     for p_idx, (p_title, _, _, p_items) in enumerate(plates_spec):
-        col = p_idx % 2
-        row = p_idx // 2
+        col = p_idx % n_cols
+        row = p_idx // n_cols
         ox = col * PLATE_PITCH
         oy = -row * PLATE_PITCH
         placed_boxes: list[tuple[str, float, float, float, float]] = []
@@ -504,6 +531,33 @@ def build_native_multiplate_3mf(
             counts = [len(pl.findall("model_instance")) for pl in v_plates]
             expected_counts = [len(pl_items) for _, _, _, pl_items in plates_spec]
             assert counts == expected_counts, f"Plate instance mismatch: got {counts}, expected {expected_counts}"
+
+            # Preserve explicit plate titles (Bambu CLI --export-3mf resets plater_name to "")
+            changed_ms = False
+            for pl_el, (p_title, _, _, _) in zip(v_plates, plates_spec):
+                if not p_title:
+                    continue
+                nm_el = pl_el.find("metadata[@key='plater_name']")
+                if nm_el is not None:
+                    if nm_el.attrib.get("value") != p_title:
+                        nm_el.attrib["value"] = p_title
+                        changed_ms = True
+                else:
+                    ET.SubElement(pl_el, "metadata", {"key": "plater_name", "value": p_title})
+                    changed_ms = True
+
+        if changed_ms:
+            patched_ms = ET.tostring(v_ms, encoding="utf-8", xml_declaration=True)
+            patched_3mf = td_p / "exported_named.3mf"
+            with zipfile.ZipFile(exported, "r") as zin, zipfile.ZipFile(
+                patched_3mf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
+            ) as zout:
+                for item in zin.infolist():
+                    if item.filename == "Metadata/model_settings.config":
+                        zout.writestr(item, patched_ms)
+                    else:
+                        zout.writestr(item, zin.read(item.filename))
+            exported = patched_3mf
 
         out_3mf.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(exported, out_3mf)

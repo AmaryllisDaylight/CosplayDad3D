@@ -83,7 +83,10 @@ def subd_cage_to_manifold(
             "--",
             json.dumps(payload),
         ]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
+        with acquire_blender_gpu_lock():
+            res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode != 0 or not stl_out.is_file():
             raise RuntimeError(f"SubD sculpt failed (rc={res.returncode}):\n{res.stderr[-1200:]}")
         tm = trimesh.load_mesh(str(stl_out), force="mesh", process=True)

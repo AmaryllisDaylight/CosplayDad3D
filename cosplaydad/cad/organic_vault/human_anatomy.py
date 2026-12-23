@@ -400,30 +400,33 @@ def generate_human_donor(
         tf.write(_blender_mpfb_script())
         sp = Path(tf.name)
 
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
     try:
-        res = subprocess.run(
-            [
-                find_blender_exe(),
-                "--background",
-                "--python-exit-code",
-                "1",
-                "--python",
-                str(sp),
-                "--",
-                json.dumps(
-                    {
-                        "part": part_l,
-                        "macro": macro,
-                        "targets": targets,
-                        "subsurf_levels": subsurf_levels,
-                        "out_stl": str(raw_stl),
-                    }
-                ),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=180,
-        )
+        with acquire_blender_gpu_lock():
+            res = subprocess.run(
+                [
+                    find_blender_exe(),
+                    "--background",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    str(sp),
+                    "--",
+                    json.dumps(
+                        {
+                            "part": part_l,
+                            "macro": macro,
+                            "targets": targets,
+                            "subsurf_levels": subsurf_levels,
+                            "out_stl": str(raw_stl),
+                        }
+                    ),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
         if res.returncode != 0:
             raise RuntimeError(f"MPFB2 headless generation failed:\n{res.stderr[-1500:]}\n{res.stdout[-800:]}")
     finally:

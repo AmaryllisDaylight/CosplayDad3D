@@ -38,15 +38,15 @@ import numpy as np
 import trimesh
 from PIL import Image
 
-from cosplaydad.cad.parts.horn_forge import mirror_x_manifold
-from cosplaydad.cad.parts.hybrid_relief_fusion import (
-    _bilateral_normal_mesh_filter,
-    _compute_vertex_normals,
+from cosplaydad.cad.concept_mask import extract_concept_mask
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+from cosplaydad.cad.mesh_filters import (
+    apply_concave_junction_fillet,
+    bilateral_normal_mesh_filter,
+    compute_vertex_normals,
 )
-from cosplaydad.cad.parts.ortho_sculpt import apply_concave_junction_fillet
-from cosplaydad.cad.parts.print_assembly import acquire_blender_gpu_lock
-from cosplaydad.cad.parts.wearable_armor import export_binary_stl_from_manifold
-from cosplaydad.labs.autolab.vision_diff import extract_concept_mask
+from cosplaydad.cad.parts.horn_forge import mirror_x_manifold
+from cosplaydad.cad.stl_io import export_binary_stl_from_manifold
 
 
 DEFAULT_HY3D_VENV = Path.home() / ".cosplaydad3d" / "hy3d_venv"
@@ -440,7 +440,7 @@ def sharpen_bone_crests_mesh(
             acc = np.zeros_like(v_sm)
             np.add.at(acc, src, v_sm[dst])
             v_sm = acc * inv_deg[:, None]
-        vn = _compute_vertex_normals(v, f)
+        vn = compute_vertex_normals(v, f)
         delta_n = np.sum((v - v_sm) * vn, axis=1)
         # Mild dead-zone suppresses flat noise while sharply crisping real crests & creases!
         sign = np.sign(delta_n)
@@ -449,7 +449,7 @@ def sharpen_bone_crests_mesh(
         v = v + vn * step[:, None]
 
     if bilateral_iters > 0:
-        v = _bilateral_normal_mesh_filter(
+        v = bilateral_normal_mesh_filter(
             v,
             f,
             w.astype(np.float32),
@@ -490,7 +490,7 @@ def sculpt_cranial_osteology_and_sutures(
     mesh = solid.to_mesh()
     v = np.array(mesh.vert_properties[:, :3], dtype=np.float64, copy=True, order="C")
     f = np.array(mesh.tri_verts, dtype=np.int32, copy=True, order="C")
-    vn = _compute_vertex_normals(v, f)
+    vn = compute_vertex_normals(v, f)
     disp = np.zeros(len(v), dtype=np.float64)
 
     # 1. Directional cortical bone grain + subtle parietal plate faceting on bald occipital vault!

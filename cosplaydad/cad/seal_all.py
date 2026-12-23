@@ -81,15 +81,18 @@ def run_from_host() -> None:
     if not to_fix:
         return
 
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
     blender_exe = find_blender_exe()
     # Process in chunks of 12 files per Blender invocation for speed
     for i in range(0, len(to_fix), 12):
         batch = to_fix[i : i + 12]
-        res = subprocess.run(
-            [blender_exe, "--background", "--factory-startup", "--python", str(Path(__file__).resolve()), "--", json.dumps(batch)],
-            capture_output=True,
-            text=True,
-        )
+        with acquire_blender_gpu_lock():
+            res = subprocess.run(
+                [blender_exe, "--background", "--factory-startup", "--python", str(Path(__file__).resolve()), "--", json.dumps(batch)],
+                capture_output=True,
+                text=True,
+            )
         for line in res.stdout.splitlines():
             if line.startswith("[Sealed]"):
                 print(" ", line)

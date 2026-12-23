@@ -207,37 +207,40 @@ def annotate_all_steps() -> tuple[dict[str, Path], Path]:
     draw_pill_label(d0, (820, 114), "Flat Top Deck", tuple(a0["p02a"]), font_sz=17)
     draw_pill_label(d0, (1245, 120), "Gearbox Hood", tuple(a0["p02b"]), font_sz=17)
 
-    draw_pill_label(d0, (250, 355), "1-Piece Wave Camshaft", tuple(a0["cam_m"]), font_sz=17, bg=(140, 92, 14))
-    draw_pill_label(d0, (615, 355), "1-Piece Crank Shaft", tuple(a0["crk_m"]), font_sz=17, bg=(140, 92, 14))
-    draw_pill_label(d0, (820, 345), "Back Compound Gear + Atom Spindle", tuple(a0["comp_m"]), font_sz=16, bg=(140, 92, 14))
+    draw_pill_label(d0, (235, 345), "1-Piece Wave Camshaft", tuple(a0["cam_m"]), font_sz=17, bg=(140, 92, 14))
+    draw_pill_label(d0, (555, 345), "1-Piece Crank Shaft", tuple(a0["crk_m"]), font_sz=17, bg=(140, 92, 14))
+    draw_pill_label(d0, (865, 305), "Back Compound Gear + Atom Spindle", tuple(a0["comp_m"]), font_sz=16, bg=(140, 92, 14))
     draw_pill_label(d0, (1105, 290), "Sign Frame", tuple(a0["p03"]), font_sz=17)
-    draw_pill_label(d0, (1305, 350), "Clockwork Cup & Liner", tuple(a0["cage"]), font_sz=17)
+    draw_pill_label(d0, (1305, 350), "Tesla Cellular Cup + Hub", tuple(a0["cage"]), font_sz=16)
 
     draw_pill_label(d0, (145, 815), "Victorian Crank Set", tuple(a0["crk_arm"]), font_sz=17)
-    draw_pill_label(d0, (370, 560), "7 Wave Pistons", tuple(a0["pistons_grp"]), font_sz=17, bg=(140, 92, 14))
+    draw_pill_label(d0, (370, 520), "Brass Plate + 7 Pistons", tuple(a0["pistons_grp"]), font_sz=16, bg=(140, 92, 14))
     draw_pill_label(d0, (410, 815), "6 Quarter-Turn Brass Bolts", tuple(a0["bolts_grp"]), font_sz=17, bg=(140, 92, 14))
     draw_pill_label(d0, (685, 815), "Geared Atom + Open Cradle", tuple(a0["atom"]), font_sz=17)
     draw_pill_label(d0, (985, 815), "2 Skyline Gears + 2 Axles", tuple(a0["sky2"]), font_sz=17)
-    draw_pill_label(d0, (1240, 815), "2 Name Banners", tuple(a0["pl_sub"]), font_sz=17)
+    draw_pill_label(d0, (1245, 815), "2 Banners + 2 Front Consoles", tuple(a0["con_14a"]), font_sz=16)
     p0 = STEPS_DIR / "Step_0_Parts_Map.jpg"
     im0.save(p0, quality=94)
     out_paths["Step_0"] = p0
 
-    # ---- STEP 1: Drop 1-Piece Wave Camshaft Into 3 Round Saddles ----
+    # ---- STEP 1: Drop 1-Piece Wave Camshaft + Slide In 2 Consoles + Place Twist-Lock Cup Hub ----
     im1 = Image.open(RAW_DIR / "Step_1_Wave_Camshaft.jpg").convert("RGB")
     d1 = stamp_header_and_footer(
         im1,
         "STEP 1",
-        "Drop the 1-Piece Wave Camshaft Straight Into the 3 Round Cradles",
-        "All 7 Wave Cams & the 18-Tooth Gear Are Already Built Into ONE Solid Piece — Just Set It Down!",
+        "Drop In the Wave Camshaft, 2 Front Consoles & Twist-Lock Cup Hub",
+        "Zero Glue! Slide Both 2-Color Front Consoles & the Navy Cup Hub In Now — Step 2 Locks All 3 Forever!",
         no_glue_badge=True,
     )
     a1 = anchors["Step_1_Wave_Camshaft"]
     draw_bold_arrow(d1, tuple(a1["shaft_L"]), tuple(a1["saddle_L"]), color=(34, 211, 238), width=10)
-    draw_bold_arrow(d1, tuple(a1["shaft_R"]), tuple(a1["saddle_R"]), color=(34, 211, 238), width=10)
-    draw_pill_label(d1, (265, 200), "18-Tooth Gear Goes on the Far-Left", tuple(a1["gear_18"]))
-    draw_pill_label(d1, (825, 180), "All 7 Wave Cams Built Together (Already Timed!)", tuple(a1["cams_mid"]))
-    draw_pill_label(d1, (1085, 745), "Smooth Round Ends Seat Inside All 3 Cradles", tuple(a1["saddle_R"]))
+    draw_bold_arrow(d1, tuple(a1["con_L_hi"]), tuple(a1["con_L_lo"]), color=(22, 198, 118), width=9)
+    draw_bold_arrow(d1, tuple(a1["con_R_hi"]), tuple(a1["con_R_lo"]), color=(22, 198, 118), width=9)
+    draw_bold_arrow(d1, tuple(a1["hub_hi"]), tuple(a1["hub_lo"]), color=(234, 179, 8), width=9)
+    draw_pill_label(d1, (275, 175), "1. Drop 1-Piece Wave Camshaft Into 3 Round Cradles", tuple(a1["gear_18"]))
+    draw_pill_label(d1, (1120, 175), "2. Set Twist-Lock Cup Hub on Right Shelf", tuple(a1["hub_hi"]))
+    draw_pill_label(d1, (290, 755), "3. Slide Gear Window Console Down Left Slot", tuple(a1["con_L_lo"]))
+    draw_pill_label(d1, (1120, 755), "4. Slide Gauge Console Down Right Slot", tuple(a1["con_R_lo"]))
     p1 = STEPS_DIR / "Step_1_Wave_Camshaft.jpg"
     im1.save(p1, quality=94)
     out_paths["Step_1"] = p1
@@ -248,7 +251,7 @@ def annotate_all_steps() -> tuple[dict[str, Path], Path]:
         im2,
         "STEP 2",
         "Lower the Flat Top Deck & Lock All 4 Brass Quarter-Turn Bolts",
-        "Drop Each Brass Bolt Straight Into Its Keyhole Slot & Twist 90° Clockwise Until It Stops!",
+        "The Deck Clamps the Camshaft, Both Front Consoles & the Twist-Lock Cup Hub 100% Captive!",
         no_glue_badge=True,
     )
     a2 = anchors["Step_2_Lock_Clamshell_Deck"]
@@ -314,7 +317,7 @@ def annotate_all_steps() -> tuple[dict[str, Path], Path]:
     draw_bold_arrow(d5, tuple(a5["sky_pin_out"]), tuple(a5["sky_pin_in"]), color=(234, 179, 8), width=10)
     draw_pill_label(d5, (305, 195), "1. Slip Grip on Pin -> Click Into Crank -> Click Into Left Side", tuple(a5["crk_grp"]))
     draw_pill_label(d5, (975, 180), "2. Drop 24T & 20T Gears -> Click Short Pins Into Back Bridge!", tuple(a5["sky_pin_out"]))
-    draw_pill_label(d5, (1015, 745), "3. Drop 7 Wave Pistons Into Front Holes & Crank to Test!", tuple(a5["piston_mid_hi"]))
+    draw_pill_label(d5, (1015, 745), "3. Seat Brass Piston Plate & Drop 7 Pistons -> Crank to Test!", tuple(a5["piston_mid_hi"]))
     p5 = STEPS_DIR / "Step_5_Crank_And_Pistons.jpg"
     im5.save(p5, quality=94)
     out_paths["Step_5"] = p5
@@ -339,20 +342,20 @@ def annotate_all_steps() -> tuple[dict[str, Path], Path]:
     im6.save(p6, quality=94)
     out_paths["Step_6"] = p6
 
-    # ---- STEP 7: Nest Navy Cup Inside Geneva Horology Gold Cage ----
+    # ---- STEP 7: Twist-Lock Tesla Cellular Lab Pen Cup Onto Hub & Drop Navy Hex Liner Inside ----
     im7 = Image.open(RAW_DIR / "Step_7_Horology_Pen_Cup.jpg").convert("RGB")
     d7 = stamp_header_and_footer(
         im7,
         "STEP 7",
-        "Nest the Midnight Navy Cup Inside the Clockwork Gold Cage",
-        "Deep Navy Flutes Glow Right Through All 15 Sculpted Watchmaker Gears Around the Pen Cup!",
+        "Twist-Lock the Tesla Cellular Lab Cup & Drop In the Navy Hex Liner",
+        "Drop On at a Slight Angle, Twist Clockwise Until It Stops Dead-Front — Swappable for Any Subject!",
         no_glue_badge=True,
     )
     a7 = anchors["Step_7_Horology_Pen_Cup"]
     draw_bold_arrow(d7, (a7["cup_hi"][0], a7["cup_hi"][1] + 45), (a7["cage_mid"][0], a7["cage_mid"][1] - 25), color=(34, 211, 238), width=10)
     draw_bold_arrow(d7, (a7["cage_mid"][0], a7["cage_mid"][1] + 50), tuple(a7["seat_rim"]), color=(22, 198, 118), width=10)
-    draw_pill_label(d7, (365, 185), "2. Drop Fluted Navy Inner Cup Straight Inside", tuple(a7["cup_hi"]))
-    draw_pill_label(d7, (360, 465), "1. Seat Clockwork Gold Cup Cage Into Right Recess", tuple(a7["cage_mid"]))
+    draw_pill_label(d7, (375, 185), "2. Drop Smooth Navy Hex Liner Inside (Tucks Below Brass Rim!)", tuple(a7["cup_hi"]))
+    draw_pill_label(d7, (385, 465), "1. Lower Tesla Cellular Cage Over Hub & Twist Clockwise to Lock!", tuple(a7["cage_mid"]))
     p7 = STEPS_DIR / "Step_7_Horology_Pen_Cup.jpg"
     im7.save(p7, quality=94)
     out_paths["Step_7"] = p7
@@ -564,10 +567,10 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
     p_welcome.paragraph_format.space_after = Pt(4)
     p_welcome.add_run(
         "Turn the vintage S-curve brass hand-crank on the left and watch a full Victorian classroom science machine come to life! "
-        "Seven golden wave pistons ripple in a smooth traveling sine wave behind three bolted portholes, the geared 4-Ring Atom Globe "
-        "spins wide open on its brass side pins atop the left tower, and clockwork skyline gears whirl behind MISS ZEPP. "
-        "Every spinning shaft is pre-built as ONE solid piece and clamped 360° shut inside smooth round bearings by six chunky "
-        "3D-printed brass quarter-turn bolts — nothing can ever wobble loose or fall out!"
+        "A wide-open front exhibition window puts all seven golden wave cams on display while seven brass pistons ripple up through a "
+        "countersunk riveted brass rail, a pointed Gothic arch reveals the angled bevel gears beneath the spinning 4-Ring Atom Globe, "
+        "and a twist-lock hexagonal Tesla Cellular Lab pen cup crowns the right side! Every spinning shaft is pre-built as ONE solid piece "
+        "and locked 360° shut inside smooth round bearings by six chunky brass quarter-turn bolts — nothing can ever wobble loose or fall out!"
     )
 
     p_hero = doc.add_paragraph()
@@ -585,10 +588,10 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         doc,
         ["Plate", "Filament Color", "What Prints on This Plate"],
         [
-            ["Plate 1", "Midnight Navy PLA Tough", "Riveted Boiler Base + Flat Top Bearing Deck (printed upside-down so the top desk face comes out glass-smooth!)."],
-            ["Plate 2", "Midnight Navy PLA Tough", "Left Gearbox Hood (easy build-plate tree supports already enabled), Flat-Back Sign Frame (zero bridge sag!), & Fluted Inner Pen Cup."],
-            ["Plate 3", "Brass Gold PLA Tough", "All 4 one-piece spinning rotors, 6 chunky quarter-turn brass bolts, 7 wave pistons, Victorian hand-crank kit, Geared Atom Globe, Open Meridian Cradle, 2 Skyline gears + axles, & Clockwork Pen Cup Cage."],
-            ["Plate 4", "Navy + Brass (1 Swap at 3.6 mm)", "Flat MISS ZEPP banner (Navy base -> Brass letters) & TEAM VELOCITY / 7TH GRADE SCIENCE banner (Brass base -> Navy letters)."],
+            ["Plate 1", "Midnight Navy PLA Tough", "Open-Window Riveted Boiler Base + Flat Top Bearing Deck (printed upside-down so the top desk face comes out glass-smooth!)."],
+            ["Plate 2", "Midnight Navy PLA Tough", "Gothic-Arch Left Gearbox Hood (build-plate tree supports already enabled), Flat-Back Sign Frame, Smooth Navy Hex Cup Liner, & Twist-Lock Cup Hub."],
+            ["Plate 3", "Brass Gold PLA Tough", "All 4 one-piece spinning rotors, 6 chunky quarter-turn brass bolts, Countersunk Brass Piston Plate, 7 wave pistons, Victorian crank kit, Geared Atom + Cradle, 2 Skyline gears + axles, & Tesla Cellular Lab Cup Cage."],
+            ["Plate 4", "Navy -> Brass (1 Swap at 3.6 mm)", "All 4 flat two-tone showcase panels in ONE swap: MISS ZEPP banner, TEAM VELOCITY banner, Left Exposed Gear Window Console, & Right Pressure Gauge Console!"],
         ],
         col_widths=[0.85, 1.95, 4.30],
     )
@@ -623,11 +626,11 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
 
     add_step_block(
         doc,
-        "Step 1 — Drop the 1-Piece Wave Camshaft Into the Boiler Base",
+        "Step 1 — Drop In the Wave Camshaft, 2 Front Consoles & Cup Hub",
         step_imgs["Step_1"],
         [
-            ("Hold the long 1-Piece Wave Camshaft with its 18-Tooth Gear on the LEFT: ", "All 7 offset wave cams are already pre-timed around the clock for you — zero fiddling!"),
-            ("DO NOT GLUE — Set it straight down into the 3 smooth round cradles: ", "Drop the three smooth round sections of the shaft straight into the three low front cradles inside the Navy Boiler Base (the long marker groove faces YOU)."),
+            ("Drop the 1-Piece Wave Camshaft into the 3 round front cradles (18-Tooth Gear on the LEFT): ", "All 7 golden wave cams shine straight through the wide-open front viewing gallery — zero timing work needed!"),
+            ("DO NOT GLUE — Slide the two 2-color front consoles straight down into the front slots: ", "Slide the Brass Gear Window Console into the left front slot and the Brass Pressure Gauge Console into the right front slot, then rest the Navy Twist-Lock Cup Hub flat on the solid right shelf!"),
         ],
         page_break=False,
         img_width_in=4.45,
@@ -639,9 +642,9 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         "Step 2 — Lower the Flat Top Deck & Lock 4 Brass Quarter-Turn Bolts",
         step_imgs["Step_2"],
         [
-            ("Lower the Flat Top Deck straight down onto the Boiler Base: ", "The three built-in top bearing caps on the underside wrap right over the Wave Camshaft, locking it 360° shut so it can NEVER hop out!"),
-            ("Lock all 4 corner Quarter-Turn Brass Bolts (NO GLUE!): ", "Line up each bolt's two side wings with the keyhole slot in each corner, push the brass gear head flat against the deck, and twist 90° clockwise with your fingers (or a coin in the slot) until you feel the solid stop!"),
-            ("Quick finger spin check: ", "Reach through the left gear slot and flick the 18-Tooth Gear — the whole Wave Camshaft spins effortlessly inside its closed round bearings!"),
+            ("Lower the Flat Top Deck straight down onto the Boiler Base: ", "In one motion, the deck wraps 360° over the Wave Camshaft, locks BOTH front 2-color consoles captive under its front cornice brow, and traps the Navy Twist-Lock Cup Hub poking up on the right!"),
+            ("Lock all 4 corner Quarter-Turn Brass Bolts (NO GLUE!): ", "Line up each bolt's two side wings with the keyhole slot in each corner, push the brass gear head flat against the deck, and twist 90° clockwise with your fingers (or a coin) until you feel the solid stop!"),
+            ("Quick finger spin check: ", "Peek through the wide-open front gallery and flick the 18-Tooth Gear — all 7 golden cams spin silky-smooth right in front of your eyes!"),
         ],
         page_break=True,
         img_width_in=4.50,
@@ -680,7 +683,7 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         [
             ("Click the Victorian Hand-Crank together & push into the left side: ", "Slip the contoured Turned Brass Grip onto the long Captive Handle Pin, click the pin into the outer end of the S-Curve Crank, then push the crank's square click-tip straight into the left side of the gearbox until it snaps snug."),
             ("DO NOT GLUE — Click the 2 Back Skyline Gears onto the Gearbox Hood's Rear Bridge: ", "Hold the BIG 24-Tooth Gear against the left bridge hole and push a short Captive Brass Axle Pin straight through from the front until it clicks behind the bridge. Repeat on the right bridge hole with the MEDIUM 20-Tooth Gear — impossible to sag or fall out!"),
-            ("Drop in all 7 Golden Wave Pistons & TEST-CRANK WIDE OPEN! ", "Drop the 7 flat-bottom pistons into the 7 front deck holes and crank! Watch all 7 pistons ripple, the top Atom post spin, AND all 3 back Skyline gears whirl smoothly — wide open BEFORE dropping on the Sign!"),
+            ("Seat the Countersunk Brass Piston Plate, drop in all 7 Golden Wave Pistons & TEST-CRANK! ", "Drop the riveted brass base plate flush into the countersunk front deck recess, drop all 7 flat-bottom pistons straight through its 7 turned brass collars, and crank! Watch the cams turn in the open gallery, the bevel gears mesh inside the Gothic arch, and all 7 pistons ripple smoothly!"),
         ],
         page_break=False,
         img_width_in=4.45,
@@ -701,11 +704,11 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
 
     add_step_block(
         doc,
-        "Step 7 — Stack the Geneva Clockwork Pen Cup on the Right",
+        "Step 7 — Twist-Lock the Tesla Cellular Lab Pen Cup on the Right",
         step_imgs["Step_7"],
         [
-            ("Set the Brass Clockwork Cup Cage into the round right deck recess: ", "Rotate it whichever way shows off your favorite watchmaker gear cascade facing forward."),
-            ("NO GLUE NEEDED — Drop the Fluted Midnight Navy Cup straight inside: ", "The deep navy flutes pop sharply behind every sculpted golden gear and bridge, and hold a full handful of pens, pencils, and scissors without tipping!"),
+            ("Twist-lock the Brass Tesla Cellular Lab Cage onto the Navy Hub: ", "Lower the hexagonal brass cage straight over the 3-lug Navy Twist-Lock Hub rotated slightly counterclockwise until it seats flat on the deck, then twist clockwise until it hits the crisp stop with a flat cellular window facing dead-front! (You can twist it right off anytime to swap in other subject cups!)"),
+            ("NO GLUE NEEDED — Drop the Smooth Midnight Navy Hex Liner straight inside: ", "It seats neatly inside the brass cage and tucks invisibly beneath the single beveled hexagonal brass crown rim so deep navy glows cleanly through every organic science cell!"),
         ],
         page_break=False,
         img_width_in=4.45,
@@ -732,8 +735,8 @@ def build_word_guide(step_imgs: dict[str, Path]) -> tuple[Path, Path]:
         "Mission Accomplished! Show Miss Zepp Her 4-Action Classroom Science Automaton:",
         [
             "1. Silky Victorian S-Curve Hand-Crank: Elevated over a full inch above the desk with a chunky turned free-spinning brass grip — smooth enough for 7th graders to crank all day long!",
-            "2. Live 7-Piston Traveling Sine Wave: All 7 brass pistons ripple in a textbook wave right below TEAM VELOCITY while three bolted Nautilus front portholes reveal the golden camshaft turning inside!",
-            "3. Geared Side-Pinned 4-Ring Atom Globe & Spinning Skyline Gears: Both the wide-open orbital Atom on the left tower and the exposed astronomical watch gears peeking above MISS ZEPP turn together with every crank!",
+            "2. Open Exhibition Cam Gallery & Countersunk Brass Piston Rail: All 7 golden wave cams turn in full daylight behind the wide-open front gallery while 7 pistons dance up through the countersunk riveted brass rail, flanked by snap-in 2-color Gear Window & Pressure Gauge consoles!",
+            "3. Gothic Bevel-Gear Arch, Geared Side-Pinned Atom & Twist-Lock Tesla Cellular Cup: Watch the 45° golden bevel gears drive the wide-open Atom through the pointed Gothic window while the ribbed hexagonal Tesla Cellular Lab cup locks firmly on the right!",
             "4. 100% Tool-Free Quarter-Turn Brass Clamshell: Twist the 6 chunky brass bolts a quarter-turn anytime to peek inside the real clockwork gearbox — Merry Christmas to Miss Zepp from Mags!  (Support: https://cosplaydad3d.web.app)",
         ],
         bg_hex="F0FBF5",

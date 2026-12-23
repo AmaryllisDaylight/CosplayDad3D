@@ -197,7 +197,15 @@ def collect_all_pipeline_models() -> List[Dict]:
                     any("emberstage" in p.name.lower() for p in real_photos),
                 )
             )
-            published_mw = bool(st_entry.get("published_mw", False))
+            publish_status = str(st_entry.get("publish_status", "")).strip().upper()
+            publish_date = str(st_entry.get("publish_date", "")).strip()
+            publish_notes = str(st_entry.get("publish_notes", "")).strip()
+            if publish_status in ("VERIFYING", "RESTRICTED"):
+                published_mw = False
+            else:
+                published_mw = bool(st_entry.get("published_mw", False))
+                if published_mw and not publish_status:
+                    publish_status = "LIVE"
             makerworld_url = str(st_entry.get("makerworld_url", ""))
             paint_queue = bool(st_entry.get("paint_queue", False))
             painted = bool(st_entry.get("painted", False))
@@ -205,7 +213,11 @@ def collect_all_pipeline_models() -> List[Dict]:
 
             stl_total = len(stls) + len(scads)
             # Compute primary funnel bucket
-            if published_mw:
+            if publish_status == "RESTRICTED":
+                stage = "restricted"
+            elif publish_status == "VERIFYING":
+                stage = "verifying"
+            elif published_mw:
                 stage = "published"
             elif has_mw_ready:
                 stage = "ready_to_upload"
@@ -237,6 +249,9 @@ def collect_all_pipeline_models() -> List[Dict]:
                     "printed": printed,
                     "shot_emberstage": shot_emberstage,
                     "published_mw": published_mw,
+                    "publish_status": publish_status,
+                    "publish_date": publish_date,
+                    "publish_notes": publish_notes,
                     "makerworld_url": makerworld_url,
                     "paint_queue": paint_queue,
                     "painted": painted,
@@ -380,14 +395,20 @@ def collect_all_pipeline_models() -> List[Dict]:
     return items
 
 
-def export_makerworld_tracker_md(models: Optional[List[Dict]] = None) -> Path:
+def export_makerworld_tracker_md(
+    models: Optional[List[Dict]] = None,
+    conflicts: Optional[List[Dict]] = None,
+    output_path: Optional[Path] = None,
+) -> Path:
     """Write a scannable Markdown MakerWorld Status Tracker to `!cosplaydad3d/MAKERWORLD_STATUS_TRACKER.md`."""
     if models is None:
         models = collect_all_pipeline_models()
 
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    live = [m for m in models if m["published_mw"]]
-    unpub = [m for m in models if not m["published_mw"]]
+    live = [m for m in models if m["stage"] == "published"]
+    verifying = [m for m in models if m["stage"] == "verifying"]
+    restricted = [m for m in models if m["stage"] == "restricted"]
+    unpub = [m for m in models if m["stage"] not in ("published", "verifying", "restricted")]
 
     ready_now = [m for m in unpub if m["stage"] == "ready_to_upload"]
     has_photos = [m for m in unpub if m["stage"] == "five_yard_line"]
@@ -400,23 +421,76 @@ def export_makerworld_tracker_md(models: Optional[List[Dict]] = None) -> Path:
         "# @CosplayDad3D — MakerWorld Publishing & EmberStage Shoot Tracker",
         "",
         f"> **Last Synced**: `{now_str}` | **Profile**: [makerworld.com/en/@CosplayDad3D](https://makerworld.com/en/@CosplayDad3D)",
+        "> **Muse Publish Log (Source of Truth for Muse Uploads)**: Append new rows to `10_Muse_social_media_tracking/MakerWorld_Publish_Log.md` (`date | folder_key | short_id | status | title | url | notes`) and run `cd3d sync`. Do not hand-edit this generated tracker.",
         f"> **Interactive UI**: Run `c:\\P\\CosplayDad3D\\Launch_Command_Center.bat` (`http://127.0.0.1:5055`) to check boxes, open folders, and 1-click ingest EmberStage shoots!",
         "",
+    ]
+
+    if conflicts:
+        lines += [
+            f"## 🚨 Unresolved Publish Log Conflicts ({len(conflicts)}) — Manual Review Required",
+            "*`cd3d sync` never silently overwrites a different existing URL. Review and re-run with `cd3d sync --resolve-url-conflict <folder_key>` if you intend to replace it.*",
+            "",
+            "| Folder Key | Status | Existing URL | Log URL | Details |",
+            "| :--- | :---: | :--- | :--- | :--- |",
+        ]
+        for c in conflicts:
+            lines.append(
+                f"| `{c.get('folder_key', '')}` | `{c.get('status', '')}` | {c.get('existing_url') or '-'} | {c.get('log_url') or '-'} | {c.get('message', '')} |"
+            )
+        lines.append("")
+
+    lines += [
         "## Snapshot Summary",
         "",
         "| Bucket | Count | What It Needs Next |",
         "| :--- | :---: | :--- |",
         f"| **✅ Live on MakerWorld** | **{len(live)}** | Already published on `@CosplayDad3D` |",
+        f"| **⏳ Verifying on MakerWorld** | **{len(verifying)}** | Submitted — waiting on MakerWorld verification (**DO NOT RESUBMIT**) |",
+        f"| **⚠️ Restricted / Appeal Pending** | **{len(restricted)}** | Restricted / appeal active (**DO NOT RESUBMIT / DO NOT RE-QUEUE**) |",
         f"| **🚀 Tier 1 — MakerWorld Ready + Has Real Photos** | **{len(ready_now)}** | **100% ready to upload right now!** (`MakerWorld_Ready/` + EmberStage photos + `.3mf`) |",
         f"| **🎯 Tier 2 — Has Real Print Photos (5-Yard Line)** | **{len(has_photos)}** | Already photographed! Just run `makerworld_ready` (+ slice `.3mf` where `0`) |",
         f"| **📋 Tier 3 — Upload Docs & Guides Built, Needs Photos** | **{len(docs_wait_shoot)}** | `MakerWorld_Ready/` docs/diagrams done — just print & shoot on EmberStage! |",
         f"| **📸 Tier 4 — `.3MF` Sliced & Ready to Print + Shoot** | **{len(sliced_wait_shoot)}** | Final STLs + `.3mf` ready — send to Bambu printer, shoot on EmberStage, `makerworld_ready` |",
         f"| **🧱 Tier 5 — Final STLs Done (Needs `.3MF` + Print + Shoot)** | **{len(stl_wait_slice_shoot)}** | Watertight STLs finished — slice `.3mf`, print, shoot on EmberStage |",
         f"| **🧪 Tier 6 — 2D Concept Only (No STL Yet)** | **{len(cad_wip)}** | Pull Tripo 3D mesh first |",
-        f"| **Total Unpublished** | **{len(unpub)}** | *(Out of **{len(models)}** total catalog products)* |",
+        f"| **Total Unpublished Queue** | **{len(unpub)}** | *(Out of **{len(models)}** total catalog products; excludes {len(live)} live, {len(verifying)} verifying, {len(restricted)} restricted)* |",
         "",
         "---",
         "",
+    ]
+
+    if verifying:
+        lines += [
+            f"## ⏳ Verifying on MakerWorld — Do Not Resubmit ({len(verifying)})",
+            "*Already submitted to MakerWorld Publish Manager. Wait for live URL and append a `LIVE` row to `10_Muse_social_media_tracking/MakerWorld_Publish_Log.md` once approved.*",
+            "",
+            "| Date | Code | Local Project | Title | Notes |",
+            "| :---: | :---: | :--- | :--- | :--- |",
+        ]
+        for m in verifying:
+            lines.append(
+                f"| `{m.get('publish_date') or '-'}` | `{m['code']}` | `{m['id']}` | **{m['title']}** | {m.get('publish_notes') or 'Verifying on MakerWorld — do not resubmit'} |"
+            )
+        lines.append("")
+
+    if restricted:
+        lines += [
+            f"## ⚠️ Restricted / Appeal Pending — Do Not Resubmit ({len(restricted)})",
+            "*Currently restricted on MakerWorld. Do NOT re-queue, do NOT resubmit, and do NOT promote as live until appeal clears and a `LIVE` row is appended to `10_Muse_social_media_tracking/MakerWorld_Publish_Log.md`.*",
+            "",
+            "| Date | Code | Local Project | Title | MakerWorld URL | Notes |",
+            "| :---: | :---: | :--- | :--- | :--- | :--- |",
+        ]
+        for m in restricted:
+            u = m.get("makerworld_url") or ""
+            ulink = f"[{u}]({u})" if u else "-"
+            lines.append(
+                f"| `{m.get('publish_date') or '-'}` | `{m['code']}` | `{m['id']}` | **{m['title']}** | {ulink} | {m.get('publish_notes') or 'Restricted / appeal pending — do not resubmit'} |"
+            )
+        lines.append("")
+
+    lines += [
         f"## 🚀 Tier 1 — Unpublished, Has Real Photos & 100% `MakerWorld_Ready/` ({len(ready_now)})",
         "*Everything is inside `MakerWorld_Ready/` (4:3 & 3:4 covers, real EmberStage photos, 360° spin, `.3mf` profiles, `.scad` files, and `00_MAKERWORLD_UPLOAD_ANSWERS.docx`). Upload today!*",
         "",
@@ -511,8 +585,9 @@ def export_makerworld_tracker_md(models: Optional[List[Dict]] = None) -> Path:
         lines.append(f"| `{m['code']}` | `{m['id']}` | {link} |")
 
     lines.append("")
-    MW_TRACKER_MD_PATH.write_text("\n".join(lines), encoding="utf-8")
-    return MW_TRACKER_MD_PATH
+    target_path = Path(output_path) if output_path else MW_TRACKER_MD_PATH
+    target_path.write_text("\n".join(lines), encoding="utf-8")
+    return target_path
 
 
 def collect_ig_queue() -> List[Dict]:

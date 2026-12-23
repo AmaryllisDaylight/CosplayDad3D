@@ -8,6 +8,7 @@ Examples:
     cd3d status                         # Instant studio dashboard (models, funnel, labs, inbox)
     cd3d sync [--with-pwa]              # Rebuild Single Source of Truth catalog & all derived views
     cd3d qa path/to/file.3mf            # Auto-runs 3D build-plate audit (.3mf) or preprint QA gate
+    cd3d audit MW_46AL                  # Mandatory Pre-Handoff Reality Audit Gate (MakerWorld/IG/Cults3D)
     cd3d render model.stl --preset clay # Unified headless Blender studio render
     cd3d pack-3mf kit.json --audit      # Unified native Bambu multi-plate .3mf packager
     cd3d sculpt-3d front.jpg --out a.stl # Local RTX 3090 Multi-View 3D Concept Sculptor
@@ -15,7 +16,7 @@ Examples:
     cd3d inbox [convert-inbox|...]      # Run CMS inbox processor
     cd3d support [check|view|reply]     # Builder Support Forum CLI
     cd3d command-center                 # Launch local Desktop Command Center (:5055)
-    cd3d labs                           # Show active R&D labs & archive summary
+    cd3d labs [--audit] [--json]        # Show active R&D labs, archive summary & graduation hygiene audit
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
     print(f"  Models    : {s['total_models']} total ({s['stl_locked_models']} AL-locked, {s['live_links_registered']} live URLs)")
     print(f"  Inbox Drop: {len(inbox_items)} pending items")
     print("\n  Funnel Stages:")
-    for stage in ("published", "ready_to_upload", "five_yard_line", "needs_emberstage", "cad_wip"):
+    for stage in ("published", "verifying", "restricted", "ready_to_upload", "five_yard_line", "needs_emberstage", "cad_wip"):
         cnt = s["by_stage"].get(stage, 0)
         print(f"    - {stage:<18} {cnt:>4}")
     print("\n  Series Bands:")
@@ -76,15 +77,142 @@ def _cmd_status(args: argparse.Namespace) -> int:
 
 
 def _cmd_sync(args: argparse.Namespace) -> int:
-    res = sync_all(with_pwa=args.with_pwa)
+    res = sync_all(
+        with_pwa=args.with_pwa,
+        resolve_conflicts=args.resolve_url_conflict or None,
+    )
     print(json.dumps(res, indent=2))
     return 0
 
 
-def _cmd_labs(_args: argparse.Namespace) -> int:
+def _cmd_sync_vc(args: argparse.Namespace) -> int:
+    from cosplaydad.catalog.vc_publish_log import sync_velvetcaliper
+
+    res = sync_velvetcaliper(
+        resolve_conflicts=args.resolve_url_conflict or None,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def _audit_labs_hygiene(ws: Path) -> dict:
+    """Non-destructive graduation hygiene audit for `labs/active/` and `cosplaydad/cad/parts/`."""
+    import re
+
+    active_dir = ws / "labs" / "active"
+    readme_txt = (active_dir / "README.md").read_text(encoding="utf-8", errors="ignore") if (active_dir / "README.md").is_file() else ""
+
+    # Collect existing promoted model/generator filenames for sibling graduation detection
+    promoted_files: list[str] = []
+    for base_name in ("models", "generators"):
+        bdir = ws / base_name
+        if bdir.is_dir():
+            for p in bdir.rglob("*.py"):
+                if "__pycache__" not in p.parts:
+                    promoted_files.append(str(p.relative_to(ws)).replace("\\", "/"))
+
+    generic_nouns = frozenset({
+        "build", "makerworld", "ready", "suite", "active", "dice", "tower",
+        "vortex", "hourglass", "lamp", "ring", "fidget", "slider", "frame",
+        "frames", "mini", "tactical", "card", "gift", "shelf", "bonsai",
+    })
+
+    def _find_graduated_siblings(item_name: str) -> list[str]:
+        low = item_name.lower()
+        mw_ids = re.findall(r"mw[_]?(\d{2,4})", low)
+        tokens = [t for t in re.split(r"[^a-z0-9]+", low) if len(t) >= 4 and t not in generic_nouns]
+        hits = []
+        for pf in promoted_files:
+            pf_low = pf.lower()
+            if any(re.search(rf"mw[_]?{mid}(?!\d)", pf_low) for mid in mw_ids):
+                hits.append(pf)
+            elif len(tokens) >= 2 and sum(1 for t in tokens if t in pf_low) >= 2:
+                hits.append(pf)
+        return sorted(set(hits))
+
+    active_entries = []
+    if active_dir.is_dir():
+        for p in sorted(active_dir.iterdir()):
+            if p.name == "README.md":
+                continue
+            is_dir = p.is_dir()
+            n_files = sum(1 for f in p.rglob("*") if f.is_file() and "__pycache__" not in f.parts) if is_dir else 1
+            in_readme = p.name in readme_txt
+            siblings = _find_graduated_siblings(p.name)
+            flags = []
+            if not is_dir and p.suffix == ".py":
+                flags.append("LOOSE_SCRIPT")
+            if not in_readme:
+                flags.append("UNLISTED_IN_README")
+            if siblings:
+                flags.append("LIKELY_GRADUATED_READY_TO_ARCHIVE")
+            active_entries.append({
+                "name": p.name,
+                "kind": "dir" if is_dir else "file",
+                "files": n_files,
+                "in_readme": in_readme,
+                "graduated_siblings": siblings,
+                "flags": flags,
+            })
+
+    # Check whether every module in `cosplaydad/cad/parts/` is referenced by at least 1 test
+    tests_dir = ws / "tests"
+    test_corpus = ""
+    if tests_dir.is_dir():
+        test_corpus = "\n".join(
+            f.read_text(encoding="utf-8", errors="ignore")
+            for f in tests_dir.glob("*.py")
+        )
+    parts_dir = ws / "cosplaydad" / "cad" / "parts"
+    untested_parts = []
+    if parts_dir.is_dir():
+        for py in sorted(parts_dir.glob("*.py")):
+            if py.name == "__init__.py":
+                continue
+            stem = py.stem
+            # Check module name or any top-level exported symbol from that module
+            if stem not in test_corpus:
+                untested_parts.append(stem)
+
+    return {
+        "active_count": len(active_entries),
+        "candidates_to_archive": [e["name"] for e in active_entries if "LIKELY_GRADUATED_READY_TO_ARCHIVE" in e["flags"]],
+        "loose_scripts": [e["name"] for e in active_entries if "LOOSE_SCRIPT" in e["flags"]],
+        "unlisted_in_readme": [e["name"] for e in active_entries if "UNLISTED_IN_README" in e["flags"]],
+        "parts_missing_direct_module_test_ref": untested_parts,
+        "active_entries": active_entries,
+    }
+
+
+def _cmd_labs(args: argparse.Namespace) -> int:
     ws = find_workspace_root()
     active_dir = ws / "labs" / "active"
     archive_dir = ws / "labs" / "archive"
+
+    if getattr(args, "audit", False):
+        report = _audit_labs_hygiene(ws)
+        if getattr(args, "json", False):
+            print(json.dumps(report, indent=2))
+            return 0
+        print("=== LABS GRADUATION HYGIENE AUDIT ===")
+        print(f"  Active items          : {report['active_count']}")
+        print(f"  Likely graduated      : {len(report['candidates_to_archive'])}")
+        print(f"  Loose root .py files  : {len(report['loose_scripts'])}")
+        print(f"  Unlisted in README.md : {len(report['unlisted_in_readme'])}")
+        if report["candidates_to_archive"]:
+            print("\n  Candidates Ready to Archive (graduated sibling already exists in models/ or generators/):")
+            for entry in report["active_entries"]:
+                if "LIKELY_GRADUATED_READY_TO_ARCHIVE" in entry["flags"]:
+                    print(f"    * {entry['name']:<34} ({entry['files']:>2} files) -> {entry['graduated_siblings'][0]}")
+        if report["loose_scripts"]:
+            print("\n  Loose Scripts in labs/active/ (move to publishing/ or labs/archive/):")
+            for name in report["loose_scripts"]:
+                print(f"    * {name}")
+        if report["parts_missing_direct_module_test_ref"]:
+            print("\n  SDK Modules Without Direct Module-Name Test Reference:")
+            print("    " + ", ".join(report["parts_missing_direct_module_test_ref"]))
+        return 0
+
     print("=== ACTIVE LABS (labs/active/) ===")
     if active_dir.is_dir():
         items = sorted(p for p in active_dir.iterdir() if p.name != "README.md")
@@ -137,11 +265,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if cmd == "sync":
         ap = argparse.ArgumentParser(prog="cd3d sync")
         ap.add_argument("--with-pwa", action="store_true", help="Also regenerate pwa_public/catalog.json")
+        ap.add_argument(
+            "--resolve-url-conflict",
+            action="append",
+            default=[],
+            metavar="FOLDER_KEY",
+            help="Explicitly accept the Muse publish-log URL for a folder_key whose existing registry URL differs.",
+        )
         return _cmd_sync(ap.parse_args(rest))
+    if cmd == "sync-vc":
+        ap = argparse.ArgumentParser(prog="cd3d sync-vc")
+        ap.add_argument(
+            "--resolve-url-conflict",
+            action="append",
+            default=[],
+            metavar="FOLDER_KEY",
+            help="Explicitly accept the Cults3D publish-log URL for a folder_key whose existing registry URL differs.",
+        )
+        return _cmd_sync_vc(ap.parse_args(rest))
     if cmd == "labs":
-        return _cmd_labs(argparse.Namespace())
+        ap = argparse.ArgumentParser(prog="cd3d labs")
+        ap.add_argument("--audit", action="store_true", help="Run non-destructive graduation & SDK hygiene audit")
+        ap.add_argument("--json", action="store_true", help="Emit audit output as JSON")
+        return _cmd_labs(ap.parse_args(rest))
     if cmd == "qa":
         return _cmd_qa(rest)
+    if cmd == "audit":
+        return _delegate_module("cosplaydad.publishing.reality_audit", rest or ["--help"])
     if cmd == "render":
         return _delegate_module("cosplaydad.cad.render", rest)
     if cmd == "pack-3mf":

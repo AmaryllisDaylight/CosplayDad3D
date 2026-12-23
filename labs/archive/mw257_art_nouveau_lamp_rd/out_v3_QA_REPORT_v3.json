@@ -1,0 +1,436 @@
+{
+  "parts": {
+    "Part_01_Leaf_Dish_Pedestal_Base": {
+      "stl": "Part_01_Leaf_Dish_Pedestal_Base_mm.stl",
+      "dims_mm": [
+        213.24,
+        147.66,
+        51.71
+      ],
+      "triangles": 45226,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 15912.2,
+      "steep_overhang_pct": 0.85,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": false,
+      "est_pla_g": 105.4,
+      "pass": true
+    },
+    "Part_02A_Twin_Ribbon_Arch_Left": {
+      "stl": "Part_02A_Twin_Ribbon_Arch_Left_mm.stl",
+      "dims_mm": [
+        144.07,
+        244.95,
+        7.45
+      ],
+      "triangles": 20972,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 3970.0,
+      "steep_overhang_pct": 1.98,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": false,
+      "est_pla_g": 15.5,
+      "pass": true
+    },
+    "Part_02B_Twin_Ribbon_Arch_Right": {
+      "stl": "Part_02B_Twin_Ribbon_Arch_Right_mm.stl",
+      "dims_mm": [
+        144.07,
+        244.95,
+        7.45
+      ],
+      "triangles": 21074,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 3970.0,
+      "steep_overhang_pct": 1.98,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": false,
+      "est_pla_g": 15.5,
+      "pass": true
+    },
+    "Part_03_Art_Nouveau_Calyx_Crown": {
+      "stl": "Part_03_Art_Nouveau_Calyx_Crown_mm.stl",
+      "dims_mm": [
+        97.53,
+        87.6,
+        54.5
+      ],
+      "triangles": 26878,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 359.0,
+      "steep_overhang_pct": 3.34,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 23.9,
+      "pass": true
+    },
+    "Part_04A_Lower_Node_Collar": {
+      "stl": "Part_04A_Lower_Node_Collar_mm.stl",
+      "dims_mm": [
+        20.6,
+        26.5,
+        9.4
+      ],
+      "triangles": 7424,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 87.2,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 1.7,
+      "pass": true
+    },
+    "Part_04B_Upper_Node_Collar": {
+      "stl": "Part_04B_Upper_Node_Collar_mm.stl",
+      "dims_mm": [
+        20.64,
+        29.21,
+        9.4
+      ],
+      "triangles": 7424,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 92.4,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 1.8,
+      "pass": true
+    },
+    "Part_04C1_Lotus_Bud_Scroll_Left": {
+      "stl": "Part_04C1_Lotus_Bud_Scroll_Left_mm.stl",
+      "dims_mm": [
+        57.42,
+        58.2,
+        5.9
+      ],
+      "triangles": 3262,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 700.7,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 0.9,
+      "pass": true
+    },
+    "Part_04C2_Lotus_Bud_Scroll_Right": {
+      "stl": "Part_04C2_Lotus_Bud_Scroll_Right_mm.stl",
+      "dims_mm": [
+        57.42,
+        58.2,
+        5.9
+      ],
+      "triangles": 3268,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 700.7,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 0.9,
+      "pass": true
+    },
+    "Part_04D_Arch_Lock_Biscuit": {
+      "stl": "Part_04D_Arch_Lock_Biscuit_mm.stl",
+      "dims_mm": [
+        12.0,
+        3.6,
+        3.8
+      ],
+      "triangles": 64,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 33.9,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 0.2,
+      "pass": true
+    },
+    "Part_04E1_Crown_Scroll_Left": {
+      "stl": "Part_04E1_Crown_Scroll_Left_mm.stl",
+      "dims_mm": [
+        54.43,
+        20.95,
+        6.0
+      ],
+      "triangles": 2382,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 329.4,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 0.7,
+      "pass": true
+    },
+    "Part_04E2_Crown_Scroll_Right": {
+      "stl": "Part_04E2_Crown_Scroll_Right_mm.stl",
+      "dims_mm": [
+        54.43,
+        20.95,
+        6.0
+      ],
+      "triangles": 2392,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 329.4,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 0.7,
+      "pass": true
+    },
+    "Part_05_Optical_Reflector_Dewdrop_Core": {
+      "stl": "Part_05_Optical_Reflector_Dewdrop_Core_mm.stl",
+      "dims_mm": [
+        60.4,
+        60.4,
+        138.8
+      ],
+      "triangles": 4822,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 517.6,
+      "steep_overhang_pct": 0.79,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 29.7,
+      "pass": true
+    },
+    "Part_06_Double_Whorl_Lotus_Shade": {
+      "stl": "Part_06_Double_Whorl_Lotus_Shade_mm.stl",
+      "dims_mm": [
+        151.43,
+        135.42,
+        111.0
+      ],
+      "triangles": 83172,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 1125.9,
+      "steep_overhang_pct": 0.52,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 82.4,
+      "pass": true
+    },
+    "Part_07_Cordless_Tealight_Adapter": {
+      "stl": "Part_07_Cordless_Tealight_Adapter_mm.stl",
+      "dims_mm": [
+        59.6,
+        59.6,
+        8.6
+      ],
+      "triangles": 1340,
+      "watertight": true,
+      "islands": 1,
+      "z0_area_mm2": 1885.2,
+      "steep_overhang_pct": 0.0,
+      "fits_bambu_256": true,
+      "fits_a1_mini_180": true,
+      "est_pla_g": 5.9,
+      "pass": true
+    }
+  },
+  "collisions": [
+    {
+      "pair": "Base <-> Arch_Left",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Base <-> Arch_Right",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Arch_Right",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Lock_Biscuits",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Lock_Biscuits",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Bud_Left <-> Bud_Right",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Bud_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Bud_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Upper_Collar <-> Bud_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Crown_Left <-> Crown_Right",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Crown_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Crown_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Lower_Collar",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Lower_Collar",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Upper_Collar",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Upper_Collar",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Calyx",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Calyx",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Left <-> Lotus_Shade",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Arch_Right <-> Lotus_Shade",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> Bud_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> Crown_All",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> MH001_Puck",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> Dewdrop_Core",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "MH001_Puck <-> Dewdrop_Core",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> Lotus_Shade",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Dewdrop_Core <-> Lotus_Shade",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Calyx <-> Tealight_Adapter",
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    {
+      "pair": "Dewdrop_Core <-> Tealight_Adapter",
+      "overlap_mm3": 0.0,
+      "pass": true
+    }
+  ],
+  "collar_sweeps": {
+    "Part_04A_Lower_Slide_Sweep": {
+      "stations_tested": 14,
+      "max_overlap_mm3": 0.0,
+      "worst_s": 0.0,
+      "pass": true
+    },
+    "Part_04B_Upper_Slide_Sweep": {
+      "stations_tested": 14,
+      "max_overlap_mm3": 0.0,
+      "worst_s": 0.0,
+      "pass": true
+    }
+  },
+  "cog_stability": {
+    "total_assembled_mass_g_empty": 317.2,
+    "cog_empty_xyz_mm": [
+      -25.67,
+      0.02,
+      108.57
+    ],
+    "cog_with_6_quarters_xyz_mm": [
+      -19.02,
+      0.02,
+      99.12
+    ],
+    "base_z0_x_range_mm": [
+      -98.16,
+      94.08
+    ],
+    "front_stability_margin_mm": 72.49,
+    "rear_stability_margin_mm": 119.74,
+    "front_tip_angle_deg": 33.7,
+    "rear_tip_angle_deg": 47.8,
+    "pass": true
+  },
+  "shade_arch_gap_mm": 17.85,
+  "all_passed": true,
+  "usb_cord_conduit_qa": {
+    "virtual_cord_od_mm": 3.6,
+    "conduit_diamond_mm": 6.3,
+    "arch_internal_run_mm": 356.1,
+    "est_total_internal_run_mm": 406.1,
+    "overlap_left_mm3": 0.0,
+    "overlap_right_mm3": 0.0,
+    "pass": true
+  }
+}

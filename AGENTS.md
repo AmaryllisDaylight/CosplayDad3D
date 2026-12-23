@@ -10,12 +10,12 @@
 - **`cosplaydad/`** — Core installable Python package (`pip install -e .`, CLI: **`cd3d`**):
   - `config.py` (Drive, Workspace, Blender, OpenSCAD, Bambu Studio, Mannequins)
   - `catalog/` (Single Source of Truth `store.py` + `exporters.py` -> `cd3d sync`)
-  - `cad/` (`mesh_qa`, `preprint_qa`, `plate_audit`, `pack_3mf`, `render`, `maker_mark`, `mask_buckle`, `led_layers`, `decimate`, plus `cad/libs/` [promoted genre SDKs], `cad/parts/` [14-module AutoLab Foundry SDK], `cad/organic_vault/` [`cd3d vault`], `cad/staff/` [MW_42 kernel], `cad/armor/` [V3–V8 & Tripo armor engines])
+  - `cad/` (`gpu_lock`, `stl_io`, `mesh_qa`, `mesh_filters`, `geom_utils`, `concept_mask`, `preprint_qa`, `plate_audit`, `pack_3mf`, `render`, `maker_mark`, `mask_buckle`, `led_layers`, `decimate`, role facades `cad.{core,sculpt,dfam,motifs}`, plus `cad/libs/` [promoted genre SDKs], `cad/parts/` [lazy-loaded 20-module Foundry SDK], `cad/organic_vault/` [`cd3d vault`], `cad/staff/` [MW_42 kernel], `cad/armor/` [V3–V8 & Tripo armor engines])
   - `forge/` (Armor Forge DNA, body specs, carriers, fit rings, paint studio), `labs/autolab/` (AutoLab V4–V7 engine)
   - `media/` (`emberstage_ingest`, `cover_style_engine`, image polish)
-  - `publishing/` (`primed_builder`, `promote`, `facebook_community`, `url_stamper`, showcases)
+  - `publishing/` (`reality_audit` [`cd3d audit`], `primed_builder`, `promote`, `facebook_community`, `url_stamper`, showcases)
   - `ops/` (`cms_manager`, `command_center`, `mw_pipeline`, `support_forum`)
-- **`models/`** — Canonical winning build recipes ONLY (`autolab_v4/`, `embercore_staffs/`, `embercore_bracers/`, `hero_props/`, `mannequins/`).
+- **`models/`** — Canonical winning build recipes ONLY organized by domain (`weapons/`, `lamps/`, `mechanisms/`, `hero_props/`, `embercore_staffs/`, `embercore_bracers/`, `mannequins/`).
 - **`generators/`** — Parametric OpenSCAD & Python CAD suites (`viral_makerworld_suite/`, `hype_chains/`, `mini_book_studio/`, `chainmail/`, `tabletop_scad_suite/`, `snowflakes/`, `ornaments/`, `christmas_trees/`, `wall_projection_plug_pather/`).
 - **`labs/`** — **`labs/active/`** (current R&D sprints — hack freely!) & **`labs/archive/`** (frozen history; re-runnable via `python labs/archive/run_archived.py <script>`).
 - **`scripts/`** — Thin CLI compatibility shims (for `.bat` launchers, tests, Pi 5) + `scripts/franchises/` (`MW_100`–`MW_117` engines). **Never dump new R&D scripts in `scripts/` — put experiments in `labs/active/`!**
@@ -37,6 +37,7 @@
 4. **Zero-Bloat Photo Inspection:** NEVER call `read_file` on multiple raw studio `.jpg`/`.png` photos in the main thread — always use the `evaluate-shoot` skill.
 5. **Mandatory 3D `.3mf` Sign-Off:** Every shipped `.3mf` MUST pass `cd3d qa <file.3mf>` (`0` failures, separate clickable `<object>` per part) AND visual `read_file` inspection of `*_PlateAudit_3D.jpg`.
 6. **Nora (`VelvetCaliper`) Paid Cults3D Separation:** Cosplay accessories (`MW_100`–`MW_117`) belong to Nora (`VelvetCaliper`) for paid Cults3D (\$4) release — NEVER re-add `accessories.html` or `cosplay_accessories_catalog.json` to public `pwa_public/`.
+7. **Mandatory Pre-Handoff Reality Audit (`cd3d audit`):** NEVER declare any MakerWorld, Cults3D, or Instagram package `"ready"` without running `cd3d audit <package>` against actual files (real `.3mf` overrides not preset names, measured STL geometry & build-volume math, exact 10 tags, verified live categories `Props & Cosplays > Costumes` / `Household > Decor`, 120px thumbnail visual read, upright complete off-plate real photos, labeled renders/GIFs, cross-file sweep, live `@CosplayDad3D` duplicate check; plus `3:4` IG carousels and `1600×1600` Cults3D galleries + zero em/en dashes + zero firewall strings + zip count/price match for Nora) and outputting the full Audit Table with **ZERO FAILS and ZERO UNVERIFIED**. Any fail/unverified = `BLOCKED`.
 
 ---
 

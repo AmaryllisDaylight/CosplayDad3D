@@ -17,9 +17,29 @@ import numpy as np
 def audit_stl_watertight(stl_path: Path) -> dict:
     """Fast NumPy exact topological check of an STL file (quantized to 0.0001 mm)."""
     with open(stl_path, "rb") as fp:
-        fp.read(80)
-        n = struct.unpack("<I", fp.read(4))[0]
-        data = np.frombuffer(fp.read(n * 50), dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
+        hdr = fp.read(80)
+        count_bytes = fp.read(4)
+        if len(hdr) < 80 or len(count_bytes) < 4:
+            return {
+                "triangles": 0,
+                "open_edges": 0,
+                "nonmanifold_edges": 0,
+                "degenerate_tris": 0,
+                "flipped_edges": 0,
+                "is_closed_manifold": False,
+            }
+        n = struct.unpack("<I", count_bytes)[0]
+        raw = fp.read(n * 50)
+    if n == 0 or len(raw) < n * 50:
+        return {
+            "triangles": int(len(raw) // 50),
+            "open_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_tris": 0,
+            "flipped_edges": 0,
+            "is_closed_manifold": False,
+        }
+    data = np.frombuffer(raw, dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
     verts = data["v"].reshape(-1, 3)
     vq = np.round(verts * 10000.0).astype(np.int64)
     _, inv = np.unique(vq, axis=0, return_inverse=True)
@@ -27,6 +47,15 @@ def audit_stl_watertight(stl_path: Path) -> dict:
     deg = (tris[:, 0] == tris[:, 1]) | (tris[:, 1] == tris[:, 2]) | (tris[:, 2] == tris[:, 0])
     n_deg = int(deg.sum())
     tv = tris[~deg]
+    if len(tv) == 0:
+        return {
+            "triangles": int(n),
+            "open_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_tris": n_deg,
+            "flipped_edges": 0,
+            "is_closed_manifold": False,
+        }
     edges = np.vstack([
         np.sort(tv[:, [0, 1]], axis=1),
         np.sort(tv[:, [1, 2]], axis=1),
@@ -43,7 +72,7 @@ def audit_stl_watertight(stl_path: Path) -> dict:
         tv[:, [2, 0]],
     ])
     _, dir_counts = np.unique(dir_edges, axis=0, return_counts=True)
-    n_flipped = int((dir_counts > 1).sum()) if n_nonman == 0 else int((dir_counts > 1).sum())
+    n_flipped = int((dir_counts > 1).sum())
 
     return {
         "triangles": int(n),
@@ -51,7 +80,13 @@ def audit_stl_watertight(stl_path: Path) -> dict:
         "nonmanifold_edges": n_nonman,
         "degenerate_tris": n_deg,
         "flipped_edges": n_flipped,
-        "is_closed_manifold": (n_open == 0 and n_nonman == 0 and n_deg == 0 and n_flipped == 0),
+        "is_closed_manifold": (
+            len(tv) >= 4
+            and n_open == 0
+            and n_nonman == 0
+            and n_deg == 0
+            and n_flipped == 0
+        ),
     }
 
 

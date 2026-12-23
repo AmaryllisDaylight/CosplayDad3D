@@ -87,6 +87,7 @@ def pack_plates(
     title: str,
     also_copy_to: Sequence[Path] = (),
     run_audit: bool = False,
+    project_overrides: Optional[Dict[str, Any]] = None,
 ) -> Path:
     """
     Build a verified native Bambu Studio multi-plate `.3mf` archive.
@@ -95,7 +96,13 @@ def pack_plates(
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bm = _load_bambu_builder()
-    bm.build_native_multiplate_3mf(list(plates), list(filaments), out_path, title)
+    bm.build_native_multiplate_3mf(
+        list(plates),
+        list(filaments),
+        out_path,
+        title,
+        project_overrides=project_overrides,
+    )
 
     for extra in also_copy_to:
         extra_p = Path(extra)
@@ -165,6 +172,7 @@ def pack_from_manifest(manifest_path: Path, run_audit_override: Optional[bool] =
         title=title,
         also_copy_to=copies,
         run_audit=do_audit,
+        project_overrides=data.get("project_overrides"),
     )
 
 

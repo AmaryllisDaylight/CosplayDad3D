@@ -632,8 +632,9 @@ def build_copy_variants(specs: ModelSpecs) -> dict[str, str]:
     note = strip_urls_from_prose(specs.file_note)
     h_bullets = [strip_urls_from_prose(b) for b in specs.highlights[:3]]
 
-    lh_short = specs.layer_height.split("(")[0].strip()
-    inf_short = specs.infill.split("(")[0].strip()
+    lh_short = specs.layer_height.split("(")[0].split("|")[0].strip()
+    lh_short = re.sub(r"\s*layers?$", "", lh_short, flags=re.I).strip()
+    inf_short = specs.infill.split("(")[0].split("|")[0].strip()
     sup_short = specs.supports.split("(")[0].strip()
     fil_short = specs.filament.split("(")[0].strip()
 

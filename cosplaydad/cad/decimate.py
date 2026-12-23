@@ -421,8 +421,11 @@ def run_from_host_cli() -> None:
         ]
     )
 
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
     print(f"Launching headless Blender ({Path(blender_exe).parent.name})...")
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    with acquire_blender_gpu_lock():
+        res = subprocess.run(cmd, capture_output=True, text=True)
     for line in res.stdout.splitlines():
         if "[Blender Auto-Prep]" in line or "Saved:" in line or "Error" in line:
             print(line)

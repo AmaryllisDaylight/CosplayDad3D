@@ -56,7 +56,10 @@ def apply_blender_finish(
         "--",
         json.dumps(payload),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
+    with acquire_blender_gpu_lock():
+        res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 or not stl_out.is_file():
         raise RuntimeError(f"Blender finish failed (rc={res.returncode}):\n{res.stderr[-1200:]}\n{res.stdout[-800:]}")
     return stl_out

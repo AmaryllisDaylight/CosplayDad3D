@@ -36,10 +36,11 @@ import manifold3d as mf
 import numpy as np
 from scipy.interpolate import CubicSpline
 
+from cosplaydad.cad.geom_utils import basis_from_vec
 from cosplaydad.cad.libs import dagger_geometry as dg
+from cosplaydad.cad.mesh_filters import apply_concave_junction_fillet
 from cosplaydad.cad.parts.horn_forge import mirror_x_manifold
-from cosplaydad.cad.parts.organic_sculpt import _basis_from_vec, resample_cubic_curve
-from cosplaydad.cad.parts.ortho_sculpt import apply_concave_junction_fillet
+from cosplaydad.cad.parts.organic_sculpt import resample_cubic_curve
 
 
 @dataclass
@@ -192,7 +193,7 @@ def _build_single_cusp_loft(
     # Project jaw_tangent orthogonal to `td` so cutting carinae align cleanly ALONG the jaw arch!
     jt = jaw_tangent - np.dot(jaw_tangent, td) * td
     if float(np.linalg.norm(jt)) < 1e-5:
-        _, jt, _ = _basis_from_vec(td)
+        _, jt, _ = basis_from_vec(td)
     else:
         jt = jt / float(np.linalg.norm(jt))
 
@@ -236,7 +237,7 @@ def _build_single_cusp_loft(
         B = b_prev - np.dot(b_prev, T) * T
         bl = float(np.linalg.norm(B))
         if bl < 1e-6:
-            _, B, N = _basis_from_vec(T)
+            _, B, N = basis_from_vec(T)
         else:
             B /= bl
             N = np.cross(T, B)
@@ -325,7 +326,7 @@ def build_alveolar_socket(
     od = np.asarray(outward_dir, dtype=np.float64)
     od = od - np.dot(od, td) * td
     if float(np.linalg.norm(od)) < 1e-5:
-        _, od, _ = _basis_from_vec(td)
+        _, od, _ = basis_from_vec(td)
     else:
         od /= float(np.linalg.norm(od))
 
@@ -339,7 +340,7 @@ def build_alveolar_socket(
     c_rads = [base_r * 1.48, base_r * 1.42, base_r * 1.24, base_r * 0.88]
     pts, rads = resample_cubic_curve(c_pts, c_rads, n_samples=16)
     ths = np.linspace(0.0, 2.0 * math.pi, 28, endpoint=False)
-    _, B, N = _basis_from_vec(td)
+    _, B, N = basis_from_vec(td)
     rings = [
         pts[i][None, :]
         + (rads[i] * (1.0 + 0.06 * np.cos(5.0 * ths)) * np.cos(ths))[:, None] * B[None, :]
@@ -398,7 +399,7 @@ def build_sculpted_tooth(
     jt = np.array([0.0, 1.0, 0.0]) if jaw_tangent is None else np.asarray(jaw_tangent, dtype=np.float64)
     jt_o = jt - np.dot(jt, td) * td
     if float(np.linalg.norm(jt_o)) < 1e-5:
-        _, jt_o, _ = _basis_from_vec(td)
+        _, jt_o, _ = basis_from_vec(td)
     else:
         jt_o /= float(np.linalg.norm(jt_o))
 
@@ -545,3 +546,83 @@ def replace_neural_teeth_with_fang_forge(
     if fillet_iters > 0:
         res = apply_concave_junction_fillet(res, concave_deg=concave_deg, taubin_iters=fillet_iters)
     return res
+
+
+def build_curved_dragon_fang(
+    base_pt: Sequence[float],
+    tip_dir: Sequence[float],
+    length_mm: float = 16.0,
+    base_r: float = 3.2,
+    curve_dir: Optional[Sequence[float]] = None,
+    curve_amt: float = 2.6,
+    embed_mm: float = 4.2,
+    add_socket_collar: bool = True,
+    name: str = "dragon_fang",
+) -> mf.Manifold:
+    """
+    Canonical curved conical dragon fang with optional raised alveolar bone socket collar
+    (consolidated from `horn_forge.py` into `fang_forge.py`).
+    """
+    from cosplaydad.cad.parts.horn_forge import build_sculpted_horn
+
+    p0 = np.asarray(base_pt, dtype=np.float64)
+    td = np.asarray(tip_dir, dtype=np.float64)
+    td /= max(1e-9, float(np.linalg.norm(td)))
+    cv = np.zeros(3) if curve_dir is None else np.asarray(curve_dir, dtype=np.float64)
+    if np.linalg.norm(cv) > 1e-9:
+        cv = cv / float(np.linalg.norm(cv))
+
+    pts = [
+        p0 - td * embed_mm,
+        p0 + td * (0.28 * length_mm) + cv * (0.20 * curve_amt),
+        p0 + td * (0.65 * length_mm) + cv * (0.60 * curve_amt),
+        p0 + td * length_mm + cv * curve_amt,
+    ]
+    rads = [base_r * 1.10, base_r * 0.84, base_r * 0.44, 0.28]
+    fang = build_sculpted_horn(pts, rads, preset="curved_fang", name=name)
+    if not add_socket_collar:
+        return fang
+
+    c_pts = [
+        p0 - td * (embed_mm * 0.95),
+        p0 - td * (embed_mm * 0.35),
+        p0 + td * (0.09 * length_mm),
+        p0 + td * (0.17 * length_mm),
+    ]
+    c_rads = [base_r * 1.48, base_r * 1.38, base_r * 1.24, base_r * 0.90]
+    collar = build_sculpted_horn(c_pts, c_rads, preset="curved_fang", name=f"{name}_alveolus")
+    return fang + collar
+
+
+def build_analytical_fang(
+    base_pt: Sequence[float],
+    tip_dir: Sequence[float],
+    length_mm: float = 9.0,
+    base_r: float = 1.9,
+    curve_dir: Optional[Sequence[float]] = None,
+    curve_amt: float = 1.8,
+    segs: int = 10,
+) -> mf.Manifold:
+    """
+    Lightweight razor-crisp analytical curved canine fang / claw talon for post-SDF overlays
+    (consolidated from `organic_sculpt.py` into `fang_forge.py`).
+    """
+    from cosplaydad.cad.parts.organic_sculpt import sweep_ribbed_tapered_tube
+
+    p0 = np.asarray(base_pt, dtype=np.float64)
+    td = np.asarray(tip_dir, dtype=np.float64)
+    td /= max(1e-9, float(np.linalg.norm(td)))
+    if curve_dir is None:
+        cv = np.array([0.0, 0.0, 0.0])
+    else:
+        cv = np.asarray(curve_dir, dtype=np.float64)
+        cv /= max(1e-9, float(np.linalg.norm(cv)))
+    pts = [
+        p0 - td * 1.8,
+        p0 + td * (0.35 * length_mm) + cv * (0.25 * curve_amt),
+        p0 + td * (0.72 * length_mm) + cv * (0.65 * curve_amt),
+        p0 + td * length_mm + cv * curve_amt,
+    ]
+    rads = [base_r * 1.05, base_r * 0.78, base_r * 0.42, 0.22]
+    return sweep_ribbed_tapered_tube(pts, rads, n_samples=10, n_circ=segs, name="analytical_fang")
+

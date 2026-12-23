@@ -231,6 +231,29 @@ def build_blind_judge_prompt(
     )
 
 
+def _normalize_blind_winner(raw_winner: Any, opt_map: Dict[str, str]) -> Tuple[str, str]:
+    """
+    Parse and validate a blind judge winner strictly against `opt_map`.
+    Accepts exact option letters (`"A"`, `"B"`, `"C"`), `"OPTION A"` / `"Option B"`,
+    or `"TIE"`. Any missing, empty, or unknown value returns `("INVALID", "INVALID")`
+    so malformed judge output ALWAYS fails closed (`REVERT`).
+    """
+    if not isinstance(raw_winner, str):
+        return "INVALID", "INVALID"
+    tok = raw_winner.strip().upper()
+    if not tok:
+        return "INVALID", "INVALID"
+    if tok == "TIE":
+        return "TIE", "TIE"
+    if tok in opt_map:
+        return tok, opt_map[tok]
+    if tok.startswith("OPTION"):
+        rest = tok[len("OPTION") :].lstrip(" :#-").strip()
+        if rest in opt_map:
+            return rest, opt_map[rest]
+    return tok, "INVALID"
+
+
 def unshuffle_and_decide(
     judge_json: Dict[str, Any],
     ab_key: Dict[str, Any],
@@ -240,77 +263,254 @@ def unshuffle_and_decide(
 ) -> Dict[str, Any]:
     """
     Unshuffle blind `A/B[/C]` verdict back to real candidate IDs and enforce the
-    HARD KEEP-OR-REVERT GATE.
+    HARD FAIL-CLOSED KEEP-OR-REVERT GATE.
     """
-    opt_map: Dict[str, str] = ab_key["options"]  # {"A": cid, ...}
-    raw_winner = str(judge_json.get("winner", "TIE")).strip().upper()
-    margin = str(judge_json.get("margin", "NONE")).strip().upper()
-    raw_scores = judge_json.get("scores", {})
+    opt_map: Dict[str, str] = {str(k).strip().upper(): v for k, v in ab_key["options"].items()}
+    jj: Dict[str, Any] = judge_json if isinstance(judge_json, dict) else {}
+    raw_winner_orig = jj.get("winner")
+    winner_letter, winner_id = _normalize_blind_winner(raw_winner_orig, opt_map)
+    margin = str(jj.get("margin", "NONE") or "NONE").strip().upper()
+    raw_scores = jj.get("scores", {})
+
+    norm_scores: Dict[str, Any] = {}
+    if isinstance(raw_scores, dict):
+        for k, v in raw_scores.items():
+            ks = str(k).strip().upper()
+            if ks.startswith("OPTION"):
+                ks = ks[len("OPTION") :].lstrip(" :#-").strip()
+            norm_scores[ks] = v
 
     scores_by_id: Dict[str, float] = {}
     for ltr, cid in opt_map.items():
         try:
-            scores_by_id[cid] = round(float(raw_scores.get(ltr, 0.0)), 2)
+            scores_by_id[cid] = round(float(norm_scores.get(ltr, 0.0)), 2)
         except Exception:
             scores_by_id[cid] = 0.0
 
-    winner_id = opt_map.get(raw_winner, "TIE")
-
-    # Enforce watertight QA gate on all challengers
+    # Enforce fail-closed watertight QA gate on all challengers (missing QA entry => FAIL!)
     challengers = [cid for cid in opt_map.values() if cid != champion_id]
-    valid_challengers = [cid for cid in challengers if qa_by_id.get(cid, {}).get("qa_pass", True)]
+    valid_challengers = [cid for cid in challengers if bool(qa_by_id.get(cid, {}).get("qa_pass", False))]
 
     decision = "REVERT"
     new_champion = champion_id
     reason = ""
 
-    if winner_id in valid_challengers:
+    if winner_id == "INVALID":
+        decision = "REVERT"
+        new_champion = champion_id
+        reason = f"Malformed/missing blind judge winner {raw_winner_orig!r} (fail-closed) — REVERTED"
+    elif winner_id in valid_challengers:
         decision = "KEEP"
         new_champion = winner_id
         reason = f"Blind {margin} WIN by `{winner_id}` ({scores_by_id.get(winner_id)} vs champ {scores_by_id.get(champion_id)})"
     elif winner_id == "TIE":
-        # On blind TIE, keep challenger ONLY if objective Silhouette IoU jumped >= +1.5%
-        champ_iou = float(metrics_by_id.get(champion_id, {}).get("silhouette_iou", 0.0))
+        # On explicit blind TIE, keep challenger ONLY if objective Silhouette IoU jumped >= +1.5%
+        # OR Interior CV jumped >= +2.0 without regressing Silhouette IoU > 0.5%
+        champ_m = metrics_by_id.get(champion_id, {})
+        champ_iou = float(champ_m.get("silhouette_iou", 0.0))
+        champ_int = champ_m.get("composite_interior_score")
         best_c = None
         best_gain = -999.0
+        best_reason = ""
         for cid in valid_challengers:
-            gain = float(metrics_by_id.get(cid, {}).get("silhouette_iou", 0.0)) - champ_iou
-            if gain > best_gain:
-                best_gain = gain
+            cm = metrics_by_id.get(cid, {})
+            iou_gain = float(cm.get("silhouette_iou", 0.0)) - champ_iou
+            int_val = cm.get("composite_interior_score")
+            int_gain = (float(int_val) - float(champ_int)) if (int_val is not None and champ_int is not None) else 0.0
+            if iou_gain >= 1.5 and iou_gain > best_gain:
+                best_gain = iou_gain
                 best_c = cid
-        if best_c is not None and best_gain >= 1.5:
+                best_reason = f"Blind TIE broken by objective Silhouette IoU +{iou_gain:.2f}% (`{cid}`)"
+            elif int_gain >= 2.0 and iou_gain >= -0.5 and int_gain > best_gain:
+                best_gain = int_gain
+                best_c = cid
+                best_reason = (
+                    f"Blind TIE broken by objective Interior CV +{int_gain:.2f} "
+                    f"(Sil-IoU {iou_gain:+.2f}%, `{cid}`)"
+                )
+        if best_c is not None:
             decision = "KEEP"
             new_champion = best_c
-            reason = f"Blind TIE broken by objective Silhouette IoU +{best_gain:.2f}% (`{best_c}`)"
+            reason = best_reason
         else:
             decision = "REVERT"
             new_champion = champion_id
-            reason = f"Blind TIE with insufficient objective CV gain ({best_gain:+.2f}% < +1.5%) — REVERTED"
+            reason = "Blind TIE with insufficient objective CV gain (< +1.5% Sil-IoU / < +2.0 Interior CV) — REVERTED"
     else:
         if winner_id in challengers and winner_id not in valid_challengers:
-            reason = f"`{winner_id}` won visually but FAILED watertight QA — REVERTED"
+            missing_qa = winner_id not in qa_by_id
+            tag = "MISSING" if missing_qa else "FAILED"
+            reason = f"`{winner_id}` won visually but {tag} watertight QA (fail-closed) — REVERTED"
         else:
             reason = (
                 f"Champion `{champion_id}` held blind {margin} ({scores_by_id.get(champion_id)} vs "
                 f"{ {c: scores_by_id.get(c) for c in challengers} }) — REVERTED"
             )
 
+    try:
+        bottleneck_stage = int(jj.get("winner_bottleneck_stage", 1))
+    except Exception:
+        bottleneck_stage = 1
+
     return {
-        "blind_winner_letter": raw_winner,
+        "blind_winner_letter": winner_letter,
         "blind_winner_id": winner_id,
         "margin": margin,
         "scores_by_id": scores_by_id,
         "decision": decision,
         "new_champion": new_champion,
         "reason": reason,
-        "bottleneck_stage": int(judge_json.get("winner_bottleneck_stage", 1)),
-        "bottleneck_label": str(judge_json.get("bottleneck_label", "")),
-        "why_winner_won": str(judge_json.get("why_winner_won", "")),
+        "bottleneck_stage": bottleneck_stage,
+        "bottleneck_label": str(jj.get("bottleneck_label", "") or ""),
+        "why_winner_won": str(jj.get("why_winner_won", "") or ""),
         "top_3_defects": list(
-            judge_json.get("top_3_defects_vs_target")
-            or judge_json.get("top_3_defects_of_winner_vs_target")
+            jj.get("top_3_defects_vs_target")
+            or jj.get("top_3_defects_of_winner_vs_target")
             or []
         ),
+    }
+
+
+def decide_dual_tier(
+    flash_json: Dict[str, Any],
+    pro_json: Dict[str, Any],
+    ab_key: Dict[str, Any],
+    metrics_by_id: Dict[str, Dict[str, Any]],
+    qa_by_id: Dict[str, Dict[str, Any]],
+    champion_id: str = "prev",
+    allow_pro_decisive_override: bool = True,
+) -> Dict[str, Any]:
+    """
+    Dual-Tier Blind Consensus Gate (`Flash` + `Senior Pro`) enforcing fail-closed QA & parsing:
+      - Either judge returns malformed/missing winner -> `REVERT` (`INVALID_JUDGE_REVERT`)
+      - Unanimous visual KEEP for the same valid challenger -> `KEEP` (`UNANIMOUS_KEEP`)
+      - Dual explicit visual TIE broken by objective CV -> `KEEP` (`DUAL_TIE_CV_KEEP`)
+      - Senior Pro DECISIVE/CLEAR visual win + Flash TIE -> `KEEP` (`PRO_DECISIVE_OVER_FLASH_TIE`)
+      - Senior Pro DECISIVE/CLEAR visual win + Flash split -> `KEEP` ONLY if
+        `allow_pro_decisive_override=True` AND objective CV confirms (`sil_iou_delta >= +1.5%`
+        or `interior_delta >= +2.5` with non-regressing silhouette); otherwise `REVERT` (`SPLIT_REVERT`).
+      - Flash-only win (Senior Pro holds champion) -> `REVERT` (`SPLIT_REVERT`).
+    """
+    fv = unshuffle_and_decide(flash_json, ab_key, metrics_by_id, qa_by_id, champion_id=champion_id)
+    pv = unshuffle_and_decide(pro_json, ab_key, metrics_by_id, qa_by_id, champion_id=champion_id)
+
+    all_ids = list(ab_key["options"].values())
+    combined_scores: Dict[str, float] = {}
+    for cid in all_ids:
+        fs = float(fv["scores_by_id"].get(cid, 0.0))
+        ps = float(pv["scores_by_id"].get(cid, 0.0))
+        # Weight Senior Pro slightly higher (0.60 Pro / 0.40 Flash)
+        combined_scores[cid] = round(0.60 * ps + 0.40 * fs, 2)
+
+    decision = "REVERT"
+    new_champion = champion_id
+    consensus = "UNANIMOUS_REVERT"
+    reason = ""
+
+    pro_decisive = pv["margin"] in ("DECISIVE", "CLEAR")
+    flash_visual_win = fv["decision"] == "KEEP" and fv["blind_winner_id"] == fv["new_champion"]
+    pro_visual_win = pv["decision"] == "KEEP" and pv["blind_winner_id"] == pv["new_champion"]
+
+    if fv["blind_winner_id"] == "INVALID" or pv["blind_winner_id"] == "INVALID":
+        decision = "REVERT"
+        new_champion = champion_id
+        consensus = "INVALID_JUDGE_REVERT"
+        reason = f"Malformed/missing blind judge output (fail-closed) — Pro: {pv['reason']}; Flash: {fv['reason']}"
+    elif flash_visual_win and pro_visual_win and fv["new_champion"] == pv["new_champion"]:
+        decision = "KEEP"
+        new_champion = pv["new_champion"]
+        consensus = "UNANIMOUS_KEEP"
+        reason = (
+            f"Unanimous Dual-Tier KEEP for `{new_champion}` "
+            f"(Pro {pv['scores_by_id'].get(new_champion)} / Flash {fv['scores_by_id'].get(new_champion)})"
+        )
+    elif fv["blind_winner_id"] == "TIE" and pv["blind_winner_id"] == "TIE" and fv["decision"] == "KEEP" and pv["decision"] == "KEEP" and fv["new_champion"] == pv["new_champion"]:
+        decision = "KEEP"
+        new_champion = pv["new_champion"]
+        consensus = "DUAL_TIE_CV_KEEP"
+        reason = (
+            f"Dual-Tier visual TIE broken by objective CV for `{new_champion}` "
+            f"(Pro {pv['scores_by_id'].get(new_champion)} / Flash {fv['scores_by_id'].get(new_champion)})"
+        )
+    elif pro_visual_win and pro_decisive and fv["blind_winner_id"] == "TIE":
+        decision = "KEEP"
+        new_champion = pv["new_champion"]
+        consensus = "PRO_DECISIVE_OVER_FLASH_TIE"
+        reason = (
+            f"Senior Pro {pv['margin']} win for `{new_champion}` over Flash TIE "
+            f"(Pro {pv['scores_by_id'].get(new_champion)} / Flash {fv['scores_by_id'].get(new_champion)})"
+        )
+    elif pro_visual_win and fv["blind_winner_id"] == "TIE" and fv["decision"] == "KEEP" and fv["new_champion"] == pv["new_champion"]:
+        decision = "KEEP"
+        new_champion = pv["new_champion"]
+        consensus = "PRO_WIN_FLASH_TIE_CV_KEEP"
+        reason = (
+            f"Senior Pro win + Flash TIE confirmed by objective CV for `{new_champion}` "
+            f"(Pro {pv['scores_by_id'].get(new_champion)} / Flash {fv['scores_by_id'].get(new_champion)})"
+        )
+    elif flash_visual_win and pv["blind_winner_id"] == "TIE" and pv["decision"] == "KEEP" and fv["new_champion"] == pv["new_champion"]:
+        decision = "KEEP"
+        new_champion = fv["new_champion"]
+        consensus = "FLASH_WIN_PRO_TIE_CV_KEEP"
+        reason = (
+            f"Flash visual win + Senior Pro TIE confirmed by objective CV for `{new_champion}` "
+            f"(Pro {pv['scores_by_id'].get(new_champion)} / Flash {fv['scores_by_id'].get(new_champion)})"
+        )
+    elif pro_visual_win:
+        cid = pv["new_champion"]
+        champ_m = metrics_by_id.get(champion_id, {})
+        cand_m = metrics_by_id.get(cid, {})
+        iou_delta = float(cand_m.get("silhouette_iou", 0.0)) - float(champ_m.get("silhouette_iou", 0.0))
+        c_int = champ_m.get("composite_interior_score")
+        n_int = cand_m.get("composite_interior_score")
+        int_delta = (float(n_int) - float(c_int)) if (c_int is not None and n_int is not None) else 0.0
+        cv_confirms = (iou_delta >= 1.5) or (int_delta >= 2.5 and iou_delta >= -0.5)
+        if allow_pro_decisive_override and pro_decisive and cv_confirms:
+            decision = "KEEP"
+            new_champion = cid
+            consensus = "PRO_DECISIVE_CV_CONFIRMED"
+            reason = (
+                f"Senior Pro {pv['margin']} win for `{cid}` confirmed by objective CV "
+                f"(Sil-IoU {iou_delta:+.2f}%, Interior {int_delta:+.2f}) despite Flash split"
+            )
+        else:
+            decision = "REVERT"
+            new_champion = champion_id
+            consensus = "SPLIT_REVERT"
+            reason = (
+                f"Dual-Tier SPLIT (Pro favored `{cid}`, Flash favored `{fv['blind_winner_id']}`) "
+                f"without decisive Pro+CV confirmation — REVERTED"
+            )
+    elif fv["decision"] == "KEEP" or pv["decision"] == "KEEP":
+        decision = "REVERT"
+        new_champion = champion_id
+        consensus = "SPLIT_REVERT"
+        reason = (
+            f"Dual-Tier SPLIT (Pro: {pv['reason']}; Flash: {fv['reason']}) — REVERTED"
+        )
+    else:
+        decision = "REVERT"
+        new_champion = champion_id
+        consensus = "UNANIMOUS_REVERT"
+        reason = f"Unanimous Dual-Tier REVERT (Pro: {pv['reason']}; Flash: {fv['reason']})"
+
+    # Merge defects preferring Senior Pro first, then unique Flash items
+    merged_defects: List[str] = []
+    for d in list(pv["top_3_defects"]) + list(fv["top_3_defects"]):
+        if d and d not in merged_defects:
+            merged_defects.append(d)
+
+    return {
+        "decision": decision,
+        "new_champion": new_champion,
+        "consensus": consensus,
+        "reason": reason,
+        "combined_scores_by_id": combined_scores,
+        "flash_verdict": fv,
+        "pro_verdict": pv,
+        "bottleneck_stage": pv["bottleneck_stage"],
+        "bottleneck_label": pv["bottleneck_label"] or fv["bottleneck_label"],
+        "top_3_defects": merged_defects[:5],
     }
 
 

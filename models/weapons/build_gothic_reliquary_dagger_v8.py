@@ -16,8 +16,8 @@ Imports strictly from the permanent `cosplaydad` SDK (zero imports from `labs/`)
      filtering, and concave boolean junction weld fillets.
 
 Usage:
-  python models/autolab_v4/build_gothic_reliquary_dagger_v8.py
-  python models/autolab_v4/build_gothic_reliquary_dagger_v8.py --concept path/to/concept.jpg --out dagger.stl --render-audit
+  python models/weapons/build_gothic_reliquary_dagger_v8.py
+  python models/weapons/build_gothic_reliquary_dagger_v8.py --concept path/to/concept.jpg --out dagger.stl --render-audit
 """
 
 from __future__ import annotations
@@ -41,17 +41,17 @@ for _anc in Path(__file__).resolve().parents:
             sys.path.insert(0, str(_anc))
         break
 
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
 from cosplaydad.cad.libs import dagger_geometry as dg
 from cosplaydad.cad.parts import (
     ReliefExtractionConfig,
     ReliefProjectionConfig,
-    acquire_blender_gpu_lock,
-    export_binary_stl_from_manifold,
     extract_sculpted_relief,
     project_relief_onto_chassis_stl,
     render_ortho_clay_0deg,
 )
 from cosplaydad.cad.render import render_weapon_batch
+from cosplaydad.cad.stl_io import export_binary_stl_from_manifold
 from cosplaydad.config import find_drive_root
 from cosplaydad.labs.autolab import compare_interior_relief, compare_stl_to_concept
 

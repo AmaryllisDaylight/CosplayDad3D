@@ -29,8 +29,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import manifold3d as mf
 import numpy as np
 
+from cosplaydad.cad.geom_utils import basis_from_vec
 from cosplaydad.cad.libs import dagger_geometry as dg
-from cosplaydad.cad.parts.organic_sculpt import _basis_from_vec, resample_cubic_curve
+from cosplaydad.cad.parts.organic_sculpt import resample_cubic_curve
 
 
 @dataclass
@@ -241,7 +242,7 @@ def build_sculpted_horn(
     # Parallel-transport Bishop frame along curved 3D horn spine (zero sudden flips!)
     t0 = pts[1] - pts[0]
     t0 /= max(1e-12, float(np.linalg.norm(t0)))
-    _, b_prev, n_prev = _basis_from_vec(t0)
+    _, b_prev, n_prev = basis_from_vec(t0)
 
     rings: List[np.ndarray] = []
     n_p = len(pts)
@@ -258,7 +259,7 @@ def build_sculpted_horn(
         B = b_prev - np.dot(b_prev, T) * T
         bl = float(np.linalg.norm(B))
         if bl < 1e-6:
-            _, B, N = _basis_from_vec(T)
+            _, B, N = basis_from_vec(T)
         else:
             B /= bl
             N = np.cross(T, B)
@@ -391,7 +392,7 @@ def build_horn_socket_boss(
     p1 = np.asarray(ctrl_pts[1], dtype=np.float64)
     axis = p1 - p0
     axis /= max(1e-9, float(np.linalg.norm(axis)))
-    _, B, N = _basis_from_vec(axis)
+    _, B, N = basis_from_vec(axis)
     ths = np.linspace(0.0, 2.0 * math.pi, n_circ, endpoint=False)
 
     # Sweep from deep inside the cranium out onto the base of the first keratin ring!
@@ -437,32 +438,17 @@ def build_curved_dragon_fang(
     add_socket_collar: bool = True,
     name: str = "dragon_fang",
 ) -> mf.Manifold:
-    """Razor-crisp curved conical dragon tooth/fang with optional raised alveolar bone socket collar."""
-    p0 = np.asarray(base_pt, dtype=np.float64)
-    td = np.asarray(tip_dir, dtype=np.float64)
-    td /= max(1e-9, float(np.linalg.norm(td)))
-    cv = np.zeros(3) if curve_dir is None else np.asarray(curve_dir, dtype=np.float64)
-    if np.linalg.norm(cv) > 1e-9:
-        cv = cv / float(np.linalg.norm(cv))
+    """Backwards-compatible alias — canonical implementation lives in `cosplaydad.cad.parts.fang_forge`."""
+    from cosplaydad.cad.parts.fang_forge import build_curved_dragon_fang as _build_fang
 
-    pts = [
-        p0 - td * embed_mm,
-        p0 + td * (0.28 * length_mm) + cv * (0.20 * curve_amt),
-        p0 + td * (0.65 * length_mm) + cv * (0.60 * curve_amt),
-        p0 + td * length_mm + cv * curve_amt,
-    ]
-    rads = [base_r * 1.10, base_r * 0.84, base_r * 0.44, 0.28]
-    fang = build_sculpted_horn(pts, rads, preset="curved_fang", name=name)
-    if not add_socket_collar:
-        return fang
-
-    # Raised organic bony alveolar gum-socket rim around the root of the fang!
-    c_pts = [
-        p0 - td * (embed_mm * 0.95),
-        p0 - td * (embed_mm * 0.35),
-        p0 + td * (0.09 * length_mm),
-        p0 + td * (0.17 * length_mm),
-    ]
-    c_rads = [base_r * 1.48, base_r * 1.38, base_r * 1.24, base_r * 0.90]
-    collar = build_sculpted_horn(c_pts, c_rads, preset="curved_fang", name=f"{name}_alveolus")
-    return fang + collar
+    return _build_fang(
+        base_pt=base_pt,
+        tip_dir=tip_dir,
+        length_mm=length_mm,
+        base_r=base_r,
+        curve_dir=curve_dir,
+        curve_amt=curve_amt,
+        embed_mm=embed_mm,
+        add_socket_collar=add_socket_collar,
+        name=name,
+    )

@@ -22,16 +22,23 @@ _SUBMODULES = {
     "gpu_lock": "cosplaydad.cad.gpu_lock",
     "mesh_filters": "cosplaydad.cad.mesh_filters",
     "mesh_qa": "cosplaydad.cad.mesh_qa",
+    "sheets": "cosplaydad.cad.sheets",
     "stl_io": "cosplaydad.cad.stl_io",
 }
 
 _SYMBOL_TO_MODULE: Dict[str, str] = {
     "GPU_LOCK_PATH": "cosplaydad.cad.gpu_lock",
     "acquire_blender_gpu_lock": "cosplaydad.cad.gpu_lock",
+    "audit_dfam_part": "cosplaydad.cad.stl_io",
     "audit_prop_stl": "cosplaydad.cad.stl_io",
     "audit_stl_watertight": "cosplaydad.cad.mesh_qa",
+    "compose_grid_sheet": "cosplaydad.cad.sheets",
+    "compose_horizontal_panels": "cosplaydad.cad.sheets",
     "export_binary_stl_from_manifold": "cosplaydad.cad.stl_io",
     "export_watertight_stl": "cosplaydad.cad.stl_io",
+    "fit_tile": "cosplaydad.cad.sheets",
+    "load_font": "cosplaydad.cad.sheets",
+    "strip_header_bar": "cosplaydad.cad.sheets",
     "write_binary_stl": "cosplaydad.cad.stl_io",
     "apply_concave_junction_fillet": "cosplaydad.cad.mesh_filters",
     "bilateral_normal_mesh_filter": "cosplaydad.cad.mesh_filters",

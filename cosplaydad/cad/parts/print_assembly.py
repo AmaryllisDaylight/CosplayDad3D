@@ -134,7 +134,7 @@ def export_part_stl(
     export_watertight_stl(
         m=m,
         out_path=out_path,
-        keep_largest_island=keep_largest,
+        keep_largest_island=False,  # Already kept largest above; avoids double decompose()
         max_tris=max_tris,
         ground_z=False,
         center_xy=False,

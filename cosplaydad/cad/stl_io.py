@@ -341,3 +341,152 @@ def audit_prop_stl(
         "qa_pass": len(issues) == 0,
         "issues": issues,
     }
+
+
+def audit_dfam_part(
+    stl_or_manifold: Path | mf.Manifold,
+    *,
+    name: str = "",
+    bed_mm: Tuple[float, float, float] = (256.0, 256.0, 256.0),
+    bed_margin_mm: float = 4.0,
+    allow_pip: bool = False,
+    support_free: bool = True,
+    min_z0_area_mm2: float = 25.0,
+    max_tip_ratio: float = 4.5,
+    max_overhang_52_pct: float = 18.0,
+) -> Dict[str, Any]:
+    """
+    Canonical DfAM printability & topology auditor for ANY single printable part
+    (accepts either a `.stl` Path or an in-memory `manifold3d.Manifold`).
+    Replaces duplicated `audit_print_part()` / `_dfam_metrics()` helpers across active labs!
+    """
+    import math
+
+    if isinstance(stl_or_manifold, mf.Manifold):
+        m = stl_or_manifold
+        mesh = m.to_mesh()
+        verts = np.asarray(mesh.vert_properties[:, :3], dtype=np.float64)
+        faces = np.asarray(mesh.tri_verts, dtype=np.int64)
+        tm = trimesh.Trimesh(vertices=verts, faces=faces, process=False)
+        n_isl = len(m.decompose())
+        edges = tm.edges_sorted
+        if len(edges) > 0:
+            _, counts = np.unique(edges, axis=0, return_counts=True)
+            open_edges = int(np.sum(counts == 1))
+            nonmanifold_edges = int(np.sum(counts > 2))
+        else:
+            open_edges = nonmanifold_edges = 0
+        deg_tris = 0
+        is_closed = bool(
+            m.status() == mf.Error.NoError
+            and m.num_tri() >= 4
+            and open_edges == 0
+            and nonmanifold_edges == 0
+        )
+        n_tris = int(m.num_tri())
+        vol_cm3 = abs(float(m.volume())) / 1000.0 if n_tris >= 4 else 0.0
+        label = name or "manifold"
+    else:
+        stl_p = Path(stl_or_manifold)
+        topo = audit_stl_watertight(stl_p)
+        tm = trimesh.load_mesh(str(stl_p), force="mesh", process=True)
+        try:
+            n_isl = len(tm.split(only_watertight=False))
+        except Exception:
+            n_isl = 1
+        open_edges = int(topo["open_edges"])
+        nonmanifold_edges = int(topo["nonmanifold_edges"])
+        deg_tris = int(topo["degenerate_tris"])
+        is_closed = bool(topo["is_closed_manifold"])
+        n_tris = int(topo["triangles"])
+        vol_cm3 = abs(float(tm.volume)) / 1000.0 if tm.is_volume else 0.0
+        label = name or stl_p.stem
+
+    v = np.asarray(tm.vertices, dtype=np.float64)
+    f = np.asarray(tm.faces, dtype=np.int64)
+    if len(v) == 0 or len(f) == 0:
+        return {
+            "name": label,
+            "qa_pass": False,
+            "is_closed_manifold": False,
+            "triangles": 0,
+            "islands": 0,
+            "issues": ["empty mesh (0 vertices/triangles)"],
+        }
+
+    trimesh.repair.fix_normals(tm)
+    fn = np.asarray(tm.face_normals, dtype=np.float64)
+    areas = np.asarray(tm.area_faces, dtype=np.float64)
+    fv = v[f]
+    zmin, zmax = float(v[:, 2].min()), float(v[:, 2].max())
+    ext = [float(x) for x in tm.extents]
+
+    bed_mask = (np.max(fv[:, :, 2], axis=1) <= zmin + 0.25) & (fn[:, 2] < -0.95)
+    z0_area = float(areas[bed_mask].sum())
+
+    low_v = v[v[:, 2] <= zmin + 0.30]
+    if len(low_v) >= 2:
+        bx = float(low_v[:, 0].max() - low_v[:, 0].min())
+        by = float(low_v[:, 1].max() - low_v[:, 1].min())
+    else:
+        bx = by = 0.0
+    min_base = min(bx, by)
+    tip_ratio = ext[2] / max(min_base, 0.1)
+
+    non_bed = (~bed_mask) & (fv[:, :, 2].mean(axis=1) > zmin + 0.30)
+    nz = fn[non_bed, 2]
+    ar = areas[non_bed]
+    tot_area = max(float(areas.sum()), 1e-6)
+    tot_non_bed = max(float(ar.sum()), 1e-6)
+
+    ov46_pct = 100.0 * float(ar[nz < -math.sin(math.radians(46.0))].sum()) / tot_non_bed
+    ov52_pct = 100.0 * float(ar[nz < -math.sin(math.radians(52.0))].sum()) / tot_area
+    ov55_pct = 100.0 * float(ar[nz < -math.sin(math.radians(55.0))].sum()) / tot_non_bed
+    ov70_mm2 = float(ar[nz < -math.sin(math.radians(70.0))].sum())
+
+    fits_bed = (
+        ext[0] <= bed_mm[0] - bed_margin_mm
+        and ext[1] <= bed_mm[1] - bed_margin_mm
+        and ext[2] <= bed_mm[2] - bed_margin_mm
+    )
+
+    issues = []
+    if not is_closed:
+        issues.append(f"topology(open={open_edges}, nm={nonmanifold_edges}, deg={deg_tris})")
+    if not allow_pip and n_isl != 1:
+        issues.append(f"islands={n_isl}")
+    if zmin > 0.15:
+        issues.append(f"floating(min_z={zmin:.2f}mm)")
+    if not fits_bed:
+        issues.append(f"exceeds_bed({ext[0]:.1f}x{ext[1]:.1f}x{ext[2]:.1f}mm)")
+    if support_free:
+        if z0_area < min_z0_area_mm2:
+            issues.append(f"low_bed_contact(Z0={z0_area:.1f}mm2 < {min_z0_area_mm2})")
+        if ext[2] > 12.0 and tip_ratio > max_tip_ratio:
+            issues.append(f"tip_over_risk(H/base={tip_ratio:.2f} > {max_tip_ratio})")
+        if ov52_pct > max_overhang_52_pct:
+            issues.append(f"overhang_gt52({ov52_pct:.1f}% > {max_overhang_52_pct}%)")
+
+    return {
+        "name": label,
+        "qa_pass": len(issues) == 0,
+        "is_closed_manifold": is_closed,
+        "triangles": n_tris,
+        "open_edges": open_edges,
+        "nonmanifold_edges": nonmanifold_edges,
+        "degenerate_tris": deg_tris,
+        "islands": int(n_isl),
+        "dims_mm": [round(ext[0], 2), round(ext[1], 2), round(ext[2], 2)],
+        "min_z_mm": round(zmin, 3),
+        "volume_cm3": round(vol_cm3, 2),
+        "est_pla_g": round(vol_cm3 * 1.24, 2),
+        "z0_area_mm2": round(z0_area, 1),
+        "base_span_mm": [round(bx, 1), round(by, 1)],
+        "tip_ratio": round(tip_ratio, 2),
+        "overhang_gt46_pct": round(ov46_pct, 2),
+        "overhang_gt52_pct": round(ov52_pct, 2),
+        "overhang_gt55_pct": round(ov55_pct, 2),
+        "overhang_gt70_mm2": round(ov70_mm2, 2),
+        "fits_bambu_bed": bool(fits_bed),
+        "issues": issues,
+    }

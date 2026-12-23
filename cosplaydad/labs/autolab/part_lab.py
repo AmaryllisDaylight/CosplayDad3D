@@ -14,27 +14,9 @@ import random
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-
-def _load_font(size: int = 18):
-    for fp in ("C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf"):
-        if Path(fp).is_file():
-            try:
-                return ImageFont.truetype(fp, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
-
-
-def _fit_tile(im: Image.Image, tw: int, th: int, bg=(14, 17, 23)) -> Image.Image:
-    im = im.convert("RGB")
-    s = min(tw / im.width, th / im.height)
-    nw, nh = max(1, int(round(im.width * s))), max(1, int(round(im.height * s)))
-    r = im.resize((nw, nh), Image.Resampling.LANCZOS)
-    t = Image.new("RGB", (tw, th), bg)
-    t.paste(r, ((tw - nw) // 2, (th - nh) // 2))
-    return t
+from cosplaydad.cad.sheets import fit_tile as _fit_tile, load_font as _load_font
 
 
 def _crop_vertical_band(im: Image.Image, z_frac_range: Tuple[float, float]) -> Image.Image:
@@ -91,14 +73,22 @@ def compose_part_macro_blind_ab(
         c_im = c_im.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     c_crop = _crop_vertical_band(c_im, z_frac_range)
 
-    # Extract panels from 3-panel audit sheets (Bronze | Honest Clay | Macro)
+    # Extract panels from 3-panel OR 4-panel (`edge_audit4`: 25%/25%/20%/30%) audit sheets
     def _extract_part_trio(audit_p: Path) -> Tuple[Image.Image, Image.Image, Image.Image]:
         im = Image.open(audit_p).convert("RGB")
         w, h = im.size
-        pw = w // 3
-        p0 = _crop_vertical_band(im.crop((0, 36, pw, h)), z_frac_range)
-        p1 = _crop_vertical_band(im.crop((pw, 36, 2 * pw, h)), z_frac_range)
-        p2 = im.crop((2 * pw, 36, w, h))  # native Blender macro!
+        if float(w) / max(1.0, float(h)) >= 2.25:
+            x1 = int(round(w * 0.25))
+            x2 = int(round(w * 0.50))
+            x3 = int(round(w * 0.70))
+            p0 = _crop_vertical_band(im.crop((0, 36, x1, h)), z_frac_range)
+            p1 = _crop_vertical_band(im.crop((x1, 36, x2, h)), z_frac_range)
+            p2 = im.crop((x3, 36, w, h))  # native 4th-panel studio macro
+        else:
+            pw = w // 3
+            p0 = _crop_vertical_band(im.crop((0, 36, pw, h)), z_frac_range)
+            p1 = _crop_vertical_band(im.crop((pw, 36, 2 * pw, h)), z_frac_range)
+            p2 = im.crop((2 * pw, 36, w, h))  # native Blender macro!
         return p0, p1, p2
 
     src_map = {"prev": prev_audit_img, "curr": curr_audit_img}

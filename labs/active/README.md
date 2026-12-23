@@ -9,7 +9,7 @@
 - **`sculpted_picture_frames/`** — AutoLab V8/V9 3-Engine Sculpted Picture Frames (`V8 ReliefFusion` vs `V9 FullFrame` vs `V9 Modular Kitbash` dogs & floral shootouts + `.3mf` pack).
 - **`sakura_torii_bonsai/`** — Shogun's Moonlit Torii Sakura Bonsai iterative AutoLab sprint + no-AMS `.3mf` pack.
 - **`aether_chevron_slider/`**, **`arcane_iris_ring_fidget/`**, **`star_vortex_hourglass/`** — Kinetic fidget & spiral hourglass viral utility sprints.
-- **`apple_cash_gift_card/`**, **`monitor_top_shelf/`**, **`tactical_box_opener/`**, **`tactical_mini_jesus_dice_tower/`**, **`cyberbrick/`** — Active utility/gift/CyberBrick CAD sprints awaiting graduation or archive.
+- **`apple_cash_gift_card/`**, **`monitor_top_shelf/`**, **`tactical_box_opener/`**, **`tactical_mini_jesus_dice_tower/`**, **`cyberbrick/`**, **`mw259_trio_refresh/`** — Active utility/gift/CyberBrick & MW_259 trio refresh CAD sprints awaiting graduation or archive.
 
 ## Recently Graduated (Moved to `models/` + `generators/` + `cosplaydad/cad/parts/` + `labs/archive/`)
 - **`MW_262` Festival Wristband Keepsake Remover (`festival_wristband_remover`)** → Graduated `models/hero_props/build_mw262_festival_wristband_remover.py` + `build_mw262_manual_and_renders.py`; prototype & packaging trail archived in `labs/archive/mw262_festival_wristband_remover_rd/`.

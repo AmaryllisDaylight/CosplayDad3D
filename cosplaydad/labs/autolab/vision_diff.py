@@ -40,18 +40,19 @@ from cosplaydad.cad.concept_mask import (
 )
 
 
-def _load_font(size: int = 16) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for fp in (
-        "C:/Windows/Fonts/consolab.ttf",
-        "C:/Windows/Fonts/segoeuib.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-    ):
-        if Path(fp).is_file():
-            try:
-                return ImageFont.truetype(fp, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
+from cosplaydad.cad.sheets import load_font as _load_font
+
+
+def _shift_mask_x(mask: np.ndarray, dx: int) -> np.ndarray:
+    """Zero-padded horizontal shift (eliminates `np.roll` wraparound across opposite edges!)."""
+    if dx == 0:
+        return mask
+    out = np.zeros_like(mask)
+    if dx > 0:
+        out[:, dx:] = mask[:, :-dx]
+    else:
+        out[:, :dx] = mask[:, -dx:]
+    return out
 
 
 def rasterize_stl_front_mask(
@@ -138,18 +139,31 @@ def rasterize_stl_front_mask(
     }
 
 
-def compute_relief_contrast(clay_img_path: Path) -> float:
+def compute_relief_contrast(
+    clay_img_path: Path,
+    num_panels: Optional[int] = None,
+    clay_panel_index: int = 1,
+) -> float:
     """
     Measure 3D surface shading crispness / relief depth inside a studio render (e.g. Honest Matte Clay).
-    Higher = crisper carved ridges, bevels, grooves, weaves, scales; lower = smooth/melted blob.
+    Supports single clay renders, 3-panel weapon audit strips, and 4-panel `edge_audit4`/`shield_audit` sheets!
     """
     im = Image.open(clay_img_path).convert("RGB")
     arr = np.asarray(im, dtype=np.uint8)
     h, w, _ = arr.shape
-    # If this is a 3-panel audit sheet (w > 1.5*h), crop the middle panel (Honest Matte Clay)!
-    if w > int(h * 1.5):
-        pw = w // 3
-        arr = arr[36:, pw : 2 * pw, :]
+    aspect = float(w) / max(1.0, float(h))
+    if num_panels is None:
+        if aspect >= 2.25:
+            # 4-panel sheet (e.g. edge_audit4 2160x896 has widths 25%/25%/20%/30%, shield_audit 4x equal)
+            x0, x1 = int(round(w * 0.25)), int(round(w * 0.50))
+            arr = arr[38:, x0 + 4 : x1 - 4, :]
+        elif aspect > 1.50:
+            pw = w // 3
+            arr = arr[36:, pw + 4 : 2 * pw - 4, :]
+    elif num_panels > 1:
+        pw = w // num_panels
+        idx = max(0, min(num_panels - 1, int(clay_panel_index)))
+        arr = arr[36:, idx * pw + 4 : (idx + 1) * pw - 4, :]
 
     gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY).astype(np.float32)
     # Detect foreground pixels inside clay panel (exclude bright/dark studio background)
@@ -244,9 +258,9 @@ def _best_aligned_cad_mask(
         cad = rasterize_stl_front_mask(
             stl_path, canvas_h=canvas_h, canvas_w=canvas_w, view_axis=view_axis, mirror_x=mir
         )
-        # Coarse + fine X shift search to align main shaft/centerline cleanly
+        # Coarse + fine X shift search (zero-padded, no border wraparound!)
         for dx in range(-32, 33, 4):
-            shifted = np.roll(cad["outer_mask"], dx, axis=1)
+            shifted = _shift_mask_x(cad["outer_mask"], dx)
             inter = np.logical_and(c_outer > 0, shifted > 0).sum()
             union = np.logical_or(c_outer > 0, shifted > 0).sum()
             iou = float(inter) / max(1.0, float(union))
@@ -261,7 +275,7 @@ def _best_aligned_cad_mask(
     assert cad is not None
     fine_dx = best_dx
     for dx in range(best_dx - 3, best_dx + 4):
-        shifted = np.roll(cad["outer_mask"], dx, axis=1)
+        shifted = _shift_mask_x(cad["outer_mask"], dx)
         inter = np.logical_and(c_outer > 0, shifted > 0).sum()
         union = np.logical_or(c_outer > 0, shifted > 0).sum()
         iou = float(inter) / max(1.0, float(union))
@@ -271,7 +285,7 @@ def _best_aligned_cad_mask(
 
     if fine_dx != 0:
         for k in ("true_mask", "outer_mask", "void_mask"):
-            cad[k] = np.roll(cad[k], fine_dx, axis=1)
+            cad[k] = _shift_mask_x(cad[k], fine_dx)
     cad["info"]["dx_px"] = int(fine_dx)
     cad["info"]["mirrored_x"] = bool(best_mir)
     return cad, fine_dx

@@ -12,6 +12,8 @@ and studio hardware modules:
   - `preprint_qa`    : Pre-print structural & tolerance QA gate
   - `maker_mark`     : Primary Armorer's Shield (`COSPLAY / DAD 3D`, >= 20 mm)
   - `mask_buckle`    : v2.0 wig-safe flat strap clasp kit
+  - `photo_frame`    : Support-free 4x6" picture frame chassis & hardware kit
+  - `audit_dfam_part`: Canonical printability & Bambu bed-fit STL DfAM auditor
 """
 
 from __future__ import annotations
@@ -24,13 +26,18 @@ _SUBMODULES: Dict[str, str] = {
     "mask_buckle": "cosplaydad.cad.mask_buckle",
     "mechanisms": "cosplaydad.cad.parts.mechanisms",
     "pack_3mf": "cosplaydad.cad.pack_3mf",
+    "photo_frame": "cosplaydad.cad.parts.photo_frame",
     "plate_audit": "cosplaydad.cad.plate_audit",
     "preprint_qa": "cosplaydad.cad.preprint_qa",
     "print_assembly": "cosplaydad.cad.parts.print_assembly",
     "wearable_armor": "cosplaydad.cad.parts.wearable_armor",
 }
 
-__all__ = sorted(_SUBMODULES)
+_SYMBOL_TO_MODULE: Dict[str, str] = {
+    "audit_dfam_part": "cosplaydad.cad.stl_io",
+}
+
+__all__ = sorted(set(_SUBMODULES) | set(_SYMBOL_TO_MODULE))
 
 
 def __getattr__(name: str) -> Any:
@@ -39,6 +46,12 @@ def __getattr__(name: str) -> Any:
         mod = importlib.import_module(mod_path)
         globals()[name] = mod
         return mod
+    sym_mod = _SYMBOL_TO_MODULE.get(name)
+    if sym_mod is not None:
+        mod = importlib.import_module(sym_mod)
+        val = getattr(mod, name)
+        globals()[name] = val
+        return val
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

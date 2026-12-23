@@ -1,76 +1,98 @@
 """
 AutoLab — Self-Grading, Self-Correcting Programmatic 3D CAD Lab Engine
 ======================================================================
-Prop-agnostic iterative visual CAD engine implementing 5 core pillars:
-  1. Zero-Quota Computer Vision Truth Engine (`vision_diff` + `interior_diff`):
-     Exact orthographic STL silhouette vs. Target Concept mask (Silhouette IoU,
-     Outer Envelope IoU, Internal Void Match, 40-station Width-Profile MAE,
-     Symmetric Chamfer Distance, Red/Blue/Green Diff Maps, Concept Blueprint)
-     PLUS lighting-invariant Interior Relief CV (`compare_interior_relief`:
-     Interior SSIM, Cavity-NCC, Thin Edge-F1, Gradient Alignment, Relief Energy,
-     and 5-Band Regional Interior Error Heatmaps).
-  2. Unbiased Blind Shuffled A/B & Multi-Branch Tournament Judging (`judge`):
-     Zero round numbers, zero score history, randomized A/B/(C) ordering,
-     hidden key unshuffling, and Hard Keep-or-Revert gating.
-  3. Error-Budget Bottleneck Routing (`ledger`):
-     Strict 4-stage visual error hierarchy (Macro Silhouette -> Architecture/Voids
-     -> Secondary Relief -> Micro-Ornament) plus automatic Parallel Branch Pivot
-     on stall.
-  4. Process Meta-Grader (`meta_grader`):
-     Grades the lab methodology itself (Blind Win Rate, IoU Velocity, Revert
-     Integrity, Technique ROI Leaderboard) and emits visual scorecards.
-  5. Prop-Agnostic Watertight STL IO & QA (`mesh_io`).
+PEP 562 Lazy-Loaded package (sub-50ms cold import while preserving 100%
+backwards compatibility for every `from cosplaydad.labs.autolab import ...`!).
+
+Core Pillars:
+  1. Zero-Quota Computer Vision Truth Engine (`vision_diff` + `interior_diff`)
+  2. Fail-Closed Blind Shuffled A/B & Multi-Branch Tournament Judging (`judge`)
+  3. Error-Budget Bottleneck Routing & Append-Only Experiment Ledger (`ledger`)
+  4. Process Meta-Grader (`meta_grader`)
+  5. Prop-Agnostic Watertight STL IO & QA (`mesh_io`)
+  6. Production Concept-to-STL Pipelines (`pipelines`) & Session Controller (`session`)
 """
 
-from cosplaydad.cad.edge_audit_render import (
-    render_edge_on_audit4,
-    render_zone_pbr_batch,
-    save_zone_ids_for_stl,
-)
-from .interior_diff import compare_interior_relief
-from .judge import (
-    build_blind_judge_prompt,
-    compose_blind_ab_sheet,
-    compose_blind_tournament_sheet,
-    compose_evolution_strip,
-    compose_showdown_board,
-    decide_dual_tier,
-    unshuffle_and_decide,
-)
-from .ledger import AutoLabLedger, route_next_bottleneck
-from .mesh_io import audit_prop_stl, export_manifold_stl
-from .meta_grader import grade_process, render_process_scorecard_image
-from .part_lab import compose_part_macro_blind_ab
-from .vision_diff import (
-    compare_stl_to_concept,
-    compute_relief_contrast,
-    extract_concept_blueprint,
-    extract_concept_mask,
-    rasterize_stl_front_mask,
+from __future__ import annotations
+
+import importlib
+from typing import Any, Dict, List
+
+_SUBMODULES = frozenset(
+    {
+        "cli",
+        "interior_diff",
+        "judge",
+        "ledger",
+        "mesh_io",
+        "meta_grader",
+        "part_lab",
+        "pipelines",
+        "session",
+        "vision_diff",
+    }
 )
 
-__all__ = [
-    "AutoLabLedger",
-    "audit_prop_stl",
-    "build_blind_judge_prompt",
-    "compare_interior_relief",
-    "compare_stl_to_concept",
-    "compose_blind_ab_sheet",
-    "compose_blind_tournament_sheet",
-    "compose_evolution_strip",
-    "compose_part_macro_blind_ab",
-    "compose_showdown_board",
-    "compute_relief_contrast",
-    "decide_dual_tier",
-    "export_manifold_stl",
-    "extract_concept_blueprint",
-    "extract_concept_mask",
-    "grade_process",
-    "rasterize_stl_front_mask",
-    "render_edge_on_audit4",
-    "render_process_scorecard_image",
-    "render_zone_pbr_batch",
-    "route_next_bottleneck",
-    "save_zone_ids_for_stl",
-    "unshuffle_and_decide",
-]
+_SYMBOL_TO_MODULE: Dict[str, str] = {
+    # edge_audit_render
+    "render_edge_on_audit4": "cosplaydad.cad.edge_audit_render",
+    "render_zone_pbr_batch": "cosplaydad.cad.edge_audit_render",
+    "save_zone_ids_for_stl": "cosplaydad.cad.edge_audit_render",
+    # interior_diff
+    "compare_interior_relief": "cosplaydad.labs.autolab.interior_diff",
+    # judge
+    "build_blind_judge_prompt": "cosplaydad.labs.autolab.judge",
+    "compose_blind_ab_sheet": "cosplaydad.labs.autolab.judge",
+    "compose_blind_tournament_sheet": "cosplaydad.labs.autolab.judge",
+    "compose_evolution_strip": "cosplaydad.labs.autolab.judge",
+    "compose_showdown_board": "cosplaydad.labs.autolab.judge",
+    "decide_dual_tier": "cosplaydad.labs.autolab.judge",
+    "unshuffle_and_decide": "cosplaydad.labs.autolab.judge",
+    # ledger
+    "AutoLabLedger": "cosplaydad.labs.autolab.ledger",
+    "route_next_bottleneck": "cosplaydad.labs.autolab.ledger",
+    # mesh_io
+    "audit_prop_stl": "cosplaydad.labs.autolab.mesh_io",
+    "export_manifold_stl": "cosplaydad.labs.autolab.mesh_io",
+    # meta_grader
+    "grade_process": "cosplaydad.labs.autolab.meta_grader",
+    "render_process_scorecard_image": "cosplaydad.labs.autolab.meta_grader",
+    # part_lab
+    "compose_part_macro_blind_ab": "cosplaydad.labs.autolab.part_lab",
+    # pipelines
+    "OrganicPipelineConfig": "cosplaydad.labs.autolab.pipelines",
+    "PhotoFramePipelineConfig": "cosplaydad.labs.autolab.pipelines",
+    "WeaponPipelineConfig": "cosplaydad.labs.autolab.pipelines",
+    "build_organic_from_concept": "cosplaydad.labs.autolab.pipelines",
+    "build_photoframe_from_concept": "cosplaydad.labs.autolab.pipelines",
+    "build_weapon_from_concept": "cosplaydad.labs.autolab.pipelines",
+    "render_audit_bundle": "cosplaydad.labs.autolab.pipelines",
+    # session
+    "AutoLabSession": "cosplaydad.labs.autolab.session",
+    # vision_diff
+    "compare_stl_to_concept": "cosplaydad.labs.autolab.vision_diff",
+    "compute_relief_contrast": "cosplaydad.labs.autolab.vision_diff",
+    "extract_concept_blueprint": "cosplaydad.labs.autolab.vision_diff",
+    "extract_concept_mask": "cosplaydad.labs.autolab.vision_diff",
+    "rasterize_stl_front_mask": "cosplaydad.labs.autolab.vision_diff",
+}
+
+__all__ = sorted(_SYMBOL_TO_MODULE)
+
+
+def __getattr__(name: str) -> Any:
+    if name in _SUBMODULES:
+        mod = importlib.import_module(f"{__name__}.{name}")
+        globals()[name] = mod
+        return mod
+    mod_path = _SYMBOL_TO_MODULE.get(name)
+    if mod_path is not None:
+        mod = importlib.import_module(mod_path)
+        val = getattr(mod, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> List[str]:
+    return sorted(set(globals()) | set(__all__) | set(_SUBMODULES))

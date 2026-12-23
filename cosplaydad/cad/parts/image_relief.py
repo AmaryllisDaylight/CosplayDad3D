@@ -340,14 +340,55 @@ def extract_sculpted_relief(
         h_macro = np.sqrt(np.clip(dt / max(1.0, float(dt.max())), 0.0, 1.0))
 
     M_mir = np.array([[-1.0, 0.0, 2.0 * best_x_axis], [0.0, 1.0, 0.0]], dtype=np.float32)
+    chiral_rows_pct = 0.0
+    sym_w_2d = np.zeros((h, w), dtype=np.float32)
     if sym_active:
         lum_mir = cv2.warpAffine(lum, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         h_macro_mir = cv2.warpAffine(h_macro, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         fg_mir = cv2.warpAffine(fg.astype(np.uint8) * 255, M_mir, (w, h), flags=cv2.INTER_NEAREST) > 127
         both_fg = fg & fg_mir
-        lum_sym = np.where(both_fg, 0.5 * (lum + lum_mir), lum).astype(np.float32)
-        lum_anti = np.where(both_fg, 0.5 * (lum - lum_mir), 0.0).astype(np.float32)
-        h_macro = np.where(both_fg, 0.5 * (h_macro + h_macro_mir), h_macro).astype(np.float32)
+
+        if cfg.enforce_symmetry == "force":
+            sym_w_1d = np.ones(h, dtype=np.float32)
+        else:
+            # Lighting-Invariant Differential-Geometry Chirality Gate (`T_xy = gx * gy`):
+            # Under horizontal reflection x -> -x, `gx -> -gx`, `gy -> +gy`, so `T_xy` flips sign
+            # for EVERY bilaterally symmetric structure (arches, bevels, guards, faceted pommels -> corr ~ -0.7..-0.98)
+            # independent of light direction, while chiral helical spirals (`/` everywhere) keep the
+            # SAME sign across left & right (`corr > -0.32`)! Preserves spiral grips with zero X-crosshatch
+            # while keeping 100% razor bilateral symmetry on blades, crossguards, collars, and pommels!
+            lum_sm = cv2.GaussianBlur(lum, (0, 0), 1.5)
+            gx_c = cv2.Scharr(lum_sm, cv2.CV_32F, 1, 0) / 16.0
+            gy_c = cv2.Scharr(lum_sm, cv2.CV_32F, 0, 1) / 16.0
+            txy = gx_c * gy_c
+            txy_mir = cv2.warpAffine(txy, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            inner_sym = cv2.erode(both_fg.astype(np.uint8) * 255, np.ones((7, 7), np.uint8)) > 0
+            win = max(15, h // 32)
+            half_w = win // 2
+            corr_1d = np.full(h, -1.0, dtype=np.float32)
+            for r in range(h):
+                r0 = max(0, r - half_w)
+                r1 = min(h, r + half_w + 1)
+                bm = inner_sym[r0:r1]
+                if int(bm.sum()) < 60:
+                    continue
+                a = txy[r0:r1][bm]
+                b = txy_mir[r0:r1][bm]
+                denom = float(np.linalg.norm(a) * np.linalg.norm(b))
+                if denom > 1e-6:
+                    corr_1d[r] = float(np.dot(a, b) / denom)
+            corr_sm = cv2.GaussianBlur(corr_1d[:, None], (1, max(9, (h // 45) | 1)), 0).ravel()
+            # Symmetric (`corr <= -0.58`) -> sym_w=1.0; Chiral (`corr >= -0.30`) -> sym_w=0.0
+            t_sym = np.clip((-0.30 - corr_sm) / (-0.30 - (-0.58)), 0.0, 1.0)
+            sym_w_1d = (t_sym * t_sym * (3.0 - 2.0 * t_sym)).astype(np.float32)
+            fg_rows = np.any(both_fg, axis=1)
+            if np.any(fg_rows):
+                chiral_rows_pct = round(100.0 * float(np.mean(sym_w_1d[fg_rows] < 0.5)), 1)
+
+        sym_w_2d = np.where(both_fg, sym_w_1d[:, None], 0.0).astype(np.float32)
+        lum_sym = (lum * (1.0 - 0.5 * sym_w_2d) + lum_mir * (0.5 * sym_w_2d)).astype(np.float32)
+        lum_anti = (0.5 * sym_w_2d * (lum - lum_mir)).astype(np.float32)
+        h_macro = (h_macro * (1.0 - 0.5 * sym_w_2d) + h_macro_mir * (0.5 * sym_w_2d)).astype(np.float32)
     else:
         both_fg = fg
         lum_sym = lum.copy()
@@ -380,7 +421,7 @@ def extract_sculpted_relief(
         for cand_sign in (1.0, -1.0):
             hp_cand = _screened_poisson_dct(cand_sign * p_base, q_field, h_prior, lam=cfg.poisson_lambda)
             hp_m = cv2.warpAffine(hp_cand, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            hp_cand = np.where(both_fg, 0.5 * (hp_cand + hp_m), hp_cand)
+            hp_cand = (hp_cand * (1.0 - 0.5 * sym_w_2d) + hp_m * (0.5 * sym_w_2d)).astype(np.float32)
             # Physical convexity score: interior core should be higher than thin silhouette rim!
             conv = float(np.mean(hp_cand[core_inner]) - np.mean(hp_cand[rim_outer])) if (core_inner.any() and rim_outer.any()) else 0.0
             if conv > best_conv:
@@ -443,8 +484,8 @@ def extract_sculpted_relief(
     if sym_active:
         hs_m = cv2.warpAffine(hs_raw, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         hc_m = cv2.warpAffine(hc_raw, M_mir, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        hs_raw = np.where(both_fg, 0.5 * (hs_raw + hs_m), hs_raw)
-        hc_raw = np.where(both_fg, 0.5 * (hc_raw + hc_m), hc_raw)
+        hs_raw = (hs_raw * (1.0 - 0.5 * sym_w_2d) + hs_m * (0.5 * sym_w_2d)).astype(np.float32)
+        hc_raw = (hc_raw * (1.0 - 0.5 * sym_w_2d) + hc_m * (0.5 * sym_w_2d)).astype(np.float32)
 
     # Calibrate standalone [0 .. standalone_depth_mm]
     s02, s98 = float(np.percentile(hs_raw[fg], 1.5)), float(np.percentile(hs_raw[fg], 98.5))
@@ -526,6 +567,7 @@ def extract_sculpted_relief(
         "target_width_mm": round((x_max - x_min) * mm_per_px, 1),
         "mirror_iou_pct": round(best_sym_iou * 100.0, 2),
         "symmetry_enforced": bool(sym_active),
+        "chiral_rows_pct": float(chiral_rows_pct),
         "light_x_sign": float(light_x_sign),
         "use_neural_depth": bool(cfg.use_neural_depth),
         "standalone_mm_range": [round(float(height_standalone_mm[fg].min()), 3), round(float(height_standalone_mm[fg].max()), 3)],

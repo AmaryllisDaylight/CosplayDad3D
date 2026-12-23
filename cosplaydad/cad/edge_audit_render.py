@@ -48,7 +48,8 @@ def save_zone_ids_for_stl(
     import trimesh
 
     stl_path = Path(stl_path).resolve()
-    m = trimesh.load_mesh(str(stl_path), force="mesh", process=True)
+    # process=False preserves exact raw STL face count & ordering matching Blender's wm.stl_import!
+    m = trimesh.load_mesh(str(stl_path), force="mesh", process=False)
     fc = m.triangles_center  # (F, 3)
     z_min, z_max = float(fc[:, 2].min()), float(fc[:, 2].max())
     z_span = max(z_max - z_min, 1e-6)
@@ -146,6 +147,12 @@ def render_zone_pbr_batch(
             }
         )
 
+    import tempfile
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump({"batch": norm}, tf)
+        payload_file = Path(tf.name)
+
     cmd = [
         find_blender_exe(),
         "--background",
@@ -155,37 +162,27 @@ def render_zone_pbr_batch(
         "--python",
         str(Path(__file__).resolve()),
         "--",
-        json.dumps({"batch": norm}),
+        f"@{payload_file}",
     ]
     lock_ctx = acquire_blender_gpu_lock() if use_gpu_lock else nullcontext()
-    with lock_ctx:
-        res = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        with lock_ctx:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    finally:
+        payload_file.unlink(missing_ok=True)
     if res.returncode != 0:
         raise RuntimeError(f"Edge-on 4-panel audit render failed (rc={res.returncode}):\n{res.stderr[-1800:]}")
 
-    from PIL import Image, ImageDraw, ImageFont
-
-    def _font(sz: int):
-        for fp in ("C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/segoeuib.ttf"):
-            if Path(fp).is_file():
-                try:
-                    return ImageFont.truetype(fp, sz)
-                except Exception:
-                    pass
-        return ImageFont.load_default()
+    from cosplaydad.cad.sheets import compose_horizontal_panels
 
     outs: List[Path] = []
-    for j in norm:
+    for job_idx, j in enumerate(norm):
         op = Path(j["out"])
         if j["mode"] == "audit4":
-            p_files = [op.with_name(f"{op.stem}_p{i}.png") for i in range(4)]
-            if all(p.is_file() for p in p_files):
-                imgs = [Image.open(p).convert("RGB") for p in p_files]
-                tot_w = sum(im.width for im in imgs)
-                ph = imgs[0].height
-                hdr = 36
-                sheet = Image.new("RGB", (tot_w, ph + hdr), (15, 18, 24))
-                draw = ImageDraw.Draw(sheet)
+            p_files = [op.with_name(f"{op.stem}_j{job_idx}_p{i}.png") for i in range(4)]
+            try:
+                if not all(p.is_file() for p in p_files):
+                    raise RuntimeError(f"Edge-on 4-panel audit missing panel PNGs for {op}")
                 if j["zones_npy"]:
                     labels = [
                         "1. ZONE-MASKED PBR HERO (NO TEXTURES)",
@@ -200,21 +197,25 @@ def render_zone_pbr_batch(
                         "3. EDGE-ON DISTAL TAPER (CLAY)",
                         "4. FORGED STEEL MACRO (GEOM ONLY)",
                     ]
-                f = _font(14)
-                x = 0
-                for idx, (im, lbl, tp) in enumerate(zip(imgs, labels, p_files)):
-                    sheet.paste(im, (x, hdr))
-                    draw.text(
-                        (x + 10, 10),
-                        lbl,
-                        fill=(240, 242, 248) if idx != 2 else (132, 218, 255),
-                        font=f,
-                    )
-                    if idx > 0:
-                        draw.line([(x, 0), (x, ph + hdr)], fill=(58, 68, 84), width=2)
-                    x += im.width
+                colors = [
+                    (240, 242, 248),
+                    (240, 242, 248),
+                    (132, 218, 255),
+                    (240, 242, 248),
+                ]
+                compose_horizontal_panels(
+                    p_files,
+                    op,
+                    labels=labels,
+                    label_colors=colors,
+                    hdr_h=36,
+                    font_size=14,
+                )
+            finally:
+                for tp in p_files:
                     tp.unlink(missing_ok=True)
-                sheet.save(op)
+        if not op.is_file():
+            raise RuntimeError(f"Edge-on audit render did not produce expected output: {op}")
         outs.append(op)
     return outs
 
@@ -310,7 +311,7 @@ def _make_pbr_mat(
     return mat
 
 
-def _render_job(job: Dict[str, Any]) -> None:
+def _render_job(job: Dict[str, Any], job_idx: int = 0) -> None:
     import bpy  # type: ignore
     import mathutils  # type: ignore
 
@@ -340,7 +341,10 @@ def _render_job(job: Dict[str, Any]) -> None:
     else:
         bpy.ops.import_mesh.stl(filepath=job["stl"])
 
-    obj = [o for o in scene.objects if o.type == "MESH"][0]
+    mesh_objs = [o for o in scene.objects if o.type == "MESH"]
+    if not mesh_objs:
+        raise RuntimeError(f"No mesh object imported from STL: {job['stl']}")
+    obj = mesh_objs[0]
     bpy.context.view_layer.update()
     corners = [obj.matrix_world @ mathutils.Vector(c) for c in obj.bound_box]
     xs, ys, zs = [c.x for c in corners], [c.y for c in corners], [c.z for c in corners]
@@ -377,7 +381,7 @@ def _render_job(job: Dict[str, Any]) -> None:
         obj.data.polygons.foreach_set("material_index", np.zeros(len(obj.data.polygons), dtype=np.int32))
 
     def _assign_pbr(macro: bool = False):
-        if z_arr is None:
+        if z_arr is None or len(z_arr) == 0:
             _assign_single(m_edge if macro else m_bronze)
             return
         obj.data.materials.clear()
@@ -492,9 +496,10 @@ def _render_job(job: Dict[str, Any]) -> None:
             base_e * te,
         )
         if is_edge:
+            x_sign = 1.0 if math.sin(math.radians(float(az))) >= 0.0 else -1.0
             key_ld.size, key_ld.size_y = span * 0.38, span * 1.10
-            key_lo.location = (d * 1.15, -d * 0.78, h_span * 0.55)
-            rim_lo.location = (-d * 0.90, d * 0.95, h_span * 0.55)
+            key_lo.location = (x_sign * d * 1.15, -d * 0.78, h_span * 0.55)
+            rim_lo.location = (-x_sign * d * 0.90, d * 0.95, h_span * 0.55)
         elif not use_pbr:
             key_ld.size, key_ld.size_y = span * 0.18, span * 0.46
             key_lo.location = (-d * 1.38, -d * 0.52, h_span * 0.62)
@@ -507,11 +512,16 @@ def _render_job(job: Dict[str, Any]) -> None:
         rim_lo.rotation_euler = (target_pt - rim_lo.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.resolution_x, scene.render.resolution_y = pw, ph
         _aim(az, el, bh, bw, zc, pw, ph, mg=mg, ln=ln, edge=is_edge)
-        scene.render.filepath = str(out_p.with_name(f"{out_p.stem}_p{idx}.png"))
+        scene.render.filepath = str(out_p.with_name(f"{out_p.stem}_j{job_idx}_p{idx}.png"))
         bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
     if "--" in sys.argv:
-        for jb in json.loads(sys.argv[sys.argv.index("--") + 1]).get("batch", []):
-            _render_job(jb)
+        raw_arg = sys.argv[sys.argv.index("--") + 1]
+        if raw_arg.startswith("@"):
+            payload_data = json.loads(Path(raw_arg[1:]).read_text(encoding="utf-8"))
+        else:
+            payload_data = json.loads(raw_arg)
+        for j_i, jb in enumerate(payload_data.get("batch", [])):
+            _render_job(jb, job_idx=j_i)

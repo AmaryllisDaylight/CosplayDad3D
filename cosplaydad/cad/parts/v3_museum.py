@@ -472,7 +472,7 @@ def build_mirrored_shingle_leather_grip(
     n_z: int = 180,
     z_margin_mm: float = 1.0,
 ) -> mf.Manifold:
-    """
+    r"""
     Museum-grade taut overlapping flat leather-shingle grip (ZERO wormy ribs, ZERO bitmap noise!):
       - Each leather strap is a taut flat inclined shingle (86% flat face tilting gently outward
         toward its overlap lip, followed by a crisp 1.0 mm recessed V-tuck seam under the next wrap!).

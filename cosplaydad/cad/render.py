@@ -202,7 +202,82 @@ PRESETS: Dict[str, Dict[str, object]] = {
         "angles": [(-14.0, 5.0), (18.0, 5.5), (90.0, 1.0), (-15.0, 8.0)],
         "floating": False,
     },
+    "ortho_clay": {
+        "mode": "ortho_clay_0deg",
+        "bg_rgba": (0.98, 0.98, 0.99, 1.0),
+        "angles": [(0.0, 0.0)],
+        "floating": False,
+    },
 }
+
+
+def _compose_preset_audit_sheet(preset: str, out_path: Path) -> None:
+    """Host-side PIL composition for multi-panel and 2x2 turnaround sheets."""
+    from cosplaydad.cad.sheets import compose_grid_sheet, compose_horizontal_panels
+
+    if preset == "turnaround":
+        tiles = [out_path.with_name(f"{out_path.stem}_tile{i}.png") for i in range(4)]
+        try:
+            missing = [t.name for t in tiles if not t.is_file()]
+            if missing:
+                raise RuntimeError(f"Turnaround render missing tiles for {out_path.name}: {missing}")
+            labels = ["1. FRONT (0 DEG)", "2. 3/4 LEFT (-38 DEG)", "3. SIDE (90 DEG)", "4. REAR (180 DEG)"]
+            from PIL import Image
+
+            with Image.open(tiles[0]) as t0:
+                tw, th = t0.size
+            compose_grid_sheet(
+                list(zip(labels, tiles)),
+                out_path,
+                cols=2,
+                tile_size=(tw, th),
+                pad=6,
+                lbl_h=28,
+            )
+        finally:
+            for tp in tiles:
+                tp.unlink(missing_ok=True)
+        return
+
+    if preset not in ("vase_audit", "weapon_audit", "axe_audit", "sword_audit", "shield_audit"):
+        return
+
+    n_panels = 4 if preset == "shield_audit" else 3
+    p_files = [out_path.with_name(f"{out_path.stem}_p{i}.png") for i in range(n_panels)]
+    try:
+        missing = [p.name for p in p_files if not p.is_file()]
+        if missing:
+            raise RuntimeError(f"Preset {preset!r} missing rendered panels for {out_path.name}: {missing}")
+
+        if preset == "shield_audit":
+            labels = [
+                "1. HERO FORGED BRONZE (FRONT 3/4)",
+                "2. HONEST MATTE CLAY (OBLIQUE 42 DEG)",
+                "3. CENTER BOSS & RELIEF MACRO (STEEL)",
+                "4. REAR CONCAVE & STRAP ERGONOMICS",
+            ]
+        elif preset == "axe_audit":
+            labels = [
+                "1. HERO FORGED BRONZE (3/4)",
+                "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
+                "3. AXE HEAD, CHEEK & SOCKET MACRO",
+            ]
+        elif preset in ("weapon_audit", "sword_audit"):
+            labels = [
+                "1. HERO FORGED BRONZE (3/4)",
+                "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
+                "3. HILT, GUARD & RICASSO MACRO",
+            ]
+        else:
+            labels = [
+                "1. HERO RAKING BRONZE (3/4)",
+                "2. HONEST MATTE CLAY (OPP 3/4)",
+                "3. ALABASTER RIM & CAVITY (44 DEG)",
+            ]
+        compose_horizontal_panels(p_files, out_path, labels=labels, hdr_h=34, font_size=16)
+    finally:
+        for tp in p_files:
+            tp.unlink(missing_ok=True)
 
 
 def render_stl(
@@ -255,60 +330,14 @@ def render_stl(
         json.dumps(payload),
     ]
     with acquire_blender_gpu_lock():
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if res.returncode != 0:
         raise RuntimeError(
             f"Blender studio render failed (exit {res.returncode}):\n{res.stderr[-1200:]}"
         )
 
-    # Host-side PIL composition for multi-panel audit sheets (Blender's bundled Python often lacks Pillow)
-    if preset in ("vase_audit", "weapon_audit", "axe_audit", "sword_audit", "shield_audit"):
-        n_panels = 4 if preset == "shield_audit" else 3
-        p_files = [out_path.with_name(f"{out_path.stem}_p{i}.png") for i in range(n_panels)]
-        if all(p.is_file() for p in p_files):
-            from PIL import Image, ImageDraw, ImageFont
-
-            imgs = [Image.open(p).convert("RGB") for p in p_files]
-            pw, ph = imgs[0].size
-            hdr_h = 34
-            sheet = Image.new("RGB", (pw * n_panels, ph + hdr_h), (16, 19, 24))
-            draw = ImageDraw.Draw(sheet)
-            try:
-                font = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 16)
-            except Exception:
-                font = ImageFont.load_default()
-            if preset == "shield_audit":
-                labels = [
-                    "1. HERO FORGED BRONZE (FRONT 3/4)",
-                    "2. HONEST MATTE CLAY (OBLIQUE 42 DEG)",
-                    "3. CENTER BOSS & RELIEF MACRO (STEEL)",
-                    "4. REAR CONCAVE & STRAP ERGONOMICS",
-                ]
-            elif preset == "axe_audit":
-                labels = [
-                    "1. HERO FORGED BRONZE (3/4)",
-                    "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
-                    "3. AXE HEAD, CHEEK & SOCKET MACRO",
-                ]
-            elif preset in ("weapon_audit", "sword_audit"):
-                labels = [
-                    "1. HERO FORGED BRONZE (3/4)",
-                    "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
-                    "3. HILT, GUARD & RICASSO MACRO",
-                ]
-            else:
-                labels = [
-                    "1. HERO RAKING BRONZE (3/4)",
-                    "2. HONEST MATTE CLAY (OPP 3/4)",
-                    "3. ALABASTER RIM & CAVITY (44 DEG)",
-                ]
-            for idx, (im, lbl, tp) in enumerate(zip(imgs, labels, p_files)):
-                sheet.paste(im, (idx * pw, hdr_h))
-                draw.text((idx * pw + 12, 8), lbl, fill=(235, 240, 248), font=font)
-                if idx > 0:
-                    draw.line([(idx * pw, 0), (idx * pw, ph + hdr_h)], fill=(50, 58, 72), width=2)
-                tp.unlink(missing_ok=True)
-            sheet.save(out_path)
+    # Host-side PIL composition for multi-panel audit sheets & 2x2 turnaround (Blender's Python often lacks Pillow)
+    _compose_preset_audit_sheet(preset, out_path)
     if not out_path.is_file():
         raise RuntimeError(f"Blender studio render completed without creating expected output: {out_path}")
     return out_path
@@ -324,91 +353,78 @@ def render_weapon_batch(
       `stl`, `out`, `preset` (`weapon_audit` | `weapon_hero` | `weapon_steel` | `weapon_clay`),
       `width`, `height`, optional `azim_deg`, `elev_deg`.
     """
-    norm_jobs = []
+    import tempfile
+
+    std_jobs = []
+    edge_jobs = []
+    ordered_outs: list[Path] = []
     for j in jobs:
         sp = Path(str(j["stl"])).resolve()
         op = Path(str(j["out"])).resolve()
         op.parent.mkdir(parents=True, exist_ok=True)
         if not sp.exists():
             raise FileNotFoundError(f"STL not found: {sp}")
-        norm_jobs.append({
-            "stl": str(sp),
-            "out": str(op),
-            "preset": str(j.get("preset", "weapon_audit")),
-            "width": int(j.get("width", 1800)),
-            "height": int(j.get("height", 900)),
-            "samples": int(j.get("samples", samples)),
-            "azim_deg": j.get("azim_deg"),
-            "elev_deg": j.get("elev_deg"),
-        })
-    payload = {"batch": norm_jobs, "samples": int(samples)}
-    blender_exe = find_blender_exe()
-    cmd = [
-        blender_exe,
-        "--background",
-        "--factory-startup",
-        "--python-exit-code",
-        "1",
-        "--python",
-        str(Path(__file__).resolve()),
-        "--",
-        json.dumps(payload),
-    ]
-    with acquire_blender_gpu_lock():
-        res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(
-            f"Blender batch render failed (exit {res.returncode}):\n{res.stderr[-1600:]}"
-        )
+        ordered_outs.append(op)
+        preset = str(j.get("preset", "weapon_audit"))
+        if preset == "edge_audit4":
+            edge_jobs.append({
+                "stl": sp,
+                "out": op,
+                "zones_npy": j.get("zones_npy"),
+                "mode": "audit4",
+                "width": int(j.get("width", 2160)),
+                "height": int(j.get("height", 860)),
+                "samples": int(j.get("samples", samples)),
+                "edge_azim_deg": float(j["azim_deg"]) if j.get("azim_deg") is not None else 90.0,
+            })
+        else:
+            std_jobs.append({
+                "stl": str(sp),
+                "out": str(op),
+                "preset": preset,
+                "width": int(j.get("width", 1800)),
+                "height": int(j.get("height", 900)),
+                "samples": int(j.get("samples", samples)),
+                "azim_deg": j.get("azim_deg"),
+                "elev_deg": j.get("elev_deg"),
+            })
 
-    out_paths: list[Path] = []
-    for j in norm_jobs:
-        op = Path(str(j["out"]))
-        if j["preset"] in ("weapon_audit", "axe_audit", "sword_audit", "shield_audit"):
-            n_panels = 4 if j["preset"] == "shield_audit" else 3
-            p_files = [op.with_name(f"{op.stem}_p{i}.png") for i in range(n_panels)]
-            if all(p.is_file() for p in p_files):
-                from PIL import Image, ImageDraw, ImageFont
+    if edge_jobs:
+        render_zone_pbr_batch(edge_jobs, samples=min(44, int(samples)))
 
-                imgs = [Image.open(p).convert("RGB") for p in p_files]
-                pw, ph = imgs[0].size
-                hdr_h = 34
-                sheet = Image.new("RGB", (pw * n_panels, ph + hdr_h), (16, 19, 24))
-                draw = ImageDraw.Draw(sheet)
-                try:
-                    font = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 16)
-                except Exception:
-                    font = ImageFont.load_default()
-                if j["preset"] == "shield_audit":
-                    labels = [
-                        "1. HERO FORGED BRONZE (FRONT 3/4)",
-                        "2. HONEST MATTE CLAY (OBLIQUE 42 DEG)",
-                        "3. CENTER BOSS & RELIEF MACRO (STEEL)",
-                        "4. REAR CONCAVE & STRAP ERGONOMICS",
-                    ]
-                elif j["preset"] == "axe_audit":
-                    labels = [
-                        "1. HERO FORGED BRONZE (3/4)",
-                        "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
-                        "3. AXE HEAD, CHEEK & SOCKET MACRO",
-                    ]
-                else:
-                    labels = [
-                        "1. HERO FORGED BRONZE (3/4)",
-                        "2. HONEST MATTE CLAY (EDGE/OPP 3/4)",
-                        "3. HILT, GUARD & RICASSO MACRO",
-                    ]
-                for idx, (im, lbl, tp) in enumerate(zip(imgs, labels, p_files)):
-                    sheet.paste(im, (idx * pw, hdr_h))
-                    draw.text((idx * pw + 12, 8), lbl, fill=(235, 240, 248), font=font)
-                    if idx > 0:
-                        draw.line([(idx * pw, 0), (idx * pw, ph + hdr_h)], fill=(50, 58, 72), width=2)
-                    tp.unlink(missing_ok=True)
-                sheet.save(op)
-        if not op.is_file():
-            raise RuntimeError(f"Blender batch render completed without creating expected output: {op}")
-        out_paths.append(op)
-    return out_paths
+    if std_jobs:
+        payload = {"batch": std_jobs, "samples": int(samples)}
+        blender_exe = find_blender_exe()
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(payload, tf)
+            payload_file = Path(tf.name)
+        cmd = [
+            blender_exe,
+            "--background",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(Path(__file__).resolve()),
+            "--",
+            f"@{payload_file}",
+        ]
+        try:
+            with acquire_blender_gpu_lock():
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        finally:
+            payload_file.unlink(missing_ok=True)
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"Blender batch render failed (exit {res.returncode}):\n{res.stderr[-1600:]}"
+            )
+        for j in std_jobs:
+            op = Path(str(j["out"]))
+            _compose_preset_audit_sheet(str(j["preset"]), op)
+            if not op.is_file():
+                raise RuntimeError(f"Blender batch render completed without creating expected output: {op}")
+
+    return ordered_outs
 
 
 def _build_vase_material(bpy, kind: str):
@@ -999,6 +1015,68 @@ def _run_inside_blender(payload: Dict[str, object]) -> None:
     if str(cfg.get("mode", "")).startswith("shield_"):
         _run_shield_studio_inside_blender(bpy, mathutils, scene, obj, cfg, payload, out_path, width, height)
         return
+    if str(cfg.get("mode", "")) == "ortho_clay_0deg":
+        bpy.context.view_layer.update()
+        cs = [obj.matrix_world @ mathutils.Vector(c) for c in obj.bound_box]
+        xs, ys, zs = [c.x for c in cs], [c.y for c in cs], [c.z for c in cs]
+        cx, cy, cz = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (min(zs) + max(zs))
+        sx, sy, sz = max(1.0, max(xs) - min(xs)), max(1.0, max(ys) - min(ys)), max(1.0, max(zs) - min(zs))
+        obj.location = (-cx, -cy, -cz)
+        _apply_smooth_with_crisp_creases(bpy, obj, split_angle_deg=35.0)
+        mat = bpy.data.materials.new("HonestOrthoClay")
+        mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = (0.50, 0.52, 0.55, 1.0)
+        bsdf.inputs["Metallic"].default_value = 0.0
+        bsdf.inputs["Roughness"].default_value = 0.62
+        obj.data.materials.clear()
+        obj.data.materials.append(mat)
+        try:
+            scene.view_settings.view_transform = "AgX"
+            scene.view_settings.look = "AgX - Medium Contrast"
+        except Exception:
+            pass
+        scene.view_settings.exposure = 0.10
+        world = bpy.data.worlds.new("OrthoClayWorld")
+        scene.world = world
+        world.use_nodes = True
+        bg = world.node_tree.nodes.get("Background")
+        bg.inputs["Color"].default_value = cfg["bg_rgba"]
+        bg.inputs["Strength"].default_value = 0.72
+        span = max(sx, sy, sz)
+        d = span * 2.1
+        base_e = d * d * 2.8
+        for lname, loc, energy, sz_l, col in (
+            ("KeyUpperLeft", (-d * 0.95, -d * 1.05, d * 0.65), base_e * 2.05, span * 0.95, (1.0, 0.99, 0.97)),
+            ("FillRight", (d * 1.15, -d * 0.95, d * 0.20), base_e * 0.75, span * 1.30, (0.92, 0.95, 1.0)),
+            ("TopSoft", (0.0, -d * 0.55, d * 1.35), base_e * 0.55, span * 1.10, (1.0, 1.0, 1.0)),
+        ):
+            ld = bpy.data.lights.new(lname, "AREA")
+            ld.energy = energy
+            ld.size = sz_l
+            ld.color = col
+            lo = bpy.data.objects.new(lname, ld)
+            scene.collection.objects.link(lo)
+            lo.location = loc
+            lo.rotation_euler = (mathutils.Vector((0, 0, 0)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+        cam_d = bpy.data.cameras.new("OrthoCam")
+        cam_d.type = "ORTHO"
+        cam_d.sensor_fit = "VERTICAL"
+        aspect = float(width) / max(1.0, float(height))
+        cam_d.ortho_scale = max(sz * 1.12, (sx * 1.12) / max(0.1, aspect))
+        cam_d.clip_start = 0.5
+        cam_d.clip_end = span * 25.0
+        cam_o = bpy.data.objects.new("OrthoCam", cam_d)
+        scene.collection.objects.link(cam_o)
+        cam_o.location = (0.0, -d * 1.6, 0.0)
+        cam_o.rotation_euler = (mathutils.Vector((0, 0, 0)) - cam_o.location).to_track_quat("-Z", "Y").to_euler()
+        scene.camera = cam_o
+        scene.render.resolution_x = width
+        scene.render.resolution_y = height
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.filepath = str(out_path)
+        bpy.ops.render.render(write_still=True)
+        return
 
     # Center bounding box at origin
     bpy.context.view_layer.update()
@@ -1058,7 +1136,9 @@ def _run_inside_blender(payload: Dict[str, object]) -> None:
 
     angles = list(cfg["angles"])  # type: ignore[arg-type]
     if payload.get("azim_deg") is not None or payload.get("elev_deg") is not None:
-        angles = [(float(payload.get("azim_deg") or 0.0), float(payload.get("elev_deg") or 14.0))]
+        az_val = float(payload["azim_deg"]) if payload.get("azim_deg") is not None else 0.0
+        el_val = float(payload["elev_deg"]) if payload.get("elev_deg") is not None else 14.0
+        angles = [(az_val, el_val)]
 
     scene.render.image_settings.file_format = "PNG"
     dist = span * 2.25
@@ -1099,26 +1179,17 @@ def _run_inside_blender(payload: Dict[str, object]) -> None:
         scene.render.filepath = str(tile_p)
         bpy.ops.render.render(write_still=True)
         tiles.append(tile_p)
-
-    # Stitch 2x2 contact sheet using Blender's image buffer or PIL if available
-    try:
-        from PIL import Image
-
-        sheet = Image.new("RGBA", (tile_w * 2, tile_h * 2), (255, 255, 255, 255))
-        for idx, tp in enumerate(tiles):
-            im = Image.open(tp).convert("RGBA")
-            sheet.paste(im, ((idx % 2) * tile_w, (idx // 2) * tile_h))
-            tp.unlink(missing_ok=True)
-        sheet.save(out_path)
-    except Exception:
-        # Fallback: copy first tile if Pillow isn't inside Blender's bundled Python
-        tiles[0].replace(out_path)
+    # 2x2 contact sheet is stitched host-side in `_compose_preset_audit_sheet` (Blender Python often lacks Pillow)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    # Detect headless Blender invocation (`blender -b --python render.py -- <json>`)
+    # Detect headless Blender invocation (`blender -b --python render.py -- <json|@file>`)
     if "--" in sys.argv and "bpy" in sys.modules:
-        payload = json.loads(sys.argv[sys.argv.index("--") + 1])
+        raw_arg = sys.argv[sys.argv.index("--") + 1]
+        if raw_arg.startswith("@"):
+            payload = json.loads(Path(raw_arg[1:]).read_text(encoding="utf-8"))
+        else:
+            payload = json.loads(raw_arg)
         if isinstance(payload, dict) and "batch" in payload:
             for item in payload["batch"]:
                 _run_inside_blender(item)

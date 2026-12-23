@@ -55,12 +55,13 @@ def route_next_bottleneck(
     metrics: Dict[str, Any],
     judge_feedback: Optional[Dict[str, Any]] = None,
     consecutive_stalls: int = 0,
+    interior_metrics: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Error-Budget Router: strictly prioritizes the #1 largest visual error!
       Stage 1: Macro Silhouette & Proportions (BANS micro-detailing until outline matches!)
       Stage 2: Primary Structural Architecture & True Negative-Space Voids
-      Stage 3: Secondary Surface Relief, Depth & Craft
+      Stage 3: Secondary Surface Relief, Interior Fidelity (`interior_diff`), Depth & Craft
       Stage 4: Micro-Ornament & Collector Finish
     Automatically escalates to `PARALLEL_BRANCH_PIVOT` whenever an asset stalls!
     """
@@ -71,6 +72,13 @@ def route_next_bottleneck(
     void_match = float(metrics.get("void_match_score", 100.0))
     relief = metrics.get("relief_contrast")
 
+    # Pull interior_diff metrics either from explicit arg or merged `metrics` dict
+    im = interior_metrics if interior_metrics is not None else metrics
+    int_score = im.get("composite_interior_score")
+    int_edge_f1 = im.get("edge_f1_pct")
+    int_ncc = im.get("cavity_ncc_pct")
+    int_worst = im.get("worst_band") if isinstance(im.get("worst_band"), dict) else None
+
     reg_mae = metrics.get("regional_width_mae", {})
     reg_bias = metrics.get("regional_width_bias", {})
     worst_band = max(reg_mae.items(), key=lambda kv: kv[1])[0] if reg_mae else "Q2_LowerMid_25_50"
@@ -79,6 +87,11 @@ def route_next_bottleneck(
 
     judge_stage = int((judge_feedback or {}).get("bottleneck_stage", 1))
     defects = list((judge_feedback or {}).get("top_3_defects", []))
+
+    interior_weak = (
+        (int_score is not None and float(int_score) < 62.0)
+        or (int_edge_f1 is not None and float(int_edge_f1) < 55.0)
+    )
 
     # Hard Stage-1 Gate: forbid micro-polish while outer silhouette/proportions are off!
     if outer_iou < 73.0 or sil_iou < 66.0 or w_mae > 0.048:
@@ -96,13 +109,25 @@ def route_next_bottleneck(
             f"CARVE TRUE ARCHITECTURE & VOIDS (Void-Match={void_match:.1f}%, Filled-Void={void_filled:.1f}%). "
             f"Open true light-passing cutouts/windows/ribs/sockets and sculpt primary 3D structural cross-sections."
         )
-    elif (relief is not None and float(relief) < 7.5) or judge_stage == 3:
+    elif interior_weak or (relief is not None and float(relief) < 7.5) or judge_stage == 3:
         stage = 3
         stage_name = "STAGE_3_SECONDARY_RELIEF_AND_CRAFT"
-        directive = (
-            f"ELEVATE 3D RELIEF & SURFACE CRAFT (Clay Relief={relief}). "
-            f"Add crisp proud sculptural layers, bevels, fullers, carved runes, weaves, or multi-Z parallax frames."
-        )
+        if int_score is not None:
+            wb_lbl = (
+                f"{int_worst.get('band')} ({int_worst.get('score', 0):.1f}/100)"
+                if int_worst and int_worst.get("band")
+                else "interior"
+            )
+            directive = (
+                f"ELEVATE 3D INTERIOR RELIEF (Interior={float(int_score):.1f}/100, "
+                f"EdgeF1={float(int_edge_f1 or 0):.1f}%, CavityNCC={float(int_ncc or 0):.1f}%). "
+                f"Priority interior zone: {wb_lbl}. Deepen cavities, sharpen step ridges, and align sculptural ribs to concept!"
+            )
+        else:
+            directive = (
+                f"ELEVATE 3D RELIEF & SURFACE CRAFT (Clay Relief={relief}). "
+                f"Add crisp proud sculptural layers, bevels, fullers, carved runes, weaves, or multi-Z parallax frames."
+            )
     else:
         stage = 4
         stage_name = "STAGE_4_MICRO_ORNAMENT_AND_COLLECTOR_POLISH"
@@ -114,8 +139,9 @@ def route_next_bottleneck(
         "stage_name": stage_name,
         "mode": pivot_mode,
         "consecutive_stalls": consecutive_stalls,
-        "worst_band": worst_band,
+        "worst_band": (int_worst.get("band") if (stage == 3 and int_worst and int_worst.get("band")) else worst_band),
         "worst_band_bias": round(worst_bias, 4),
+        "interior_score": round(float(int_score), 2) if int_score is not None else None,
         "directive": directive,
         "judge_defects": defects,
     }

@@ -17,32 +17,13 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-
-def _load_font(size: int = 18) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for fp in (
-        "C:/Windows/Fonts/consolab.ttf",
-        "C:/Windows/Fonts/segoeuib.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-    ):
-        if Path(fp).is_file():
-            try:
-                return ImageFont.truetype(fp, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
-
-
-def _fit_tile(im: Image.Image, tw: int, th: int, bg=(14, 17, 23)) -> Image.Image:
-    im = im.convert("RGB")
-    scale = min(tw / im.width, th / im.height)
-    nw = max(1, int(round(im.width * scale)))
-    nh = max(1, int(round(im.height * scale)))
-    r = im.resize((nw, nh), Image.Resampling.LANCZOS)
-    tile = Image.new("RGB", (tw, th), bg)
-    tile.paste(r, ((tw - nw) // 2, (th - nh) // 2))
-    return tile
+from cosplaydad.cad.sheets import (
+    fit_tile as _fit_tile,
+    load_font as _load_font,
+    strip_header_bar as _strip_header_bar,
+)
 
 
 def _crop_diff_overlay_only(diff_img: Image.Image) -> Image.Image:
@@ -60,15 +41,15 @@ def compose_blind_tournament_sheet(
     flip_concept_v: bool = False,
     seed: Optional[int] = None,
     key_out_path: Optional[Path] = None,
+    strip_header_px: int = 0,
+    panel_caption: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Create a 100% blind, randomly shuffled comparison sheet for 2 or 3 candidates:
       - `candidates`: mapping `internal_id -> {"audit_img": Path, "diff_img": Optional[Path]}`
       - Strips ALL version numbers, round tags, and CV metric numbers from the image!
-      - Layout:
-          Left column : TARGET CONCEPT REFERENCE (vertical full-height anchor)
-          Right rows  : OPTION A / OPTION B [/ OPTION C] — each showing
-                        [3-Panel Bronze | Clay | Macro] + [Red/Blue Mass Diff Map (no numbers!)]
+      - Optional `strip_header_px` crops off top title bars from input audit sheets automatically.
+      - Dynamically omits the right Diff column when no candidate provides a `diff_img`.
     Returns the hidden ground-truth mapping `{"A": internal_id, "B": ..., "seed": ...}`.
     """
     rng = random.Random(seed)
@@ -80,15 +61,20 @@ def compose_blind_tournament_sheet(
     letters = ["A", "B", "C"][: len(shuffled)]
     mapping = {ltr: cid for ltr, cid in zip(letters, shuffled)}
 
-    # Geometry of clean high-res sheet
-    row_h = 430
-    audit_w = 880
-    diff_w = 320
+    has_any_diff = any(
+        bool(spec.get("diff_img")) and Path(spec["diff_img"]).is_file()
+        for spec in candidates.values()
+    )
+
+    # Geometry of clean high-res sheet (adapt width cleanly when diff column is absent!)
+    row_h = 440
+    audit_w = 960 if has_any_diff else 1240
+    diff_w = 320 if has_any_diff else 0
     concept_w = 420
     hdr_h = 46
     pad = 12
 
-    total_w = concept_w + pad + audit_w + pad + diff_w + pad * 2
+    total_w = concept_w + pad + audit_w + (pad + diff_w if has_any_diff else 0) + pad * 2
     total_h = hdr_h + len(letters) * (row_h + pad) + pad
     sheet = Image.new("RGB", (total_w, total_h), (12, 15, 21))
     draw = ImageDraw.Draw(sheet)
@@ -114,6 +100,12 @@ def compose_blind_tournament_sheet(
     draw.text((pad + 12, hdr_h + 8), "TARGET CONCEPT REFERENCE", fill=(246, 222, 150), font=f_lbl)
     sheet.paste(c_tile, (pad + 6, hdr_h + 34))
 
+    default_caption = (
+        "Studio Multi-View & Honest Matte Clay Audit"
+        + ("          |          Mass Diff (Grn=Match, Red=Miss, Blu=Excess, Yel=Filled Void)" if has_any_diff else "")
+    )
+    cap_txt = panel_caption if panel_caption is not None else default_caption
+
     # Candidate Rows (OPTION A, B[, C])
     for idx, ltr in enumerate(letters):
         cid = mapping[ltr]
@@ -125,19 +117,13 @@ def compose_blind_tournament_sheet(
         badge_col = (80, 185, 255) if ltr == "A" else ((255, 165, 80) if ltr == "B" else (185, 125, 255))
         draw.rectangle([rx, ry, rx + 145, ry + 32], fill=badge_col)
         draw.text((rx + 18, ry + 6), f"OPTION {ltr}", fill=(12, 15, 21), font=f_lbl)
-        draw.text(
-            (rx + 160, ry + 9),
-            "Bronze Hero  |  Honest Matte Clay  |  Detail Macro              Mass Diff (Red=Missing, Blue=Excess, Yellow=Filled Void)",
-            fill=(178, 192, 214),
-            font=f_sm,
-        )
+        draw.text((rx + 160, ry + 9), cap_txt, fill=(178, 192, 214), font=f_sm)
 
-        # 3-panel audit render (crop off its own top text strip if needed? Keep clean standard labels)
-        a_im = Image.open(spec["audit_img"]).convert("RGB")
+        a_im = _strip_header_bar(spec["audit_img"], strip_px=strip_header_px)
         a_tile = _fit_tile(a_im, audit_w - 8, row_h - 40, bg=(16, 19, 25))
         sheet.paste(a_tile, (rx + 4, ry + 36))
 
-        if spec.get("diff_img") and Path(spec["diff_img"]).is_file():
+        if has_any_diff and spec.get("diff_img") and Path(spec["diff_img"]).is_file():
             d_raw = Image.open(spec["diff_img"]).convert("RGB")
             d_crop = _crop_diff_overlay_only(d_raw)
             d_tile = _fit_tile(d_crop, diff_w - 8, row_h - 40, bg=(14, 17, 23))
@@ -152,6 +138,7 @@ def compose_blind_tournament_sheet(
         "seed": seed,
         "options": mapping,
         "reverse": {v: k for k, v in mapping.items()},
+        "has_diff_overlay": has_any_diff,
     }
     if key_out_path is not None:
         kp = Path(key_out_path)
@@ -170,6 +157,8 @@ def compose_blind_ab_sheet(
     flip_concept_v: bool = False,
     seed: Optional[int] = None,
     key_out_path: Optional[Path] = None,
+    strip_header_px: int = 0,
+    panel_caption: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Convenience 2-way blind shuffled A/B sheet comparing `prev` vs `curr` against `target`."""
     return compose_blind_tournament_sheet(
@@ -182,13 +171,17 @@ def compose_blind_ab_sheet(
         flip_concept_v=flip_concept_v,
         seed=seed,
         key_out_path=key_out_path,
+        strip_header_px=strip_header_px,
+        panel_caption=panel_caption,
     )
 
 
 def build_blind_judge_prompt(
     sheet_path: Path,
     num_options: int = 2,
-    prop_class: str = "cosplay weapon",
+    prop_class: str = "cosplay prop",
+    panel_description: Optional[str] = None,
+    has_diff_overlay: bool = True,
 ) -> str:
     """
     Strictly un-anchored, zero-bias judge prompt.
@@ -197,13 +190,19 @@ def build_blind_judge_prompt(
     opts = ["A", "B"] if num_options == 2 else ["A", "B", "C"]
     opt_str = " vs ".join(f"OPTION {o}" for o in opts)
     score_schema = ", ".join(f'"{o}": 0.0' for o in opts)
+    pdesc = panel_description or "multi-view studio renders including Honest Matte Clay"
+    diff_clause = (
+        " plus a Red/Blue/Yellow Mass Diff Overlay "
+        "(Green=match, Red=missing concept mass, Blue=excess CAD mass, Yellow=concept void wrongly left solid)"
+        if has_diff_overlay
+        else ""
+    )
     return (
         f"You are an UNBIASED, BRUTALLY HONEST Weta Workshop / Collector-Prop Blind Visual Judge.\n"
         f"Inspect ONLY this single image:\n`{sheet_path}`\n\n"
         f"On the LEFT is the TARGET CONCEPT REFERENCE ({prop_class}).\n"
         f"On the RIGHT are {num_options} unlabeled 3D CAD candidates ({opt_str}). Each row shows "
-        f"[Hero Bronze | Honest Matte Clay | Detail Macro] plus a Red/Blue/Yellow Mass Diff Overlay "
-        f"(Green=match, Red=missing concept mass, Blue=excess CAD mass, Yellow=concept void wrongly left solid).\n\n"
+        f"{pdesc}{diff_clause}.\n\n"
         f"CRITICAL RULES:\n"
         f"- You do NOT know which option is older or newer. Judge PURELY by visual fidelity to the Target Concept, "
         f"3D sculptural crispness in the Honest Matte Clay view, negative-space accuracy, and collector-prop beauty.\n"
@@ -564,7 +563,8 @@ def compose_evolution_strip(
         x = pad + (idx + 1) * (tile_w + pad)
         dec = str(st.get("decision", "KEEP")).upper()
         border_col = (56, 210, 120) if dec == "KEEP" else ((235, 68, 68) if dec == "REVERT" else (110, 165, 240))
-        im = Image.open(st["hero_img"]).convert("RGB")
+        img_ref = st.get("hero_img") or st.get("audit_img") or st.get("img")
+        im = Image.open(img_ref).convert("RGB")
         sheet.paste(_fit_tile(im, tile_w, tile_h, bg=(18, 21, 28)), (x, y))
         draw.rectangle([x, y, x + tile_w, y + tile_h + cap_h], outline=border_col, width=3)
 
@@ -574,8 +574,10 @@ def compose_evolution_strip(
         draw.text((x + tile_w - 94, y + 11), pill_txt, fill=(10, 12, 18), font=f_sm)
 
         draw.text((x + 10, y + tile_h + 8), str(st.get("label", "")), fill=(235, 242, 252), font=f_lbl)
-        iou_s = f"IoU {st['sil_iou']:.1f}%" if st.get("sil_iou") is not None else ""
-        bs_s = f"Blind {st['blind_score']:.1f}/10" if st.get("blind_score") is not None else ""
+        sil_v = st.get("sil_iou") if st.get("sil_iou") is not None else st.get("iou")
+        bs_v = st.get("blind_score") if st.get("blind_score") is not None else st.get("score")
+        iou_s = f"IoU {float(sil_v):.1f}%" if sil_v is not None else ""
+        bs_s = f"Blind {float(bs_v):.1f}/10" if bs_v is not None else ""
         tech_s = str(st.get("note", ""))[:36]
         draw.text((x + 10, y + tile_h + 30), f"{iou_s}  |  {bs_s}", fill=border_col, font=f_sm)
         if tech_s:

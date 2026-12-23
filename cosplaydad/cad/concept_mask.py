@@ -74,7 +74,16 @@ def _normalize_mask_to_canvas(
     if len(ys) == 0:
         empty = np.zeros((canvas_h, canvas_w), dtype=np.uint8)
         empty_rgb = np.zeros((canvas_h, canvas_w, 3), dtype=np.uint8) if rgb_opt is not None else None
-        return empty, empty_rgb, {"scale": 1.0, "aspect": 0.0, "bbox_w": 0.0, "bbox_h": 0.0}
+        return empty, empty_rgb, {
+            "scale": 1.0,
+            "aspect": 0.0,
+            "bbox_w": 0.0,
+            "bbox_h": 0.0,
+            "norm_w": 0.0,
+            "norm_h": 0.0,
+            "ox": 0.0,
+            "oy": 0.0,
+        }
 
     y0, y1 = int(ys.min()), int(ys.max())
     x0, x1 = int(xs.min()), int(xs.max())
@@ -269,17 +278,18 @@ def extract_concept_mask(
         outer_raw, canvas_h=canvas_h, canvas_w=canvas_w, rgb_opt=rgb
     )
     ys, xs = np.where(outer_raw > 0)
-    y0, y1 = int(ys.min()), int(ys.max())
-    x0, x1 = int(xs.min()), int(xs.max())
-    nw, nh = int(round(info["norm_w"])), int(round(info["norm_h"]))
-    ox, oy = int(round(info["ox"])), int(round(info["oy"]))
     true_norm = np.zeros((canvas_h, canvas_w), dtype=np.uint8)
     void_norm = np.zeros((canvas_h, canvas_w), dtype=np.uint8)
-    if nw > 0 and nh > 0:
-        t_res = cv2.resize(true_raw[y0 : y1 + 1, x0 : x1 + 1], (nw, nh), interpolation=cv2.INTER_NEAREST)
-        v_res = cv2.resize(clean_voids[y0 : y1 + 1, x0 : x1 + 1], (nw, nh), interpolation=cv2.INTER_NEAREST)
-        true_norm[oy : oy + nh, ox : ox + nw] = (t_res > 127).astype(np.uint8) * 255
-        void_norm[oy : oy + nh, ox : ox + nw] = (v_res > 127).astype(np.uint8) * 255
+    if len(ys) > 0:
+        y0, y1 = int(ys.min()), int(ys.max())
+        x0, x1 = int(xs.min()), int(xs.max())
+        nw, nh = int(round(info.get("norm_w", 0))), int(round(info.get("norm_h", 0)))
+        ox, oy = int(round(info.get("ox", 0))), int(round(info.get("oy", 0)))
+        if nw > 0 and nh > 0:
+            t_res = cv2.resize(true_raw[y0 : y1 + 1, x0 : x1 + 1], (nw, nh), interpolation=cv2.INTER_NEAREST)
+            v_res = cv2.resize(clean_voids[y0 : y1 + 1, x0 : x1 + 1], (nw, nh), interpolation=cv2.INTER_NEAREST)
+            true_norm[oy : oy + nh, ox : ox + nw] = (t_res > 127).astype(np.uint8) * 255
+            void_norm[oy : oy + nh, ox : ox + nw] = (v_res > 127).astype(np.uint8) * 255
 
     return {
         "true_mask": true_norm,

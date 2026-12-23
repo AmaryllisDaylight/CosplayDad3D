@@ -22,21 +22,23 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from cosplaydad.cad.sheets import load_font as _load_font
 from cosplaydad.labs.autolab.vision_diff import extract_concept_mask
 
 
-def _load_font(size: int = 15) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for fp in (
-        "C:/Windows/Fonts/consolab.ttf",
-        "C:/Windows/Fonts/segoeuib.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-    ):
-        if Path(fp).is_file():
-            try:
-                return ImageFont.truetype(fp, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
+def _shift_mask_xy(mask: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    """Zero-padded 2D integer translation (eliminates `np.roll` wraparound!)."""
+    if dx == 0 and dy == 0:
+        return mask
+    h, w = mask.shape
+    out = np.zeros_like(mask)
+    x0_src = max(0, -dx)
+    x1_src = min(w, w - dx)
+    y0_src = max(0, -dy)
+    y1_src = min(h, h - dy)
+    if x1_src > x0_src and y1_src > y0_src:
+        out[y0_src + dy : y1_src + dy, x0_src + dx : x1_src + dx] = mask[y0_src:y1_src, x0_src:x1_src]
+    return out
 
 
 def _extract_clay_mask_and_gray(
@@ -75,7 +77,7 @@ def _align_cad_to_concept_2d(
             ms = m_mask
         for dy in range(-10, 11, 2):
             for dx in range(-10, 11, 2):
-                sh = np.roll(np.roll(ms, dy, axis=0), dx, axis=1) > 0
+                sh = _shift_mask_xy(ms, dx, dy) > 0
                 inter = float(np.logical_and(c_bin, sh).sum())
                 union = float(np.logical_or(c_bin, sh).sum())
                 iou = inter / max(1.0, union)
@@ -89,7 +91,7 @@ def _align_cad_to_concept_2d(
         ms = cv2.warpAffine(m_mask, M, (w, h), flags=cv2.INTER_NEAREST)
         for dy in range(bdy - 2, bdy + 3):
             for dx in range(bdx - 2, bdx + 3):
-                sh = np.roll(np.roll(ms, dy, axis=0), dx, axis=1) > 0
+                sh = _shift_mask_xy(ms, dx, dy) > 0
                 inter = float(np.logical_and(c_bin, sh).sum())
                 union = float(np.logical_or(c_bin, sh).sum())
                 iou = inter / max(1.0, union)

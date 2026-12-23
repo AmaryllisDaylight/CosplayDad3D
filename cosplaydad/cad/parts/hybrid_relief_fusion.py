@@ -191,7 +191,27 @@ def project_relief_onto_chassis_stl(
     p0, p1, p2 = v0[f0[:, 0]], v0[f0[:, 1]], v0[f0[:, 2]]
     surf_area = float(0.5 * np.linalg.norm(np.cross(p1 - p0, p2 - p0), axis=1).sum())
     # Equilateral tri area = (sqrt(3)/4) * L^2 -> target L floor for max_tris
-    if cfg.hero_remesh_edge_mm is not None and cfg.hero_remesh_edge_mm < cfg.target_edge_mm:
+    if int(cfg.remesh_iters) <= 0:
+        # Already-dense organic/neural input mesh (e.g. Hunyuan3D Hybrid Fusion):
+        # skip coarse edge-collapse remeshing completely so 3D organic geometry stays 100% intact and runs in ~6s!
+        ms = pymeshlab.MeshSet()
+        ms.add_mesh(pymeshlab.Mesh(v0.astype(np.float64), f0.astype(np.int32)), "dense_in")
+        eff_edge_mm = float(cfg.hero_remesh_edge_mm or cfg.target_edge_mm)
+        if cfg.hero_remesh_edge_mm is not None and int(cfg.hero_remesh_iters) > 0:
+            ms.compute_selection_by_condition_per_face(condselect=str(cfg.hero_remesh_cond))
+            sel_n = ms.current_mesh().selected_face_number()
+            if sel_n > 0 and ms.current_mesh().face_number() < int(cfg.max_tris * 0.78):
+                ms.meshing_isotropic_explicit_remeshing(
+                    iterations=int(cfg.hero_remesh_iters),
+                    adaptive=False,
+                    selectedonly=True,
+                    targetlen=pymeshlab.PureValue(eff_edge_mm),
+                    featuredeg=float(cfg.feature_deg),
+                    checksurfdist=False,
+                    splitflag=True, collapseflag=False, swapflag=True, smoothflag=False, reprojectflag=False,
+                )
+            ms.set_selection_none()
+    elif cfg.hero_remesh_edge_mm is not None and cfg.hero_remesh_edge_mm < cfg.target_edge_mm:
         # V4 Regional Adaptive Sculptural Micro-Remesh:
         # Step 1a: Fast coarse isotropic base across entire chassis (`target_edge_mm`, e.g. 0.92mm)
         coarse_edge = float(cfg.target_edge_mm)
@@ -328,32 +348,41 @@ def project_relief_onto_chassis_stl(
     verts_new = verts.copy()
 
     # 3A. Planar ±Y Sculpted Relief Projection (NEVER shifts X or Z -> 0.000mm silhouette drift!)
-    planar_active = ~radial_mask
+    planar_active = (~radial_mask) & (planar_wt > 1e-5) if cfg.front_only else (~radial_mask)
     if np.any(planar_active):
         w_tot = (planar_wt * edge_wt * bevel_wt * zone_gain)[planar_active]
         disp_y = (h_samp[planar_active] * w_tot).astype(np.float64)
         y_orig = verts[planar_active, 1]
-        abs_y0 = np.abs(y_orig)
-        # V5.1 Linear-Interior Soft-Knee Thickness Limiter:
-        # Keeps 100% full crisp contrast up to `0.70 * lim_y` (ZERO mid-amplitude damping!),
-        # and smoothly saturates ONLY extreme spikes near thin tapered blade tips!
-        if cfg.max_relief_to_thick_ratio > 0.05:
-            lim_y = np.maximum(1.05, abs_y0 * float(cfg.max_relief_to_thick_ratio))
-            knee = 0.70 * lim_y
-            abs_d = np.abs(disp_y)
-            excess = np.maximum(0.0, abs_d - knee)
-            cap_span = np.maximum(1e-6, lim_y - knee)
-            mag_out = np.where(abs_d <= knee, abs_d, knee + cap_span * np.tanh(excess / cap_span))
-            disp_y = np.sign(disp_y) * mag_out
-        sy = np.where(y_orig >= 0.0, 1.0, -1.0)
-        abs_y_new = abs_y0 + disp_y
-        # Strict safety floor: prevent opposite ±Y faces from ever crossing through each other!
-        floor_y = np.maximum(
-            np.minimum(abs_y0, cfg.min_core_half_y_mm),
-            abs_y0 * cfg.min_thick_retain_frac,
-        )
-        abs_y_new = np.maximum(abs_y_new, floor_y)
-        verts_new[planar_active, 1] = sy * abs_y_new
+        if cfg.front_only:
+            # Front-only mode displaces ONLY front-facing (-Y) vertices strictly along -Y,
+            # leaving the flat rear PEI face (+Y = y_back_max) 0.000000 mm untouched!
+            y_back_max = float(verts[:, 1].max())
+            y_new = y_orig - disp_y
+            y_ceiling = y_back_max - float(cfg.min_core_half_y_mm)
+            # Never push a vertex closer to the back face than it originally was (preserves thin edges)
+            verts_new[planar_active, 1] = np.minimum(y_new, np.maximum(y_orig, y_ceiling))
+        else:
+            abs_y0 = np.abs(y_orig)
+            # V5.1 Linear-Interior Soft-Knee Thickness Limiter:
+            # Keeps 100% full crisp contrast up to `0.70 * lim_y` (ZERO mid-amplitude damping!),
+            # and smoothly saturates ONLY extreme spikes near thin tapered blade tips!
+            if cfg.max_relief_to_thick_ratio > 0.05:
+                lim_y = np.maximum(1.05, abs_y0 * float(cfg.max_relief_to_thick_ratio))
+                knee = 0.70 * lim_y
+                abs_d = np.abs(disp_y)
+                excess = np.maximum(0.0, abs_d - knee)
+                cap_span = np.maximum(1e-6, lim_y - knee)
+                mag_out = np.where(abs_d <= knee, abs_d, knee + cap_span * np.tanh(excess / cap_span))
+                disp_y = np.sign(disp_y) * mag_out
+            sy = np.where(y_orig >= 0.0, 1.0, -1.0)
+            abs_y_new = abs_y0 + disp_y
+            # Strict safety floor: prevent opposite ±Y faces from ever crossing through each other!
+            floor_y = np.maximum(
+                np.minimum(abs_y0, cfg.min_core_half_y_mm),
+                abs_y0 * cfg.min_thick_retain_frac,
+            )
+            abs_y_new = np.maximum(abs_y_new, floor_y)
+            verts_new[planar_active, 1] = sy * abs_y_new
 
     # 3B. Optional 360-deg Radial Wraparound Relief (carved inward-biased so outer silhouette stays 96%+ locked!)
     if np.any(radial_mask):
@@ -379,7 +408,7 @@ def project_relief_onto_chassis_stl(
     # Step 4: V3 SIGGRAPH Bilateral Face-Normal Hard-Surface Fairing + Concave Junction Weld Fillets!
     # Smooths high-frequency specular chatter on flat forged/clay planes to mirror smoothness while
     # KEEPING & SHARPENING every crisp Gothic rib, rose petal, lancet bevel & razor blade edge!
-    smooth_lock = (edge_wt * bevel_wt).astype(np.float32)
+    smooth_lock = (edge_wt * bevel_wt * (planar_wt if cfg.front_only else 1.0)).astype(np.float32)
     if cfg.bilateral_normal_iters > 0 and cfg.bilateral_vertex_iters > 0:
         verts_new = _bilateral_normal_mesh_filter(
             verts_new,
@@ -504,7 +533,8 @@ def build_watertight_bilateral_relief_slab(
         if parent < 0:
             polys_outer.append(poly_xz)
         else:
-            polys_holes.append(poly_xz)
+            # cv2 RETR_CCOMP holes invert to CW after Y-flip; reverse to CCW so manifold3d CrossSection keeps them!
+            polys_holes.append(poly_xz[::-1])
 
     # Build clean smooth-contoured extruded base slab in manifold3d (XZ silhouette extruded along Y!)
     cs = mf.CrossSection(polys_outer)
@@ -677,6 +707,7 @@ _add_area("TopSoft",       ( 0.0,    -d*0.55,  d*1.35), base_e*0.55, span*1.10, 
 # Exact ORTHOGRAPHIC 0-degree Front Camera!
 cam_d = bpy.data.cameras.new("OrthoCam")
 cam_d.type = "ORTHO"
+cam_d.sensor_fit = "VERTICAL"
 aspect = float(w) / max(1.0, float(h))
 margin = 1.12
 cam_d.ortho_scale = max(sz * margin, (sx * margin) / max(0.1, aspect))

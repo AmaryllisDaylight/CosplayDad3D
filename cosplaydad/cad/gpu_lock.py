@@ -110,7 +110,9 @@ def acquire_blender_gpu_lock(
                     age = time.time() - lp.stat().st_mtime
                     raw = lp.read_text(encoding="ascii", errors="ignore").strip().splitlines()
                     holder_pid = int(raw[0]) if raw and raw[0].isdigit() else -1
-                    if (holder_pid > 0 and not _pid_alive(holder_pid)) or (age > stale_age_s):
+                    holder_dead = holder_pid > 0 and not _pid_alive(holder_pid)
+                    # Never steal a lock held by a verified-alive PID solely on elapsed age!
+                    if holder_dead or (holder_pid <= 0 and age > stale_age_s):
                         lp.unlink(missing_ok=True)
                         continue
                 except Exception:

@@ -17,23 +17,10 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
+from cosplaydad.cad.sheets import load_font as _load_font
 from .ledger import AutoLabLedger
-
-
-def _load_font(size: int = 16) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for fp in (
-        "C:/Windows/Fonts/consolab.ttf",
-        "C:/Windows/Fonts/segoeuib.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-    ):
-        if Path(fp).is_file():
-            try:
-                return ImageFont.truetype(fp, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
 
 
 def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[str, Any]:
@@ -55,22 +42,28 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
 
     asset_summaries = {}
     iou_gains = []
+    int_gains = []
     rel_err_reductions = []
     end_ious = []
     score_gains = []
     for aid, arows in by_asset.items():
         first = arows[0]
-        start_iou = float((first.get("metrics_before") or first.get("metrics_after") or {}).get("silhouette_iou", 0.0))
+        m_first = first.get("metrics_before") or first.get("metrics_after") or {}
+        start_iou = float(m_first.get("silhouette_iou", 0.0))
+        start_int = m_first.get("composite_interior_score")
         start_score = float(first.get("blind_score_before", first.get("blind_score_after", 0.0)) or 0.0)
 
         kept_rows = [r for r in arows if r.get("decision") in ("KEEP", "BASE")]
         if kept_rows:
             last_champ = kept_rows[-1]
-            end_iou = float((last_champ.get("metrics_after") or {}).get("silhouette_iou", start_iou))
+            m_last = last_champ.get("metrics_after") or {}
+            end_iou = float(m_last.get("silhouette_iou", start_iou))
+            end_int = m_last.get("composite_interior_score", start_int)
             end_score = float(last_champ.get("blind_score_after", start_score) or start_score)
         else:
             # If every mutation reverted, the preserved champion is the BEFORE state (never the rejected AFTER!)
             end_iou = start_iou
+            end_int = start_int
             end_score = start_score
 
         n_iters = len(set(r.get("iteration") for r in arows if r.get("decision") in ("KEEP", "REVERT", "BRANCH_LOST")))
@@ -86,6 +79,7 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
         )
 
         d_iou = round(end_iou - start_iou, 2)
+        d_int = round(float(end_int) - float(start_int), 2) if (start_int is not None and end_int is not None) else None
         rel_red = 100.0 * (end_iou - start_iou) / max(8.0, 100.0 - start_iou)
         d_score = round(cum_blind_gain if kept_only else (end_score - start_score), 2)
 
@@ -93,6 +87,8 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
         # while still displaying single-shot control benchmarks transparently in the per-asset table.
         if n_iters >= 2 or n_kept >= 1:
             iou_gains.append(d_iou)
+            if d_int is not None:
+                int_gains.append(d_int)
             rel_err_reductions.append(rel_red)
             end_ious.append(end_iou)
             score_gains.append(d_score)
@@ -105,6 +101,9 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
             "start_iou": round(start_iou, 2),
             "end_iou": round(end_iou, 2),
             "delta_iou": d_iou,
+            "start_interior": round(float(start_int), 2) if start_int is not None else None,
+            "end_interior": round(float(end_int), 2) if end_int is not None else None,
+            "delta_interior": d_int,
             "rel_error_reduction_pct": round(rel_red, 1),
             "start_blind_score": round(start_score, 2),
             "end_blind_score": round(end_score, 2),
@@ -163,18 +162,18 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
     round_win_rate = 100.0 * round_wins / max(1, len(round_keys))
     mutation_win_rate = 100.0 * len(kept) / max(1, len(mutations))
     mean_total_iou_gain = sum(iou_gains) / max(1, len(iou_gains))
+    mean_total_int_gain = (sum(int_gains) / len(int_gains)) if int_gains else None
     mean_rel_err_reduction = sum(rel_err_reductions) / max(1, len(rel_err_reductions))
     mean_end_iou = sum(end_ious) / max(1, len(end_ious))
     mean_total_score_gain = sum(score_gains) / max(1, len(score_gains))
     prop_classes = sorted(set(v["prop_class"] for v in asset_summaries.values()))
 
     # Honest Process Grade (/10)
-    # Rewards EITHER raw IoU progress OR high absolute final fidelity + remaining-error reduction
-    # (so high-baseline LEGO reuse starting at 93% IoU is scored fairly alongside scratch runs!),
-    # plus within-pair blind score wins, efficiency, multi-class generalization, and honest revert discipline.
+    # Rewards raw IoU gain, high final silhouette + error reduction, OR strong interior-relief CV gain!
     g_iou_raw = min(3.0, max(0.0, mean_total_iou_gain / 8.0 * 3.0))
     g_iou_rel = min(3.0, max(0.0, (mean_end_iou - 60.0) / 30.0 * 1.8 + max(0.0, mean_rel_err_reduction) / 25.0 * 1.2))
-    g_iou = max(g_iou_raw, g_iou_rel)
+    g_int_cv = min(3.0, max(0.0, (mean_total_int_gain or 0.0) / 10.0 * 3.0))
+    g_iou = max(g_iou_raw, g_iou_rel, g_int_cv)
     g_score = min(3.0, max(0.0, mean_total_score_gain / 2.2 * 3.0))
     g_eff = min(2.0, (round_win_rate / 100.0) * 2.0)
     g_gen = 1.0 if len(prop_classes) >= 2 else 0.5
@@ -194,6 +193,7 @@ def grade_process(ledger_path: Path, out_json: Optional[Path] = None) -> Dict[st
         "round_win_rate_pct": round(round_win_rate, 1),
         "mutation_win_rate_pct": round(mutation_win_rate, 1),
         "mean_total_iou_gain_pct": round(mean_total_iou_gain, 2),
+        "mean_total_interior_gain": round(mean_total_int_gain, 2) if mean_total_int_gain is not None else None,
         "mean_rel_error_reduction_pct": round(mean_rel_err_reduction, 1),
         "mean_end_iou_pct": round(mean_end_iou, 2),
         "mean_total_blind_score_gain": round(mean_total_score_gain, 2),

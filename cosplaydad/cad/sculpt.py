@@ -4,7 +4,7 @@
 Lazy-loaded role entrypoint grouping all sculpting, 2D-to-3D relief, local
 RTX 3090 Hunyuan3D hybrid surgery, organic SDF, SubD, and donor-vault modules:
   - `image_relief`, `hybrid_relief_fusion` (V8 2D-to-3D relief & chassis fusion)
-  - `local_3d_sculpt`, `horn_forge`, `fang_forge` (V9 RTX 3090 + keratin/dental)
+  - `local_3d_sculpt`, `tripo_sculpt`, `horn_forge`, `fang_forge` (RTX 3090, opt-in Tripo v3, keratin/dental)
   - `organic_sculpt`, `ortho_sculpt`, `organic_vault` (SDF, dual-ortho, CC0 donors)
   - `selective_finish`, `subd_sculpt` (regional feature-locked finish & Catmull-Clark)
 """
@@ -25,6 +25,7 @@ _SUBMODULES: Dict[str, str] = {
     "ortho_sculpt": "cosplaydad.cad.parts.ortho_sculpt",
     "selective_finish": "cosplaydad.cad.parts.selective_finish",
     "subd_sculpt": "cosplaydad.cad.parts.subd_sculpt",
+    "tripo_sculpt": "cosplaydad.cad.parts.tripo_sculpt",
 }
 
 __all__ = sorted(_SUBMODULES)

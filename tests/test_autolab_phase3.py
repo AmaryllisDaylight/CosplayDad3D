@@ -358,3 +358,157 @@ class TestAutoLabSessionAndCLI:
             dt = time.perf_counter() - t0
             assert res.returncode == 0
             assert dt < 1.2, f"{mod} cold import too slow: {dt:.3f}s"
+
+
+class TestTripoV3Bridge:
+    def test_dotenv_bom_stripping_and_fail_closed_guardrail(self, tmp_path: Path):
+        import pytest
+        from cosplaydad.cad import sculpt
+        from cosplaydad.cad.parts.tripo_sculpt import (
+            TripoSculptConfig,
+            _read_key_from_dotenv,
+            run_tripo_shape_raw,
+        )
+
+        assert sculpt.tripo_sculpt.TripoSculptConfig is TripoSculptConfig
+
+        # UTF-8 BOM + quoted key parses cleanly
+        env_p = tmp_path / ".env"
+        env_p.write_bytes('\ufeffTRIPO_API_KEY="tsk_mock_1234567890"\n'.encode("utf-8"))
+        assert _read_key_from_dotenv(env_p) == "tsk_mock_1234567890"
+
+        concept = _make_synthetic_dagger_concept(tmp_path / "front.png")
+        out_glb = tmp_path / "uncached.glb"
+        # Hard fail-closed guardrail blocks paid API when allow_paid_api=False
+        with pytest.raises(PermissionError):
+            run_tripo_shape_raw(concept, out_glb, allow_paid_api=False)
+
+        # Cache hit returns immediately with 0 credits even when allow_paid_api=False
+        out_glb.write_bytes(b"x" * 256)
+        res = run_tripo_shape_raw(concept, out_glb, allow_paid_api=False)
+        assert res["reused"] is True
+        assert res["credits_spent"] == 0.0
+
+    def test_mocked_tripo_multiview_end_to_end_pipeline(self, tmp_path: Path, monkeypatch):
+        import pytest
+        import trimesh
+        from cosplaydad.cad.parts import tripo_sculpt
+        from cosplaydad.labs.autolab.pipelines import OrganicPipelineConfig, build_organic_from_concept
+
+        # Build a real valid GLB blob on disk to serve from our mocked download endpoint
+        box = trimesh.creation.icosphere(subdivisions=2, radius=40.0)
+        box.apply_scale([0.9, 1.15, 1.3])
+        glb_bytes = box.export(file_type="glb")
+
+        front = _make_synthetic_dagger_concept(tmp_path / "front.png")
+        side = _make_synthetic_dagger_concept(tmp_path / "side.png")
+        back = _make_synthetic_dagger_concept(tmp_path / "back.png")
+
+        # Low-balance safety floor blocks before submitting generation task
+        monkeypatch.setattr(tripo_sculpt, "find_tripo_api_key", lambda override=None: "tsk_fake_test_key")
+        monkeypatch.setattr(tripo_sculpt, "get_tripo_balance", lambda api_key=None, timeout_s=15.0: {"balance": 10.0, "frozen": 0.0})
+        with pytest.raises(RuntimeError, match="below safety floor"):
+            tripo_sculpt.run_tripo_shape_raw(front, tmp_path / "lowbal.glb", allow_paid_api=True)
+
+        # Full mocked 4-view (front + left + auto-mirrored right + back) run
+        bal_calls = iter([{"balance": 640.0, "frozen": 0.0}, {"balance": 615.0, "frozen": 0.0}])
+        uploaded_names = []
+        created_payloads = []
+        poll_calls = iter([
+            {"code": 0, "data": {"status": "running", "progress": 40}},
+            {"code": 0, "data": {"status": "success", "progress": 100, "output": {"model_url": "https://mock.tripo/mesh.glb"}}},
+        ])
+
+        class _MockResp:
+            def __init__(self, status_code=200, json_data=None, body=b""):
+                self.status_code = status_code
+                self._json = json_data
+                self._body = body
+
+            def json(self):
+                return self._json
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise RuntimeError(f"HTTP {self.status_code}")
+
+            def iter_content(self, chunk_size=65536):
+                yield self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def _mock_post(url, headers=None, files=None, json=None, timeout=30):
+            if url.endswith("/files"):
+                fname = files["file"][0]
+                uploaded_names.append(fname)
+                return _MockResp(200, {"code": 0, "data": {"file_token": f"tok_{fname}"}})
+            if url.endswith("/generation/multiview-to-model"):
+                created_payloads.append(json)
+                return _MockResp(200, {"code": 0, "data": {"task_id": "task_mock_999"}})
+            raise AssertionError(f"Unexpected POST URL: {url}")
+
+        def _mock_get(url, headers=None, stream=False, timeout=20):
+            if "/tasks/" in url:
+                return _MockResp(200, next(poll_calls))
+            if url == "https://mock.tripo/mesh.glb":
+                return _MockResp(200, body=glb_bytes)
+            raise AssertionError(f"Unexpected GET URL: {url}")
+
+        monkeypatch.setattr(tripo_sculpt, "get_tripo_balance", lambda api_key=None, timeout_s=15.0: next(bal_calls))
+        monkeypatch.setattr(tripo_sculpt.requests, "post", _mock_post)
+        monkeypatch.setattr(tripo_sculpt.requests, "get", _mock_get)
+        monkeypatch.setattr(tripo_sculpt.time, "sleep", lambda _: None)
+
+        work = tmp_path / "work"
+        out_stl = tmp_path / "tripo_organic.stl"
+        cfg = OrganicPipelineConfig(
+            backend="tripo",
+            allow_paid_tripo=True,
+            target_height_mm=160.0,
+            sharpen_iters=0,
+            seal_posterior_core=False,
+            add_occipital_osteology=False,
+            flat_base_cut_mm=2.0,
+            max_tris=50_000,
+        )
+        res = build_organic_from_concept(
+            front_img=front,
+            out_stl=out_stl,
+            work_dir=work,
+            side_img=side,
+            back_img=back,
+            cfg=cfg,
+        )
+        assert res["backend"] == "tripo"
+        assert res["credits_spent"] == 25.0
+        assert res["qa"]["is_closed_manifold"] is True
+        assert res["qa"]["islands"] == 1
+        assert len(uploaded_names) == 4  # front + left + auto-mirrored right + back!
+        assert created_payloads[0]["geometry_quality"] == "detailed"
+        assert created_payloads[0]["texture"] is False
+
+        # Re-running with same inputs MUST hit hash cache with 0 credits spent!
+        res2 = build_organic_from_concept(
+            front_img=front,
+            out_stl=tmp_path / "tripo_organic_cached.stl",
+            work_dir=work,
+            side_img=side,
+            back_img=back,
+            cfg=OrganicPipelineConfig(
+                backend="tripo",
+                allow_paid_tripo=False,  # Even without paid flag, cache hit succeeds for free!
+                target_height_mm=160.0,
+                sharpen_iters=0,
+                seal_posterior_core=False,
+                add_occipital_osteology=False,
+                flat_base_cut_mm=2.0,
+                max_tris=50_000,
+            ),
+        )
+        assert res2["credits_spent"] == 0.0
+        assert res2["raw_info"]["reused"] is True
+

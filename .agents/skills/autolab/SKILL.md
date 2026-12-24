@@ -39,7 +39,7 @@ Use engineering judgment to pick the best build strategy for the specific object
 | :--- | :--- | :--- |
 | **Weapons, daggers, swords, shields, carved plaques, medallions** | V8 Blueprint-Driven Tapered Chassis + 2D-to-3D Relief Fusion (`T_xy` chirality gate preserves spiral grips while keeping guards/blades symmetrical!) | `pipelines.build_weapon_from_concept` (`cd3d autolab build --domain weapon`), `sculpt.image_relief`, `sculpt.hybrid_relief_fusion`, `motifs.*` |
 | **Sculpted 4×6" photo frames & flat-backed relief frames** | High-Res Detrended V8 Relief Fusion onto precision support-free `FrameChassis` (`195×244 mm`, `95×145 mm` aspect-locked sight warp, `0.00000 mm` flat PEI back + 4-part Plate 2 Hardware Kit) | `pipelines.build_photoframe_from_concept` (`cd3d autolab build --domain photoframe`), `dfam.photo_frame` |
-| **Gritty organic creatures, skulls, busts, statues, gnarled flora** | Local RTX 3090 `Hunyuan3D-2mv` (Front + Side) w/ Side-Profile IoU Yaw Lock + `380k` decimation + posterior reinforcement + bone sharpening (`horn_forge` / `fang_forge` CAD surgery for flagship teeth/horns), OR `cd3d vault` CC0 donor derivatives | `pipelines.build_organic_from_concept` (`cd3d autolab build --domain organic`), `sculpt.local_3d_sculpt`, `sculpt.horn_forge`, `sculpt.fang_forge`, `sculpt.organic_vault` |
+| **Gritty organic creatures, skulls, busts, statues, gnarled flora** | **Tier 1 (Free Local Default):** Local RTX 3090 `Hunyuan3D-2mv` (Front + Side) w/ Side-Profile IoU Yaw Lock + `380k` decimation + posterior seal + bone sharpening (`horn_forge`/`fang_forge` surgery), or `cd3d vault` CC0 donors.<br>**Tier 2 (Opt-In Paid Heavy Artillery):** **Tripo 3D v3.1 `detailed`** (`--backend tripo --allow-paid-tripo`, supports 1–4 views `front/left/back/right`!) when hero creature/baroque anatomy needs sharper starting geometry than local Hy3D — **ALWAYS check `cd3d autolab tripo-balance` and ask user approval before spending credits!** | `pipelines.build_organic_from_concept` (`cd3d autolab build --domain organic [--backend tripo --allow-paid-tripo]`), `sculpt.local_3d_sculpt`, `sculpt.tripo_sculpt`, `sculpt.horn_forge`, `sculpt.fang_forge`, `sculpt.organic_vault` |
 | **Smooth stylized anime cosplay pieces (hair feathers, horns, crowns, clips, bows, buckles)** | **Custom parametric CAD written on the fly** (`manifold3d` Bezier/spline lofts + crisp `0.6 mm` engraved paint-line grooves OR separate AMS color bodies + exact hidden wig-clip/headband/wire sockets) | `core.geom_utils` (`loft_rings_manifold`, `mirror_x`, `batch_union`), `core.stl_io`, `sculpt.subd_sculpt`, `dfam.print_assembly` |
 | **Moving mechanisms, fidgets, hinges, gears, LED lanterns, wearable armor** | Parametric Foundry SDK assembly (`45°` conical PIP hinges, involute/planetary gears, `1.64 mm` LED diffusers, mannequin clearance shells, `COSPLAY / DAD 3D` shield mark `>= 20 mm`) | `dfam.mechanisms`, `dfam.wearable_armor`, `dfam.print_assembly`, `dfam.maker_mark`, `motifs.arcane_botanical` |
 | **Uncertain approach OR stalled round** | **Parallel 2-Branch Shootout:** build two genuinely different architectures (e.g., Smooth Spline Loft vs Hunyuan3D, or V8 vs V9) and let blind judges pick! | `sess.compose_blind_tournament(...)` |
@@ -102,6 +102,8 @@ Run every iteration through `sess.evaluate_round(round_id, stl_path, bed_stl_pat
 cd3d autolab blueprint concept.jpg --out blueprint.json --height 380
 cd3d autolab build concept.jpg --domain weapon --out dagger.stl --render
 cd3d autolab build front.jpg --side side.jpg --domain organic --out skull.stl --render
+cd3d autolab build front.jpg --side side.jpg --back back.jpg --domain organic --backend tripo --allow-paid-tripo --out skull_tripo.stl --render
+cd3d autolab tripo-balance
 cd3d autolab build frame.jpg --domain photoframe --engine v8_relief --hardware-kit --out frame.stl --render
 cd3d autolab diff model.stl concept.jpg --render ortho_clay.png --out-dir ./audit
 cd3d autolab blind concept.jpg --cand r1=r1_audit.jpg --cand r2=r2_audit.jpg --strip-header-px 36 --out blind.jpg
@@ -135,7 +137,7 @@ from cosplaydad.labs.autolab import (
 )
 # Role facades:
 #   core   : gpu_lock, stl_io (export_watertight_stl, audit_prop_stl, audit_dfam_part), sheets, mesh_qa, mesh_filters, geom_utils, concept_mask
-#   sculpt : image_relief, hybrid_relief_fusion, local_3d_sculpt, horn_forge, fang_forge, organic_sculpt, ortho_sculpt, selective_finish, subd_sculpt, organic_vault
+#   sculpt : image_relief, hybrid_relief_fusion, local_3d_sculpt, tripo_sculpt, horn_forge, fang_forge, organic_sculpt, ortho_sculpt, selective_finish, subd_sculpt, organic_vault
 #   dfam   : photo_frame, audit_dfam_part, print_assembly, mechanisms, wearable_armor, pack_3mf, plate_audit, preprint_qa, maker_mark, mask_buckle
 #   motifs : arcane_botanical, shields, v3_museum, dwarven_norse, gothic_cathedral, weapon_gothic, staff_gothic, celtic_knotwork_weave, ...
 ```

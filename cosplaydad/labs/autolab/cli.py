@@ -57,9 +57,12 @@ def _cmd_build(args: argparse.Namespace) -> int:
         res = build_weapon_from_concept(concept_p, out_stl, work_dir=work_dir, cfg=cfg)
     elif dom == "organic":
         cfg = OrganicPipelineConfig(
+            backend=str(args.backend),
             target_height_mm=float(args.height) if args.height is not None else 200.0,
             octree_resolution=int(args.octree),
             seed=int(args.seed),
+            allow_paid_tripo=bool(args.allow_paid_tripo),
+            tripo_geometry_quality=str(args.tripo_quality),
             enforce_symmetry=not bool(args.no_sym),
             sharpen_strength=float(args.sharpen),
             flat_base_cut_mm=float(args.flat_base),
@@ -69,6 +72,8 @@ def _cmd_build(args: argparse.Namespace) -> int:
             out_stl,
             work_dir=work_dir,
             side_img=Path(args.side) if args.side else None,
+            back_img=Path(args.back) if args.back else None,
+            right_img=Path(args.right) if args.right else None,
             cfg=cfg,
         )
     elif dom == "photoframe":
@@ -173,6 +178,14 @@ def _cmd_grade(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_tripo_balance(args: argparse.Namespace) -> int:
+    from cosplaydad.cad.parts.tripo_sculpt import get_tripo_balance
+
+    bal = get_tripo_balance()
+    print(json.dumps(bal, indent=2))
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         prog="cd3d autolab",
@@ -191,7 +204,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_build.add_argument("--domain", required=True, choices=("weapon", "organic", "photoframe"))
     p_build.add_argument("--out", required=True, help="Output STL path")
     p_build.add_argument("--work-dir", default=None, help="Intermediate working directory")
-    p_build.add_argument("--side", default=None, help="Optional 90-deg side concept image (organic domain)")
+    p_build.add_argument("--backend", default="hy3d", choices=("hy3d", "tripo"), help="Organic 3D backend: free local hy3d or opt-in paid tripo")
+    p_build.add_argument("--allow-paid-tripo", action="store_true", help="Explicit approval to spend Tripo v3 API credits when --backend tripo")
+    p_build.add_argument("--tripo-quality", default="detailed", choices=("standard", "detailed"), help="Tripo v3 geometry quality")
+    p_build.add_argument("--side", default=None, help="Optional 90-deg left-side concept image (organic domain)")
+    p_build.add_argument("--back", default=None, help="Optional 180-deg back concept image (Tripo 4-view organic)")
+    p_build.add_argument("--right", default=None, help="Optional 90-deg right-side concept image (Tripo 4-view organic)")
     p_build.add_argument("--engine", default="v8_relief", help="Photoframe engine: v8_relief | v9_hy3d | hybrid")
     p_build.add_argument("--height", type=float, default=None, help="Target physical height in mm")
     p_build.add_argument("--relief-depth", type=float, default=None, help="Relief depth in mm")
@@ -230,6 +248,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_grade.add_argument("ledger")
     p_grade.add_argument("--out", default=None, help="Optional scorecard PNG output path")
     p_grade.set_defaults(func=_cmd_grade)
+
+    p_tb = sub.add_parser("tripo-balance", help="Check live Tripo 3D v3 API credit balance (read-only, 0 credits)")
+    p_tb.set_defaults(func=_cmd_tripo_balance)
 
     args = ap.parse_args(list(argv) if argv is not None else None)
     if not getattr(args, "func", None):

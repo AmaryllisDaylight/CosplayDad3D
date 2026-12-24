@@ -476,14 +476,22 @@ def build_weapon_from_concept(
 # ==============================================================================
 @dataclass
 class OrganicPipelineConfig:
-    """Tunable parameters for local RTX 3090 Hunyuan3D-2mv / 2 organic sculpting + CAD surgery."""
+    """Tunable parameters for organic 3D sculpting (free local RTX 3090 `hy3d` OR opt-in paid `tripo` v3) + CAD surgery."""
 
+    backend: str = "hy3d"                 # "hy3d" (free local RTX 3090) | "tripo" (opt-in Tripo v3.1 cloud)
     target_height_mm: float = 200.0
+    # Local RTX 3090 Hunyuan3D-2 / 2mv settings
     octree_resolution: int = 384
     num_inference_steps: int = 50
     guidance_scale: float = 5.5
     num_chunks: int = 20000
     seed: int = 42
+    # Opt-in Tripo v3.1 cloud escalation settings (NEVER runs unless allow_paid_tripo=True!)
+    allow_paid_tripo: bool = False
+    tripo_model: str = "v3.1-20260211"
+    tripo_geometry_quality: str = "detailed"
+    tripo_face_limit: Optional[int] = None
+    tripo_min_balance: float = 30.0
     side_pitch_deg: float = 0.0
     mirror_side_for_bilateral: bool = True
     enforce_symmetry: bool = True
@@ -651,19 +659,21 @@ def build_organic_from_concept(
     out_stl: Path,
     work_dir: Path,
     side_img: Optional[Path] = None,
+    back_img: Optional[Path] = None,
+    right_img: Optional[Path] = None,
     cfg: Optional[OrganicPipelineConfig] = None,
     reuse_raw_glb: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
-    End-to-end AutoLab Local RTX 3090 Organic Sculpt Builder (`Hunyuan3D-2mv` / `2`):
-      1. Runs local RTX 3090 Hunyuan3D under `acquire_blender_gpu_lock()` (or reuses
-         cached raw GLB for rapid iterative CAD surgery rounds).
-      2. Auto-selects true front-facing orientation (`-Y`) via front-depth relief matching.
-      3. Applies optional exact bilateral X-symmetry weld (`symmetrize_manifold_x`).
-      4. Applies curvature-gated ZBrush-grade bone/crest sharpening (`sharpen_bone_crests_mesh`).
-      5. Optionally trims a dead-flat PEI print-bed base (`flat_base_cut_mm`) so busts/skulls
-         stand rock-solid with zero wobble.
-      6. Exports watertight `0/0/0/1` binary STL + full `audit_prop_stl` & `audit_dfam_part` QA!
+    End-to-end AutoLab Organic Sculpt Builder (`backend="hy3d"` free local RTX 3090
+    OR `backend="tripo"` opt-in Tripo v3.1 1–4 view cloud escalation):
+      1. Generates or hash-reuses the raw `.glb` (`hy3d` under GPU lock, or `tripo`
+         gated strictly behind `cfg.allow_paid_tripo=True` + live balance check).
+      2. Auto-selects true front-facing orientation (`-Y`) via Side-Profile IoU Yaw Lock.
+      3. Decimates cleanly to `max_tris`, applies optional exact bilateral X-symmetry weld,
+         posterior cranium core seal, curvature-gated bone sharpening, and cranial osteology.
+      4. Optionally trims a dead-flat PEI print-bed base (`flat_base_cut_mm`).
+      5. Exports watertight `0/0/0/1` binary STL + full `audit_prop_stl` & `audit_dfam_part` QA!
     """
     cfg = cfg or OrganicPipelineConfig()
     t0 = time.time()
@@ -675,38 +685,82 @@ def build_organic_from_concept(
 
     import hashlib
 
+    backend = cfg.backend.lower().strip()
+    if backend not in ("hy3d", "tripo"):
+        raise ValueError(f"Unsupported organic backend: {cfg.backend!r} (expected 'hy3d' or 'tripo')")
+
     has_side = side_img is not None and Path(side_img).is_file()
-    h_sig = hashlib.sha1(
-        f"{front_img.resolve()}|{Path(side_img).resolve() if has_side else 'none'}|"
-        f"{cfg.seed}|{cfg.octree_resolution}|{cfg.num_inference_steps}|{cfg.guidance_scale}|{cfg.side_pitch_deg}".encode("utf-8")
-    ).hexdigest()[:10]
-    default_glb = work_dir / f"raw_hy3d_{h_sig}.glb"
+    has_back = back_img is not None and Path(back_img).is_file()
+    has_right = right_img is not None and Path(right_img).is_file()
+
+    if backend == "tripo":
+        sig_str = (
+            f"tripo|{front_img.resolve()}|"
+            f"{Path(side_img).resolve() if has_side else 'none'}|"
+            f"{Path(back_img).resolve() if has_back else 'none'}|"
+            f"{Path(right_img).resolve() if has_right else 'none'}|"
+            f"{cfg.tripo_model}|{cfg.tripo_geometry_quality}|{cfg.tripo_face_limit}|{cfg.side_pitch_deg}"
+        )
+    else:
+        sig_str = (
+            f"hy3d|{front_img.resolve()}|"
+            f"{Path(side_img).resolve() if has_side else 'none'}|"
+            f"{cfg.seed}|{cfg.octree_resolution}|{cfg.num_inference_steps}|{cfg.guidance_scale}|{cfg.side_pitch_deg}"
+        )
+    h_sig = hashlib.sha1(sig_str.encode("utf-8")).hexdigest()[:10]
+    default_glb = work_dir / f"raw_{backend}_{h_sig}.glb"
     explicit_reuse = Path(reuse_raw_glb) if (reuse_raw_glb and Path(reuse_raw_glb).is_file()) else None
     raw_glb = explicit_reuse if (cfg.reuse_raw_glb and explicit_reuse is not None) else default_glb
-    raw_info: Dict[str, Any] = {"reused": bool(cfg.reuse_raw_glb and raw_glb.is_file())}
+    raw_info: Dict[str, Any] = {"backend": backend, "reused": bool(cfg.reuse_raw_glb and raw_glb.is_file()), "credits_spent": 0.0}
+
     if not (cfg.reuse_raw_glb and raw_glb.is_file()):
-        hy_cfg = Local3DSculptConfig(
-            model_repo="tencent/Hunyuan3D-2mv" if has_side else "tencent/Hunyuan3D-2",
-            subfolder="hunyuan3d-dit-v2-mv" if has_side else "hunyuan3d-dit-v2-0",
-            num_inference_steps=cfg.num_inference_steps,
-            guidance_scale=cfg.guidance_scale,
-            octree_resolution=cfg.octree_resolution,
-            num_chunks=cfg.num_chunks,
-            seed=cfg.seed,
-            target_height_mm=cfg.target_height_mm,
-            side_pitch_deg=cfg.side_pitch_deg,
-            mirror_side_for_bilateral=cfg.mirror_side_for_bilateral,
-            enforce_symmetry=cfg.enforce_symmetry,
-            symmetry_keep_side=cfg.symmetry_keep_side,
-            max_tris=cfg.max_tris,
-        )
-        raw_info = run_local_hy3d_shape_raw(
-            front_img,
-            raw_glb,
-            side_img_path=Path(side_img) if has_side else None,
-            cfg=hy_cfg,
-        )
-        raw_info["reused"] = False
+        if backend == "tripo":
+            from cosplaydad.cad.parts.tripo_sculpt import TripoSculptConfig, run_tripo_shape_raw
+
+            t_cfg = TripoSculptConfig(
+                model=cfg.tripo_model,
+                geometry_quality=cfg.tripo_geometry_quality,
+                texture=False,
+                pbr=False,
+                face_limit=cfg.tripo_face_limit,
+                mirror_side_for_bilateral=cfg.mirror_side_for_bilateral,
+                side_pitch_deg=cfg.side_pitch_deg,
+                min_balance_credits=cfg.tripo_min_balance,
+            )
+            raw_info = run_tripo_shape_raw(
+                front_img,
+                raw_glb,
+                side_img_path=Path(side_img) if has_side else None,
+                back_img_path=Path(back_img) if has_back else None,
+                right_img_path=Path(right_img) if has_right else None,
+                cfg=t_cfg,
+                allow_paid_api=bool(cfg.allow_paid_tripo),
+            )
+        else:
+            hy_cfg = Local3DSculptConfig(
+                model_repo="tencent/Hunyuan3D-2mv" if has_side else "tencent/Hunyuan3D-2",
+                subfolder="hunyuan3d-dit-v2-mv" if has_side else "hunyuan3d-dit-v2-0",
+                num_inference_steps=cfg.num_inference_steps,
+                guidance_scale=cfg.guidance_scale,
+                octree_resolution=cfg.octree_resolution,
+                num_chunks=cfg.num_chunks,
+                seed=cfg.seed,
+                target_height_mm=cfg.target_height_mm,
+                side_pitch_deg=cfg.side_pitch_deg,
+                mirror_side_for_bilateral=cfg.mirror_side_for_bilateral,
+                enforce_symmetry=cfg.enforce_symmetry,
+                symmetry_keep_side=cfg.symmetry_keep_side,
+                max_tris=cfg.max_tris,
+            )
+            raw_info = run_local_hy3d_shape_raw(
+                front_img,
+                raw_glb,
+                side_img_path=Path(side_img) if has_side else None,
+                cfg=hy_cfg,
+            )
+            raw_info["backend"] = "hy3d"
+            raw_info["reused"] = False
+            raw_info["credits_spent"] = 0.0
 
     solid, chosen_rot_z, orient_scores = _select_best_organic_orientation(
         raw_glb,
@@ -804,6 +858,8 @@ def build_organic_from_concept(
     dfam = audit_dfam_part(out_stl)
     return {
         "domain": "organic",
+        "backend": backend,
+        "credits_spent": raw_info.get("credits_spent", 0.0),
         "stl": str(out_stl),
         "raw_glb": str(raw_glb),
         "chosen_rot_z_deg": chosen_rot_z,

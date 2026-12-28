@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-27",
   "creator": {
     "handle": "@CosplayDad3D",
     "name": "Kevin McKinney",
@@ -1010,6 +1010,267 @@
         "lcd mask",
         "raspberry pi",
         "zero supports",
+        "3mf"
+      ]
+    },
+    {
+      "id": "mw305-caitlyn-crystal-rose-rifle",
+      "code": "MW_305",
+      "slug": "caitlyn",
+      "url": "/caitlyn/",
+      "title": "Prestige Select Crystal Rose Caitlyn Rifle (52.8\" Full-Scale Cosplay Prop)",
+      "short_title": "Crystal Rose Caitlyn Rifle (52.8\")",
+      "subtitle": "Full-scale 52.8-inch (1340.6 mm) pure analytical cosplay sniper rifle kit — 8 color-by-part Bambu Studio plates (no AMS needed!), continuous 1/2\" spine rod bore, tool-free hex travel takedown joint, hollow LED star core & removable floating crystal shards!",
+      "franchise": "League of Legends: Wild Rift",
+      "category": "Cosplay Weapons & Hero Props",
+      "filter_tags": [
+        "weapons",
+        "anime"
+      ],
+      "badges": [
+        "🎯 52.8\" FULL SCALE",
+        "🎨 7 COLOR PLATES • NO AMS",
+        "✈️ TRAVEL TAKEDOWN"
+      ],
+      "featured_rank": 4,
+      "published_date": "2026-12-27",
+      "creator": "@CosplayDad3D",
+      "license": "Free for Personal Cosplay Use (Non-Commercial)",
+      "printer_fit": [
+        "A1",
+        "P1S",
+        "P2S",
+        "X1C",
+        "H2D",
+        "Any 256×256×256 mm"
+      ],
+      "dimensions_mm": "1340.6 × 293.8 × 64.0 mm (~52.8\" long)",
+      "summary_stats": {
+        "print_time": "8 Plates",
+        "filament_g": "~1.45 kg PLA",
+        "profiles_count": 1,
+        "hardware": "1/2\" rod + 3mm acrylic + LED"
+      },
+      "colors": [
+        {
+          "name": "Pearl White PLA",
+          "hex": "#F4F5F7"
+        },
+        {
+          "name": "Champagne Gold PLA+",
+          "hex": "#D4AF37"
+        },
+        {
+          "name": "Deep Starry Indigo PLA+",
+          "hex": "#1B2A59"
+        },
+        {
+          "name": "Sky / Ice Blue PLA+",
+          "hex": "#6BC4E8"
+        },
+        {
+          "name": "Iridescent Pastel Wing",
+          "hex": "#D8C2E8"
+        },
+        {
+          "name": "Translucent Ice Cyan",
+          "hex": "#8EEBFF"
+        },
+        {
+          "name": "Translucent Royal Sapphire",
+          "hex": "#2563EB"
+        }
+      ],
+      "cover_image": "/images/mw305_caitlyn/01_cover.jpg",
+      "related_model_id": "mw312-rina-chan-board",
+      "related_callout": "Looking for more free direct-hosted cosplay props not on MakerWorld? Check out the Rina-chan Board Flip-Up Cosplay Mask (MW_312) — zero supports in both Low-Tech Magnetic and 8-Inch LCD editions!",
+      "gallery": [
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/01_cover.jpg",
+          "caption": "Prestige Select Crystal Rose Caitlyn Rifle — 52.8\" full-scale pure analytical CAD (3D CAD Preview)"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/02_assembled_4panel.jpg",
+          "caption": "4-Panel Full-Color Assembled Showcase — true color-by-part layers with zero vertical color stripes"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/03_exploded_colormap.jpg",
+          "caption": "Complete Color-Coded Exploded Assembly Map (01A–07A) — shows all 5 key pegs, hex takedown joint & 1/2\" spine rod"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/04_studio_clay_4panel.jpg",
+          "caption": "Neutral Studio Clay Sculpt Audit — glass-smooth swept-spline metalwork & 12-blade pastel feather wing"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/05_surface_audit.jpg",
+          "caption": "Flat-Shaded 8-Panel Surface Audit — watertight 2-manifold faceted crystals, halo frame & muzzle lily crown"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/06_ortho_concept.jpg",
+          "caption": "Reference Orthographic Elevation & Silhouette Proportion Lock (79.4% Sil-IoU / 81.6% Outer-IoU)"
+        },
+        {
+          "type": "image",
+          "src": "/images/mw305_caitlyn/07_evolution.jpg",
+          "caption": "AutoLab Design Evolution — V1 relief trials to V2 Pure Analytical Swept-Spline CAD Champion"
+        }
+      ],
+      "profiles": [
+        {
+          "id": "caitlyn_complete_8plate_3mf",
+          "name": "Complete 8-Plate Color-By-Part Kit (256×256 mm • No AMS Needed)",
+          "badge": "8 PLATES • 33 OBJECTS",
+          "badge_tone": "cyan",
+          "recommended": true,
+          "filename": "MW_305_Prestige_Crystal_Rose_Caitlyn_Rifle_Complete_Kit_256mm.3mf",
+          "download_url": "/files/dl/mw305_caitlyn/MW_305_Prestige_Crystal_Rose_Caitlyn_Rifle_Complete_Kit_256mm.3mf",
+          "size": "6.0 MB",
+          "plates": 8,
+          "objects": "33 separate clickable objects (25 unique STLs)",
+          "layer_height": "0.20 mm Standard",
+          "nozzle": "0.4 mm",
+          "walls": "3–4 walls (5w/100% solid pegs & lock pin)",
+          "infill": "10–15% Gyroid (0% optical diffusers)",
+          "supports": "Plates 3, 4, 6, 7 ZERO • Plates 1, 2, 5, 8 Build-Plate Tree",
+          "brim": "8 mm outer on tall parts (no brim on crystal plates)",
+          "print_time": "Multi-plate (~1.45 kg total)",
+          "filament_g": "~1.45 kg across 7 colors",
+          "printer": "Bambu Lab P2S / P1S / X1C / A1 / H2D (256×256×256 mm)",
+          "colors": [
+            {
+              "slot": 1,
+              "name": "Pearl White PLA (~400g)",
+              "hex": "#F4F5F7"
+            },
+            {
+              "slot": 2,
+              "name": "Champagne Gold PLA+ (~290g)",
+              "hex": "#D4AF37"
+            },
+            {
+              "slot": 3,
+              "name": "Deep Starry Indigo PLA+ (~280g)",
+              "hex": "#1B2A59"
+            },
+            {
+              "slot": 4,
+              "name": "Sky / Ice Blue PLA+ (~80g)",
+              "hex": "#6BC4E8"
+            },
+            {
+              "slot": 5,
+              "name": "Iridescent Pastel Wing (~210g)",
+              "hex": "#D8C2E8"
+            },
+            {
+              "slot": 6,
+              "name": "Translucent Ice Cyan (~45g)",
+              "hex": "#8EEBFF"
+            },
+            {
+              "slot": 7,
+              "name": "Translucent Royal Sapphire (~145g)",
+              "hex": "#2563EB"
+            }
+          ],
+          "plate_audit_img": "/images/mw305_caitlyn/plate_complete_8plate.jpg",
+          "preview_img": "/images/mw305_caitlyn/01_cover.jpg",
+          "notes": "Open in Bambu Studio or OrcaSlicer and print one color per plate — no AMS required! Includes per-part structural overrides: 100%-solid non-Silk Indigo alignment pegs (03D) & flat Gold takedown lock pin (02F), plus zero-support 4-wall 0%-infill optical LED diffuser shells (Plates 6–7).",
+          "plate_breakdown": [
+            "Plate 1 (Pearl White): 01A Porcelain Stock, 01B Forend Dorsal Cowl, 01C Front Shroud, 01D Muzzle Lily Crown (4 parts)",
+            "Plate 2 (Champagne Gold): 02A Receiver Halo Frame, 02B Lower Rail, 02C Grip Arch, 02D Barrel Collar, 02E Battery Hatch, 02F 100%-Solid Lock Pin (6 parts)",
+            "Plate 3 (Deep Starry Indigo — ZERO SUPPORTS): 03A Grip Core, 03B Forend Rear, 03C Forend Front Hex Socket + 5× 03D 100%-Solid Alignment Key Pegs (8 parts)",
+            "Plate 4 (Sky / Ice Blue — ZERO SUPPORTS): 04A Barrel Rear Male Hex Spigot, 04B Barrel Front (2 parts)",
+            "Plate 5 (Iridescent Pastel Wing): 05A 12-Blade Wing Rear Plumes, 05B Wing Front Root w/ Keyed Dovetail Tenons (2 parts)",
+            "Plate 6 (Translucent Ice Cyan — ZERO SUPPORTS, 0% Infill): 06A/06B Hollow 1.70 mm LED Diffuser Star Clamshells + 2× 06C Dorsal Star Jewels (4 parts)",
+            "Plate 7 (Translucent Ice Cyan — ZERO SUPPORTS, 0% Infill): 2× 06D, 2× 06E, 2× 06F Floating Crystal Shard Halves w/ Ø3.25 mm Rod Grooves (6 parts)",
+            "Plate 8 (Translucent Royal Sapphire): 07A Planar-Faceted Sapphire Buttplate Crystal on 26° PEI Base (1 part)"
+          ]
+        }
+      ],
+      "extra_downloads": [
+        {
+          "label": "All 25 Raw Watertight STLs Pack (.zip)",
+          "desc": "All 25 closed-manifold STLs (0/0/0/1) sorted into Plate 1–8 color folders for any 256 mm+ slicer.",
+          "url": "/files/dl/mw305_caitlyn/MW_305_Caitlyn_Crystal_Rose_Rifle_All_25_STLs.zip",
+          "size": "9.7 MB",
+          "kind": "zip",
+          "icon": "📦"
+        },
+        {
+          "label": "Illustrated Build Guide, Exploded Map & Hardware BOM (.pdf)",
+          "desc": "5-page plain-English cosplay build guide with shopping list, PVC vs 1/2\" rod warning, plate settings & assembly roadmap.",
+          "url": "/files/guides/MW_305_Caitlyn_Crystal_Rose_Rifle_Build_Guide_And_BOM.pdf",
+          "size": "1.6 MB",
+          "kind": "pdf",
+          "icon": "📖"
+        }
+      ],
+      "highlights": [
+        "Build Status: Fully CAD-verified, 3D build-plate audited (0 failures), and long-prop structurally checked, NOT yet physically test-printed (52.8\" is too large for Kevin's print queue right now, so it is shared free directly here instead of MakerWorld) — first builders please dry-fit & report tolerances!",
+        "True color-by-part layered architecture (0.22 mm Goldilocks glue clearances) — every gold rail, porcelain shroud, starry indigo spine, sky-blue barrel, 12-blade pastel feather wing, cyan crystal & sapphire buttplate prints in its own color with ZERO vertical color stripes and NO AMS required.",
+        "Continuous 790 mm (31.1\") Ø13.25 mm internal spine tunnel runs 52 mm deep into the Receiver Halo through the Muzzle Crown for a 1/2\" (12.7 mm OD) aluminum tube or hardwood dowel (~1.45 kg / 3.2 lbs balanced convention carry).",
+        "Tool-free mid-barrel Hexagonal Anti-Rotation Takedown Joint (X = 872 mm) locked with flat-printed Gold Lock Pin (02F) or M4 bolt — splits the 52.8\" rifle cleanly in half for car or suitcase travel!",
+        "Hollow 1.70 mm optical diffuser 8-point cyan star clamshells (06A/06B, 4 walls / 0% infill) wired down an internal Ø3.6 mm channel to a hidden snap-hatch CR2032 battery pocket (02E).",
+        "3 removable floating top crystal shards (06D–06F) mount onto 3 mm clear acrylic rods and slide friction-fit into dorsal sockets for photoshoots (pull out safely for transit)."
+      ],
+      "bom": [
+        {
+          "item": "7-Color PLA / PLA+ / Translucent PETG (see Plate list)",
+          "color": "#6BC4E8",
+          "qty": "~1.45 kg total",
+          "notes": "Use tough non-Silk PLA+ for Plate 3 structural core & key pegs!"
+        },
+        {
+          "item": "1/2\" (12.7 mm OD) 6061-T6 Aluminum Tube (0.049\" wall) OR 1/2\" Hardwood Dowel",
+          "color": "",
+          "qty": "1 pc — cut to 784 mm (30.85\")",
+          "notes": "CRITICAL: Fits Ø13.25 mm bore. Do NOT buy nominal 1/2\" PVC pipe (actual OD is 21.34 mm and will NOT fit!)."
+        },
+        {
+          "item": "3 mm (1/8\") Clear Acrylic Rod",
+          "color": "",
+          "qty": "1 rod (~160 mm total)",
+          "notes": "Cut 3 short risers (~55 / 48 / 55 mm) for the 3 removable floating top crystal shards"
+        },
+        {
+          "item": "CR2032 Micro-LED Fairy Light String (Ice Blue / Cool White)",
+          "color": "#8EEBFF",
+          "qty": "1 set",
+          "notes": "Battery pack tucks inside 24 × 24 × 14 mm receiver pocket behind snap hatch 02E"
+        },
+        {
+          "item": "2-Part 5-Minute Epoxy (or SCIGRIP 16) + Optional M4 × 35 mm Bolt",
+          "color": "",
+          "qty": "1 syringe",
+          "notes": "Epoxy permanent joints only — leave the X = 872 mm hex takedown dry-fit!"
+        }
+      ],
+      "quick_steps": [
+        "Download the 8-Plate .3MF (or 25-STL ZIP) and the Illustrated 5-Page Build Guide PDF for the full color-coded part legend.",
+        "Print Plates 1–8 one filament color per plate on any 256 × 256 × 256 mm printer (use tough non-Silk PLA+ for Plate 3's structural spine and 100%-solid key pegs!).",
+        "Dry-fit your 784 mm (30.85\") 1/2\" aluminum tube or oak/maple dowel through the receiver, forend, and barrel bore before mixing epoxy.",
+        "Scuff flat mating faces with 180-grit sandpaper and epoxy the rear stock (07A ↔ 01A ↔ 03A ↔ 02A + gold rails 02B/02C) using the Indigo octagonal key pegs (03D).",
+        "Feed your CR2032 fairy-light wire up the Ø3.6 mm tunnel into the hollow star clamshells (06A/06B), test the LEDs, close the star, and snap the gold battery hatch (02E) shut.",
+        "Assemble the Forend half (03B/03C + 01B/01C) and Detachable Barrel half (04A/04B/01D + collar 02D) — keep the mid-barrel hex joint (03C ↔ 04A) dry-fit and lock it with Gold Lock Pin (02F) or an M4 thumb-screw!",
+        "Glue each floating crystal shard pair (06D–06F) onto its short 3 mm clear acrylic riser and pop them into the top spine sockets for convention photos."
+      ],
+      "tags": [
+        "league of legends",
+        "wild rift",
+        "caitlyn",
+        "crystal rose",
+        "cosplay rifle",
+        "cosplay weapon",
+        "full scale prop",
+        "led prop",
+        "travel takedown",
         "3mf"
       ]
     }

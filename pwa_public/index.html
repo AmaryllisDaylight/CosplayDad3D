@@ -37,7 +37,7 @@
           id="mwGlobalSearch"
           type="search"
           class="mw-global-search"
-          placeholder="Search 3D models, AMS .3mf, Rei, Asuka, Rina..."
+          placeholder="Search 3D models, AMS .3mf, Rei, Asuka, Rina, Caitlyn..."
           oninput="handleGlobalModelSearch()"
         />
         <button id="mwGlobalSearchClear" class="mw-search-clear" style="display:none;" onclick="clearGlobalModelSearch()" title="Clear search">✕</button>
@@ -77,15 +77,15 @@
         </div>
         <div class="mw-creator-stats">
           <div class="mw-stat-box">
-            <strong id="mwDirectCount">3</strong>
+            <strong id="mwDirectCount">4</strong>
             <span>Direct Releases</span>
           </div>
           <div class="mw-stat-box">
-            <strong id="mwProfileCount">10</strong>
+            <strong id="mwProfileCount">11</strong>
             <span>.3MF Profiles</span>
           </div>
           <div class="mw-stat-box">
-            <strong id="mwGuideCountTop">13</strong>
+            <strong id="mwGuideCountTop">14</strong>
             <span>PDF Guides</span>
           </div>
         </div>
@@ -97,6 +97,7 @@
           <button class="mw-pill active" data-filter="all" onclick="setDirectFilter('all')">All Direct Models</button>
           <button class="mw-pill" data-filter="ams" onclick="setDirectFilter('ams')">🎨 Multi-Color AMS</button>
           <button class="mw-pill" data-filter="anime" onclick="setDirectFilter('anime')">✨ Anime &amp; Cosplay</button>
+          <button class="mw-pill" data-filter="weapons" onclick="setDirectFilter('weapons')">⚔️ Props &amp; Weapons</button>
           <button class="mw-pill" data-filter="masks" onclick="setDirectFilter('masks')">🎭 Masks &amp; Visors</button>
           <button class="mw-pill" data-filter="real-print" onclick="setDirectFilter('real-print')">✅ Real Print Verified</button>
           <button class="mw-pill" data-filter="no-supports" onclick="setDirectFilter('no-supports')">🚫 Zero Supports</button>
@@ -189,6 +190,7 @@
 
         <div class="quick-shortcuts">
           <a class="shortcut-chip" href="/rina/" style="text-decoration:none;border-color:rgba(244,72,152,0.55);color:#ff9ccc;">🎭 Rina-chan Board Mask (Not on MW)</a>
+          <a class="shortcut-chip" href="/caitlyn/" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#7dd3fc;">🎯 Caitlyn Crystal Rose Rifle 52.8" (Not on MW)</a>
           <button class="shortcut-chip" onclick="quickFindModel('MW_60')">🏮 Flinn's Lantern (Std / 19" XL / Hook)</button>
           <button class="shortcut-chip" onclick="quickFindModel('Bracer')">🛡️ Bracer Wrist &amp; 1" Strap Specs</button>
           <button class="shortcut-chip" onclick="quickFindModel('Mask')">🎭 Cosplay Masks &amp; Wig Clasps</button>

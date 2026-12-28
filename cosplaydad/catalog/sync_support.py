@@ -164,6 +164,16 @@ PDF_GUIDE_SPECS: List[Dict[str, Any]] = [
         "model_codes": ["MW_312"],
         "summary": "Pure-ASCII copy-paste Python switcher for the 8-inch LCD edition (4 earcup GPIO buttons + local Wi-Fi web remote, zero 3rd-party apps).",
     },
+    {
+        "id": "guide_mw305_caitlyn_build_bom",
+        "slug": "MW_305_Caitlyn_Crystal_Rose_Rifle_Build_Guide_And_BOM.pdf",
+        "rel_src": "04_MakerWorld_Models/MW_305_Prestige_Crystal_Rose_Caitlyn_Rifle/08_Build_Guide/MW_305_Caitlyn_Crystal_Rose_Rifle_Build_Guide_And_BOM.pdf",
+        "title": "MW_305 Prestige Select Crystal Rose Caitlyn Rifle (52.8\") — Illustrated Build Guide & BOM",
+        "short_label": "📖 52.8\" Rifle Build Guide & BOM (PDF)",
+        "category": "Masks, Props & Decor",
+        "model_codes": ["MW_305"],
+        "summary": "Step-by-step build guide, 7-filament BOM, 1/2\" aluminum/dowel spine rod specs, hex travel takedown joint & LED star wiring.",
+    },
 ]
 
 

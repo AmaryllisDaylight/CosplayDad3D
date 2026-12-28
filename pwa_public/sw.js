@@ -1,4 +1,4 @@
-const CACHE_NAME = "cosplaydad3d-models-v18";
+const CACHE_NAME = "cosplaydad3d-models-v19";
 const SHELL_ASSETS = [
   "/",
   "/styles.css",
@@ -15,6 +15,7 @@ const SHELL_ASSETS = [
   "/rei/",
   "/asuka/",
   "/rina/",
+  "/caitlyn/",
 ];
 
 self.addEventListener("install", (event) => {

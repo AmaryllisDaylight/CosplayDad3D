@@ -37,8 +37,10 @@ _SUBMODULES: Dict[str, str] = {
     "canforge_primitives": "cosplaydad.cad.parts.canforge_primitives",
     "emberspark_pod": "cosplaydad.cad.parts.emberspark_pod",
     "ergonomics": "cosplaydad.cad.ergonomics",
+    "fdm_presupport": "cosplaydad.cad.fdm_presupport",
     "foldforge_kinematics": "cosplaydad.cad.parts.foldforge_kinematics",
     "gcode_telemetry": "cosplaydad.cad.gcode_telemetry",
+    "grimdad_maker_mark": "cosplaydad.cad.grimdad_maker_mark",
     "industrial_surface_craft": "cosplaydad.cad.parts.industrial_surface_craft",
     "kinematic_stress": "cosplaydad.cad.kinematic_stress",
     "kit_packer": "cosplaydad.cad.kit_packer",
@@ -48,6 +50,7 @@ _SUBMODULES: Dict[str, str] = {
     "mech_lego": "cosplaydad.cad.parts.mech_lego",
     "mechanisms": "cosplaydad.cad.parts.mechanisms",
     "mechatronics": "cosplaydad.cad.mechatronics",
+    "mini_calibration": "cosplaydad.cad.mini_calibration",
     "pack_3mf": "cosplaydad.cad.pack_3mf",
     "photo_frame": "cosplaydad.cad.parts.photo_frame",
     "plate_audit": "cosplaydad.cad.plate_audit",
@@ -63,6 +66,7 @@ _SUBMODULES: Dict[str, str] = {
     "terrain_kits": "cosplaydad.cad.parts.terrain_kits",
     "terrain_primitives": "cosplaydad.cad.parts.terrain_primitives",
     "terrain_weathering": "cosplaydad.cad.parts.terrain_weathering",
+    "vector_text": "cosplaydad.cad.vector_text",
     "wearable_armor": "cosplaydad.cad.parts.wearable_armor",
 }
 

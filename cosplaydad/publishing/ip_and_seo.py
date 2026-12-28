@@ -142,3 +142,29 @@ def fit_50(candidate: str) -> str:
         return s
     cut = s[:50].rsplit(" ", 1)[0].rstrip(" -:&,|/")
     return cut
+
+
+_GRIMDAD_FIREWALL_EXPORTS = frozenset(
+    {
+        "GrimDadMiniProvenance",
+        "assert_grimdad_ip_safe",
+        "load_firewall_spec",
+        "normalize_for_ip_scan",
+        "run_grimdad_audit_v2_plugin",
+        "scan_3mf_for_ip",
+        "scan_docx_for_ip",
+        "scan_ip_firewall",
+        "scan_package_directory_for_ip",
+        "validate_tier_qa",
+    }
+)
+
+
+def __getattr__(name: str) -> Any:
+    if name in _GRIMDAD_FIREWALL_EXPORTS:
+        from cosplaydad.publishing import grimdad_ip_firewall as _gif
+
+        val = getattr(_gif, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

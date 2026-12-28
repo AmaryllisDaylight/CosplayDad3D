@@ -12,6 +12,10 @@ blind shuffled A/B boards, and process meta-grading:
   cd3d autolab grade <experiment_ledger.jsonl> [--out scorecard.png]
   cd3d autolab long-prop-audit <kit.3mf> [--length 1340] [--bore 13.25] [--rod-length 784]
   cd3d autolab verify-ferrari <stl_or_3mf> --domain weapon|terrain|mechanism|wearable|mechatronics|surface_craft
+  cd3d autolab mechanism [args...]     # Closed-loop physics-mutated mechanism synthesizer (Pack D1)
+  cd3d autolab diff-3axis [args...]    # True 3-axis orthographic Front/Side/Top CV diff (Pack D4)
+  cd3d autolab autopilot [args...]     # Unified AutoLab V10 Concept-to-Kit autopilot (Pack D4)
+  cd3d autolab media-cover [args...]   # Domain='media' 3-variant cover tournament (Pack C1)
 """
 
 from __future__ import annotations
@@ -284,6 +288,26 @@ def _cmd_verify_ferrari(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if raw_argv:
+        head, tail = raw_argv[0], raw_argv[1:]
+        if head == "mechanism":
+            from cosplaydad.labs.autolab.autolab_mechanism_domain import mechanism_cli
+
+            return int(mechanism_cli(tail))
+        if head == "diff-3axis":
+            from cosplaydad.labs.autolab.multiview_3axis_cv_diff import diff_3axis_cli
+
+            return int(diff_3axis_cli(tail))
+        if head == "autopilot":
+            from cosplaydad.labs.autolab.autolab_v10_autopilot import autolab_v10_cli
+
+            return int(autolab_v10_cli(tail))
+        if head == "media-cover":
+            from cosplaydad.media.cover_autolab import media_cover_cli
+
+            return int(media_cover_cli(tail))
+
     ap = argparse.ArgumentParser(
         prog="cd3d autolab",
         description="AutoLab self-grading, self-correcting programmatic 3D CAD engine",
@@ -404,7 +428,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_vf.add_argument("--json", action="store_true", help="Emit full JSON report to stdout")
     p_vf.set_defaults(func=_cmd_verify_ferrari)
 
-    args = ap.parse_args(list(argv) if argv is not None else None)
+    # Register discoverable passthrough subcommands in --help output
+    sub.add_parser("mechanism", help="Closed-loop physics-mutated mechanism synthesis & dual-bed kit builder")
+    sub.add_parser("diff-3axis", help="True 3-axis orthographic (Front/Side/Top) calibrated CV diff")
+    sub.add_parser("autopilot", help="Unified AutoLab V10 Concept-to-Kit fail-closed autopilot")
+    sub.add_parser("media-cover", help="AutoLab domain='media' 3-variant Cover & Exploded-Reel Hook tournament")
+
+    args = ap.parse_args(raw_argv)
     if not getattr(args, "func", None):
         ap.print_help()
         return 0

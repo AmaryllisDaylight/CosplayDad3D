@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """
-`@cosplaydad3d` Full Shield Foundry Stamp Generator (`cosplaydad_maker_mark.py`)
-===============================================================================
-Reusable production module for embedding the official `@cosplaydad3d` debossed
-`45°` Self-Supporting V-Groove Maker's Mark into 3D-printable STL models:
+`@cosplaydad3d` & `GrimDad` Foundry Stamp Generators (`cosplaydad.cad.maker_mark`)
+==================================================================================
+Reusable production module for embedding official debossed `45°` Self-Supporting
+V-Groove Maker's Marks into 3D-printable STL models (Kevin Dec 28 Locked Policy):
 
-  - **Primary Armorer's Shield (`kind="full"`, `20.0–30.0 mm` width, default `30.0 × 27.0 mm`)**:
+  - **CosplayDad3D Primary Armorer's Shield (`kind="full"`, `20.0–30.0 mm` width,
+    default `30.0 × 27.0 mm`)**:
     - Chamfered 10-vertex heater-hex shield with top EmberCore diamond + wing bars,
       stacked **`COSPLAY` / `DAD 3D`** DIN-Bold lockup, and bottom chevron accent.
     - **STRICT POLICY**: Only the full `COSPLAY / DAD 3D` Primary Shield is permitted
       (`>= 20.0 mm` shield width, requiring clear flat inscribed radius `>= 13.4 mm`).
       The legacy `CD3D` mini touchmark is **permanently retired** — if the full shield
       does not fit cleanly, leave the part unmarked.
+  - **GrimDad Tabletop / Minis Full Gothic Wordmark (`kind="grimdad"`)**:
+    - Full **`GrimDad`** gothic wordmark deboss ONLY (`24.0–40.0 mm` @ `0.4 mm` nozzle,
+      `18.0–22.0 mm` @ `0.2 mm` nozzle; `0.44 mm` chamfered `45°` V-groove).
+    - **NEVER `GD` monogram or `CD3D` on physical 3D prints!** Hard-rejected with
+      `ValueError` — if the full `GrimDad` wordmark does not fit cleanly around a
+      magnet hole (e.g. `25 mm` base), leave the underside unmarked.
 
 Why Transverse SDF `45°` V-Groove Cutters Never Break Booleans:
   - Inside strokes (`sdf > 0`), the cutter protrudes into the solid by `min(depth_mm, sdf * slope)`.
   - Outside strokes (`sdf < 0`), the cutter rises steeply (`49°`) into open air (`+0.55 mm`),
     crossing the part surface at `sdf == 0` **transversely** with **ZERO coplanar faces**!
-  - Blender 5.2 `"EXACT"` `DIFFERENCE` slices clean, support-free `45°` V-grooves on both
-    horizontal (`+Z`) and vertical (`±X`, `±Y`) surfaces while maintaining `100%` 2-manifold
-    watertightness (`open_edges == 0`, `nonmanifold_edges == 0`).
+  - Blender 5.2 `"EXACT"` `DIFFERENCE` & `manifold3d` slice clean, support-free `45°`
+    V-grooves while maintaining `100%` 2-manifold watertightness (`0/0/0/1`).
 """
 
 from __future__ import annotations
@@ -200,24 +206,55 @@ def write_vgroove_cutter_stl(
     grid_step_mm: float = 0.11,
     air_clearance_mm: float = 0.55,
     back_cap_mm: float = 1.60,
+    *,
+    nozzle_mm: float = 0.4,
+    face: str = "bottom",
 ) -> dict:
     """
     Generates a 100% closed 2-manifold transverse `45°` V-groove boolean cutter STL in local coordinates:
-      - Target part's flat surface lies at `Z = 0.0` (solid is `Z < 0`, open air is `Z > 0`),
+      - `kind="full"` (`COSPLAY / DAD 3D` Primary Armorer's Shield, `shield_width_mm >= 20.0 mm`):
+        Target part's flat surface lies at `Z = 0.0` (solid is `Z < 0`, open air is `Z > 0`),
         viewed from `+Z` looking toward `-Z` (`+X` = right, `+Y` = up).
-      - Inside strokes (`sdf > 0`), `Z_front` dips down to `-max_depth_mm` with `45°` self-supporting bevels.
-      - Outside strokes (`sdf < 0`), `Z_front` rises cleanly into open air (`+air_clearance_mm`), so
-        `Z = 0` is crossed transversely at `~49°` with **ZERO coplanar faces**!
-      - Back cap sits at `Z = +back_cap_mm` in open air.
+      - `kind="grimdad"` (or `"grimdad_wordmark"`, Full `GrimDad` gothic wordmark):
+        Delegates to `write_grimdad_vgroove_cutter_stl` (`24–40 mm` @ `0.4 mm` nozzle,
+        `18–22 mm` @ `0.2 mm` nozzle, default `0.44 mm` chamfered `45°` V-groove).
+      - Hard-rejects `kind="gd"`, `"gd_monogram"`, `"cd3d"`, `"mini"` with `ValueError`!
     """
-    base_shield_w = 30.0 if kind == "full" else 16.0
+    k_norm = str(kind or "").strip().lower()
+    if k_norm in ("grimdad", "grimdad_wordmark", "wordmark"):
+        # If caller left the CosplayDad3D 0.72mm default depth untouched, use GrimDad's 0.44/0.40mm spec default
+        gd_depth = None if abs(float(max_depth_mm) - 0.72) < 1e-6 else float(max_depth_mm)
+        return write_grimdad_vgroove_cutter_stl(
+            out_stl,
+            kind="grimdad",
+            width_mm=shield_width_mm,
+            nozzle_mm=float(nozzle_mm),
+            max_depth_mm=gd_depth,
+            face=face,
+            grid_step_mm=float(grid_step_mm),
+            air_clearance_mm=float(air_clearance_mm),
+            back_cap_mm=float(back_cap_mm),
+        )
+    if k_norm in ("gd", "gd_monogram", "gd_mark", "monogram", "initials"):
+        raise ValueError(
+            f"Forbidden mark kind={kind!r}: NEVER use a 'GD' monogram on physical 3D prints (Kevin locked 2026-12-28). "
+            "Use the full 'GrimDad' gothic wordmark (kind='grimdad', 24-40mm @ 0.4mm / 18-22mm @ 0.2mm) or leave unmarked."
+        )
+    if k_norm != "full":
+        raise ValueError(
+            "The 'CD3D' mini touchmark is permanently retired. Fit the full 'COSPLAY / DAD 3D' shield "
+            "(kind='full', >= 20.0 mm), the full 'GrimDad' wordmark (kind='grimdad'), or leave the part unmarked."
+        )
+    if shield_width_mm is not None and float(shield_width_mm) < 20.0 - 1e-6:
+        raise ValueError(
+            f"COSPLAY / DAD 3D Primary Shield width_mm={float(shield_width_mm):.2f} mm is below the 20.0 mm hard minimum. "
+            "Fit >= 20.0 mm or leave the part unmarked (NEVER use retired CD3D)."
+        )
+
+    base_shield_w = 30.0
     scale = (float(shield_width_mm) / base_shield_w) if shield_width_mm is not None else 1.0
 
     px_mm = 75.0
-    if kind != "full":
-        raise ValueError(
-            "The 'CD3D' mini touchmark is permanently retired. Fit the full 'COSPLAY / DAD 3D' shield (kind='full', >= 20.0 mm) or leave the part unmarked."
-        )
     mask_img, cw_base, ch_base = make_full_stamp_mask(px_mm)
 
     cw_mm = cw_base * scale
@@ -435,6 +472,22 @@ def write_stamped_cylindrical_cup_stl(
         f.write(out.tobytes())
 
     return {"stl_path": str(out_stl), "triangles": int(len(all_tris))}
+
+
+from cosplaydad.cad.grimdad_maker_mark import (
+    BasePlacementSolution,
+    NozzleSurvivalReport,
+    audit_wordmark_nozzle_survival,
+    build_grimdad_vgroove_cutter_manifold,
+    check_magnet_and_rim_clearance,
+    load_grimdad_wordmark_mask,
+    render_underside_depth_map,
+    solve_circular_base_placement,
+    stamp_grimdad_underside_manifold,
+    validate_grimdad_mark_policy,
+    verify_stamped_mesh_geometry,
+    write_grimdad_vgroove_cutter_stl,
+)
 
 
 if __name__ == "__main__":

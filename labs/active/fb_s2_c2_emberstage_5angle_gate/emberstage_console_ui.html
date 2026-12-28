@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmberStage 5-Angle Capture Gate — @CosplayDad3D</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0f1624;
+      --card: #151f33;
+      --card-hi: #1b2842;
+      --border: #25344d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.18);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* Top Control Header — compact for 7" 800x480 Pi 5 touch deck */
+    .eg-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .eg-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .eg-brand-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .eg-brand-title .accent { color: var(--cyan); }
+    .eg-brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .eg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .eg-input {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      min-height: 44px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .eg-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+    .eg-btn:hover { background: var(--card-hi); border-color: var(--cyan); }
+    .eg-btn:active { transform: scale(0.98); }
+    .eg-btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .eg-btn-export {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #032217;
+    }
+    .eg-btn-danger {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+
+    .eg-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Master READY TO UNLOAD BOOTH Gate Banner */
+    .eg-banner {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .eg-banner.ready {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.10));
+      border-color: var(--green);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+    .eg-banner.blocked {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(245, 158, 11, 0.08));
+      border-color: var(--red);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.16);
+    }
+    .eg-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .eg-banner-led {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--muted);
+    }
+    .eg-banner.ready .eg-banner-led {
+      background: var(--green);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
+    }
+    .eg-banner.blocked .eg-banner-led {
+      background: var(--red);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.9);
+    }
+    .eg-banner-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+    .eg-banner-sub {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .eg-banner-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .eg-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+    }
+    .eg-pill.green { color: #34d399; border-color: rgba(16, 185, 129, 0.55); }
+    .eg-pill.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.55); }
+    .eg-pill.red { color: #fb7185; border-color: rgba(244, 63, 94, 0.65); }
+
+    /* Live Meters Strip (Sharpness / Exposure / Distinctness / Hero Fill) */
+    .eg-meters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .eg-meter-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .eg-meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .eg-meter-val {
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .eg-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .eg-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--cyan);
+      transition: width 0.25s ease;
+    }
+    .eg-bar-fill.green { background: var(--green); }
+    .eg-bar-fill.amber { background: var(--amber); }
+    .eg-bar-fill.red { background: var(--red); }
+
+    /* Alerts Panel */
+    .eg-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .eg-alert-row {
+      border-radius: 10px;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.83rem;
+    }
+    .eg-alert-row.RED {
+      background: var(--red-bg);
+      border-color: rgba(244, 63, 94, 0.65);
+    }
+    .eg-alert-row.AMBER {
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+    .eg-alert-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .eg-alert-row.RED .eg-alert-tag { background: var(--red); color: #fff; }
+    .eg-alert-row.AMBER .eg-alert-tag { background: var(--amber); color: #1f1300; }
+
+    /* 5-Slot Guided Shoot Checklist Grid */
+    .eg-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .eg-slot-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 225px;
+    }
+    .eg-slot-card.GREEN { border-color: rgba(16, 185, 129, 0.75); }
+    .eg-slot-card.AMBER { border-color: rgba(245, 158, 11, 0.8); }
+    .eg-slot-card.RED { border-color: rgba(244, 63, 94, 0.85); }
+
+    .eg-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .eg-slot-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+    .eg-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .eg-badge.GREEN { background: var(--green-bg); color: #34d399; border: 1px solid var(--green); }
+    .eg-badge.AMBER { background: var(--amber-bg); color: #fbbf24; border: 1px solid var(--amber); }
+    .eg-badge.RED { background: var(--red-bg); color: #fb7185; border: 1px solid var(--red); }
+    .eg-badge.EMPTY { background: rgba(100, 116, 139, 0.2); color: var(--muted); border: 1px solid var(--border); }
+
+    .eg-thumb-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090e18;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-align: center;
+      padding: 6px;
+    }
+    .eg-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .eg-slot-metrics {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+    .eg-slot-file {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .eg-slot-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .eg-slot-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .eg-slot-btn:hover { border-color: var(--cyan); background: var(--card-hi); }
+
+    /* Shoot Directory Loader & JSON Export Status Bar */
+    .eg-eval-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .eg-eval-bar .eg-input-wide {
+      flex: 1 1 280px;
+    }
+    .eg-toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 90;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .eg-toast.show { display: block; }
+
+    /* Responsive: Pi 5 7" 800x480 Touch Deck & Mobile */
+    .eg-motion-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .eg-motion-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .eg-motion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .eg-pair-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .eg-pair-chip.STATIONARY_STUCK { border-color: var(--red); color: #fda4af; background: var(--red-bg); }
+    .eg-pair-chip.NEAR_DUP { border-color: var(--amber); color: #fcd34d; background: var(--amber-bg); }
+    .eg-pair-chip.LIGHTING_BRACKET { border-color: var(--cyan); color: #7dd3fc; }
+    .eg-pair-chip.DISTINCT { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+
+    @media (max-width: 1080px) {
+      .eg-slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .eg-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .eg-slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .eg-banner-title { font-size: 1.02rem; }
+    }
+    @media (max-width: 520px) {
+      .eg-slots-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="eg-header">
+    <div class="eg-brand">
+      <div class="eg-brand-title">EMBERSTAGE <span class="accent">5-ANGLE CAPTURE GATE</span></div>
+      <div class="eg-brand-sub">@CosplayDad3D Pre-Ingest Optical QA &amp; Turntable Motion Verifier</div>
+    </div>
+    <div class="eg-toolbar">
+      <input id="egModelId" class="eg-input" type="text" placeholder="Model ID (e.g. MW_501)" aria-label="Model ID" />
+      <button id="egExportBtn" class="eg-btn eg-btn-export" type="button">Export shoot_gate_report.json</button>
+      <button id="egResetBtn" class="eg-btn eg-btn-danger" type="button">Reset Shoot</button>
+    </div>
+  </header>
+
+  <main class="eg-main">
+    <section id="egGateBanner" class="eg-banner blocked" role="status" aria-live="polite">
+      <div class="eg-banner-left">
+        <span class="eg-banner-led" aria-hidden="true"></span>
+        <div>
+          <div id="egBannerTitle" class="eg-banner-title">HOLD — DO NOT UNLOAD BOOTH</div>
+          <div id="egBannerSub" class="eg-banner-sub">Capture or evaluate 4–5 crisp upright angles (&gt;= 3 distinct poses) to unlock.</div>
+        </div>
+      </div>
+      <div id="egBannerPills" class="eg-banner-pills">
+        <span class="eg-pill red">0 / 4 Photos</span>
+        <span class="eg-pill red">0 / 3 Angles</span>
+        <span class="eg-pill">Motion: Waiting</span>
+      </div>
+    </section>
+
+    <section class="eg-meters" aria-label="Shoot Optical Telemetry Meters">
+      <div class="eg-meter-card">
+        <div class="eg-meter-top"><span>Sharpness</span><span id="egSharpVal" class="eg-meter-val">0</span></div>
+        <div class="eg-bar-track"><div id="egSharpBar" class="eg-bar-fill"></div></div>
+      </div>
+      <div class="eg-meter-card">
+        <div class="eg-meter-top"><span>Exposure</span><span id="egExpVal" class="eg-meter-val">0</span></div>
+        <div class="eg-bar-track"><div id="egExpBar" class="eg-bar-fill"></div></div>
+      </div>
+      <div class="eg-meter-card">
+        <div class="eg-meter-top"><span>Viewpoints</span><span id="egDistVal" class="eg-meter-val">0 / 3</span></div>
+        <div class="eg-bar-track"><div id="egDistBar" class="eg-bar-fill"></div></div>
+      </div>
+      <div class="eg-meter-card">
+        <div class="eg-meter-top"><span>Hero Fill (75–85%)</span><span id="egFillVal" class="eg-meter-val">--</span></div>
+        <div class="eg-bar-track"><div id="egFillBar" class="eg-bar-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="eg-eval-bar" aria-label="Evaluate Shoot Directory">
+      <input id="egFolderInput" class="eg-input eg-input-wide" type="text" placeholder="Shoot folder path on Pi 5 / Drive (read-only scan)..." aria-label="Shoot folder path" />
+      <button id="egEvalDirBtn" class="eg-btn eg-btn-primary" type="button">Scan &amp; Gate Shoot</button>
+      <button id="egRefreshBtn" class="eg-btn" type="button">Refresh</button>
+    </section>
+
+    <section id="egAlerts" class="eg-alerts" aria-label="Gate Alerts"></section>
+
+    <section id="egSlotsGrid" class="eg-slots-grid" aria-label="5-Angle Guided Capture Checklist"></section>
+
+    <section id="egMotionPanel" class="eg-motion-panel" aria-label="Turntable Motion & Pairwise Angle Verification">
+      <div class="eg-motion-head">
+        <span>Turntable Motion &amp; Pairwise Viewpoint Matrix</span>
+        <span id="egMotionSummary">Waiting for frames</span>
+      </div>
+      <div id="egMotionChips" class="eg-motion-chips"></div>
+    </section>
+  </main>
+
+  <div id="egToast" class="eg-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const API_BASE = "/api/emberstage-gate";
+      const STATE = {
+        report: null,
+        slotsMeta: [],
+        busy: false,
+      };
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("egToast");
+        if (!el) return;
+        el.textContent = String(msg || "");
+        el.classList.add("show");
+        window.clearTimeout(el._timer);
+        el._timer = window.setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function meterClass(val, warnAt, goodAt) {
+        if (val >= goodAt) return "green";
+        if (val >= warnAt) return "amber";
+        return "red";
+      }
+
+      function setBar(barId, pct, cls) {
+        const bar = document.getElementById(barId);
+        if (!bar) return;
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        bar.style.width = clamped.toFixed(1) + "%";
+        bar.className = "eg-bar-fill " + (cls || "");
+      }
+
+      function renderBanner(rep) {
+        const banner = document.getElementById("egGateBanner");
+        const title = document.getElementById("egBannerTitle");
+        const sub = document.getElementById("egBannerSub");
+        const pills = document.getElementById("egBannerPills");
+        if (!banner || !title || !sub || !pills) return;
+
+        const ready = Boolean(rep && rep.ready_to_unload);
+        banner.className = "eg-banner " + (ready ? "ready" : "blocked");
+        title.textContent = rep ? rep.banner_title : "HOLD — DO NOT UNLOAD BOOTH";
+        sub.textContent = rep
+          ? rep.banner_subtitle
+          : "Capture or evaluate 4–5 crisp upright angles (>= 3 distinct poses) to unlock.";
+
+        const pCount = rep ? rep.photo_count : 0;
+        const dCount = rep ? rep.distinct_viewpoints : 0;
+        const v2Pass = rep ? rep.audit_v2_projected_pass : false;
+        const motion = rep ? rep.turntable_motion_status : "WAITING";
+        const speed = rep && rep.ms_per_photo ? rep.ms_per_photo.toFixed(0) + " ms/img" : "--";
+
+        const pCls = pCount >= 4 ? "green" : "red";
+        const dCls = dCount >= 3 ? "green" : "red";
+        const mCls = motion === "STATIONARY_STUCK" ? "red" : (dCount >= 3 ? "green" : "amber");
+        const v2Cls = v2Pass ? "green" : (dCount >= 3 ? "amber" : "red");
+
+        pills.innerHTML =
+          `<span class="eg-pill ${pCls}">${escHtml(pCount)} / 4+ Photos</span>` +
+          `<span class="eg-pill ${dCls}">${escHtml(dCount)} / 3+ Angles</span>` +
+          `<span class="eg-pill ${mCls}">Motion: ${escHtml(motion)}</span>` +
+          `<span class="eg-pill ${v2Cls}">Audit v2: ${v2Pass ? "PASS" : "CHECK"}</span>` +
+          `<span class="eg-pill">${escHtml(speed)}</span>`;
+      }
+
+      function renderMeters(rep) {
+        const m = (rep && rep.summary_meters) || {};
+        const sharp = Number(m.sharpness_avg || 0);
+        const exp = Number(m.exposure_avg || 0);
+        const dist = Number(m.distinct_viewpoints || 0);
+        const targetDist = Number(m.target_viewpoints || 3);
+        const distPct = Math.min(100, (dist / Math.max(1, targetDist)) * 100);
+        const fill = Number(m.hero_fill_pct || 0);
+
+        const sEl = document.getElementById("egSharpVal");
+        const eEl = document.getElementById("egExpVal");
+        const dEl = document.getElementById("egDistVal");
+        const fEl = document.getElementById("egFillVal");
+        if (sEl) sEl.textContent = sharp.toFixed(0) + "/100";
+        if (eEl) eEl.textContent = exp.toFixed(0) + "/100";
+        if (dEl) dEl.textContent = dist + " / " + targetDist + "+";
+        if (fEl) fEl.textContent = fill > 0 ? fill.toFixed(0) + "%" : "--";
+
+        setBar("egSharpBar", sharp, meterClass(sharp, 45, 65));
+        setBar("egExpBar", exp, meterClass(exp, 55, 75));
+        setBar("egDistBar", distPct, dist >= targetDist ? "green" : (dist >= 2 ? "amber" : "red"));
+        const fillCls = fill >= 72 && fill <= 88 ? "green" : (fill >= 42 ? "amber" : "red");
+        setBar("egFillBar", fill, fill > 0 ? fillCls : "");
+      }
+
+      function renderAlerts(rep) {
+        const wrap = document.getElementById("egAlerts");
+        if (!wrap) return;
+        const alerts = (rep && rep.alerts) || [];
+        if (!alerts.length) {
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.innerHTML = alerts
+          .map(
+            (a) =>
+              `<div class="eg-alert-row ${escHtml(a.severity)}">` +
+              `<span class="eg-alert-tag">${escHtml(a.code)}</span>` +
+              `<div><strong>${escHtml(a.title)}</strong> — ${escHtml(a.detail)}</div>` +
+              `</div>`
+          )
+          .join("");
+      }
+
+      function renderSlots(rep) {
+        const grid = document.getElementById("egSlotsGrid");
+        if (!grid) return;
+        const slots = (rep && rep.slots) || STATE.slotsMeta || [];
+        const ts = Date.now();
+        grid.innerHTML = slots
+          .map((s) => {
+            const st = s.status || "EMPTY";
+            const ph = s.photo || null;
+            const thumbHtml = ph
+              ? `<img src="${API_BASE}/thumb/${encodeURIComponent(s.slot_id)}?t=${ts}" alt="${escHtml(s.label)} preview" loading="lazy" />`
+              : `<span>${escHtml(s.guidance || "Drop or capture shot")}</span>`;
+            const metricsHtml = ph
+              ? `<div>Focus: <strong>${escHtml(ph.focus_status)}</strong> (${escHtml(ph.sharpness_score)})</div>` +
+                `<div>Exposure: <strong>${escHtml(ph.exposure_status)}</strong> (p50=${escHtml(ph.fg_p50)})</div>` +
+                `<div>Fill: <strong>${(Number(ph.hero_fill_h || 0) * 100).toFixed(0)}%</strong> · Cluster #${escHtml(ph.cluster_id)}</div>` +
+                (ph.issues && ph.issues.length
+                  ? `<div style="color:#fb7185;font-weight:800">${escHtml(ph.issues[0])}</div>`
+                  : "")
+              : `<div style="color:var(--muted)">Slot empty — ready for capture</div>`;
+            const fileHtml = ph ? `<div class="eg-slot-file" title="${escHtml(ph.filename)}">${escHtml(ph.filename)}</div>` : "";
+            return (
+              `<article class="eg-slot-card ${escHtml(st)}" data-slot-id="${escHtml(s.slot_id)}">` +
+              `<div class="eg-slot-head">` +
+              `<span class="eg-slot-title">${escHtml(s.short_label || s.label)}</span>` +
+              `<span class="eg-badge ${escHtml(st)}">${escHtml(st)}</span>` +
+              `</div>` +
+              `<div class="eg-thumb-box">${thumbHtml}</div>` +
+              `<div class="eg-slot-metrics">${metricsHtml}${fileHtml}</div>` +
+              `<div class="eg-slot-actions">` +
+              `<button class="eg-slot-btn" type="button" data-action="upload" data-slot="${escHtml(s.slot_id)}">Snap/Upload</button>` +
+              `<button class="eg-slot-btn" type="button" data-action="assign" data-slot="${escHtml(s.slot_id)}">Path</button>` +
+              `<button class="eg-slot-btn" type="button" data-action="clear" data-slot="${escHtml(s.slot_id)}">Clear</button>` +
+              `</div>` +
+              `</article>`
+            );
+          })
+          .join("");
+      }
+
+      function renderMotionPanel(rep) {
+        const sumEl = document.getElementById("egMotionSummary");
+        const chipsEl = document.getElementById("egMotionChips");
+        if (!sumEl || !chipsEl) return;
+        const pairs = (rep && rep.pair_similarities) || [];
+        if (!pairs.length) {
+          sumEl.textContent = "Waiting for >= 2 frames";
+          chipsEl.innerHTML = "";
+          return;
+        }
+        const stuckCnt = pairs.filter((p) => p.relation === "STATIONARY_STUCK").length;
+        const dupCnt = pairs.filter((p) => p.same_pose).length;
+        sumEl.textContent =
+          (rep.turntable_motion_status || "UNKNOWN") +
+          " · " +
+          pairs.length +
+          " pairs (" +
+          dupCnt +
+          " same-pose, " +
+          stuckCnt +
+          " stuck)";
+        const prioritized = pairs
+          .slice()
+          .sort((a, b) => Number(b.same_pose) - Number(a.same_pose) || Number(b.fg_ncc) - Number(a.fg_ncc))
+          .slice(0, 10);
+        chipsEl.innerHTML = prioritized
+          .map(
+            (p) =>
+              `<span class="eg-pair-chip ${escHtml(p.relation)}" title="${escHtml(p.file_a)} vs ${escHtml(p.file_b)}">` +
+              `#${escHtml(p.idx_a + 1)}↔#${escHtml(p.idx_b + 1)} ${escHtml(p.relation)} ` +
+              `(ncc=${Number(p.fg_ncc || 0).toFixed(2)}, hog=${Number(p.fg_hog_cos || 0).toFixed(2)})` +
+              `</span>`
+          )
+          .join("");
+      }
+
+      function renderAll(rep) {
+        STATE.report = rep;
+        const modelInput = document.getElementById("egModelId");
+        if (modelInput && rep && rep.model_id && !modelInput.value) {
+          modelInput.value = rep.model_id;
+        }
+        renderBanner(rep);
+        renderMeters(rep);
+        renderAlerts(rep);
+        renderSlots(rep);
+        renderMotionPanel(rep);
+      }
+
+      async function apiJson(path, opts) {
+        const res = await fetch(API_BASE + path, opts);
+        const data = await res.json();
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || "API error " + res.status);
+        }
+        return data;
+      }
+
+      async function loadState() {
+        try {
+          const data = await apiJson("/state");
+          if (data.slots_meta) STATE.slotsMeta = data.slots_meta;
+          renderAll(data.report || null);
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function evaluateDirectory() {
+        const folderEl = document.getElementById("egFolderInput");
+        const modelEl = document.getElementById("egModelId");
+        const folder = folderEl ? folderEl.value.trim() : "";
+        const modelId = modelEl ? modelEl.value.trim() : "";
+        if (!folder) {
+          showToast("Enter a shoot folder path first.");
+          return;
+        }
+        try {
+          const data = await apiJson("/evaluate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ directory: folder, model_id: modelId }),
+          });
+          renderAll(data.report);
+          showToast(data.report.ready_to_unload ? "READY TO UNLOAD BOOTH!" : "Shoot gated — review red alerts.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function assignSlotPrompt(slotId) {
+        const path = window.prompt("Enter local photo path for slot '" + slotId + "':");
+        if (!path || !path.trim()) return;
+        const modelEl = document.getElementById("egModelId");
+        try {
+          const data = await apiJson("/slot/" + encodeURIComponent(slotId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              path: path.trim(),
+              model_id: modelEl ? modelEl.value.trim() : "",
+            }),
+          });
+          renderAll(data.report);
+          showToast("Updated slot " + slotId);
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function clearSlot(slotId) {
+        try {
+          const data = await apiJson("/slot/" + encodeURIComponent(slotId), { method: "DELETE" });
+          renderAll(data.report);
+          showToast("Cleared slot " + slotId);
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function resetShoot() {
+        try {
+          const data = await apiJson("/reset", { method: "POST" });
+          const modelEl = document.getElementById("egModelId");
+          if (modelEl) modelEl.value = "";
+          renderAll(data.report || null);
+          showToast("Shoot session reset.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function exportManifest() {
+        const modelEl = document.getElementById("egModelId");
+        try {
+          const data = await apiJson("/export", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_id: modelEl ? modelEl.value.trim() : "" }),
+          });
+          showToast("Exported " + (data.filename || "shoot_gate_report.json"));
+          // Also offer browser download of JSON manifest
+          if (data.manifest && typeof Blob !== "undefined" && window.URL && window.URL.createObjectURL) {
+            const blob = new Blob([JSON.stringify(data.manifest, null, 2)], { type: "application/json" });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = data.filename || "shoot_gate_report.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      function uploadSlotFile(slotId) {
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/jpeg,image/png,image/webp";
+        picker.capture = "environment";
+        picker.addEventListener("change", () => {
+          const file = picker.files && picker.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const modelEl = document.getElementById("egModelId");
+            try {
+              const data = await apiJson("/slot/" + encodeURIComponent(slotId), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  image_base64: String(reader.result || ""),
+                  filename: file.name || slotId + ".jpg",
+                  model_id: modelEl ? modelEl.value.trim() : "",
+                }),
+              });
+              renderAll(data.report);
+              showToast("Uploaded " + (file.name || slotId) + " -> " + slotId);
+            } catch (err) {
+              showToast(err.message);
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        picker.click();
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const slotId = btn.dataset.slot;
+        if (action === "upload" && slotId) uploadSlotFile(slotId);
+        if (action === "assign" && slotId) assignSlotPrompt(slotId);
+        if (action === "clear" && slotId) clearSlot(slotId);
+      });
+
+      const evalBtn = document.getElementById("egEvalDirBtn");
+      if (evalBtn) evalBtn.addEventListener("click", evaluateDirectory);
+      const refBtn = document.getElementById("egRefreshBtn");
+      if (refBtn) refBtn.addEventListener("click", loadState);
+      const resetBtn = document.getElementById("egResetBtn");
+      if (resetBtn) resetBtn.addEventListener("click", resetShoot);
+      const expBtn = document.getElementById("egExportBtn");
+      if (expBtn) expBtn.addEventListener("click", exportManifest);
+
+      window.EMBERSTAGE_GATE_UI = {
+        state: STATE,
+        escHtml,
+        renderAll,
+        loadState,
+        evaluateDirectory,
+        exportManifest,
+        resetShoot,
+      };
+
+      loadState();
+    })();
+  </script>
+</body>
+</html>

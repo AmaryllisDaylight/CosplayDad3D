@@ -75,6 +75,13 @@ def _round_qa_gate(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
         qa["qa_pass"] = False
         qa["ferrari_qa_pass"] = False
         qa["ferrari_failures"] = list(ferrari.get("failures") or [])
+
+    # Opt-in Stage-2 3-Axis orthographic CV fail-closed gate (100% no-op when `three_axis` is absent)
+    three_axis = round_metrics.get("three_axis")
+    if isinstance(three_axis, dict) and not three_axis.get("passed", True):
+        qa["qa_pass"] = False
+        qa["three_axis_qa_pass"] = False
+        qa["three_axis_failures"] = list(three_axis.get("failures") or [])
     return qa
 
 
@@ -521,6 +528,28 @@ class AutoLabSession:
             domain=self.domain,
             **kwargs,
         )
+
+    def evaluate_round_3axis(
+        self,
+        round_id: str,
+        stl_path: Path,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """Opt-in Stage-2 True 3-Axis Orthographic CV Diff round evaluator."""
+        from cosplaydad.labs.autolab.autolab_v10_autopilot import AutoLabV10Mixin
+
+        return AutoLabV10Mixin.evaluate_round_3axis(self, round_id, stl_path, **kwargs)
+
+    def run_v10_autopilot(
+        self,
+        stl_path: Optional[Path] = None,
+        out_dir: Optional[Path] = None,
+        **kwargs: Any,
+    ) -> Any:
+        """Opt-in Stage-2 AutoLab V10 Unified Concept-to-Kit Autopilot."""
+        from cosplaydad.labs.autolab.autolab_v10_autopilot import AutoLabV10Mixin
+
+        return AutoLabV10Mixin.run_v10_autopilot(self, stl_path=stl_path, out_dir=out_dir, **kwargs)
 
 
 __all__ = ["AutoLabSession"]

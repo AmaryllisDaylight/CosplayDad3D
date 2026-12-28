@@ -347,10 +347,14 @@ def _write_clean_docx(
             d.add_paragraph(ln)
     d.add_paragraph("--- END COPY ---")
     if include_boost_and_profile:
-        ptbl = d.add_table(rows=3, cols=2)
+        ptbl = d.add_table(rows=4, cols=2)
         ptbl.rows[0].cells[0].text, ptbl.rows[0].cells[1].text = "Field", "Copy-Paste Text"
-        ptbl.rows[1].cells[0].text, ptbl.rows[1].cells[1].text = "Boost Me Title (<= 60 chars)", "Loved This Print? Toss a Boost!"
+        ptbl.rows[1].cells[0].text, ptbl.rows[1].cells[1].text = "Boost Title", "Boost Me (fixed by MakerWorld)"
         ptbl.rows[2].cells[0].text, ptbl.rows[2].cells[1].text = (
+            "Boost Message (<= 500 chars)",
+            "Loved This Print? Toss a Boost!\nThanks for printing and sharing a Make photo!",
+        )
+        ptbl.rows[3].cells[0].text, ptbl.rows[3].cells[1].text = (
             "Step 3 Print Profile Description",
             f"Tested on Bambu Lab P2S at {layer_height_str} layer height, {walls_str}, {infill_str}.",
         )
@@ -1220,6 +1224,17 @@ def test_adv_29_missing_boost_profile_and_broken_fb_media_and_garbled_copy(tmp_p
     fids = _fail_ids(rep)
     assert "docx_boost_and_profile_copy" in fids
     assert "cross_file_consistency" in fids
+
+
+def test_adv_31_custom_boost_title_rejected(tmp_path: Path) -> None:
+    """Custom Boost Title != 'Boost Me' must fail (MakerWorld locks the title field)."""
+    pkg = _build_clean_standard_pkg(tmp_path)
+    docx_path = pkg / "MakerWorld_Ready" / "00_MAKERWORLD_UPLOAD_ANSWERS.docx"
+    d = docx.Document(str(docx_path))
+    d.add_paragraph("Boost Title (<= 60 chars): Custom Hook That Should Fail!")
+    d.save(str(docx_path))
+    rep = audit_package_v2(pkg, catalog=_sample_catalog())
+    assert "docx_boost_and_profile_copy" in _fail_ids(rep)
 
 
 def test_adv_30_cults3d_wrong_gallery_size_and_exif_leak(tmp_path: Path) -> None:

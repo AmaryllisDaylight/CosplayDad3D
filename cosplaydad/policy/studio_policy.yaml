@@ -1,0 +1,297 @@
+# =============================================================================
+# @CosplayDad3D Canonical Studio Policy (`studio_policy.yaml`)
+# =============================================================================
+# Single machine-readable source of truth encoding every standing Kevin ruling
+# (locked 2026-12-28). Consumed by audit_rules_v2, maker_mark, grimdad_lockup,
+# mw_seo_engine, ferrari_packager, idle_printer_scheduler, and studio servers.
+# =============================================================================
+
+schema_version: "1.0"
+policy_version: "2026.12.28.1"
+locked_date: "2026-12-28"
+owner: "Kevin (@CosplayDad3D)"
+
+makerworld:
+  exclusive_allowed: false
+  title_max_chars: 50
+  exact_tag_count: 10
+  boost_title_locked: "Boost Me"
+  boost_message_max_chars: 500
+  boost_headline_on_line_1: true
+  franchise_names_in_cosplay_titles_allowed: true
+  require_bom_in_both_md_and_docx: true
+  require_hardware_row_in_bom: true
+  require_paste_surviving_richtext_docx: true
+  require_aigc_yes_for_ai_sculpts: true
+  brand_waste_tags:
+    - "cosplaydad3d"
+    - "cosplaydad"
+    - "bambulab"
+    - "bambu"
+    - "bambu lab"
+    - "makerworld"
+    - "3d print"
+    - "3d printing"
+    - "pla"
+    - "stl"
+  verified_categories:
+    - "Props & Cosplays > Costumes"
+    - "Props & Cosplays > Masks & Helmets"
+    - "Props & Cosplays > Cosplay Weapons"
+    - "Props & Cosplays > Other Props & Cosplays"
+    - "Household > Decor"
+    - "Household > Festivities"
+    - "Household > Garden"
+    - "Household > Office"
+    - "Household > Pets"
+    - "Household > Other House Models"
+    - "Art > 2D Art"
+    - "Art > Coin & Badges"
+    - "Art > Signs & Logos"
+    - "Art > Sculptures"
+    - "Art > Other Art Models"
+    - "Fashion > Bags"
+    - "Fashion > Clothes"
+    - "Fashion > Earrings"
+    - "Fashion > Footwear"
+    - "Fashion > Glasses"
+    - "Fashion > Jewelry"
+    - "Fashion > Rings"
+    - "Fashion > Other Fashion Models"
+    - "Miniatures > Architecture"
+    - "Miniatures > Other Miniatures"
+    - "Toys & Games > Board Games"
+    - "Toys & Games > Other Toys & Games"
+
+presets:
+  allowed_standard:
+    - "0.20mm Standard @BBL P2S"
+    - "0.20mm Standard @BBL A1M"
+  allowed_fleet_standard:
+    - "0.20mm Standard @BBL P2S"
+    - "0.20mm Standard @BBL A1M"
+    - "0.20mm Standard @BBL H2S"
+  rejected_presets:
+    - "0.16mm Optimal @BBL P2S"
+    - "0.12mm High Quality @BBL P2S"
+    - "0.20mm High Quality @BBL P2S"
+    - "0.20mm High Quality @BBL H2S"
+    - "0.24mm Standard @BBL P2S"
+  preserve_linked_filament_arrays: true
+  mini_tier_02mm:
+    nozzle_mm: 0.2
+    allowed_layer_heights_mm: [0.06, 0.08, 0.10]
+    default_layer_height_mm: 0.08
+    allowed_presets:
+      - "0.08mm Extra Fine @BBL P2S"
+      - "0.08mm Extra Fine @BBL A1M"
+      - "0.08mm High Quality @BBL P2S"
+      - "0.08mm High Quality @BBL A1M"
+  printer_build_volumes_mm:
+    a1m: [180.0, 180.0, 180.0]
+    p2s: [256.0, 256.0, 256.0]
+    h2d: [325.0, 320.0, 325.0]
+    h2s: [340.0, 320.0, 340.0]
+  owned_workshop_fleet:
+    p2s_1:
+      model: "Bambu Lab P2S"
+      bed_mm: [256.0, 256.0, 256.0]
+      ams_slots: 4
+      enclosed: true
+      standard_preset: "0.20mm Standard @BBL P2S"
+      owned: true
+    p2s_2:
+      model: "Bambu Lab P2S"
+      bed_mm: [256.0, 256.0, 256.0]
+      ams_slots: 4
+      enclosed: true
+      standard_preset: "0.20mm Standard @BBL P2S"
+      owned: true
+    h2s:
+      model: "Bambu Lab H2S"
+      bed_mm: [340.0, 320.0, 340.0]
+      ams_slots: 4
+      enclosed: true
+      standard_preset: "0.20mm Standard @BBL H2S"
+      owned: true
+    a1m:
+      model: "Bambu Lab A1 Mini"
+      bed_mm: [180.0, 180.0, 180.0]
+      ams_slots: 4
+      enclosed: false
+      standard_preset: "0.20mm Standard @BBL A1M"
+      owned: false
+
+maker_marks:
+  cosplaydad3d:
+    allowed_mark: "COSPLAY / DAD 3D"
+    mark_kind: "full_armorer_shield"
+    min_width_mm: 20.0
+    default_width_mm: 30.0
+    max_width_mm: 36.0
+    vgroove_angle_deg: 45.0
+    default_depth_mm: 0.72
+    banned_marks:
+      - "CD3D"
+      - "mini"
+      - "mini_touchmark"
+      - "touchmark"
+    unmarked_if_too_small: true
+  grimdad:
+    allowed_mark: "GrimDad"
+    mark_kind: "full_gothic_wordmark"
+    nozzle_04_width_mm: [24.0, 40.0]
+    nozzle_04_default_width_mm: 32.0
+    nozzle_02_width_mm: [18.0, 22.0]
+    nozzle_02_default_width_mm: 19.5
+    vgroove_angle_deg: 45.0
+    vgroove_depth_mm: 0.44
+    banned_marks:
+      - "GD"
+      - "GD_monogram"
+      - "gd_mark"
+      - "monogram"
+      - "CD3D"
+    unmarked_if_too_small: true
+
+grimdad:
+  brand_name: "GrimDad"
+  title_formula: "[Searchable Words] [Scale] | GrimDad"
+  title_suffix: " | GrimDad"
+  forbidden_suffixes:
+    - "by GrimDad"
+  series_range: [500, 599]
+  required_tag: "grimdad"
+  makerworld_free_only: true
+  exclusive_allowed: false
+  collection_url: "https://makerworld.com/en/collections/45271324-grimdad-tabletop"
+  lockup:
+    placement: "bottom_left"
+    height_frac_target: 0.088
+    height_frac_min: 0.070
+    height_frac_max: 0.090
+    blue_only: true
+    orange_allowed: false
+    byline: "by CosplayDad3D"
+  terrain_sop:
+    no_individual_single_piece_3mfs: true
+    require_a1m_profile_on_scatter: true
+    no_process_advertising: true
+  banned_third_party_game_names:
+    - "games workshop"
+    - "gw"
+    - "warhammer"
+    - "warhammer 40k"
+    - "40k"
+    - "age of sigmar"
+    - "aos"
+    - "opr"
+    - "one page rules"
+    - "onepagerules"
+    - "trench crusade"
+    - "mork borg"
+    - "mörk borg"
+    - "d&d"
+    - "dnd"
+    - "dungeons and dragons"
+    - "kill team"
+    - "necromunda"
+    - "horus heresy"
+    - "space marine"
+    - "citadel miniatures"
+    - "citadel paint"
+    - "battletech"
+    - "imperium"
+    - "astartes"
+    - "adeptus"
+    - "tyranid"
+    - "necron"
+    - "ork"
+    - "eldar"
+    - "aeldari"
+    - "chaos space marine"
+    - "promethium"
+    - "wtc"
+
+firewall:
+  velvetcaliper:
+    series_range: [100, 117]
+    blocked_paths:
+      - "MW_100"
+      - "MW_101"
+      - "MW_102"
+      - "MW_103"
+      - "MW_104"
+      - "MW_105"
+      - "MW_106"
+      - "MW_107"
+      - "MW_108"
+      - "MW_109"
+      - "MW_110"
+      - "MW_111"
+      - "MW_112"
+      - "MW_113"
+      - "MW_114"
+      - "MW_115"
+      - "MW_116"
+      - "MW_117"
+      - "!VelvetCaliper"
+      - "accessories.html"
+      - "cosplay_accessories_catalog.json"
+    blocked_tokens:
+      - "VelvetCaliper"
+      - "Velvet Caliper"
+      - "Nora"
+      - "cults3d"
+      - "cults 3d"
+      - "accessories.html"
+      - "cosplay_accessories_catalog"
+    blocked_tokens_in_velvetcaliper:
+      - "CosplayDad"
+      - "CosplayDad3D"
+      - "Cosplay Dad"
+      - "GrimDad"
+      - "Grim Dad"
+      - "MakerWorld"
+      - "EmberCore"
+      - "EmberStage"
+      - "Foundry"
+      - "Goldilocks"
+      - "Maker's Mark"
+      - "Makers Mark"
+      - "MW_"
+      - "Kevin"
+      - "ESP32"
+      - "Hero Prop"
+      - "Bambu Handy"
+    nora_zero_em_en_dashes: true
+    nora_gallery_size_px: [1600, 1600]
+    nora_strip_exif: true
+
+covers:
+  web_size_px: [2400, 1800]
+  app_size_px: [1800, 2400]
+  hero_height_frac_min: 0.75
+  hero_height_frac_max: 0.85
+  hero_height_frac_target: 0.80
+  instagram_size_px: [1440, 1920]
+  min_real_photos: 4
+  recommended_real_photos_max: 5
+  min_distinct_viewpoints: 3
+  require_upright_baked_exif: true
+  thumb_audit_width_px: 120
+  cad_preview_label: "3D CAD PREVIEW"
+
+ports:
+  command_center: 5055
+  forge_studio: 5056
+  gem_image_studio: 5050
+
+operations:
+  stl_al_hard_lock: true
+  zenkaikon_ai_disclosure_allowed: false
+  require_blender_gpu_lock: true
+  require_bambu_cli_lock: true
+  direct_web_only_models:
+    - "MW_305"
+    - "MW_312"

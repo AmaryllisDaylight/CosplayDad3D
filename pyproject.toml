@@ -45,6 +45,14 @@ cd3d = "cosplaydad.cli:main"
 where = ["."]
 include = ["cosplaydad*"]
 
+[tool.setuptools.package-data]
+cosplaydad = [
+    "cad/data/*.svg",
+    "media/*.html",
+    "policy/*.yaml",
+    "publishing/data/*.json",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

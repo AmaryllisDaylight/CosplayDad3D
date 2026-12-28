@@ -1439,6 +1439,80 @@ def _make_wall_plug_pather_suite(groot: Path) -> SuiteSpec:
     )
 
 
+def _make_cosplay_armor_buckles_suite(groot: Path) -> SuiteSpec:
+    scad = groot / "cosplay_buckles" / "cosplay_armor_buckles_customizer.scad"
+    plates = [
+        PlateSpec(
+            plate_id="QR_25mm_Pair",
+            sku_label="1 in Quick-Release Buckles",
+            short_spec="25.4mm Clean Tactical Compliant Buckles",
+            unit_noun="pairs",
+            is_paired_set=True,
+            parts=[
+                PartSpec(
+                    part_id="QR_25mm_Male",
+                    display_name="1 in Quick-Release Male Plug",
+                    source="openscad",
+                    scad_path=scad,
+                    scad_params={"buckle_style": "quick_release", "export_part": "male", "webbing_width_preset": "25.4"},
+                    shape_hint="polygon",
+                ),
+                PartSpec(
+                    part_id="QR_25mm_Female",
+                    display_name="1 in Quick-Release Female Socket",
+                    source="openscad",
+                    scad_path=scad,
+                    scad_params={"buckle_style": "quick_release", "export_part": "female", "webbing_width_preset": "25.4"},
+                    shape_hint="polygon",
+                ),
+            ],
+        ),
+        PlateSpec(
+            plate_id="TG_25mm",
+            sku_label="1 in Tri-Glide Sliders",
+            short_spec="25.4mm Zero-Support Strap Adjusters",
+            unit_noun="pcs",
+            parts=[
+                PartSpec(
+                    part_id="TG_25mm",
+                    display_name="1 in Tri-Glide Adjuster",
+                    source="openscad",
+                    scad_path=scad,
+                    scad_params={"buckle_style": "triglide", "webbing_width_preset": "25.4"},
+                    shape_hint="rect",
+                ),
+            ],
+        ),
+        PlateSpec(
+            plate_id="WS_19mm",
+            sku_label="3-4 in Wig-Safe Clasps",
+            short_spec="19mm Hidden Hair-Clip Anchors",
+            unit_noun="pcs",
+            parts=[
+                PartSpec(
+                    part_id="WS_19mm",
+                    display_name="3-4 in Wig-Safe Clasp",
+                    source="openscad",
+                    scad_path=scad,
+                    scad_params={"buckle_style": "wig_safe_clasp", "webbing_width_preset": "19"},
+                    shape_hint="polygon",
+                ),
+            ],
+        ),
+    ]
+    return SuiteSpec(
+        suite_id="COSPLAY_ARMOR_BUCKLES",
+        title="Parametric Cosplay Armor Strap Buckles",
+        subtitle="5 Styles (QR, Slide-Lock, Tri-Glide, Anchor Loop, Wig-Safe) • 12-60mm • Zero Supports",
+        brand="cosplaydad",
+        filament_color="#262A34",
+        plates=plates,
+        default_wall_loops=3,
+        default_infill_pct=20,
+        default_infill_pattern="gyroid",
+    )
+
+
 def get_default_registry(workspace_root: Optional[Path] = None) -> SuiteRegistry:
     """Create and populate the complete studio `SuiteRegistry` covering 100% of `generators/`."""
     reg = SuiteRegistry(workspace_root=workspace_root)
@@ -1603,6 +1677,16 @@ def get_default_registry(workspace_root: Optional[Path] = None) -> SuiteRegistry
             brand="cosplaydad",
             builder_fn=functools.partial(_make_wall_plug_pather_suite, g),
             description="Dragon Wing, Angel Stars & Moon optical projection cassettes (flat Z=0 9mm print).",
+        ),
+        SuiteRecipeEntry(
+            suite_id="COSPLAY_ARMOR_BUCKLES",
+            family="cosplay_buckles",
+            title="Parametric Cosplay Armor Strap Buckles",
+            source_kind="openscad",
+            source_paths=[g / "cosplay_buckles" / "cosplay_armor_buckles_customizer.scad"],
+            brand="cosplaydad",
+            builder_fn=functools.partial(_make_cosplay_armor_buckles_suite, g),
+            description="5-style zero-hardware parametric cosplay strap buckles, slide-locks, tri-glides, anchors & wig-safe clasps.",
         ),
         SuiteRecipeEntry(
             suite_id="COSPLAY_STRAP_HARDWARE",

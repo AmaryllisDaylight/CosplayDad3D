@@ -104,6 +104,8 @@ REJECTED_BAMBU_PRESETS: Set[str] = {
 COSPLAYDAD_FORBIDDEN_NORA_LEAKS: Tuple[str, ...] = (
     "velvetcaliper",
     "velvet caliper",
+    "nora",
+    "accessories.html",
     "cults3d",
     "cults 3d",
     "vc_01",
@@ -130,6 +132,11 @@ TERRAIN_IP_REDLIST: Tuple[str, ...] = tuple(
             "gw",
             "aos",
             "d&d",
+            "opr",
+            "one page rules",
+            "trench crusade",
+            "mork borg",
+            "mörk borg",
             "imperium",
             "astartes",
             "adeptus",
@@ -2318,22 +2325,61 @@ def _check_docx_and_bom_suite(
     )
 
     # 4F. Boost Me & Print Profile Copy-Paste Fields
-    has_boost = bool(re.search(r"boost\s*(?:me)?\s*(?:title|message|—|:|\|)", docx_text, re.I))
+    # MakerWorld locks Boost Title to "Boost Me" (Dec 28, 2026 ruling): reject custom Boost Title values.
+    has_boost_msg = bool(re.search(r"boost\s*(?:me)?\s*message\b", docx_text, re.I))
+    custom_boost_titles: List[str] = []
+    boost_msg_too_long: Optional[int] = None
+    for p in paras:
+        st = p["stripped"]
+        m_bt = re.match(
+            r"^[•\-*]?\s*boost\s*(?:me\s*)?title(?:\s*[\[\(][^\]\)]*[\]\)])*\s*[:\-—]\s*(.+)$",
+            st,
+            re.I,
+        )
+        if m_bt:
+            val = re.sub(r"\s*[\(\[][^\)\]]*(?:fixed|locked|disabled|makerworld)[^\)\]]*[\)\]]\s*$", "", m_bt.group(1), flags=re.I).strip()
+            val_clean = val.strip("`'\" ").lower()
+            if val_clean != "boost me":
+                custom_boost_titles.append(m_bt.group(1).strip()[:80])
+        m_bm = re.match(
+            r"^[•\-*]?\s*boost\s*(?:me\s*)?message(?:\s*[\[\(][^\]\)]*[\]\)])*\s*[:\-—]\s*(.+)$",
+            st,
+            re.I | re.S,
+        )
+        if m_bm and len(m_bm.group(1).strip()) > 500:
+            boost_msg_too_long = len(m_bm.group(1).strip())
+    for tbl in docx_data["tables"]:
+        for row in tbl:
+            if len(row) >= 2:
+                k, v = row[0].strip(), row[1].strip()
+                if re.match(r"^boost\s*(?:me\s*)?title\b", k, re.I):
+                    val = re.sub(r"\s*[\(\[][^\)\]]*(?:fixed|locked|disabled|makerworld)[^\)\]]*[\)\]]\s*$", "", v, flags=re.I).strip()
+                    if val.strip("`'\" ").lower() != "boost me":
+                        custom_boost_titles.append(v[:80])
+                elif re.match(r"^boost\s*(?:me\s*)?message\b", k, re.I) and len(v) > 500:
+                    boost_msg_too_long = len(v)
+
     has_prof_copy = bool(re.search(r"print\s+profile\s+(?:name|description|title)", docx_text, re.I))
     bp_issues: List[str] = []
-    if not has_boost:
-        bp_issues.append("Upload DOCX missing Boost Me title/message copy")
+    if not has_boost_msg:
+        bp_issues.append("Upload DOCX missing Boost Message copy (headline on line 1, <=500 chars)")
+    if custom_boost_titles:
+        bp_issues.append(
+            f"Custom Boost Title disallowed (MakerWorld locks field to 'Boost Me'): {custom_boost_titles[0]!r}"
+        )
+    if boost_msg_too_long is not None:
+        bp_issues.append(f"Boost Message exceeds 500 chars ({boost_msg_too_long}/500)")
     if not has_prof_copy:
         bp_issues.append("Upload DOCX missing Step 3 Print Profile Name/Description copy")
     report.add(
         "docx_boost_and_profile_copy",
         "docx_bom",
         "Boost Me & Print Profile copy fields",
-        f"boost={has_boost}, profile_copy={has_prof_copy}",
-        "Both present" if not bp_issues else "; ".join(bp_issues),
+        f"boost_msg={has_boost_msg}, custom_boost_title={bool(custom_boost_titles)}, profile_copy={has_prof_copy}",
+        "Compliant" if not bp_issues else "; ".join(bp_issues),
         "PASS" if not bp_issues else "FAIL",
         "; ".join(bp_issues),
-        "Include Boost Me title/message (<=60 chars) and Print Profile Name/Description copy in 00_MAKERWORLD_UPLOAD_ANSWERS.docx."
+        "Set Boost Title to 'Boost Me' (fixed by MakerWorld), put the punchy headline as line 1 of Boost Message (<=500 chars), and include Print Profile Name/Description copy in 00_MAKERWORLD_UPLOAD_ANSWERS.docx."
         if bp_issues
         else "",
     )
@@ -2860,6 +2906,18 @@ def _check_firewall_and_terrain_sop(
         "Follow MUSE_TERRAIN_PACK_UPLOAD_SOP.md & GRIMDAD_BRAND_SHEET.md: remove solo 3MFs, ship 2 clean profiles, keep IP clean, include GrimDad boilerplate & collection link."
         if sop_issues
         else "",
+    )
+
+    # 6C. Full 375+-token GrimDad IP Firewall + .3mf Object Scan + Optional Tier T/D QA
+    from cosplaydad.publishing.grimdad_ip_firewall import run_grimdad_audit_v2_plugin
+
+    run_grimdad_audit_v2_plugin(
+        report=report,
+        pkg_dir=pkg_dir,
+        mwr=mwr,
+        all_copy=all_copy,
+        stls=stls,
+        parsed_3mfs=parsed_3mfs,
     )
 
 

@@ -1,0 +1,318 @@
+<!-- @CosplayDad3D & GrimDad Zero-Cookie Drop Alert Widget (`drop_alert_widget.html`) -->
+<section class="cd3d-drop-alert" id="cd3dDropAlert" aria-labelledby="cd3dDropAlertHeading" data-cd3d-leadgen="v1">
+  <style>
+    .cd3d-drop-alert {
+      margin: 26px 0;
+      padding: 22px 24px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(14, 22, 40, 0.98) 0%, rgba(18, 29, 51, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      color: #f1f5f9;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .cd3d-drop-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .cd3d-drop-eyebrow {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+    .cd3d-drop-title {
+      margin: 0 0 4px;
+      font-size: clamp(1.18rem, 2.2vw, 1.48rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .cd3d-drop-sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      max-width: 680px;
+    }
+    .cd3d-drop-privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cd3d-drop-form {
+      display: grid;
+      gap: 14px;
+    }
+    .cd3d-drop-fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+    .cd3d-drop-legend {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 9px;
+      padding: 0;
+    }
+    .cd3d-drop-tracks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cd3d-track-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid #233554;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .cd3d-track-card:hover {
+      border-color: #38bdf8;
+      background: rgba(18, 29, 51, 0.85);
+    }
+    .cd3d-track-card:has(input:checked) {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .cd3d-track-card input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: #10b981;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+    .cd3d-track-title {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .cd3d-track-desc {
+      display: block;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .cd3d-drop-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .cd3d-drop-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .cd3d-drop-email {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #070b14;
+      color: #f8fafc;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cd3d-drop-email:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+    .cd3d-drop-submit {
+      padding: 11px 20px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #031a11;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .cd3d-drop-submit:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .cd3d-drop-submit:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .cd3d-drop-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .cd3d-drop-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+    .cd3d-drop-consent input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+      flex: 0 0 auto;
+    }
+    .cd3d-drop-hp {
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .cd3d-drop-status {
+      min-height: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+    .cd3d-drop-status.is-visible {
+      padding: 10px 13px;
+    }
+    .cd3d-drop-status.is-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .cd3d-drop-status.is-err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    @media (max-width: 720px) {
+      .cd3d-drop-alert {
+        padding: 18px 16px;
+      }
+      .cd3d-drop-tracks {
+        grid-template-columns: 1fr;
+      }
+      .cd3d-drop-input-row {
+        grid-template-columns: 1fr;
+      }
+      .cd3d-drop-submit {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <div class="cd3d-drop-head">
+    <div>
+      <span class="cd3d-drop-eyebrow">Free 3D Model Drop Alerts</span>
+      <h2 class="cd3d-drop-title" id="cd3dDropAlertHeading">Get Notified on Free CosplayDad3D &amp; GrimDad Drops</h2>
+      <p class="cd3d-drop-sub">
+        Pick the lines you print and get a clean, zero-spam alert whenever new real-print tested STLs, ready-to-slice profiles, and illustrated PDF build guides go live.
+      </p>
+    </div>
+    <span class="cd3d-drop-privacy-pill" aria-label="Zero cookies and GDPR friendly">🔒 Zero Cookies • GDPR Friendly</span>
+  </div>
+
+  <form class="cd3d-drop-form" id="cd3dDropAlertForm" novalidate>
+    <fieldset class="cd3d-drop-fieldset">
+      <legend class="cd3d-drop-legend">Choose your free release tracks (select at least one):</legend>
+      <div class="cd3d-drop-tracks">
+        <label class="cd3d-track-card" for="cd3dTrackCosplay">
+          <input type="checkbox" id="cd3dTrackCosplay" name="tracks" value="cosplay_props_armor" checked />
+          <span>
+            <span class="cd3d-track-title">Cosplay Props &amp; Armor</span>
+            <span class="cd3d-track-desc">Masks, wearable bracers, pauldrons &amp; EmberCore LED props</span>
+          </span>
+        </label>
+
+        <label class="cd3d-track-card" for="cd3dTrackGrimdad">
+          <input type="checkbox" id="cd3dTrackGrimdad" name="tracks" value="grimdad_tabletop_minis" checked />
+          <span>
+            <span class="cd3d-track-title">GrimDad Tabletop &amp; Minis</span>
+            <span class="cd3d-track-desc">28–32mm support-free scatter terrain, bases, trays &amp; minis</span>
+          </span>
+        </label>
+
+        <label class="cd3d-track-card" for="cd3dTrackKinetic">
+          <input type="checkbox" id="cd3dTrackKinetic" name="tracks" value="kinetic_mechanical" />
+          <span>
+            <span class="cd3d-track-title">Kinetic &amp; Mechanical</span>
+            <span class="cd3d-track-desc">Print-in-place fidgets, iris vaults, lamps &amp; functional gifts</span>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="cd3d-drop-input-row">
+      <div>
+        <label class="cd3d-drop-label" for="cd3dDropEmail">Email Address</label>
+        <input
+          id="cd3dDropEmail"
+          name="email"
+          type="email"
+          class="cd3d-drop-email"
+          autocomplete="email"
+          inputmode="email"
+          maxlength="160"
+          required
+          placeholder="builder@example.com"
+          aria-describedby="cd3dDropConsentText cd3dDropStatus"
+        />
+      </div>
+      <button type="submit" class="cd3d-drop-submit" id="cd3dDropSubmitBtn">Notify Me on Free Drops</button>
+    </div>
+
+    <!-- Anti-bot honeypot (never visible to humans or screen readers) -->
+    <div class="cd3d-drop-hp" aria-hidden="true">
+      <label for="cd3dDropWebsite">Leave this blank</label>
+      <input id="cd3dDropWebsite" name="company_website" type="text" tabindex="-1" autocomplete="off" value="" />
+    </div>
+
+    <label class="cd3d-drop-consent" for="cd3dDropConsent">
+      <input type="checkbox" id="cd3dDropConsent" name="consent" required />
+      <span id="cd3dDropConsentText">
+        I agree to receive free 3D model release alerts from <strong>@CosplayDad3D</strong> &amp; <strong>GrimDad</strong>. Zero cookies, zero ad trackers, never sold or shared — unsubscribe with one click anytime.
+      </span>
+    </label>
+
+    <div id="cd3dDropStatus" class="cd3d-drop-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  </form>
+</section>

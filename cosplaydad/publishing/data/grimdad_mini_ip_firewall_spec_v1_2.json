@@ -1,0 +1,1690 @@
+{
+  "spec_id": "grimdad_mini_ip_firewall",
+  "version": "1.2.0",
+  "generated": "2026-12-28",
+  "status": "READY_FOR_WAVE_B_INTEGRATION",
+  "owner": "Antigravity (engine) for Kevin / @CosplayDad3D / GrimDad; Cooper (Muse) is the double-checker",
+  "disclaimer": "Business-risk tooling, not legal advice. Token lists reduce platform-takedown risk; they do not make a design legally original. Run a trademark knockout search (USPTO / UKIPO / EUIPO) on any GrimDad faction or product name before paid release.",
+  "integration": {
+    "targets": [
+      {
+        "file": "cosplaydad/publishing/ip_and_seo.py",
+        "proposal": "Add load_firewall_spec(domain='grimdad_minis') that reads this JSON and returns compiled BLOCK / REVIEW / CONTEXT rules. Keep BANNED_IP_TOKENS as the legacy floor; GrimDad scans use the union of BANNED_IP_TOKENS + this spec's BLOCK lists minus allowlist_overrides for the grimdad_minis domain.",
+        "new_functions": [
+          "normalize_for_ip_scan(text: str, *, is_filename: bool = False) -> str",
+          "scan_ip_firewall(text: str, surface: str, domain: str = 'grimdad_minis') -> list[dict]",
+          "assert_grimdad_ip_safe(text: str, surface: str) -> None  # raises on any BLOCK hit"
+        ]
+      },
+      {
+        "file": "labs/active/sprint_08_audit_v2/audit_rules_v2.py",
+        "proposal": "Replace the inline TERRAIN_IP_REDLIST scan inside the MW_5XX terrain SOP check with scan_ip_firewall() over every surface in scan_surfaces. BLOCK hits -> report.add(..., 'FAIL'); REVIEW hits -> 'WARN' with remediation text from safe_substitutes; CONTEXT hits -> 'FAIL'. Add a new rule id 'grimdad_mini_ip_firewall' for MW_5XX packages whose category is 'mini'.",
+        "rule_id": "grimdad_mini_ip_firewall",
+        "domain": "firewall_sop"
+      }
+    ],
+    "scan_surfaces": [
+      "title",
+      "tags",
+      "description_markdown (MODEL_LISTING.md)",
+      "00_MAKERWORLD_UPLOAD_ANSWERS.docx full text including tables",
+      "all package filenames (STL, 3MF, images, PDFs, GIFs)",
+      "3MF Metadata/model_settings.config object and part 'name' values",
+      "3MF 3D/3dmodel.model <metadata> Title / Designer / Description",
+      "image alt text and baked-in cover text (OCR or source layer text)",
+      "collection names and collection descriptions",
+      "social captions, hashtags, Reddit titles",
+      "build guide / painting guide PDF text",
+      "AI concept-generation prompts and reference-image filenames used to design the mini"
+    ],
+    "matching": {
+      "case_insensitive": true,
+      "unicode_normalization": "NFKD then strip combining marks (Faerun == Faerûn)",
+      "apostrophes": "delete ' and ’ before matching (T'au -> tau, El'Jonson -> eljonson)",
+      "separators": "replace runs of [-_./|+:,;()\\[\\]] with a single space",
+      "camel_case_split_for_filenames": "insert a space at lower->Upper boundaries before lowercasing (SpaceMarine_Captain -> space marine captain)",
+      "digit_alpha_split_for_filenames": "insert a space at letter<->digit boundaries only for filenames (WH40k -> wh 40 k is NOT used; instead also test the unsplit string). Run the scan on BOTH the split and unsplit forms.",
+      "word_boundary_regex": "(?<![a-z0-9])TOKEN(?:s|es)?(?![a-z0-9])",
+      "plural_suffix_tolerance": true,
+      "despaced_check": "for multi-word tokens also search the token with spaces removed (spacemarine, killteam, forgeworld)",
+      "context_window_words": 4,
+      "allowlist_first": "phrase_mask entries are blanked out of the normalized text before scanning; token_override entries disable that legacy BLOCK token for the domain while its replacement CONTEXT rule stays active"
+    },
+    "severity_policy": {
+      "BLOCK": "Hard FAIL. Package verdict BLOCKED. No human override inside the audit; only Kevin may approve an exception in DECISIONS.md.",
+      "CONTEXT": "FAIL only when the term appears within context_window_words of one of its context_terms; otherwise PASS.",
+      "REVIEW": "WARN. Cooper must sign off in the publish brief with the reason; default action is to swap in the safe substitute.",
+      "VISUAL": "Not text-matchable. Human checklist item in the cover/gallery audit and in the CAD design review. Any BLOCK-level visual flag = BLOCKED."
+    }
+  },
+  "inherits": {
+    "from_ip_and_seo.BANNED_IP_TOKENS": "all entries (warhammer, 40k, age of sigmar, space marine, kill team, necromunda, horus heresy, dnd, battletech, disney, star wars, marvel, nintendo, pokemon, citadel paint, citadel miniatures, netflix, fortiche, arcane*)",
+    "from_audit_rules_v2.TERRAIN_IP_REDLIST": "all entries (games workshop, gw, aos, d&d, imperium, astartes, adeptus, tyranid, necron, ork, eldar, aeldari, chaos space marine, promethium, wtc)",
+    "from_reality_audit.TITLE_FRANCHISE_TOKENS": "all entries",
+    "note": "*'arcane' is overridden for the grimdad_minis domain, see allowlist_overrides."
+  },
+  "allowlist_overrides": [
+    {
+      "phrase": "arcane",
+      "domain": "grimdad_minis",
+      "reason": "Core generic fantasy vocabulary (arcane caster, arcane focus). The legacy token exists to protect the Riot/Netflix series. For minis, enforce the series via the CONTEXT rule 'arcane' + series terms instead of a blanket BLOCK.",
+      "replacement_rule_ref": "context_rules[id=CTX-ARCANE-SERIES]",
+      "mode": "token_override"
+    },
+    {
+      "phrase": "ultramarine blue",
+      "domain": "grimdad_minis",
+      "reason": "Real pigment name used in paint guides. 'ultramarine' alone stays CONTEXT-blocked.",
+      "mode": "phrase_mask"
+    },
+    {
+      "phrase": "white dwarf star",
+      "domain": "grimdad_minis",
+      "reason": "Astronomy term; 'white dwarf' alone is a GW magazine trademark on the MMF list.",
+      "mode": "phrase_mask"
+    },
+    {
+      "phrase": "bolt action rifle",
+      "domain": "grimdad_minis",
+      "reason": "Generic firearm mechanism; 'bolt action' as a game name is Warlord Games.",
+      "mode": "phrase_mask"
+    },
+    {
+      "phrase": "bolt-action rifle",
+      "domain": "grimdad_minis",
+      "reason": "Same as above, hyphenated form (normalized to 'bolt action rifle').",
+      "mode": "phrase_mask"
+    }
+  ],
+  "banned_tokens": {
+    "games_workshop_registered_mmf_list": {
+      "severity": "BLOCK",
+      "source": "https://creator.myminifactory.com/registered-trademarks-from-games-workshop",
+      "note": "Exact list MyMiniFactory tells creators not to use in objects (approval rejection risk). Treated as BLOCK everywhere because GrimDad cross-lists to MMF.",
+      "tokens": [
+        "40,000",
+        "40000",
+        "40 000",
+        "40k",
+        "adeptus custodes",
+        "adeptus mechanicus",
+        "adeptus sororitas",
+        "astra militarum",
+        "battlefleet gothic",
+        "black library",
+        "blood bowl",
+        "chaos daemons",
+        "chaos knights",
+        "chaos space marines",
+        "citadel",
+        "craftworlds",
+        "dawn of war",
+        "death guard",
+        "deathwatch",
+        "dreadfleet",
+        "drukhari",
+        "eisenhorn",
+        "forge world",
+        "forgeworld",
+        "games workshop",
+        "genestealer cults",
+        "gorka morka",
+        "gorkamorka",
+        "grey knights",
+        "gw",
+        "imperial knights",
+        "inquisition",
+        "mordheim",
+        "necromunda",
+        "necrons",
+        "officio assassinorum",
+        "sisters of silence",
+        "space hulk",
+        "space marines",
+        "talisman",
+        "t'au empire",
+        "the horus heresy",
+        "thousand sons",
+        "tyranid",
+        "warhammer",
+        "warhammer 40,000",
+        "warhammer age of sigmar",
+        "warhammer the old world",
+        "white dwarf",
+        "ynnari"
+      ]
+    },
+    "games_workshop_product_and_shorthand": {
+      "severity": "BLOCK",
+      "tokens": [
+        "wh40k",
+        "w40k",
+        "wh40",
+        "whfb",
+        "aos",
+        "age of sigmar",
+        "sigmar",
+        "kill team",
+        "killteam",
+        "warcry",
+        "blood angels",
+        "dark angels",
+        "space wolves",
+        "imperial fists",
+        "black templars",
+        "iron hands",
+        "raven guard",
+        "white scars",
+        "crimson fists",
+        "iron warriors",
+        "night lords",
+        "word bearers",
+        "world eaters",
+        "emperor's children",
+        "alpha legion",
+        "black legion",
+        "astartes",
+        "adeptus",
+        "primaris",
+        "custodes",
+        "custodian guard",
+        "mechanicus",
+        "skitarii",
+        "sororitas",
+        "sisters of battle",
+        "battle sister",
+        "imperium",
+        "militarum",
+        "cadian",
+        "catachan",
+        "vostroyan",
+        "tallarn",
+        "valhallan",
+        "mordian",
+        "death korps",
+        "deathkorps",
+        "ogryn",
+        "ratling",
+        "votann",
+        "leagues of votann",
+        "aeldari",
+        "eldar",
+        "craftworld",
+        "harlequins of the laughing god",
+        "wraithlord",
+        "wraithguard",
+        "kroot",
+        "necron",
+        "c'tan",
+        "tyranids",
+        "genestealer",
+        "hormagaunt",
+        "termagant",
+        "zoanthrope",
+        "hive tyrant",
+        "ork",
+        "orks",
+        "waaagh",
+        "waagh",
+        "gretchin",
+        "squig",
+        "orruk",
+        "gloomspite",
+        "stormcast",
+        "stormcast eternals",
+        "seraphon",
+        "skaven",
+        "sylvaneth",
+        "kharadron",
+        "idoneth",
+        "ossiarch",
+        "nighthaunt",
+        "soulblight",
+        "khorne",
+        "nurgle",
+        "tzeentch",
+        "slaanesh",
+        "daemonette",
+        "bloodthirster",
+        "great unclean one",
+        "lord of change",
+        "keeper of secrets",
+        "plague marine",
+        "noise marine",
+        "rubric marine",
+        "primarch",
+        "god-emperor",
+        "emperor of mankind",
+        "golden throne",
+        "horus heresy",
+        "warmaster horus",
+        "lion el'jonson",
+        "guilliman",
+        "sanguinius",
+        "mortarion",
+        "angron",
+        "fulgrim",
+        "perturabo",
+        "lorgar",
+        "konrad curze",
+        "leman russ",
+        "land raider",
+        "baneblade",
+        "stormraven",
+        "thunderhawk",
+        "repulsor",
+        "impulsor",
+        "redemptor",
+        "intercessor",
+        "hellblaster",
+        "bolter",
+        "boltgun",
+        "storm bolter",
+        "bolt pistol",
+        "lasgun",
+        "laspistol",
+        "lasrifle",
+        "melta",
+        "meltagun",
+        "multi-melta",
+        "chainsword",
+        "thunder hammer",
+        "storm shield",
+        "crux terminatus",
+        "aquila",
+        "inquisitorial rosette",
+        "servo-skull",
+        "servo skull",
+        "tech-priest",
+        "techpriest",
+        "purity seal",
+        "manufactorum",
+        "sector mechanicus",
+        "sector imperialis",
+        "promethium",
+        "astropath",
+        "ecclesiarchy",
+        "ministorum",
+        "heretic astartes",
+        "chaos space marine",
+        "chaos marine",
+        "chaos star",
+        "eye of terror",
+        "immaterium",
+        "warp spider",
+        "gaunt's ghosts",
+        "ciaphas cain",
+        "space marine",
+        "imperial guard",
+        "games-workshop",
+        "warhammer+",
+        "wtc",
+        "warhammer40k",
+        "warhammer40000",
+        "tau empire"
+      ]
+    },
+    "wizards_of_the_coast": {
+      "severity": "BLOCK",
+      "source": "SRD 5.1 OGL Product Identity list https://media.wizards.com/2016/downloads/DND/SRD-OGL_V5.1.pdf ; CC-BY status debated https://slyflourish.com/what_5e_in_cc_means_to_you.html",
+      "note": "SRD-listed generic monsters (owlbear, mimic, gelatinous cube, basilisk, ghoul, troll, hydra, wyvern) are NOT blocked; Product Identity creatures and setting/character names are.",
+      "tokens": [
+        "dungeons and dragons",
+        "dungeons & dragons",
+        "d&d",
+        "dnd",
+        "d and d",
+        "wizards of the coast",
+        "wotc",
+        "magic the gathering",
+        "mtg",
+        "beholder",
+        "mind flayer",
+        "illithid",
+        "displacer beast",
+        "githyanki",
+        "githzerai",
+        "umber hulk",
+        "yuan-ti",
+        "carrion crawler",
+        "gauth",
+        "tanar'ri",
+        "baatezu",
+        "slaad",
+        "kuo-toa",
+        "forgotten realms",
+        "faerun",
+        "greyhawk",
+        "eberron",
+        "ravenloft",
+        "dragonlance",
+        "spelljammer",
+        "planescape",
+        "dark sun",
+        "baldur's gate",
+        "waterdeep",
+        "neverwinter",
+        "menzoberranzan",
+        "barovia",
+        "drizzt",
+        "strahd",
+        "vecna",
+        "mordenkainen",
+        "xanathar",
+        "elminster",
+        "acererak",
+        "lolth",
+        "tasha's",
+        "critical role",
+        "vox machina",
+        "mighty nein"
+      ]
+    },
+    "factory_fortress_trench_crusade": {
+      "severity": "BLOCK",
+      "source": "https://www.trenchcrusade.com/news/the-trench-crusade-community-license-is-here/ (Feb 5, 2026)",
+      "tokens": [
+        "trench crusade",
+        "factory fortress",
+        "new antioch",
+        "principality of new antioch",
+        "iron sultanate",
+        "heretic legion",
+        "black grail",
+        "court of the seven-headed serpent",
+        "trench pilgrims",
+        "goetic warlock",
+        "maximilian-class knight",
+        "trench crusade compatible",
+        "compatible with trench crusade"
+      ]
+    },
+    "other_wargame_and_media_ip": {
+      "severity": "BLOCK",
+      "tokens": [
+        "onepagerules",
+        "one page rules",
+        "grimdark future",
+        "age of fantasy",
+        "army forge",
+        "warmachine",
+        "iron kingdoms",
+        "privateer press",
+        "steamforged",
+        "infinity the game",
+        "corvus belli",
+        "battletech",
+        "mechwarrior",
+        "catalyst game labs",
+        "star wars legion",
+        "marvel crisis protocol",
+        "atomic mass games",
+        "frostgrave",
+        "stargrave",
+        "kings of war",
+        "mantic games",
+        "deadzone",
+        "malifaux",
+        "wyrd games",
+        "zombicide",
+        "heroquest",
+        "gloomhaven",
+        "darkest dungeon",
+        "bloodborne",
+        "elden ring",
+        "dark souls",
+        "diablo",
+        "warcraft",
+        "world of warcraft",
+        "master chief",
+        "doom slayer",
+        "doomguy",
+        "starship troopers",
+        "xenomorph",
+        "yautja",
+        "fremen",
+        "sardaukar",
+        "atreides",
+        "harkonnen",
+        "lord of the rings",
+        "middle-earth",
+        "middle earth",
+        "mordor",
+        "uruk-hai",
+        "nazgul",
+        "ringwraith",
+        "hobbit",
+        "witcher",
+        "stormtrooper",
+        "mandalorian",
+        "jedi",
+        "sith",
+        "gundam",
+        "godzilla",
+        "hellboy"
+      ]
+    },
+    "proxy_intent_and_wink_phrases": {
+      "severity": "BLOCK",
+      "rationale": "These phrases advertise substitution for a specific competitor's product. They are what brand-protection agents and MMF approvers key on, and they feed 'parasitic competition / misappropriation of merits' theories like the one GW pleaded against Ghamak in Catania (file 1146/2025). Trench Crusade's license explicitly calls unlicensed 'compatible with' labels misrepresentation.",
+      "tokens": [
+        "proxy",
+        "proxies",
+        "counts as",
+        "counts-as",
+        "stand-in for",
+        "stand in for",
+        "substitute for",
+        "alternative to",
+        "legally distinct",
+        "totally not",
+        "definitely not",
+        "not a space",
+        "tm-safe",
+        "gw-safe",
+        "gw safe",
+        "ip-safe",
+        "ip safe",
+        "officially licensed",
+        "official miniature",
+        "in the style of",
+        "homage to",
+        "fan art",
+        "fanart",
+        "kitbash for",
+        "upgrade kit for",
+        "conversion kit for",
+        "conversion bits for",
+        "bitz for"
+      ]
+    },
+    "rev2_zero_risk_licensed_compat": {
+      "severity": "BLOCK",
+      "source": "GRIMDAD_MINIS_YEAR_PLAN.md Rev 2 (Kevin 2026-12-28): Zero-risk mode blocks all third-party game names including licensed compatible programs (OPR, Trench Crusade, MORK BORG).",
+      "tokens": [
+        "opr",
+        "opr compatible",
+        "compatible with opr",
+        "mork borg",
+        "mörk borg",
+        "morkborg",
+        "mork borg compatible",
+        "compatible with mork borg",
+        "cy_borg",
+        "cy borg",
+        "pirate borg",
+        "mork borg third-party"
+      ]
+    }
+  },
+  "context_rules": [
+    {
+      "id": "CTX-ARCANE-SERIES",
+      "term": "arcane",
+      "context_terms": [
+        "netflix",
+        "jinx",
+        "vi",
+        "piltover",
+        "zaun",
+        "league of legends",
+        "riot",
+        "fortiche",
+        "hextech",
+        "caitlyn"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "keep 'arcane' only as a generic fantasy adjective"
+    },
+    {
+      "id": "CTX-ULTRAMARINE",
+      "term": "ultramarine",
+      "context_terms": [
+        "marine",
+        "marines",
+        "chapter",
+        "space",
+        "smurf",
+        "macragge",
+        "ultramar",
+        "captain"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "deep blue / cobalt / ice blue (GrimDad brand blue)"
+    },
+    {
+      "id": "CTX-SALAMANDER",
+      "term": "salamander",
+      "context_terms": [
+        "chapter",
+        "marine",
+        "marines",
+        "space",
+        "vulkan",
+        "nocturne"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "fire-lizard (creature) / ember (color)"
+    },
+    {
+      "id": "CTX-TAU",
+      "term": "tau",
+      "context_terms": [
+        "empire",
+        "battlesuit",
+        "crisis",
+        "fire warrior",
+        "pathfinder",
+        "sept",
+        "greater good",
+        "drone"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "do not reference; design an original drone-pilot faction"
+    },
+    {
+      "id": "CTX-TERMINATOR",
+      "term": "terminator",
+      "context_terms": [
+        "armor",
+        "armour",
+        "squad",
+        "helm",
+        "helmet",
+        "librarian",
+        "captain",
+        "tactical dreadnought",
+        "skynet",
+        "t-800",
+        "cyberdyne"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "siege plate / breacher armor / bulwark suit"
+    },
+    {
+      "id": "CTX-DREADNOUGHT",
+      "term": "dreadnought",
+      "context_terms": [
+        "walker",
+        "sarcophagus",
+        "contemptor",
+        "redemptor",
+        "venerable",
+        "box",
+        "marine"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "war-frame / iron walker / stomp suit (and avoid the coffin-chest silhouette)"
+    },
+    {
+      "id": "CTX-RHINO",
+      "term": "rhino",
+      "context_terms": [
+        "tank",
+        "transport",
+        "apc",
+        "chassis",
+        "hull",
+        "predator",
+        "razorback"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "armored carrier / crawler / hauler"
+    },
+    {
+      "id": "CTX-PREDATOR",
+      "term": "predator",
+      "context_terms": [
+        "tank",
+        "annihilator",
+        "destructor",
+        "yautja",
+        "alien",
+        "mask"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "hunter / stalker"
+    },
+    {
+      "id": "CTX-KRIEG",
+      "term": "krieg",
+      "context_terms": [
+        "death",
+        "korps",
+        "corps",
+        "guardsman",
+        "grenadier",
+        "siege"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "trench grenadier / gasmask infantry (and follow VRF-10)"
+    },
+    {
+      "id": "CTX-HORUS",
+      "term": "horus",
+      "context_terms": [
+        "heresy",
+        "lupercal",
+        "warmaster",
+        "sons of",
+        "legion"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "do not reference"
+    },
+    {
+      "id": "CTX-ABADDON",
+      "term": "abaddon",
+      "context_terms": [
+        "despoiler",
+        "black legion",
+        "warmaster",
+        "talon"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "do not reference"
+    },
+    {
+      "id": "CTX-SQUAT",
+      "term": "squat",
+      "context_terms": [
+        "dwarf",
+        "dwarves",
+        "space",
+        "votann",
+        "kin",
+        "hearthkyn"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "stout miner / deep-delver"
+    },
+    {
+      "id": "CTX-BOYZ",
+      "term": "boyz",
+      "context_terms": [
+        "ork",
+        "orks",
+        "green",
+        "slugga",
+        "shoota",
+        "nob",
+        "mob"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "brute mob / raider gang (and follow VRF-11)"
+    },
+    {
+      "id": "CTX-INQUISITOR",
+      "term": "inquisitor",
+      "context_terms": [
+        "rosette",
+        "ordo",
+        "hereticus",
+        "malleus",
+        "xenos",
+        "imperial",
+        "eisenhorn",
+        "ravenor"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "witch-finder / lamp-warden / examiner"
+    },
+    {
+      "id": "CTX-COMMISSAR",
+      "term": "commissar",
+      "context_terms": [
+        "imperial",
+        "guard",
+        "militarum",
+        "regiment",
+        "cain",
+        "yarrick",
+        "schola"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "field marshal / political officer / provost"
+    },
+    {
+      "id": "CTX-CHAOS",
+      "term": "chaos",
+      "context_terms": [
+        "marine",
+        "marines",
+        "daemon",
+        "daemons",
+        "knight",
+        "knights",
+        "god",
+        "gods",
+        "undivided",
+        "warp",
+        "legion",
+        "cultist",
+        "terminator",
+        "lord",
+        "sorcerer",
+        "spawn"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "the generic word 'chaos' is fine alone; never pair with GW unit/faction nouns"
+    },
+    {
+      "id": "CTX-POWER-WEAPON",
+      "term": "power",
+      "context_terms": [
+        "fist",
+        "fists",
+        "sword",
+        "klaw",
+        "claw",
+        "axe",
+        "maul",
+        "glaive"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "crusher gauntlet / shock blade / arc maul (GW won some power fist claims in Chapterhouse)"
+    },
+    {
+      "id": "CTX-DROP-POD",
+      "term": "drop pod",
+      "context_terms": [
+        "marine",
+        "marines",
+        "deathwind",
+        "dreadnought"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "landing capsule / orbital lander"
+    },
+    {
+      "id": "CTX-HIVE",
+      "term": "hive",
+      "context_terms": [
+        "tyrant",
+        "fleet",
+        "city ganger",
+        "gang war",
+        "underhive",
+        "spire"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "stack-city / warren / undercity"
+    },
+    {
+      "id": "CTX-WHITE-DWARF",
+      "term": "white dwarf",
+      "context_terms": [
+        "magazine",
+        "issue",
+        "battle report",
+        "games",
+        "miniature",
+        "mini"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "do not reference"
+    },
+    {
+      "id": "CTX-BOLT-ACTION-GAME",
+      "term": "bolt action",
+      "context_terms": [
+        "warlord",
+        "game",
+        "army",
+        "wargame",
+        "rules",
+        "miniatures",
+        "28mm",
+        "platoon"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "WW2-era skirmish / bolt-action rifle (allowlisted phrase)"
+    },
+    {
+      "id": "CTX-LEGION",
+      "term": "legion",
+      "context_terms": [
+        "heretic",
+        "black",
+        "alpha",
+        "iron",
+        "warrior",
+        "astartes",
+        "horus",
+        "star wars"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "warband / host / company"
+    },
+    {
+      "id": "CTX-HALO",
+      "term": "halo",
+      "context_terms": [
+        "master chief",
+        "spartan",
+        "covenant",
+        "unsc",
+        "odst",
+        "mjolnir",
+        "cortana",
+        "343"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "'halo' alone is fine (saint halo, lantern halo glow)"
+    },
+    {
+      "id": "CTX-FALLOUT",
+      "term": "fallout",
+      "context_terms": [
+        "vault",
+        "brotherhood of steel",
+        "pip boy",
+        "pipboy",
+        "nuka",
+        "t 60",
+        "t 51",
+        "wasteland",
+        "bethesda"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "'fallout' alone is fine (nuclear fallout)"
+    },
+    {
+      "id": "CTX-TAU-UNITS",
+      "term": "tau",
+      "context_terms": [
+        "kroot",
+        "sept",
+        "ethereal",
+        "farsight",
+        "shas"
+      ],
+      "severity": "BLOCK",
+      "safe_substitute": "do not reference"
+    }
+  ],
+  "review_tokens": {
+    "severity": "REVIEW",
+    "note": "Generic or historical words that are fine alone but frequently signal GW or other coding in grimdark mini copy. Default action: swap to the safe substitute. Allowed only with Cooper sign-off and a one-line reason.",
+    "tokens": [
+      "astro marine",
+      "autocannon",
+      "bahamut",
+      "battle brother",
+      "battle sister",
+      "beastmen",
+      "bloodletter",
+      "boarding actions",
+      "bug swarm",
+      "carnifex",
+      "chaos warrior",
+      "chaos warriors",
+      "chapter master",
+      "codex",
+      "cogitator",
+      "combat patrol",
+      "commissar",
+      "crusader knight",
+      "daemon prince",
+      "dreadnought",
+      "dungeon master",
+      "fantasy football",
+      "galactic marine",
+      "gothic sci-fi",
+      "gothic sector",
+      "grimdark sci-fi knight",
+      "hab block",
+      "heavy bolter",
+      "heavy marine",
+      "heretic pilgrim",
+      "hive city",
+      "hive world",
+      "imperial",
+      "imperial sector",
+      "inquisitor",
+      "krieg",
+      "lictor",
+      "lizardmen",
+      "mechadendrite",
+      "old world",
+      "pink horror",
+      "plague doctor",
+      "plague knight",
+      "plaguebearer",
+      "plasma gun",
+      "plasma pistol",
+      "power armor",
+      "power armored",
+      "power armour",
+      "power marine",
+      "power-armored",
+      "predator",
+      "rat ogre",
+      "ratmen",
+      "rhino",
+      "servitor",
+      "space bug",
+      "space crusader",
+      "space crusaders",
+      "space dwarf",
+      "space dwarves",
+      "space elf",
+      "space elves",
+      "space knight",
+      "space orc",
+      "space ork",
+      "star marine",
+      "steel legion",
+      "techno-priest",
+      "terminator",
+      "tiamat",
+      "trench knight",
+      "trench pilgrim",
+      "underhive",
+      "vespid",
+      "void marine"
+    ],
+    "collision_notes": {
+      "plague knight": "Also a named Shovel Knight character (Yacht Club Games) and Nurgle/Death Guard-adjacent. The brand-sheet example title 'Plague Knight Mini 32mm | GrimDad' should get Cooper sign-off or become 'Plague-Masked Knight' / 'Lamplit Hookman'.",
+      "plague doctor": "Historical and public domain, but also a hero class in Darkest Dungeon (Red Hook). Original design + generic title is fine.",
+      "imperial sector": "Sibling market research lists 'Imperial Sector' as IP-safe (used by Two Goblins). GW sells a terrain line called Sector Imperialis; treat as REVIEW, prefer 'gothic ruin' / 'cathedral ruin'.",
+      "power armor": "Generic SF since Heinlein, but paired with knight/trooper silhouettes it is the number one proxy wink. Prefer 'exo-armor' / 'heavy plate'."
+    }
+  },
+  "risky_compounds": [
+    {
+      "pattern": "\\b(space|void|star|astro|galactic)\\s+(marine|marines|knight|knights|crusader|crusaders)\\b",
+      "severity": "BLOCK",
+      "reason": "Space Marines trademark (MMF list) and its common wink-variants; GW's 2013 'Spots the Space Marine' dispute shows how aggressively the phrase is policed.",
+      "safe_substitute": "armored sci-fi trooper / heavy exo-trooper / Rustwake Diver"
+    },
+    {
+      "pattern": "\\b(imperial|emperor'?s?)\\s+(guard|guardsman|guardsmen|knight|knights|fist|fists|eagle|navy|army)\\b",
+      "severity": "BLOCK",
+      "reason": "Imperial Guard / Imperial Knights / Imperial Fists coding.",
+      "safe_substitute": "line infantry / war-frame pilot / gauntlet company"
+    },
+    {
+      "pattern": "\\b(chaos|plague|noise|rubric)\\s+(marine|marines|terminator|terminators)\\b",
+      "severity": "BLOCK",
+      "reason": "GW faction/unit coding.",
+      "safe_substitute": "fallen trooper / corrupted knight (and redesign silhouette)"
+    },
+    {
+      "pattern": "\\b(blood|dark|death|night|word|iron|alpha|black|white|raven)\\s+(angel|angels|legion|templar|templars|scars|bearers|lords|hands|warriors)\\b",
+      "severity": "BLOCK",
+      "reason": "Space Marine chapter / legion names.",
+      "safe_substitute": "invent a two-word English name that does not use the pattern [color/abstract]+[angel/legion/guard]"
+    },
+    {
+      "pattern": "\\b(death|siege|steel)\\s+(korps|corps)\\b",
+      "severity": "BLOCK",
+      "reason": "Death Korps of Krieg coding.",
+      "safe_substitute": "trench grenadiers / siege sappers"
+    },
+    {
+      "pattern": "\\b(bolt|las|melta|storm)[-\\s]?(gun|guns|rifle|rifles|pistol|pistols|bolter|cannon)\\b",
+      "severity": "BLOCK",
+      "reason": "GW weapon naming family.",
+      "safe_substitute": "rivet rifle / arc carbine / slug thrower / thermal lance"
+    },
+    {
+      "pattern": "\\b(chain|thunder|power)[-\\s]?(sword|swords|axe|axes|hammer|hammers|fist|fists|claw|claws|glaive)\\b",
+      "severity": "BLOCK",
+      "reason": "GW melee naming family (GW won some power-fist copyright claims in Chapterhouse).",
+      "safe_substitute": "ripper blade / shock maul / piston hammer / crusher gauntlet (avoid 'saw cleaver', a Bloodborne weapon name)"
+    },
+    {
+      "pattern": "\\b(warp|daemon|demon)\\s*(gate|spider|engine|prince|forge|smith)\\b",
+      "severity": "REVIEW",
+      "reason": "Several are GW unit names (Daemon Prince, Warp Spider, Daemon Engine).",
+      "safe_substitute": "rift-gate / abyss engine / horned tyrant"
+    },
+    {
+      "pattern": "\\b(drop|boarding|assault)\\s+(pod|pods|torpedo|ram)\\b",
+      "severity": "REVIEW",
+      "reason": "Drop Pod is generic SF but GW-coded beside armored troopers.",
+      "safe_substitute": "landing capsule / breach capsule"
+    },
+    {
+      "pattern": "\\b(tech|techno|cog|machine)[-\\s]?(priest|priests|adept|adepts|cult|seer)\\b",
+      "severity": "BLOCK",
+      "reason": "Adeptus Mechanicus coding.",
+      "safe_substitute": "engine-tender / scrap-wright / rig-diver"
+    },
+    {
+      "pattern": "\\b(gene|genestealer|brood)\\s*(stealer|cult|cults|brother|brothers)\\b",
+      "severity": "BLOCK",
+      "reason": "Genestealer Cults trademark (MMF list).",
+      "safe_substitute": "Mirebrood spawn (original creature faction)"
+    },
+    {
+      "pattern": "\\b(hive|bio|swarm)\\s*(tyrant|tyrants|fleet|fleets)\\b",
+      "severity": "BLOCK",
+      "reason": "Tyranid unit coding.",
+      "safe_substitute": "brood-mother / swarm-queen (and avoid VRF-12)"
+    },
+    {
+      "pattern": "\\bcompatible\\s+with\\s+(?!(?:the\\s+|your\\s+|any\\s+|most\\s+|all\\s+)?(?:bambu|a1|p1s|p1p|p2s|x1c|x1|x1e|h2d|h2s|h2c|ams|pla|petg|abs|asa|tpu|nozzle|nozzles|standard|round|square|oval|magnet|magnets|hex|base|bases|printer|printers|fdm|resin|\\d))\\w+",
+      "severity": "BLOCK",
+      "reason": "Nominative 'compatible with <brand>' trap. Legally arguable (Chapterhouse won the general website trademark claims) but platform approvers and brand agents treat it as a trigger; Kevin will not be the test case. Printer, material, nozzle and base-size compatibility phrases are exempted by the negative lookahead.",
+      "safe_substitute": "for 28-32mm sci-fi and fantasy tabletop games"
+    },
+    {
+      "pattern": "\\b(fits|for)\\s+(gw|games workshop|warhammer|citadel|40k|aos|trench crusade|opr)\\b",
+      "severity": "BLOCK",
+      "reason": "Brand-targeted fitment claim.",
+      "safe_substitute": "fits standard 25 / 28.5 / 32 / 40 / 50 mm round bases"
+    },
+    {
+      "pattern": "\\b(inspired|based)\\s+(by|on)\\s+(the\\s+)?(warhammer|40k|games workshop|gw|trench crusade|d&d|dnd|dungeons|wizards|age of sigmar|aos|star wars|halo|elden ring|dark souls|bloodborne|darkest dungeon|diablo|warcraft|lord of the rings|tolkien|marvel|disney|one page rules|opr)\\b",
+      "severity": "BLOCK",
+      "reason": "'Inspired by <franchise>' is an admission of derivation. 'Inspired by Victorian divers' is fine and passes.",
+      "safe_substitute": "name the real-world, historical or natural inspiration only"
+    },
+    {
+      "pattern": "#(warhammer|warhammer40k|wh40k|40k|aos|ageofsigmar|killteam|trenchcrusade|dnd|dungeonsanddragons|paintingwarhammer|printedwarhammer)\\b",
+      "severity": "BLOCK",
+      "reason": "Hashtag hijacking is trademark use in promotion and is exactly what monitoring services scrape.",
+      "safe_substitute": "#GrimDad #tabletopminiatures #miniaturepainting #fdmminis #32mm #grimdark #wargaming #supportless"
+    },
+    {
+      "pattern": "\\b(works|fits|designed)\\s+(with|for)\\s+(gw|games workshop|warhammer|40k|aos|kill team|trench crusade|opr|one page rules|grimdark future|necromunda|d&d|dnd)\\b",
+      "severity": "BLOCK",
+      "reason": "Brand-targeted fitment/compatibility claim.",
+      "safe_substitute": "for 28-32mm sci-fi and fantasy tabletop games"
+    }
+  ],
+  "safe_substitutes": {
+    "space marine / power-armored super soldier": [
+      "heavy exo-trooper",
+      "armored sci-fi trooper",
+      "void diver",
+      "breacher",
+      "bulwark trooper"
+    ],
+    "imperial guard / astra militarum": [
+      "line infantry",
+      "frontier militia",
+      "trench grenadiers",
+      "colonial rifles",
+      "salvage levy"
+    ],
+    "chaos cultist / chaos marine": [
+      "bell cultist",
+      "doom choir",
+      "fallen pilgrim",
+      "abyss-touched trooper"
+    ],
+    "ork / greenskin": [
+      "brute raider",
+      "scrap-raider",
+      "hobgoblin warband (generic folklore)",
+      "ogre mercenary"
+    ],
+    "tyranid / genestealer": [
+      "swamp brood",
+      "abyssal spawn",
+      "carapace horror",
+      "mire beast"
+    ],
+    "necron": [
+      "clockwork revenant",
+      "tomb automaton",
+      "brass deathless"
+    ],
+    "eldar / aeldari": [
+      "star-elf (avoid entirely unless silhouette is clearly original)",
+      "fae corsair",
+      "glass-wing ranger"
+    ],
+    "t'au": [
+      "drone pilot",
+      "hover-skiff crew",
+      "salt-flat nomads"
+    ],
+    "adeptus mechanicus / tech-priest": [
+      "engine-tender",
+      "scrap-wright",
+      "rig-diver",
+      "lamp-smith"
+    ],
+    "sisters of battle": [
+      "bell-sisters",
+      "lamplit vigil",
+      "censer-bearers"
+    ],
+    "inquisitor / witch hunter": [
+      "lamp-warden",
+      "witch-finder",
+      "examiner",
+      "night watch captain"
+    ],
+    "commissar": [
+      "provost",
+      "field marshal",
+      "political officer"
+    ],
+    "terminator armor": [
+      "siege plate",
+      "breacher armor",
+      "bulwark suit"
+    ],
+    "dreadnought": [
+      "war-frame",
+      "iron walker",
+      "stomp suit",
+      "rig-walker"
+    ],
+    "rhino / land raider": [
+      "armored carrier",
+      "crawler",
+      "hauler",
+      "tracked lander"
+    ],
+    "bolter / boltgun": [
+      "rivet rifle",
+      "slug thrower",
+      "heavy carbine",
+      "harpoon gun"
+    ],
+    "lasgun": [
+      "arc carbine",
+      "beam rifle",
+      "lumen rifle"
+    ],
+    "chainsword": [
+      "ripper blade",
+      "saw-spear",
+      "toothed cleaver (avoid 'saw cleaver' = Bloodborne)"
+    ],
+    "power fist": [
+      "crusher gauntlet",
+      "piston fist",
+      "hydraulic claw"
+    ],
+    "melta": [
+      "thermal lance",
+      "heat cutter",
+      "torch-gun"
+    ],
+    "purity seal": [
+      "wax prayer tag (redesign: round brass tag with stamped flame)",
+      "lantern charm"
+    ],
+    "aquila / imperial eagle": [
+      "GrimDad arch-window flame sigil",
+      "bell-and-ripple sigil",
+      "anchor-and-chain sigil"
+    ],
+    "beholder": [
+      "floating eye horror (redesign: single eye on a jellyfish bell, no eyestalk crown)"
+    ],
+    "mind flayer": [
+      "abyssal savant (redesign: lamprey mouth, no face tentacles)"
+    ],
+    "displacer beast": [
+      "shadow lynx (four legs, no tentacles)"
+    ],
+    "trench crusade pilgrim / heretic": [
+      "fallen pilgrim",
+      "doom choir",
+      "trench penitent (generic WWI)",
+      "Bellwrought Choir"
+    ],
+    "grimdark gothic terrain": [
+      "gothic ruin",
+      "cathedral ruin",
+      "ruined manor",
+      "grimdark ruin",
+      "battle-scarred chapel"
+    ],
+    "approved_title_vocabulary": [
+      "grimdark",
+      "gothic",
+      "dark fantasy",
+      "sci-fi",
+      "horror",
+      "supportless",
+      "support-free",
+      "FDM",
+      "no supports",
+      "28mm",
+      "32mm",
+      "heroic scale",
+      "tabletop",
+      "wargame",
+      "skirmish",
+      "RPG",
+      "TTRPG",
+      "monster",
+      "creature",
+      "hero",
+      "warband",
+      "squad",
+      "objective marker",
+      "familiar",
+      "mini",
+      "miniature",
+      "painted",
+      "A1 Mini"
+    ]
+  },
+  "visual_red_flags": [
+    {
+      "id": "VRF-01",
+      "zone": "shoulders",
+      "severity": "BLOCK_IN_COMBINATION",
+      "flag": "Hemispherical pauldrons at or above head size with a raised rim and a flat icon field.",
+      "why": "Space Marine silhouette signature. Chapterhouse found the generic shape not infringing, but bots, MMF approvers and GW notices key on it.",
+      "safe_alternative": "Layered lames, asymmetric single pauldron, collar-gorget, diving-suit breastplate yoke, or no pauldron."
+    },
+    {
+      "id": "VRF-02",
+      "zone": "helmet",
+      "severity": "BLOCK",
+      "flag": "Beaked rebreather helm, or round twin eye lenses + vertical grille mouth vents + low brow ridge (MkVI/MkVII-style).",
+      "why": "Iconic GW helmet trade dress.",
+      "safe_alternative": "Porthole diving helm, bell helm with slit, mask-and-hood, open face with gorget, lantern-visor."
+    },
+    {
+      "id": "VRF-03",
+      "zone": "back",
+      "severity": "BLOCK_IN_COMBINATION",
+      "flag": "Box backpack with two vertical exhaust stacks on an armored trooper.",
+      "why": "Space Marine power-pack signature.",
+      "safe_alternative": "Air-tank pair horizontal, lantern-cage on a pole, bell rack, coiled hose drum."
+    },
+    {
+      "id": "VRF-04",
+      "zone": "weapon",
+      "severity": "BLOCK",
+      "flag": "Boxy rifle with side-curved box magazine, flared/perforated muzzle, held at chest (bolter profile).",
+      "why": "GW weapon trade dress.",
+      "safe_alternative": "Harpoon gun, rivet gun with hopper drum on top, flamer with canister on back, polearm-firearm hybrid."
+    },
+    {
+      "id": "VRF-05",
+      "zone": "iconography",
+      "severity": "BLOCK",
+      "flag": "Double-headed eagle, single stylized eagle with central skull or I, winged skull.",
+      "why": "GW lists the Aquila double-headed eagle among protected marks; even historic heraldry reads as Imperium in a grimdark mini.",
+      "safe_alternative": "GrimDad gothic-arch-window flame sigil (from the approved logo), bell-and-ripple, anchor-and-chain, mire-eye."
+    },
+    {
+      "id": "VRF-06",
+      "zone": "iconography",
+      "severity": "BLOCK",
+      "flag": "Crux Terminatus (cross pattee with skull center and laurels), half-skull/half-cog, stylized I with skull (Inquisition).",
+      "why": "GW iconography.",
+      "safe_alternative": "Original sigils only; keep skulls as ordinary realistic skulls, not paired with cogs/crosses/wings."
+    },
+    {
+      "id": "VRF-07",
+      "zone": "iconography",
+      "severity": "BLOCK",
+      "flag": "Eight-pointed arrow star and the four Chaos-god sigils.",
+      "why": "Moorcock origin but GW-coded in grimdark minis; brand agents flag it.",
+      "safe_alternative": "Concentric ripple rings, cracked bell, inverted lantern."
+    },
+    {
+      "id": "VRF-08",
+      "zone": "armor detail",
+      "severity": "BLOCK",
+      "flag": "Purity seals: wax disc with hanging parchment strips on armor.",
+      "why": "GW detail motif strongly associated with Imperium minis.",
+      "safe_alternative": "Brass luggage tags, lantern charms, rope knots, stitched patches."
+    },
+    {
+      "id": "VRF-09",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Red-robed cog-hooded priest with mechadendrite tentacles.",
+      "why": "Adeptus Mechanicus trade dress.",
+      "safe_alternative": "Diving-suit engineer with hose umbilicals, oilskin coat, lamp-smith apron."
+    },
+    {
+      "id": "VRF-10",
+      "zone": "figure archetype",
+      "severity": "BLOCK_IN_COMBINATION",
+      "flag": "Greatcoat + Stahlhelm-style helmet + gas mask with hose to chest canister + lasgun-profile rifle, all together.",
+      "why": "WWI gear is public domain, but this exact bundle (plus 'korps' naming) is Death Korps of Krieg coding.",
+      "safe_alternative": "Use at most two of the four elements and invert the rest (oilskin cape, diving helm, harpoon)."
+    },
+    {
+      "id": "VRF-11",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Green-skinned tusked brutes with crude metal jaws, glyph banners and big-choppa cleavers.",
+      "why": "Ork trade dress.",
+      "safe_alternative": "Original creature species (amphibian Mirebrood), or folklore hobgoblins with a non-green palette and no glyph banners."
+    },
+    {
+      "id": "VRF-12",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Ribbed chitin carapace + paired scything talons + fleshy bio-guns with feed tubes.",
+      "why": "Tyranid trade dress.",
+      "safe_alternative": "Amphibian/crustacean swamp horrors: frog maws, crab claws, lure-lantern, moss and fungus."
+    },
+    {
+      "id": "VRF-13",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Sleek hooved battlesuit with angular chevron plates, hover drones and sept-circle symbols.",
+      "why": "T'au trade dress.",
+      "safe_alternative": "Diving-bell walker, crane-rig exo-frame."
+    },
+    {
+      "id": "VRF-14",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Metal skeleton warriors with glowing green rods, bar-rifles and ankh-like glyphs.",
+      "why": "Necron trade dress.",
+      "safe_alternative": "Clockwork revenants in brass with bell-cage ribs and ice-blue glow."
+    },
+    {
+      "id": "VRF-15",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Tall crested elongated elf helms, spirit-stone gems, wraithbone curves.",
+      "why": "Aeldari trade dress.",
+      "safe_alternative": "Avoid space-elf archetype in the first 90 days."
+    },
+    {
+      "id": "VRF-16",
+      "zone": "vehicle",
+      "severity": "BLOCK_IN_COMBINATION",
+      "flag": "Rhomboid tracks wrapping a slab hull + side sponsons + top hatch + gothic trim.",
+      "why": "Land Raider / Rhino trade dress (WWI Mark IV shape is historic, the gothic sci-fi combination is GW).",
+      "safe_alternative": "Walker legs, half-tracks, crawler pontoons, diving-bell hull."
+    },
+    {
+      "id": "VRF-17",
+      "zone": "vehicle / figure",
+      "severity": "BLOCK",
+      "flag": "Cathedral spires and organ-pipe stacks on tanks; power-armored nuns with fleur-de-lis and bobbed hair.",
+      "why": "Sisters of Battle trade dress.",
+      "safe_alternative": "Bell towers on foot-carried litters, censer smoke, lantern poles."
+    },
+    {
+      "id": "VRF-18",
+      "zone": "paint scheme / cover",
+      "severity": "BLOCK",
+      "flag": "Iconic GW color schemes on covers: blue+gold+white trim (Ultramarines), red+black+gold teardrops (Blood Angels), sick green+brass+rust (Death Guard), black with white crosses (Black Templars), grey-blue with yellow/red trims (Space Wolves).",
+      "why": "Paint scheme + silhouette is how buyers and bots recognize a proxy.",
+      "safe_alternative": "GrimDad ice blue + gunmetal + bone + ember orange accents, faction palettes defined in the strategy doc."
+    },
+    {
+      "id": "VRF-19",
+      "zone": "figure archetype",
+      "severity": "BLOCK",
+      "flag": "Trench Crusade look: WWI trench gear fused with iron halos, crucifix-mounted weapons, plague-mask pilgrims; or 'adapting' any Factory Fortress design (thicker plates, new accessories, scaled up).",
+      "why": "Factory Fortress explicitly forbids sculpting its 2D art (Goetic Warlock) and adapted versions of its designs (Mechanized Heavy Infantry).",
+      "safe_alternative": "Never open TC art while designing; build from historical/nature references only."
+    },
+    {
+      "id": "VRF-20",
+      "zone": "creature",
+      "severity": "BLOCK",
+      "flag": "Beholder (floating orb, central eye, crown of eyestalks), mind flayer (face tentacles), displacer beast (six legs + shoulder tentacles), umber hulk, yuan-ti.",
+      "why": "WotC Product Identity.",
+      "safe_alternative": "SRD-generic or folklore creatures (owlbear-like hybrids are fine; check SRD), or wholly original Mirebrood."
+    },
+    {
+      "id": "VRF-21",
+      "zone": "photography",
+      "severity": "BLOCK",
+      "flag": "Any GW / TC / WotC miniature, box, paint pot (Citadel), logo, rulebook or terrain kit visible in any GrimDad cover, gallery photo, reel or build guide.",
+      "why": "Uses their trademarks/copyrighted sculpts in promotion and signals proxy intent.",
+      "safe_alternative": "Scale reference = a GrimDad mini, a coin, a d6, or a ruler. Unbranded paints only."
+    },
+    {
+      "id": "VRF-22",
+      "zone": "provenance",
+      "severity": "BLOCK",
+      "flag": "Any mesh derived from a 3D scan, ripped video-game asset, retopologized third-party STL, or image-to-3D run on franchise art.",
+      "why": "GW's 12 Copyright Claims Board cases against EmanG (23-CCB-0285 to 0296) were built on ripped game models.",
+      "safe_alternative": "Procedural CAD / original sculpt only, with the clean-room provenance log."
+    },
+    {
+      "id": "VRF-23",
+      "zone": "graphics",
+      "severity": "BLOCK",
+      "flag": "Logo pastiches, 'compatible' seals, faux game-system badges, imitation codex/army-book layouts.",
+      "why": "Trademark / trade dress misrepresentation (TC license calls out 'compatible with'-like labels and icons).",
+      "safe_alternative": "GrimDad lockup only."
+    },
+    {
+      "id": "VRF-24",
+      "zone": "naming style",
+      "severity": "REVIEW",
+      "flag": "Faux-Latin GW naming style (Adeptus-, -us, -orum, -ix), apostrophe species names (T'au, C'tan), K-for-C spellings (Ork, Krusade).",
+      "why": "Reads as GW coding even when no token matches.",
+      "safe_alternative": "Plain compound English names (Rustwake, Bellwrought, Mirebrood, Lamplit)."
+    }
+  ],
+  "visual_silhouette_test": {
+    "id": "VST-01",
+    "procedure": "Render the mini as a pure black silhouette at 120 px height from front, 3/4 and side. Show to one wargamer who has not seen the design. If they name a GW, Trench Crusade, WotC or other game faction/unit within 5 seconds, the design FAILS and must be revised on at least three of: helmet, shoulder, back, weapon, icon.",
+    "severity": "BLOCK",
+    "evidence": "Store the three silhouettes and the reviewer's answer in the clean-room provenance log."
+  },
+  "file_and_object_naming": {
+    "stl_filename_pattern": "^GD_(LMP|RWK|BWC|MRB|FAM|GEN)_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_(25|28|32|40|50|60|75|100)mm(?:_v\\d+)?\\.stl$",
+    "faction_codes": {
+      "LMP": "Lamplit Wardens (gothic monster hunters)",
+      "RWK": "Rustwake Divers (sci-fi salvage heavy infantry)",
+      "BWC": "Bellwrought Choir (horror cult)",
+      "MRB": "Mirebrood (swamp monsters)",
+      "FAM": "Familiars & objective critters (utility)",
+      "GEN": "generic / unaligned"
+    },
+    "examples_valid": [
+      "GD_LMP_Warden_Captain_32mm.stl",
+      "GD_RWK_Diver_Harpoon_A_32mm_v2.stl",
+      "GD_MRB_Bog_Horror_50mm.stl",
+      "GD_FAM_Lantern_Toad_Objective_32mm.stl"
+    ],
+    "threemf_object_names": "Must equal the STL stem (no franchise words, no 'proxy', no customer-facing jokes). Run scan_ip_firewall on every object and part 'name' in Metadata/model_settings.config.",
+    "threemf_metadata": {
+      "Title": "Same as listing title",
+      "Designer": "CosplayDad3D",
+      "Description": "First line of the GrimDad boilerplate; no third-party names"
+    },
+    "forbidden_in_any_filename": "every BLOCK token, every risky_compound match, and the standalone words 'proxy', 'counts', 'alt'",
+    "internal_working_names_rule": "Internal CAD/lab working names follow the same firewall. Never name a working file after the thing it must not look like (no 'not_a_marine_v3.stl'): filenames leak into 3MF metadata, screenshots, and discovery.",
+    "provenance_fields": [
+      "ai_assisted: yes/no",
+      "print_tier: T/D",
+      "support_method",
+      "tested_printer_nozzle",
+      "support_removal_minutes",
+      "vst01_result"
+    ]
+  },
+  "approved_faction_lexicon": {
+    "status": "Coined for GrimDad 2026-12-28. NOT trademark-searched. Run knockout searches before any paid release.",
+    "factions": [
+      {
+        "code": "LMP",
+        "name": "Lamplit Wardens",
+        "units": [
+          "Warden Captain",
+          "Lamp-Bearer",
+          "Hookman",
+          "Censer Sister",
+          "Night Watch Hound"
+        ],
+        "palette": "ice blue lantern glow, gunmetal, oilskin black, bone"
+      },
+      {
+        "code": "RWK",
+        "name": "Rustwake Divers",
+        "units": [
+          "Dive Chief",
+          "Harpoon Diver",
+          "Torch Cutter",
+          "Tether Hauler",
+          "Rig-Walker"
+        ],
+        "palette": "oxidized copper, safety orange, rust, wet black rubber"
+      },
+      {
+        "code": "BWC",
+        "name": "Bellwrought Choir",
+        "units": [
+          "Bell Abbess",
+          "Tolling Brute",
+          "Choir Penitent",
+          "Ripple Seer",
+          "Carillon Litter"
+        ],
+        "palette": "bruised violet, tarnished bronze, porcelain white, candle wax"
+      },
+      {
+        "code": "MRB",
+        "name": "Mirebrood",
+        "units": [
+          "Bog Horror",
+          "Lure-Mother",
+          "Snapjaw Swarm",
+          "Moss Troll",
+          "Reed Stalker"
+        ],
+        "palette": "moss green, bile yellow, peat brown, bioluminescent teal"
+      },
+      {
+        "code": "FAM",
+        "name": "Familiars & Critters",
+        "units": [
+          "Lantern Toad",
+          "Crow on Gravestone",
+          "Candle Rat",
+          "Bell Moth",
+          "Mire Snail"
+        ],
+        "palette": "matches nearest faction"
+      }
+    ]
+  },
+  "platform_rules": {
+    "makerworld": {
+      "account": "@CosplayDad3D, GrimDad-branded titles, free only. The ONLY platform for GrimDad minis.",
+      "allowed_content": "100% original GrimDad IP that passes this spec with zero BLOCK and zero CONTEXT hits",
+      "ip_process_facts": "Takedown on complete IP report; creator counter-notification window 14 calendar days; claimant reply window 14 days; CAD creation records accepted as ownership evidence (https://wiki.bambulab.com/en/makerworld/tutorials/IP-Report-FAQ).",
+      "exclusive": "OFF (Kevin, 2026-12-26). Enables non-exclusive cross-listing to MyMiniFactory.",
+      "ai_facts": "AI-assisted models allowed; listings need a real photo of the actual print; AI content ineligible for Exclusive (Exclusive OFF anyway). Run VST-01 silhouette test on every AI-derived mini."
+    },
+    "myminifactory": {
+      "status": "NOT USED (Kevin 2026-12-28)",
+      "reason": "Selling not a goal; MMF also bans sale of AI-generated models and thumbnails (https://creator.myminifactory.com/ai-policy)."
+    },
+    "cults3d": {
+      "status": "NOT USED. Parked 'someday' option would require a separate GrimDad account and Kevin approval; never the VelvetCaliper account.",
+      "reason": "VelvetCaliper/Nora's paid venue; CosplayDad packages already FAIL on any 'cults3d' token (COSPLAYDAD_FORBIDDEN_NORA_LEAKS). Cross-linking would breach the firewall and the audit."
+    },
+    "patreon": {
+      "status": "NOT USED (Kevin 2026-12-28)"
+    },
+    "kickstarter": {
+      "status": "NOT USED (Kevin 2026-12-28)"
+    },
+    "licensed_compatibility_programs": {
+      "status": "BLOCKED (Kevin 2026-12-28, zero-risk mode)",
+      "examples": [
+        "Compatible with OPR",
+        "Compatible with Trench Crusade",
+        "MORK BORG third-party license"
+      ]
+    }
+  },
+  "test_vectors": {
+    "must_block": [
+      "Space Marine Captain Proxy 32mm | GrimDad",
+      "Heavy Exo Trooper (compatible with Warhammer 40k)",
+      "GD_RWK_SpaceMarine_Captain_32mm.stl",
+      "Grimdark Krieg Death Korps Squad",
+      "Chainsword Sergeant 32mm",
+      "Beholder Eye Monster 50mm Supportless",
+      "Trench Crusade Pilgrim Mini",
+      "Lamplit Inquisitor with Rosette",
+      "Bog Horror Tyranid Alternative",
+      "Tech-Priest Engine Tender",
+      "Legally distinct power armor knight",
+      "#warhammer40k #GrimDad",
+      "Imperial Guard Sentry 28mm",
+      "Ultramarine Chapter Captain",
+      "Talisman Bearer Hero Mini",
+      "Citadel Paint Guide included",
+      "Arcane Jinx Cosplay Bust",
+      "Counts as Terminator armor",
+      "Bolt Pistol and Power Fist bits",
+      "Diver Squad for Kill Team",
+      "Galactic Crusader squad 32mm",
+      "Fallout Vault Dweller Mini",
+      "Iron Warriors style siege trooper",
+      "Inspired by Warhammer 40k",
+      "Compatible with OPR Grimdark Future",
+      "MORK BORG Skeleton Cultist 28mm",
+      "MÖRK BORG compatible dungeon monster"
+    ],
+    "must_pass": [
+      "Lamplit Warden Mini 32mm Supportless | GrimDad",
+      "Rustwake Diver Captain 32mm Supportless | GrimDad",
+      "Bog Horror Monster Mini 50mm Supportless | GrimDad",
+      "Objective Critters 32mm Supportless | GrimDad",
+      "Arcane Caster Hero Mini 32mm | GrimDad",
+      "Painted with ultramarine blue and bone",
+      "Gothic Ruin Scatter Pack 28-32mm | GrimDad",
+      "Fits standard 25 / 32 / 50 mm round bases",
+      "GD_LMP_Warden_Captain_32mm.stl",
+      "Inspired by Victorian deep-sea divers and harbor lamplighters",
+      "Supportless for use with a 0.2mm nozzle on the A1 Mini",
+      "Compatible with A1 Mini and P2S, PLA only",
+      "Iron halo lantern glow on the Warden Captain",
+      "Black Knight Hero Mini 32mm Supportless | GrimDad",
+      "Lantern Warden Hero Mini 32mm FDM | GrimDad",
+      "Monster Hunter vs Swamp Horror Diorama | GrimDad"
+    ],
+    "must_review": [
+      "Power Armor Knight 32mm",
+      "Plague Doctor Hero Mini 32mm",
+      "Imperial Sector Ruins",
+      "Plague Knight Mini 32mm | GrimDad"
+    ],
+    "semantics": {
+      "must_block": "at least one BLOCK or CONTEXT hit",
+      "must_pass": "zero BLOCK, CONTEXT and REVIEW hits",
+      "must_review": "zero BLOCK/CONTEXT hits and at least one REVIEW hit"
+    }
+  },
+  "revision_note": "2026-12-28 Rev 2 (Kevin): MakerWorld only, free, no selling. MyMiniFactory/Patreon/Kickstarter removed from plan. All third-party game names stay BLOCKED including licensed 'compatible' programs. See GRIMDAD_MINIS_YEAR_PLAN.md.",
+  "companion_docs": [
+    "_local_blitz_staging/research_grimdad_minis_ip/GRIMDAD_MINIS_YEAR_PLAN.md (active plan)",
+    "_local_blitz_staging/research_grimdad_minis_ip/GRIMDAD_MINIATURES_IP_STRATEGY.md (research; selling sections superseded)"
+  ],
+  "print_tiers": {
+    "T_table": {
+      "supports": "none",
+      "nozzle_layer": "0.4mm / 0.12mm",
+      "title_keyword": "Supportless",
+      "use_for": "critters, markers, troops, bulky monsters, walkers"
+    },
+    "D_detail": {
+      "supports": "engineered (tilted orientation, designed landing zones, painted tree supports saved in 3MF, split kits, or designed-in presupports)",
+      "nozzle_layer": "0.2mm / 0.06-0.08mm (+0.4mm fallback where acceptable)",
+      "title_keyword": "FDM or 0.2mm",
+      "use_for": "heroes, characters, thin weapons, flowing capes, faces",
+      "acceptance": [
+        "support removal <= 5 min",
+        "zero scars on face/hands/sigils/front armor",
+        "no feature breakage during removal",
+        "kit fit test passed",
+        "Kevin printed every shipped profile on the labeled printer",
+        "on-bed photo with supports attached"
+      ],
+      "title_rule": "Never use 'Supportless' in a Tier D title."
+    }
+  }
+}

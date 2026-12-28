@@ -576,16 +576,16 @@ def verify_printcraft_slicer(
         tag: str,
         preserve_islands: bool,
     ) -> Dict[str, Any]:
-        # Simplify only if very dense AND no floating-island trap is being preserved in detail
+        # Simplify only if very dense AND no floating-island trap or PIP multi-body assembly is being preserved
         m_work = m_part
-        if int(m_work.num_tri()) > slice_proxy_max_tris and not floating_islands:
+        if int(m_work.num_tri()) > slice_proxy_max_tris and not floating_islands and not preserve_islands:
             prox = m_work.simplify(0.15)
             if prox.status() == mf.Error.NoError and int(prox.num_tri()) > 200:
                 pbb = prox.bounding_box()
                 m_work = prox.translate([0.0, 0.0, -float(pbb[2])])
 
         fp_src = _file_fingerprint(Path(target)) if (isinstance(target, (str, Path)) and slice_mode == "as_is_whole") else _manifold_fingerprint(m_work)
-        ckey = f"stl|{fp_src}|{slice_mode}|{pr.key}|{json.dumps(overrides, sort_keys=True)}|{preserve_islands}"
+        ckey = f"stl|{fp_src}|{slice_mode}|{pr.key}|{json.dumps(overrides, sort_keys=True)}|{preserve_islands}|{slice_proxy_max_tris}"
         hit = _cache_get(cache_file, ckey)
         if hit is not None:
             return {**hit, "cache_hit": True}

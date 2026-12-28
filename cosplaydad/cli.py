@@ -34,6 +34,15 @@ Examples:
     cd3d support [check|view|reply]     # Builder Support Forum CLI
     cd3d analytics [report|rollup]      # First-party cosplaydad3d.web.app traffic & clicks CLI (--seo supported)
     cd3d seo [score|build-pwa|...]      # MakerWorld SEO scorer, PWA SSR/sitemap/JSON-LD, rescue & Pinterest kit
+    cd3d presupport <mini.stl> -o dir   # GrimDad procedural FDM presupport generator (0.2mm / 0.4mm)
+    cd3d mini-cal [--out-dir dir]       # GrimDad 3-plate 0.2mm/0.4mm miniature calibration plate forge
+    cd3d grimdad-mark [survival|stamp]  # GrimDad full gothic wordmark 45deg V-groove cutter & stamper
+    cd3d grimdad-ip [scan-text|scan-pkg]# GrimDad 375+-token IP Firewall & Tier T/D QA gate
+    cd3d cover-autolab --model-id ...   # AutoLab domain='media' 3-variant Cover & Reel-Hook tournament
+    cd3d gate <shoot_dir>               # EmberStage 5-angle real-time optical capture gate (pure Pillow/NumPy)
+    cd3d policy-check [--audit-drift]   # Machine-readable Studio Policy loader & AST repo drift auditor
+    cd3d crosspost [--audit-catalog|...] # Printables & Thangs cross-post packager (Exclusive=OFF, Drive read-only)
+    cd3d backlog-repair [scan|repair-3mf|remediate|check-oom]  # Zero-OOM .3mf repair & pre-publish remediation stager
     cd3d command-center                 # Launch local Desktop Command Center (:5055)
     cd3d labs [--audit] [--json]        # Show active R&D labs, archive summary & graduation hygiene audit
 """
@@ -369,6 +378,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         from cosplaydad.seo import cli_main as _seo_cli_main
 
         return int(_seo_cli_main(rest))
+    if cmd == "presupport":
+        return _delegate_module("cosplaydad.cad.fdm_presupport", rest or ["--help"])
+    if cmd == "mini-cal":
+        return _delegate_module("cosplaydad.cad.mini_calibration", rest)
+    if cmd == "grimdad-mark":
+        return _delegate_module("cosplaydad.cad.grimdad_maker_mark", rest or ["--help"])
+    if cmd == "grimdad-ip":
+        return _delegate_module("cosplaydad.publishing.grimdad_ip_firewall", rest or ["--help"])
+    if cmd == "cover-autolab":
+        return _delegate_module("cosplaydad.media.cover_autolab", rest or ["--help"])
+    if cmd == "gate":
+        return _delegate_module("cosplaydad.media.emberstage_capture_gate", rest or ["--help"])
+    if cmd == "policy-check":
+        from cosplaydad.policy.studio_policy import main as _policy_main
+
+        try:
+            return int(_policy_main(rest or ["--audit-drift"]))
+        except SystemExit as exc:
+            return int(exc.code) if isinstance(exc.code, int) else 0
+    if cmd == "crosspost":
+        return _delegate_module("cosplaydad.publishing.crosspost_packager", rest or ["--help"])
+    if cmd == "backlog-repair":
+        return _delegate_module("cosplaydad.publishing.backlog_repair", rest or ["--help"])
     if cmd == "command-center":
         return _delegate_module("cosplaydad.ops.command_center", rest)
 

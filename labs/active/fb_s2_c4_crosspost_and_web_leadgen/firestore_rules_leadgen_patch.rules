@@ -1,0 +1,95 @@
+// Drop-in Firestore Security Rules Patch for `drop_subscribers` (Web Drop Alerts)
+// ==============================================================================
+// Target file during Wave-B Integration (`fb_s2_20_integrate`): `firestore.rules`
+// Insert inside `match /databases/{database}/documents { ... }` BEFORE the final
+// default deny-all `match /{document=**}` rule.
+//
+// Security & GDPR / Privacy Guarantees:
+//   - Write-only public `create`: visitors can submit a validated email + track
+//     opt-ins + explicit GDPR consent + bounded zero-cookie UTM attribution.
+//   - Public `get` and `list` (`read`) are STRICTLY FORBIDDEN so subscriber
+//     emails can NEVER be scraped or enumerated from the browser.
+//   - Public `update` and `delete` are STRICTLY FORBIDDEN so third parties
+//     cannot overwrite or delete another builder's consent record.
+//   - Only whitelisted studio admins (`isWhitelisted()`) or atomic CLI proofs
+//     (`hasValidAdminSig(subId)`) may read, export, update, or delete records.
+
+    function isOptionalLeadgenStr(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= maxLen
+      );
+    }
+
+    // 4. @CosplayDad3D & GrimDad Free Drop Alert Subscribers (Write-only public create; zero public read/list)
+    match /drop_subscribers/{subId} {
+      allow get: if isWhitelisted() || hasValidAdminSig(subId);
+      allow list: if isWhitelisted();
+
+      allow create: if hasValidAdminSig(subId) || (
+        request.resource.data.keys().hasAll([
+          'email',
+          'tracks',
+          'consent',
+          'consent_version',
+          'zero_cookie_ack',
+          'status',
+          'day',
+          'created_at',
+          'page_path'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'email',
+          'tracks',
+          'consent',
+          'consent_version',
+          'zero_cookie_ack',
+          'status',
+          'day',
+          'created_at',
+          'page_path',
+          'utm_source',
+          'utm_medium',
+          'utm_campaign',
+          'utm_content',
+          'landing_path',
+          'source_bucket'
+        ]) &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() >= 5 &&
+        request.resource.data.email.size() <= 160 &&
+        request.resource.data.email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,24}$') &&
+        request.resource.data.tracks is list &&
+        request.resource.data.tracks.size() >= 1 &&
+        request.resource.data.tracks.size() <= 3 &&
+        request.resource.data.tracks.hasOnly([
+          'cosplay_props_armor',
+          'grimdad_tabletop_minis',
+          'kinetic_mechanical'
+        ]) &&
+        request.resource.data.consent is bool &&
+        request.resource.data.consent == true &&
+        request.resource.data.consent_version is string &&
+        request.resource.data.consent_version.size() >= 1 &&
+        request.resource.data.consent_version.size() <= 24 &&
+        request.resource.data.zero_cookie_ack is bool &&
+        request.resource.data.zero_cookie_ack == true &&
+        request.resource.data.status == 'active' &&
+        request.resource.data.day is string &&
+        request.resource.data.day.matches('^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$') &&
+        request.resource.data.created_at is string &&
+        request.resource.data.created_at.size() >= 10 &&
+        request.resource.data.created_at.size() <= 40 &&
+        request.resource.data.page_path is string &&
+        request.resource.data.page_path.size() >= 1 &&
+        request.resource.data.page_path.size() <= 120 &&
+        isOptionalLeadgenStr(request.resource.data, 'utm_source', 48) &&
+        isOptionalLeadgenStr(request.resource.data, 'utm_medium', 32) &&
+        isOptionalLeadgenStr(request.resource.data, 'utm_campaign', 64) &&
+        isOptionalLeadgenStr(request.resource.data, 'utm_content', 48) &&
+        isOptionalLeadgenStr(request.resource.data, 'landing_path', 120) &&
+        isOptionalLeadgenStr(request.resource.data, 'source_bucket', 32)
+      );
+
+      allow update, delete: if isWhitelisted() || hasValidAdminSig(subId);
+    }

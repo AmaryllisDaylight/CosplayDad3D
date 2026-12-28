@@ -68,6 +68,13 @@ def _round_qa_gate(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
     elif not surface_clean:
         # Fail closed: jagged heightmap cliff spikes must NEVER pass champion promotion!
         qa["qa_pass"] = False
+
+    # Opt-in Wave-1 Ferrari fail-closed gate (100% no-op when `ferrari` is absent)
+    ferrari = round_metrics.get("ferrari")
+    if isinstance(ferrari, dict) and ferrari.get("strict_gate", True) and not ferrari.get("qa_pass", False):
+        qa["qa_pass"] = False
+        qa["ferrari_qa_pass"] = False
+        qa["ferrari_failures"] = list(ferrari.get("failures") or [])
     return qa
 
 
@@ -470,6 +477,50 @@ class AutoLabSession:
             render_process_scorecard_image(report, Path(out_png))
             report["scorecard_img"] = str(out_png)
         return report
+
+    def evaluate_round_ferrari(
+        self,
+        round_id: str,
+        stl_path: Path,
+        *,
+        bed_stl_path: Optional[Path] = None,
+        ferrari_cfg: Optional[Any] = None,
+        ferrari_target: Optional[Any] = None,
+        skip_base_cv: bool = False,
+        **evaluate_round_kwargs: Any,
+    ) -> Dict[str, Any]:
+        """Opt-in Wave-1 CAD Ferrari domain + Bambu slicer-in-the-loop round evaluator."""
+        from cosplaydad.labs.autolab.ferrari_bridge import evaluate_round_ferrari as _eval_ferrari
+
+        return _eval_ferrari(
+            self,
+            round_id,
+            stl_path,
+            bed_stl_path=bed_stl_path,
+            ferrari_cfg=ferrari_cfg,
+            ferrari_target=ferrari_target,
+            skip_base_cv=skip_base_cv,
+            **evaluate_round_kwargs,
+        )
+
+    def build_and_verify_kit(
+        self,
+        stl_path: Optional[Path] = None,
+        out_dir: Optional[Path] = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """Compile & verify dual-printer (P2S + A1 Mini) `.3mf` print kits for a round or champion STL."""
+        from cosplaydad.labs.autolab.ferrari_bridge import build_and_verify_kit as _build_kit
+
+        champ = self.get_champion() if stl_path is None else None
+        src = Path(stl_path) if stl_path is not None else Path((champ or {})["champion_stl"])
+        return _build_kit(
+            src,
+            Path(out_dir) if out_dir is not None else (self.root / "04_Print_Kits"),
+            name=self.asset_id,
+            domain=self.domain,
+            **kwargs,
+        )
 
 
 __all__ = ["AutoLabSession"]

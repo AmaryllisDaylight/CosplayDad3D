@@ -10,7 +10,7 @@
    ```
 3. **Daily Desktop Launchers:**
    - **Desktop Pipeline Command Center (`http://127.0.0.1:5055`)**: `Launch_Command_Center.bat` (or `cd3d command-center`)
-   - **Armor Forge RTX 3090 Studio (`http://127.0.0.1:5055`)**: `Launch_Armor_Forge.bat` (`forge_studio/server.py`)
+   - **Armor Forge RTX 3090 Studio (`http://127.0.0.1:5056`)**: `Launch_Armor_Forge.bat` (`forge_studio/server.py`)
    - **Glass Studio — 2D Concepts & Tripo 3D (`http://127.0.0.1:5050`)**: `Launch_Glass_Studio.bat`
    - **Octagonal 4-in-1 Chainmail Studio GUI**: `start_chainmail.bat`
 

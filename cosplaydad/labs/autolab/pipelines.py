@@ -1912,6 +1912,26 @@ def render_audit_bundle(
     }
 
 
+def verify_pipeline_output(
+    out_stl: Path,
+    domain: str,
+    *,
+    run_slicer: bool = True,
+    slicer_timeout_s: int = 120,
+    extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Opt-in Wave-1 CAD Ferrari verifier hook for any AutoLab pipeline output STL/.3mf."""
+    from cosplaydad.labs.autolab.ferrari_verifiers import get_default_registry
+
+    return get_default_registry().verify(
+        domain,
+        out_stl,
+        run_slicer=run_slicer,
+        slicer_timeout_s=slicer_timeout_s,
+        extra=extra,
+    ).to_dict()
+
+
 __all__ = [
     "OrganicPipelineConfig",
     "PhotoFramePipelineConfig",
@@ -1922,4 +1942,5 @@ __all__ = [
     "build_terrain_from_concept",
     "build_weapon_from_concept",
     "render_audit_bundle",
+    "verify_pipeline_output",
 ]

@@ -20,7 +20,11 @@ Examples:
     cd3d ergo ...                       # Wearable Ergonomics v2 (FOV/glasses mask refit, articulated lames, 9m fit-ring)
     cd3d render model.stl --preset clay # Unified headless Blender studio render
     cd3d pack-3mf kit.json --audit      # Unified native Bambu multi-plate .3mf packager
-    cd3d autolab [blueprint|build|...]  # AutoLab Concept-to-STL, CV Diffs, Blind A/B & Grading
+    cd3d pack-ferrari <src> -o <dir>    # Unified Ferrari Release Packager (PrintCraft + Exploded + Covers + Audit v2)
+    cd3d ready-plates [list|build|fuzz] # Dual-printer Ready-Plate Suite Bridge & OpenSCAD Customizer fuzzer
+    cd3d autolab [blueprint|verify-ferrari|...]  # AutoLab Concept-to-STL, Ferrari Verifiers, CV Diffs & Judging
+    cd3d next-print [--window ...]      # Zero-Idle Printer Picker & AMS 4-slot swap minimizer
+    cd3d queue [start|done|snooze|...]  # Persistent local print queue state & empirical print-back calibration
     cd3d terrain-vault [--queue KIT]    # Refresh & inspect Grim Dark Terrain Vault ledger
     cd3d terrain-promote <KIT_ID>       # Promote Grim Dark vault kit -> MW_500–599 + cd3d sync
     cd3d sculpt-3d front.jpg --out a.stl # Local RTX 3090 Multi-View 3D Concept Sculptor
@@ -330,6 +334,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return _delegate_module("cosplaydad.cad.render", rest)
     if cmd == "pack-3mf":
         return _delegate_module("cosplaydad.cad.pack_3mf", rest)
+    if cmd in ("pack-ferrari", "ferrari-pack"):
+        return _delegate_module("cosplaydad.publishing.ferrari_packager", rest or ["--help"])
+    if cmd == "ready-plates":
+        return _delegate_module("cosplaydad.cad.ready_plates_cli", rest or ["--help"])
+    if cmd == "next-print":
+        return _delegate_module("cosplaydad.ops.scheduler.next_print_cli", rest)
+    if cmd == "queue":
+        return _delegate_module("cosplaydad.ops.scheduler.next_print_cli", ["queue", *(rest or ["--help"])])
     if cmd == "autolab":
         return _delegate_module("cosplaydad.labs.autolab.cli", rest or ["--help"])
     if cmd == "terrain-vault":

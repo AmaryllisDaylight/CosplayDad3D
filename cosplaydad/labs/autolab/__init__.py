@@ -21,6 +21,8 @@ from typing import Any, Dict, List
 _SUBMODULES = frozenset(
     {
         "cli",
+        "ferrari_bridge",
+        "ferrari_verifiers",
         "interior_diff",
         "judge",
         "ledger",
@@ -64,6 +66,23 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     "render_process_scorecard_image": "cosplaydad.labs.autolab.meta_grader",
     # part_lab
     "compose_part_macro_blind_ab": "cosplaydad.labs.autolab.part_lab",
+    # ferrari_verifiers & ferrari_bridge (Wave-1 CAD Ferraris wired into AutoLab)
+    "AutoLabFerrariMixin": "cosplaydad.labs.autolab.ferrari_bridge",
+    "DomainSuiteResult": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "DomainVerifierRegistry": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "SessionFerrariConfig": "cosplaydad.labs.autolab.ferrari_bridge",
+    "VerifierResult": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "build_and_verify_kit": "cosplaydad.labs.autolab.ferrari_bridge",
+    "evaluate_round_ferrari": "cosplaydad.labs.autolab.ferrari_bridge",
+    "ferrari_round_qa_gate": "cosplaydad.labs.autolab.ferrari_bridge",
+    "get_default_registry": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "make_ferrari_session": "cosplaydad.labs.autolab.ferrari_bridge",
+    "verify_ferrari_cli": "cosplaydad.labs.autolab.ferrari_bridge",
+    "verify_mechatronics_conduit": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "verify_mechanism_kinematics": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "verify_printcraft_slicer": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "verify_surface_and_inlay": "cosplaydad.labs.autolab.ferrari_verifiers",
+    "verify_wearable_ergo": "cosplaydad.labs.autolab.ferrari_verifiers",
     # pipelines
     "OrganicPipelineConfig": "cosplaydad.labs.autolab.pipelines",
     "PhotoFramePipelineConfig": "cosplaydad.labs.autolab.pipelines",
@@ -74,6 +93,7 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     "build_terrain_from_concept": "cosplaydad.labs.autolab.pipelines",
     "build_weapon_from_concept": "cosplaydad.labs.autolab.pipelines",
     "render_audit_bundle": "cosplaydad.labs.autolab.pipelines",
+    "verify_pipeline_output": "cosplaydad.labs.autolab.pipelines",
     # terrain_audit & terrain_compiler
     "ARCHETYPE_PROFILES": "cosplaydad.labs.autolab.terrain_compiler",
     "TerrainAuditSpec": "cosplaydad.cad.terrain_audit",

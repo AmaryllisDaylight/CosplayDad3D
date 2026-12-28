@@ -2,7 +2,7 @@
 """
 `@CosplayDad3D Forge` — Local RTX 3090 FastAPI Engine (`forge_studio/server.py`)
 =================================================================================
-Runs on `:5055` (desktop localhost or Cloudflare HTTPS quick-tunnel for mobile)
+Runs on `:5056` (`FORGE_PORT`, default `5056`, desktop localhost or Cloudflare HTTPS quick-tunnel)
 with strict CORS for `https://cosplaydad3d.web.app`.
 
 Endpoints:
@@ -26,6 +26,7 @@ import asyncio
 import base64
 import io
 import json
+import os
 from pathlib import Path
 import queue
 import shutil
@@ -60,6 +61,7 @@ from cosplaydad.forge.programmatic_router import forge_piece
 
 
 WS_ROOT = find_workspace_root()
+FORGE_PORT = int(os.environ.get("FORGE_PORT", "5056"))
 FORGE_ASSETS_DIR = WS_ROOT / "pwa_public" / "forge_assets"
 JOBS_ROOT = WS_ROOT / "_local_blitz_staging" / "forge_jobs"
 JOBS_ROOT.mkdir(parents=True, exist_ok=True)
@@ -73,11 +75,13 @@ app.add_middleware(
         "https://cosplaydad3d.firebaseapp.com",
         "http://localhost:5000",
         "http://localhost:5055",
+        "http://localhost:5056",
         "http://localhost:5500",
         "http://localhost:8000",
         "http://localhost:8080",
         "http://127.0.0.1:5000",
         "http://127.0.0.1:5055",
+        "http://127.0.0.1:5056",
         "http://127.0.0.1:5500",
         "http://127.0.0.1:8000",
         "http://127.0.0.1:8080",
@@ -389,7 +393,7 @@ def api_health():
         "ok": True,
         "engine": "@CosplayDad3D RTX 3090 Forge Engine",
         "version": "1.0.0",
-        "port": 5055,
+        "port": FORGE_PORT,
         "gemini_configured": bool(_load_gemini_api_key()),
         "active_jobs": sum(1 for j in _JOBS.values() if j.get("status") == "running"),
     }
@@ -578,4 +582,4 @@ def api_download(job_id: str, kind: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=5055)
+    uvicorn.run(app, host="127.0.0.1", port=FORGE_PORT)

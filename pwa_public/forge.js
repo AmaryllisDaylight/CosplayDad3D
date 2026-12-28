@@ -1,7 +1,7 @@
 /**
  * `@CosplayDad3D Forge` — Main Studio Controller (`pwa_public/forge.js`)
  * =======================================================================
- * Hybrid Standalone PWA + Local RTX 3090 CAD Engine (:5055 / Cloudflare Tunnel)
+ * Hybrid Standalone PWA + Local RTX 3090 CAD Engine (:5056 / Cloudflare Tunnel)
  * - Firebase Google Auth + Isolated Firestore Vault (`cosplaydad_forge_users/{uid}`)
  * - Three.js 60 FPS Scaling Digital Human (12 Morph Targets + 12 Named Sockets)
  * - Split Cutaway Clipping Planes, EmberCore LED Bloom, Bambu Build Plate Wireframe
@@ -171,7 +171,14 @@ const THEME_TO_PREVIEW_GLB = {
 
 const state = {
   activeTab: "studio",
-  engineUrl: localStorage.getItem("cd3d_forge_engine_url") || "http://127.0.0.1:5055",
+  engineUrl: (() => {
+    const raw = (localStorage.getItem("cd3d_forge_engine_url") || "").trim();
+    if (!raw || raw === "http://127.0.0.1:5055" || raw === "http://localhost:5055") {
+      if (raw) localStorage.setItem("cd3d_forge_engine_url", "http://127.0.0.1:5056");
+      return "http://127.0.0.1:5056";
+    }
+    return raw;
+  })(),
   engineOnline: false,
   catalog: { items: [], themes: {} },
   staffManifest: null,

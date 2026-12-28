@@ -11,6 +11,7 @@ blind shuffled A/B boards, and process meta-grading:
   cd3d autolab blind <concept_img> --cand id1=img1 --cand id2=img2 --out blind.jpg
   cd3d autolab grade <experiment_ledger.jsonl> [--out scorecard.png]
   cd3d autolab long-prop-audit <kit.3mf> [--length 1340] [--bore 13.25] [--rod-length 784]
+  cd3d autolab verify-ferrari <stl_or_3mf> --domain weapon|terrain|mechanism|wearable|mechatronics|surface_craft
 """
 
 from __future__ import annotations
@@ -251,6 +252,37 @@ def _cmd_terrain_audit(args: argparse.Namespace) -> int:
     return 0 if rep["terrain_pass"] else 1
 
 
+def _cmd_verify_ferrari(args: argparse.Namespace) -> int:
+    from cosplaydad.labs.autolab.ferrari_bridge import verify_ferrari_cli
+
+    argv = [
+        str(args.target),
+        "--domain",
+        str(args.domain),
+        "--timeout",
+        str(args.timeout),
+        "--size",
+        str(args.size),
+        "--bed",
+        str(args.bed),
+        "--target-sf",
+        str(args.target_sf),
+    ]
+    if args.no_slicer:
+        argv.append("--no-slicer")
+    if args.cache_dir:
+        argv.extend(["--cache-dir", str(args.cache_dir)])
+    if args.check_maker_mark:
+        argv.append("--check-maker-mark")
+    if args.kit_out:
+        argv.extend(["--kit-out", str(args.kit_out)])
+    if args.out:
+        argv.extend(["--out", str(args.out)])
+    if args.json:
+        argv.append("--json")
+    return verify_ferrari_cli(argv)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         prog="cd3d autolab",
@@ -348,6 +380,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ta.add_argument("--balcony-z", type=float, default=None, help="Expected upper balcony height in mm (e.g. 76.2)")
     p_ta.add_argument("--min-base", type=float, default=40.0, help="Minimum required flat inscribed base diameter in mm")
     p_ta.set_defaults(func=_cmd_terrain_audit)
+
+    p_vf = sub.add_parser(
+        "verify-ferrari",
+        help="Run Wave-1 CAD Ferrari domain + Bambu slicer-in-the-loop verification on any STL or .3mf",
+    )
+    p_vf.add_argument("target", help="Path to .stl or .3mf file")
+    p_vf.add_argument(
+        "--domain",
+        default="weapon",
+        choices=("weapon", "terrain", "mechanism", "wearable", "mechatronics", "surface_craft"),
+        help="AutoLab verification domain",
+    )
+    p_vf.add_argument("--no-slicer", action="store_true", help="Skip Bambu Studio CLI slicing (geometry/domain checks only)")
+    p_vf.add_argument("--timeout", type=int, default=120, help="Per-slice Bambu CLI timeout in seconds")
+    p_vf.add_argument("--cache-dir", default=None, help="Optional slicer telemetry cache directory")
+    p_vf.add_argument("--size", default="M", choices=("S", "M", "L", "XL"), help="Head scale for wearable domain")
+    p_vf.add_argument("--bed", default="standard", choices=("a1_mini", "standard", "large"), help="Target bed for terrain domain")
+    p_vf.add_argument("--target-sf", type=float, default=2.5, help="Minimum cantilever safety factor (weapon/mechanism)")
+    p_vf.add_argument("--check-maker-mark", action="store_true", help="Require COSPLAY / DAD 3D shield on Z=0 base")
+    p_vf.add_argument("--kit-out", default=None, help="Optional output directory to compile & verify dual-bed P2S+A1M .3mf kits")
+    p_vf.add_argument("--out", default=None, help="Optional JSON report output path")
+    p_vf.add_argument("--json", action="store_true", help="Emit full JSON report to stdout")
+    p_vf.set_defaults(func=_cmd_verify_ferrari)
 
     args = ap.parse_args(list(argv) if argv is not None else None)
     if not getattr(args, "func", None):

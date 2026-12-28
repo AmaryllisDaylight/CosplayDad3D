@@ -520,7 +520,68 @@ def _spec_by_id(sid: str) -> Dict[str, Any]:
     raise KeyError(sid)
 
 
-def _last_activity_age_min(scratch_dir: Path, fallback_iso: Optional[str], code_dir: Optional[Path] = None) -> float:
+BRAIN_ROOT = Path(r"C:\Users\TUFGaming\.gemini\antigravity\brain")
+
+
+def _transcript_path(cid: Optional[str]) -> Optional[Path]:
+    if not cid:
+        return None
+    p = BRAIN_ROOT / str(cid) / ".system_generated" / "logs" / "transcript.jsonl"
+    return p if p.is_file() else None
+
+
+def _inspect_transcript(cid: Optional[str]) -> Dict[str, Any]:
+    """Read append-only transcript.jsonl to track genuinely active background tasks and activity age."""
+    import re
+
+    tp = _transcript_path(cid)
+    if tp is None:
+        return {"exists": False, "has_running_task": False, "active_tasks": [], "age_min": 999.0, "last_error": ""}
+    age_min = max(0.0, (dt.datetime.now().timestamp() - tp.stat().st_mtime) / 60.0)
+    active_tasks: set[str] = set()
+    last_error = ""
+    re_start = re.compile(r"task id:\s*([a-f0-9-]+/task-\d+)", re.IGNORECASE)
+    re_end = re.compile(r'Task id ["\']?([a-f0-9-]+/task-\d+)["\']?\s+(?:finished|exited|killed|failed|cancelled)', re.IGNORECASE)
+    last_type = ""
+    last_source = ""
+    try:
+        for ln in tp.read_text(encoding="utf-8", errors="ignore").splitlines():
+            ln = ln.strip()
+            if not ln:
+                continue
+            try:
+                obj = json.loads(ln)
+            except Exception:
+                continue
+            last_type = str(obj.get("type") or "")
+            last_source = str(obj.get("source") or "")
+            content = str(obj.get("content") or "")
+            if obj.get("status") == "RUNNING":
+                for m in re_start.finditer(content):
+                    active_tasks.add(m.group(1))
+            for m in re_end.finditer(content):
+                active_tasks.discard(m.group(1))
+            if obj.get("status") == "ERROR":
+                last_error = str(content or obj.get("error") or "")[:200]
+    except Exception:
+        pass
+    awaiting_model_reply = last_type in ("USER_INPUT", "SYSTEM_MESSAGE") or last_source in ("USER_EXPLICIT", "SYSTEM")
+    return {
+        "exists": True,
+        "has_running_task": len(active_tasks) > 0,
+        "awaiting_model_reply": awaiting_model_reply,
+        "active_tasks": sorted(active_tasks),
+        "age_min": age_min,
+        "last_error": last_error,
+    }
+
+
+def _last_activity_age_min(
+    scratch_dir: Path,
+    fallback_iso: Optional[str],
+    code_dir: Optional[Path] = None,
+    cid: Optional[str] = None,
+) -> float:
     mtimes: List[float] = []
     if scratch_dir.is_dir():
         for name in ("heartbeat.json", "ledger.jsonl", "champion.json", "DONE.json"):
@@ -531,6 +592,9 @@ def _last_activity_age_min(scratch_dir: Path, fallback_iso: Optional[str], code_
         for p in code_dir.rglob("*.py"):
             if "__pycache__" not in p.parts:
                 mtimes.append(p.stat().st_mtime)
+    tp = _transcript_path(cid)
+    if tp is not None:
+        mtimes.append(tp.stat().st_mtime)
     if mtimes:
         return max(0.0, (dt.datetime.now().timestamp() - max(mtimes)) / 60.0)
     if fallback_iso:
@@ -634,14 +698,20 @@ def tick(dry_run: bool = False) -> Dict[str, Any]:
             if code == 200 and isinstance(res, dict):
                 run_state = str(res.get("state", {}).get("runState") or "UNKNOWN")
 
-        # Check elapsed wall-clock & heartbeat staleness
+        # Check elapsed wall-clock, transcript background tasks & heartbeat staleness
         started_dt = dt.datetime.fromisoformat(st["started_at"]) if st.get("started_at") else now
         elapsed_h = (now - started_dt).total_seconds() / 3600.0
         max_h = float(ev["config"].get("max_wall_hours", 2.5)) + HARD_WALL_GRACE_HOURS
-        idle_age_min = _last_activity_age_min(scratch, st.get("last_launch_at") or st.get("started_at"), code_dir=Path(st["code_dir"]))
+        tx_info = _inspect_transcript(cid)
+        idle_age_min = _last_activity_age_min(
+            scratch,
+            st.get("last_launch_at") or st.get("started_at"),
+            code_dir=Path(st["code_dir"]),
+            cid=cid,
+        )
 
-        # Case B: Circuit breaker already says STOP_* and conversation went idle (forgot DONE.json)
-        if ev["should_stop"] and (run_state == "RUN_STATE_IDLE" or elapsed_h >= max_h):
+        # Case B: Circuit breaker already says STOP_* and conversation went genuinely idle (forgot DONE.json)
+        if ev["should_stop"] and ((run_state == "RUN_STATE_IDLE" and not tx_info["has_running_task"]) or elapsed_h >= max_h):
             cb.write_done(
                 scratch,
                 sid,
@@ -668,10 +738,16 @@ def tick(dry_run: bool = False) -> Dict[str, Any]:
             events.append({"event": "supervisor_timeout", "sprint_id": sid, "elapsed_h": round(elapsed_h, 2), "best_score": ev["best_score"]})
             continue
 
-        # Case D: Conversation went RUN_STATE_IDLE without DONE.json (likely quota exhaustion or early stop)
-        # OR stalled > STALL_MINUTES with zero heartbeat/ledger activity -> SWAP MODEL & RESUME!
+        # Case D: Conversation went genuinely RUN_STATE_IDLE without DONE.json (either with NO running
+        # background task, OR last step was USER_INPUT/SYSTEM_MESSAGE that model failed to answer due to
+        # quota exhaustion!) for >= 3.0 min, OR stalled > STALL_MINUTES!
         launch_age_min = _last_activity_age_min(Path("__nonexistent__"), st.get("last_launch_at"))
-        is_unexpected_idle = (run_state == "RUN_STATE_IDLE" and launch_age_min >= 1.5)
+        is_unexpected_idle = (
+            run_state == "RUN_STATE_IDLE"
+            and (not tx_info["has_running_task"] or tx_info.get("awaiting_model_reply", False))
+            and launch_age_min >= 3.0
+            and idle_age_min >= 3.0
+        )
         is_stalled = (idle_age_min >= STALL_MINUTES and launch_age_min >= STALL_MINUTES)
 
         if is_unexpected_idle or is_stalled:

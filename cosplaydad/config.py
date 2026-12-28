@@ -233,6 +233,13 @@ def find_openscad_exe() -> str:
     if which_o and os.path.exists(which_o):
         return which_o
 
+    tools_dir = Path(r"C:\tools")
+    if tools_dir.is_dir():
+        for pat in ("OpenSCAD*/openscad.com", "OpenSCAD*/openscad.exe"):
+            hits = sorted(tools_dir.glob(pat), reverse=True)
+            if hits:
+                return str(hits[0])
+
     for cand in OPENSCAD_CANDIDATES:
         if os.path.exists(cand):
             return cand

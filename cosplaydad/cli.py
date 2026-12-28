@@ -11,6 +11,13 @@ Examples:
     cd3d qa --slicer path/to/file.3mf   # Runs real Bambu Studio CLI zero-floating-region slicer QA (.3mf/.stl)
     cd3d qa --long-prop path/to/kit.3mf # Runs long-prop structural, wall-loop & rod-bore audit
     cd3d audit MW_46AL                  # Mandatory Pre-Handoff Reality Audit Gate (MakerWorld/IG/Cults3D)
+    cd3d audit --v2 MW_46AL             # Cooper-Proof Reality Audit v2 (object overrides, brim math, optical CV)
+    cd3d audit --sweep                  # Read-only 25-package live catalog regression sweep
+    cd3d printcraft model.stl           # Dual-printer (P2S + A1 Mini) slicer-in-the-loop auto-split compiler
+    cd3d exploded kit.3mf --out-dir ... # Auto-exploded 4:3/9:16 diagrams, X-Ray cutaways & fast-hook MP4 Reel
+    cd3d wearable-cover ...             # Wearable Cover v2 (ghost mannequin worn-context + real print hero)
+    cd3d mechatronics ...               # CyberBrick & EmberCore hardware envelopes, conduit router & wiring docgen
+    cd3d ergo ...                       # Wearable Ergonomics v2 (FOV/glasses mask refit, articulated lames, 9m fit-ring)
     cd3d render model.stl --preset clay # Unified headless Blender studio render
     cd3d pack-3mf kit.json --audit      # Unified native Bambu multi-plate .3mf packager
     cd3d autolab [blueprint|build|...]  # AutoLab Concept-to-STL, CV Diffs, Blind A/B & Grading
@@ -303,7 +310,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if cmd == "qa":
         return _cmd_qa(rest)
     if cmd == "audit":
+        if rest and rest[0] == "--sweep":
+            return _delegate_module("cosplaydad.publishing.catalog_sweep", rest[1:])
+        if rest and rest[0] == "--v2":
+            return _delegate_module("cosplaydad.publishing.audit_rules_v2", rest[1:] or ["--help"])
         return _delegate_module("cosplaydad.publishing.reality_audit", rest or ["--help"])
+    if cmd == "printcraft":
+        return _delegate_module("cosplaydad.cad.printcraft_optimizer", rest or ["--help"])
+    if cmd == "exploded":
+        return _delegate_module("cosplaydad.media.exploded_reel_studio", rest or ["--help"])
+    if cmd == "wearable-cover":
+        return _delegate_module("cosplaydad.media.wearable_cover_v2", rest or ["--help"])
+    if cmd == "mechatronics":
+        return _delegate_module("cosplaydad.cad.mechatronics.router", rest or ["--help"])
+    if cmd == "ergo":
+        return _delegate_module("cosplaydad.cad.ergonomics.engine", rest or ["--help"])
     if cmd == "render":
         return _delegate_module("cosplaydad.cad.render", rest)
     if cmd == "pack-3mf":

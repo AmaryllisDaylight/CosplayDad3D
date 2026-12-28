@@ -27,8 +27,10 @@ _SUBMODULES: Dict[str, str] = {
     "organic_sculpt": "cosplaydad.cad.parts.organic_sculpt",
     "organic_vault": "cosplaydad.cad.organic_vault",
     "ortho_sculpt": "cosplaydad.cad.parts.ortho_sculpt",
+    "paint_groove_inlay": "cosplaydad.cad.parts.paint_groove_inlay",
     "selective_finish": "cosplaydad.cad.parts.selective_finish",
     "subd_sculpt": "cosplaydad.cad.parts.subd_sculpt",
+    "surface_craft_v2": "cosplaydad.cad.parts.surface_craft_v2",
     "tripo_sculpt": "cosplaydad.cad.parts.tripo_sculpt",
 }
 

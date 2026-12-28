@@ -49,10 +49,12 @@ _SUBMODULES = frozenset(
         "image_relief",
         "industrial_surface_craft",
         "local_3d_sculpt",
+        "mech_lego",
         "mechanisms",
         "openvdb_stone_sculpt",
         "organic_sculpt",
         "ortho_sculpt",
+        "paint_groove_inlay",
         "photo_frame",
         "print_assembly",
         "relief_engine",
@@ -62,6 +64,7 @@ _SUBMODULES = frozenset(
         "selective_finish",
         "shields",
         "subd_sculpt",
+        "surface_craft_v2",
         "terrain_forge",
         "terrain_kits",
         "terrain_primitives",
@@ -540,6 +543,10 @@ __all__ = [
     "build_micro_pod_body",
     "build_standalone_dome_diffuser",
     "verify_internal_hardware_clearance",
+    # 2026-12-28 Graduated Sprint Tool Submodules
+    "mech_lego",
+    "paint_groove_inlay",
+    "surface_craft_v2",
 ]
 
 

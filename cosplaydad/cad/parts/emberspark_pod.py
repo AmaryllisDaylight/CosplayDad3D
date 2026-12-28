@@ -24,18 +24,28 @@ import manifold3d as mf
 import numpy as np
 import trimesh
 
-LAB_DIR = Path(__file__).resolve().parent
-REPO_ROOT = LAB_DIR.parents[2]
-for p in (str(REPO_ROOT), str(LAB_DIR)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
 from cosplaydad.cad import pack_3mf
 from cosplaydad.cad.geom_utils import batch_diff, batch_union, loft_rings_manifold
 from cosplaydad.cad.parts.print_assembly import apply_foundry_mark_to_flat_face
 from cosplaydad.cad.parts.terrain_forge import box_xyz, clamp_z0_flat, ensure_ccw
 from cosplaydad.cad.stl_io import audit_dfam_part, audit_prop_stl, export_watertight_stl
 from cosplaydad.config import find_drive_root
+
+__all__ = [
+    "POD_OD",
+    "POD_BAY_ID",
+    "POD_TOTAL_H",
+    "POD_CAVITY_ID",
+    "POD_BASE_CAP_T",
+    "DIFFUSER_T",
+    "build_micro_bay_cutter",
+    "build_micro_ground_base",
+    "build_micro_pod_body",
+    "build_micro_pod_base_cap",
+    "build_standalone_dome_diffuser",
+    "verify_internal_hardware_clearance",
+    "build_es00_pod_kit",
+]
 
 OUT_ROOT = find_drive_root() / "Grim Dark" / "15_Cycle5D_EmberSpark32_MicroLights"
 

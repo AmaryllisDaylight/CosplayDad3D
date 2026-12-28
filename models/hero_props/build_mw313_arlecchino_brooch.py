@@ -29,13 +29,13 @@ from typing import Any, Dict, List, Sequence, Tuple
 import manifold3d as mf
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from cosplaydad.cad.stl_io import export_watertight_stl
+from cosplaydad.config import find_drive_root, find_workspace_root
+from cosplaydad.labs.autolab import AutoLabSession
+
+REPO_ROOT = find_workspace_root()
 if str(REPO_ROOT / "scripts" / "franchises") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts" / "franchises"))
-
-from cosplaydad.cad.stl_io import export_watertight_stl
-from cosplaydad.config import find_drive_root
-from cosplaydad.labs.autolab import AutoLabSession
 from genshin_hardware_primitives import (
     apply_recessed_stitch_tunnel,
     build_sculpted_ribbon_mm,

@@ -39,6 +39,7 @@ _SUBMODULES = frozenset(
         "canforge_primitives",
         "chassis",
         "dwarven_norse",
+        "emberspark_pod",
         "fang_forge",
         "foldforge_kinematics",
         "gothic_cathedral",
@@ -151,6 +152,14 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     "build_drop_lock_v2_socket_cutter": "cosplaydad.cad.parts.foldforge_kinematics",
     "verify_multi_part_sweep": "cosplaydad.cad.parts.foldforge_kinematics",
     "verify_vertical_extraction_sweep": "cosplaydad.cad.parts.foldforge_kinematics",
+    # emberspark_pod (EmberSpark 32 Ø31.6x11.4mm Wireless ESP32 Tabletop Micro-Light Pod SDK)
+    "build_es00_pod_kit": "cosplaydad.cad.parts.emberspark_pod",
+    "build_micro_bay_cutter": "cosplaydad.cad.parts.emberspark_pod",
+    "build_micro_ground_base": "cosplaydad.cad.parts.emberspark_pod",
+    "build_micro_pod_base_cap": "cosplaydad.cad.parts.emberspark_pod",
+    "build_micro_pod_body": "cosplaydad.cad.parts.emberspark_pod",
+    "build_standalone_dome_diffuser": "cosplaydad.cad.parts.emberspark_pod",
+    "verify_internal_hardware_clearance": "cosplaydad.cad.parts.emberspark_pod",
     # fang_forge (consolidated canonical home for ALL tooth/fang builders!)
     "FANG_PRESETS": "cosplaydad.cad.parts.fang_forge",
     "FangSpec": "cosplaydad.cad.parts.fang_forge",
@@ -299,6 +308,7 @@ __all__ = [
     "canforge_primitives",
     "chassis",
     "dwarven_norse",
+    "emberspark_pod",
     "fang_forge",
     "foldforge_kinematics",
     "gothic_cathedral",
@@ -522,6 +532,14 @@ __all__ = [
     "extract_terrain_profile_from_image",
     "verify_multi_part_sweep",
     "verify_vertical_extraction_sweep",
+    # EmberSpark 32 wireless ESP32 micro-light pod exports
+    "build_es00_pod_kit",
+    "build_micro_bay_cutter",
+    "build_micro_ground_base",
+    "build_micro_pod_base_cap",
+    "build_micro_pod_body",
+    "build_standalone_dome_diffuser",
+    "verify_internal_hardware_clearance",
 ]
 
 

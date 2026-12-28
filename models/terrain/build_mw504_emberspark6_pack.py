@@ -41,21 +41,14 @@ import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
-LAB_DIR = Path(__file__).resolve().parent
-REPO_ROOT = LAB_DIR.parents[2]
-for p in (str(REPO_ROOT), str(LAB_DIR)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
 from cosplaydad.cad import pack_3mf
 from cosplaydad.cad.geom_utils import batch_diff, batch_union
 from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+from cosplaydad.cad.parts import emberspark_pod as ep
 from cosplaydad.cad.parts.print_assembly import apply_foundry_mark_to_flat_face
 from cosplaydad.cad.parts.terrain_forge import box_xyz, clamp_z0_flat
 from cosplaydad.cad.stl_io import audit_dfam_part, audit_prop_stl, export_watertight_stl
 from cosplaydad.config import find_blender_exe, find_drive_root
-
-import emberspark_pod as ep
 
 FLEET_ROOT = find_drive_root() / "Grim Dark" / "15_Cycle5D_EmberSpark32_MicroLights"
 PACK_ROOT = FLEET_ROOT / "EmberSpark6_Tactical_Objective_Pack"

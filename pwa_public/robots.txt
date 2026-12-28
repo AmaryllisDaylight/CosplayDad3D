@@ -1,0 +1,13 @@
+# @CosplayDad3D Technical SEO robots.txt
+User-agent: *
+Allow: /
+Allow: /links.html
+Allow: /rei/
+Allow: /asuka/
+Allow: /rina/
+Allow: /caitlyn/
+Allow: /files/guides/
+Disallow: /files/dl/
+Disallow: /forge_assets/
+
+Sitemap: https://cosplaydad3d.web.app/sitemap.xml

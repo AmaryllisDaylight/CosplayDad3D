@@ -1,0 +1,1322 @@
+{
+ "registry": {
+  "01_Hype_Chains_And_Warriors_Vault": {
+   "archetype": "utility_parametric",
+   "desc_line": "0.16 mm – 0.20 mm • Zero supports",
+   "dm_keyword": "CHAIN",
+   "emoji": "⛓️",
+   "mw_title": "Custom Word Hype Chain & Award Medallion Maker",
+   "short_id": "PARAMETRIC_01",
+   "tag_line": "Live OpenSCAD Customizer",
+   "updated_at": "2026-12-15T00:00:00",
+   "url": "https://makerworld.com/en/models/3714075-custom-word-hype-chain-award-medallion-maker"
+  },
+  "01_Universal_Miniature_Bases": {
+   "short_id": "3713706",
+   "mw_title": "Miniature Bases 15-170mm Maker | GrimDad",
+   "url": "https://makerworld.com/en/models/3713706-miniature-bases-15-170mm-maker-grimdad",
+   "dm_keyword": "BASES",
+   "archetype": "utility_parametric",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "desc_line": "Round Bases - Full Plates 256mm",
+   "emoji": "⚙️",
+   "updated_at": "2026-12-27T22:08:29"
+  },
+  "02_Parametric_Movement_Trays": {
+   "short_id": "3714475",
+   "mw_title": "Wargaming Movement Trays 15-170mm | GrimDad",
+   "url": "https://makerworld.com/en/models/3714475-wargaming-movement-trays-15-170mm-grimdad",
+   "dm_keyword": "TRAYS",
+   "archetype": "utility_parametric",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "desc_line": "Click 'Customize' to generate Grid, Staggered, or Spaced movement trays (+ optional...",
+   "emoji": "⚙️",
+   "updated_at": "2026-12-27T22:08:29"
+  },
+  "03_Base_Size_Converters": {
+   "short_id": "3714660",
+   "mw_title": "Base Size Converters & Rings | GrimDad",
+   "url": "https://makerworld.com/en/models/3714660-base-size-converters-rings-grimdad",
+   "dm_keyword": "REBASE",
+   "archetype": "utility_parametric",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "desc_line": "Click 'Customize' to convert Round-to-Round, Square-to-Square, Round-to-Square, or...",
+   "emoji": "⚙️",
+   "updated_at": "2026-12-27T22:08:29"
+  },
+  "04_Display_Plinths_And_Flight_Stands": {
+   "short_id": "3714625",
+   "mw_title": "Display Plinths & Flight Stands | GrimDad",
+   "url": "https://makerworld.com/en/models/3714625-display-plinths-flight-stands-grimdad",
+   "dm_keyword": "PLINTH",
+   "archetype": "utility_parametric",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "desc_line": "Click 'Customize' to generate custom-text Display Plinths OR Flying Bases & Flat-Print...",
+   "emoji": "⚙️",
+   "updated_at": "2026-12-27T22:38:05"
+  },
+  "MW_18_Christmas_Ornamental_Ball": {
+   "archetype": "holiday_gag",
+   "desc_line": "Crisp 280k-triangle watertight 1-piece filigree ornament with integrated hanging eyelet.",
+   "dm_keyword": "BAUBLE",
+   "emoji": "🎄",
+   "mw_title": "Botanical Filigree Christmas Tree Bauble Ornament",
+   "short_id": "MW_18",
+   "tag_line": "New Release • Free Holiday Print (Code: BAUBLE)",
+   "updated_at": "2026-12-05T00:00:00",
+   "url": "https://makerworld.com/en/models/3667643-botanical-filigree-christmas-tree-bauble-ornament"
+  },
+  "MW_19_Cat_Butt_Christmas_Ornament_Bauble": {
+   "archetype": "holiday_gag",
+   "desc_line": "Crisp 280k-triangle watertight 1-piece ornament with integrated hanging eyelet.",
+   "dm_keyword": "CATBUTT",
+   "emoji": "🐱",
+   "mw_title": "Cat Butt Filigree Christmas Bauble - Tree Prank!",
+   "short_id": "MW_19",
+   "tag_line": "New Release • Free Holiday Print (Code: CATBUTT)",
+   "updated_at": "2026-12-05T00:00:00",
+   "url": "https://makerworld.com/en/models/3678213-cat-butt-filigree-christmas-bauble-tree-prank"
+  },
+  "MW_201_Captive_Dual_Helix_Star_Passthrough": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 3 separate zero-support parts arranged upright on one Bambu Lab A1 Mini (180x180 mm)...",
+   "dm_keyword": "HELIX",
+   "emoji": "🛡️",
+   "mw_title": "HelixLock 12-Fin Star Passthrough Fidget Spinner",
+   "short_id": "MW_201",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-20T18:22:22",
+   "url": "https://makerworld.com/en/models/3862599-helixlock-12-fin-star-passthrough-fidget-spinner"
+  },
+  "MW_202_Triple_Concentric_Counter_Vortex_Spire": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 3 separate zero-support parts laid flat on one plate (0.20 mm layers, 3 walls, 15%...",
+   "dm_keyword": "VORTEX",
+   "emoji": "🛡️",
+   "mw_title": "Triple Counter-Vortex Spire - 3-Stage Fidget Cone",
+   "short_id": "MW_202",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-20T18:22:29",
+   "url": "https://makerworld.com/en/models/3861988-triple-counter-vortex-spire-3-stage-fidget-cone"
+  },
+  "MW_209_Mechanical_6Blade_Twist_Iris_Vault_Box": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 9 parts laid completely flat on one plate (Cup Base, Knurled Collar, Snap Bezel + 6...",
+   "dm_keyword": "IRIS",
+   "emoji": "🛡️",
+   "mw_title": "6-Blade Twist Iris Vault Box - No Screws/Supports",
+   "short_id": "MW_209",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-20T18:22:33",
+   "url": "https://makerworld.com/en/models/3861664-6-blade-twist-iris-vault-box-no-screws-supports"
+  },
+  "MW_212_Topological_Truss_Clamp_Headphone_And_Cable_Dock": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 4 separate zero-support parts ready to slice on a single A1 Mini plate (0.20 mm...",
+   "dm_keyword": "CLAMP",
+   "emoji": "🛡️",
+   "mw_title": "Truss Desk Clamp Headphone & USB-C Cable Dock",
+   "short_id": "MW_212",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-20T18:22:26",
+   "url": "https://makerworld.com/en/models/3862553-truss-desk-clamp-headphone-usb-c-cable-dock"
+  },
+  "MW_225_High_Rise_Invasion_Sniper_Mask": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 4 plates ready to slice: White 4-strap & 5-strap mask shells + flat zero-support...",
+   "dm_keyword": "SNIPER",
+   "emoji": "🛡️",
+   "mw_title": "High-Rise Invasion Sniper Mask (4 & 5-Strap Kit)",
+   "short_id": "MW_225",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T09:48:22",
+   "url": "https://makerworld.com/en/models/3870338-high-rise-invasion-sniper-mask-4-5-strap-kit"
+  },
+  "MW_226_Sleeping_Shelf_Edge_Cat": {
+   "archetype": "bookish_shelf",
+   "desc_line": "1-piece print ready to slice and print at 0.20 mm layers, 3 walls, 15% infill, organic...",
+   "dm_keyword": "CAT",
+   "emoji": "🧰",
+   "mw_title": "Sleeping Shelf-Edge Cat - Bookshelf Ledge Sitter",
+   "short_id": "MW_226",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-20T22:47:46",
+   "url": "https://makerworld.com/en/models/3870512-sleeping-shelf-edge-cat-print-in-place"
+  },
+  "MW_228_Reading_Shelf_Edge_Fairy": {
+   "archetype": "bookish_shelf",
+   "desc_line": "1-piece print at 0.20 mm layers, 3 walls, 15% infill, organic tree supports on build...",
+   "dm_keyword": "FAIRY",
+   "emoji": "🧰",
+   "mw_title": "Reading Woodland Fairy - Bookshelf Edge Sitter",
+   "short_id": "MW_228",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-20T22:47:50",
+   "url": "https://makerworld.com/en/models/3870576-reading-woodland-fairy-bookshelf-edge-sitter"
+  },
+  "MW_250_Six_Layer_Spiral_Lotus_Passthrough_Cone": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.12 mm layer height (0.20 mm first layer for rock-solid bed grip) • No supports...",
+   "dm_keyword": "SIX",
+   "emoji": "🛡️",
+   "mw_title": "HexaLotus 6-Layer Two-Way Spiral Cone Fidget",
+   "short_id": "MW_250",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-22T19:56:36",
+   "url": "https://makerworld.com/en/models/3889170-hexalotus-6-layer-two-way-spiral-cone-fidget"
+  },
+  "MW_258_Lint_Slayer_Fantasy_Sword_Port_Pick": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "LINTSLAYER",
+   "emoji": "🛡️",
+   "mw_title": "Lint Slayer Fantasy Sword Charging Port Pick Kit",
+   "short_id": "MW_258",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T09:48:23",
+   "url": "https://makerworld.com/en/models/3891846"
+  },
+  "MW_259_FlexiWave_Compliant_Accordion_Torus_Fidget": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "FLEXIWAVE",
+   "emoji": "🛡️",
+   "mw_title": "FlexiWave Squishy Accordion Torus Fidget (No TPU)",
+   "short_id": "MW_259",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T17:32:12",
+   "url": "https://makerworld.com/en/models/3896335"
+  },
+  "MW_262_Festival_Wristband_Keepsake_Remover": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "WRISTBAND",
+   "emoji": "🛡️",
+   "mw_title": "Festival Wristband Keepsake Remover (2-Tool Kit)",
+   "short_id": "MW_262",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T09:48:22",
+   "url": "https://makerworld.com/en/models/3891780"
+  },
+  "MW_263_Customizable_Digital_Cash_Gift_Card": {
+   "archetype": "holiday_gag",
+   "desc_line": "0.16 mm – 0.20 mm • Zero supports",
+   "dm_keyword": "CUSTOMIZABLE",
+   "emoji": "🎄",
+   "mw_title": "Customizable Digital Cash Gift Card (4-Color AMS)",
+   "short_id": "MW_263",
+   "tag_line": "New Release • Free Holiday Print (Code: CUSTOMIZABLE)",
+   "updated_at": "2026-12-22T23:11:49",
+   "url": "https://makerworld.com/en/models/3891238-customizable-digital-cash-gift-card-4-color-ams"
+  },
+  "MW_28_Fantasy_War_Hammer": {
+   "archetype": "cosplay_prop",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "HAMMER",
+   "emoji": "🛡️",
+   "mw_title": "Demonic Skull Runic Battle Hammer Prop",
+   "short_id": "MW_28",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-15T00:00:00",
+   "url": "https://makerworld.com/en/models/3679514-demonic-skull-runic-battle-hammer-prop"
+  },
+  "MW_30_Middle_Finger_Lattice_Christmas_Ornament": {
+   "archetype": "holiday_gag",
+   "desc_line": "Crisp 280k-triangle watertight 1-piece prank bauble with integrated hanging eyelet.",
+   "dm_keyword": "ORNAMENT",
+   "emoji": "🐱",
+   "mw_title": "Sneaky Middle Finger Filigree Christmas Bauble!",
+   "short_id": "MW_30",
+   "tag_line": "New Release • Free Holiday Print (Code: ORNAMENT)",
+   "updated_at": "2026-12-05T00:00:00",
+   "url": "https://makerworld.com/en/models/3642672-sneaky-middle-finger-filigree-christmas-bauble"
+  },
+  "MW_31_Octagonal_European_4in1_Chainmail_Full_Plate": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "CHAINMAIL",
+   "emoji": "🛡️",
+   "mw_title": "Print-in-Place European 4-in-1 Chainmail Sheet",
+   "short_id": "MW_31",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-15T00:00:00",
+   "url": "https://makerworld.com/en/models/3653285-print-in-place-european-4-in-1-chainmail-sheet"
+  },
+  "MW_35_EmberCore_Holy_Hand_Grenade": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "dm_keyword": "GRENADE",
+   "emoji": "🔥",
+   "mw_title": "EmberCore Holy Hand Grenade - LED Cosplay Prop",
+   "short_id": "MW_35",
+   "tag_line": "New Release • LED Prop + PDF Guide",
+   "updated_at": "2026-12-15T00:00:00",
+   "url": "https://makerworld.com/en/models/3680175-embercore-holy-hand-grenade-led-cosplay-prop"
+  },
+  "MW_39AL_Winged_Demoness_Barbed_Vine_Bracer": {
+   "archetype": "cosplay_led",
+   "desc_line": "Ready-to-slice 1-inch Strap-Slots edition pre-oriented upright on a Bambu Lab P2S...",
+   "dm_keyword": "DEMONESS",
+   "emoji": "🛡️",
+   "mw_title": "Winged Demoness & Barbed Vine Cosplay Bracer",
+   "short_id": "MW_39AL",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T19:03:39",
+   "url": "https://makerworld.com/en/models/3899493-winged-demoness-barbed-vine-cosplay-bracer"
+  },
+  "MW_46AL_Kraken_Octopus_Tentacle_Bracer": {
+   "archetype": "bookish_shelf",
+   "desc_line": "Single-plate Bambu Lab P2S (0.4 mm nozzle, Textured PEI) profile containing the 1-inch...",
+   "dm_keyword": "KRAKEN",
+   "emoji": "🧰",
+   "mw_title": "Kraken Octopus Tentacle Cosplay Forearm Bracer",
+   "short_id": "MW_46AL",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-23T09:48:22",
+   "url": "https://makerworld.com/en/models/3881715-kraken-octopus-tentacle-cosplay-forearm-bracer"
+  },
+  "MW_48AL_Elven_WorldTree_Yggdrasil_Runic_Bracer": {
+   "archetype": "cosplay_led",
+   "desc_line": "Ready-to-slice 1-inch Strap-Slots bracer pre-oriented upright to keep supports off the...",
+   "dm_keyword": "WORLDTREE",
+   "emoji": "🛡️",
+   "mw_title": "World Tree Yggdrasil & Runes Cosplay Bracer",
+   "short_id": "MW_48AL",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T11:25:28",
+   "url": "https://makerworld.com/en/models/3895355"
+  },
+  "MW_50AL_Cyberpunk_SciFi_Circuit_Conduit_Bracer": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16mm 2-Plate (1\" Strap Slots + Clean Rim) [43/50 chars]",
+   "dm_keyword": "CYBERPUNK",
+   "emoji": "🛡️",
+   "mw_title": "Cyberpunk Circuit Cosplay Bracer (1\" Strap Slots)",
+   "short_id": "MW_50AL",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-15T17:59:49",
+   "url": "https://makerworld.com/en/models/3813829-cyberpunk-circuit-cosplay-bracer"
+  },
+  "MW_58AL_DeathKnight_Horned_Skull_Runic_Bracer": {
+   "archetype": "cosplay_led",
+   "desc_line": "Ready-to-slice 1-inch Strap-Slots bracer (0.16 mm layers, 3 walls, 15% Gyroid)...",
+   "dm_keyword": "DEATHKNIGHT",
+   "emoji": "🛡️",
+   "mw_title": "Death-Knight Horned Skull Runic Cosplay Bracer",
+   "short_id": "MW_58AL",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-22T09:25:47",
+   "url": "https://makerworld.com/en/models/3871219-death-knight-horned-skull-runic-cosplay-bracer"
+  },
+  "MW_60_Flinns_Lantern_XL_19in": {
+   "archetype": "cosplay_led",
+   "desc_line": "All 11 separate clickable parts organized across 3 Bambu plates: Plate 1 Main Frame &...",
+   "dm_keyword": "FLINNS",
+   "emoji": "🔥",
+   "mw_title": "Flins Lantern XL 19\" EmberCore Phone-App Prop",
+   "short_id": "MW_60_XL",
+   "tag_line": "New Release • LED Prop + PDF Guide",
+   "updated_at": "2026-12-22T09:25:47",
+   "url": "https://makerworld.com/en/models/3875450-flins-lantern-xl-19-embercore-phone-app-prop"
+  },
+  "MW_60_Flins_Lantern_Wall_Hook": {
+   "archetype": "cosplay_led",
+   "desc_line": "Both parts (Gothic Sconce + ▲ UP ▲ Concealed Wall Cleat Bracket) pre-arranged flat on...",
+   "dm_keyword": "FLINS",
+   "emoji": "🛡️",
+   "mw_title": "Flins Lantern Gothic Wall Hook & Hidden Cleat",
+   "short_id": "MW_60_HOOK",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-22T09:25:48",
+   "url": "https://makerworld.com/en/models/3875753-flins-lantern-gothic-wall-hook-hidden-cleat"
+  },
+  "MW_61_World_Tree_Pauldron": {
+   "archetype": "cosplay_led",
+   "desc_line": "Ready-to-slice 3-Point Strap-Bridges pauldron pre-oriented upright to keep supports off...",
+   "dm_keyword": "WORLD",
+   "emoji": "🛡️",
+   "mw_title": "World Tree Yggdrasil Cosplay Shoulder Pauldron",
+   "short_id": "MW_61",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-23T11:25:28",
+   "url": "https://makerworld.com/en/models/3895165"
+  },
+  "MW_64_Dragon_Shield_Door_Knocker": {
+   "archetype": "utility_parametric",
+   "desc_line": "Pre-oriented 2-plate Bambu Studio profile (zero AMS required!). Plate 1 prints the...",
+   "dm_keyword": "KNOCKER",
+   "emoji": "🧰",
+   "mw_title": "Articulated Dragon Shield Door Knocker (2 Sizes)",
+   "short_id": "MW_64",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-15T18:00:02",
+   "url": "https://makerworld.com/en/models/3815138-medieval-dragon-door-knocker-hidden-wall-cleat"
+  },
+  "MW_66_Lumine_Inteyvat_Hair_Flowers": {
+   "archetype": "cosplay_led",
+   "desc_line": "Stemless Lumine twin Inteyvat hair flowers (~23.5g) w/ hidden 5-in-1 wig mount, flat...",
+   "dm_keyword": "LUMINE",
+   "emoji": "🛡️",
+   "mw_title": "Lumine Inteyvat Hair Flowers - 5-in-1 Wig Mount",
+   "short_id": "MW_66",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-12T22:33:26",
+   "url": "https://makerworld.com/en/models/3806363-lumine-inteyvat-hair-flowers-5-in-1-wig-mount"
+  },
+  "MW_69_Parametric_Filigree_Snowflake_Generator": {
+   "archetype": "holiday_gag",
+   "desc_line": "Type 1 to 8 names, family crests, years ('2026'), or pet icons & click Generate!",
+   "dm_keyword": "SNOWFLAKE",
+   "emoji": "🎄",
+   "mw_title": "Customizable Snowflake Ornament Generator + 6Pack",
+   "short_id": "MW_69",
+   "tag_line": "New Release • Free Holiday Print (Code: SNOWFLAKE)",
+   "updated_at": "2026-12-15T00:00:00",
+   "url": "https://makerworld.com/en/models/3749021-customizable-snowflake-ornament-generator-6pack"
+  },
+  "MW_70_Universal_Studio_Prop_And_Ornament_Cradle_Suite": {
+   "archetype": "utility_parametric",
+   "desc_line": "Click 'Customize' to dial exact sphere diameter, shaft width, wedge angle, or turntable...",
+   "dm_keyword": "CRADLE",
+   "emoji": "⚙️",
+   "mw_title": "Studio Prop, Weapon & Ornament Cradle Suite",
+   "short_id": "MW_70",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "updated_at": "2026-12-12T22:33:22",
+   "url": "https://makerworld.com/en/models/3792443-studio-prop-weapon-ornament-cradle-suite"
+  },
+  "MW_71_Parametric_Mini_Book_Keychain_And_Shelf_Suite": {
+   "archetype": "utility_parametric",
+   "desc_line": "0.16 mm High Quality • 3 Wall Loops (Arachne) • 15% Gyroid Infill • NONE — 100% Zero...",
+   "dm_keyword": "TBR",
+   "emoji": "⚙️",
+   "mw_title": "Mini TBR Arched Bookshelf & Sticker Book Keychains",
+   "short_id": "MW_71",
+   "tag_line": "New Release • Live OpenSCAD Customizer",
+   "updated_at": "2026-12-10T22:07:22",
+   "url": "https://makerworld.com/en/models/3785209-mini-tbr-arched-bookshelf-sticker-book-keychains"
+  },
+  "MW_74_Baby_Dragon_Nest_In_Book": {
+   "archetype": "bookish_shelf",
+   "desc_line": "190.5mm hardcover-scale watertight 1-piece carved book nook w/ planar-trued standing...",
+   "dm_keyword": "NEST",
+   "emoji": "🧰",
+   "mw_title": "Baby Dragon Nest in Book - Carved Tome Book Nook",
+   "short_id": "MW_74",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-10T22:07:25",
+   "url": "https://makerworld.com/en/models/3792038-baby-dragon-nest-in-book-carved-tome-book-nook"
+  },
+  "MW_78_Laying_On_Back_Book_Baby_Dragon": {
+   "archetype": "bookish_shelf",
+   "desc_line": "Anti-rock supine baby dragon shelf sitter & coplanar 4-paw mini-book/paperback cradle...",
+   "dm_keyword": "BOOKDRAGON",
+   "emoji": "🧰",
+   "mw_title": "Supine Baby Book Dragon - 4-Paw Book Holder Stand",
+   "short_id": "MW_78",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-15T17:46:13",
+   "url": "https://makerworld.com/en/models/3792132-happy-baby-dragon-on-back-bookshelf-book-cradle"
+  },
+  "MW_82_Sleeping_Shelf_Highland_Cow": {
+   "archetype": "bookish_shelf",
+   "desc_line": "150mm 1-piece watertight sleeping baby Highland cow w/ 13.0 cm² planar-trued shelf pad &...",
+   "dm_keyword": "COW",
+   "emoji": "🧰",
+   "mw_title": "Sleeping Highland Cow - Bookshelf Edge Sitter",
+   "short_id": "MW_82",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:55:47",
+   "url": "https://makerworld.com/en/models/3830410-sleeping-highland-cow-bookshelf-edge-sitter"
+  },
+  "MW_83_Floppy_Eared_Basset_Hound_Pup": {
+   "archetype": "bookish_shelf",
+   "desc_line": "150mm 1-piece watertight Basset Hound puppy shelf sitter w/ 27.8 cm² planar-trued pad,...",
+   "dm_keyword": "BASSET",
+   "emoji": "🧰",
+   "mw_title": "Floppy-Eared Basset Hound Pup - Shelf Sitter",
+   "short_id": "MW_83",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:56:10",
+   "url": "https://makerworld.com/en/models/3830439-floppy-eared-basset-hound-pup-shelf-sitter"
+  },
+  "MW_84_Floppy_Eared_Lop_Shelf_Bunny": {
+   "archetype": "bookish_shelf",
+   "desc_line": "1-piece print at 0.16 mm fine layers, 3 walls, 15% Gyroid infill, and easy-to-peel...",
+   "dm_keyword": "FLOPPY",
+   "emoji": "🧰",
+   "mw_title": "Floppy-Eared Lop Bunny - Bookshelf Edge Sitter",
+   "short_id": "MW_84",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-22T09:25:47",
+   "url": "https://makerworld.com/en/models/3871946-floppy-eared-lop-bunny-bookshelf-edge-sitter"
+  },
+  "MW_85_Perched_Shelf_Edge_Little_Owl": {
+   "archetype": "bookish_shelf",
+   "desc_line": "100.6mm tall tip-proof library owl w/ upsized 42.1×73.5mm talon stance, 9.4mm gripping...",
+   "dm_keyword": "OWL",
+   "emoji": "🧰",
+   "mw_title": "Perched Shelf-Edge Little Owl - Library Mascot",
+   "short_id": "MW_85",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:56:36",
+   "url": "https://makerworld.com/en/models/3830467-perched-shelf-edge-little-owl-library-mascot"
+  },
+  "MW_86_Chubby_Baby_Pygmy_Hippo": {
+   "archetype": "bookish_shelf",
+   "desc_line": "1-piece print ready to slice and print at 0.20 mm layers, 3 walls, 15% infill, organic...",
+   "dm_keyword": "HIPPO",
+   "emoji": "🧰",
+   "mw_title": "Chubby Baby Pygmy Hippo - Bookshelf Edge Sitter",
+   "short_id": "MW_86",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-20T22:47:55",
+   "url": "https://makerworld.com/en/models/3870827-chubby-baby-pygmy-hippo-bookshelf-edge-sitter"
+  },
+  "MW_87_Sleepy_Shelf_Edge_Baby_Otter": {
+   "archetype": "bookish_shelf",
+   "desc_line": "190.5mm 1-piece watertight sleeping baby otter shelf sitter w/ massive 73.9 cm²...",
+   "dm_keyword": "OTTER",
+   "emoji": "🧰",
+   "mw_title": "Sleepy Baby Otter - Bookshelf Edge Sitter",
+   "short_id": "MW_87",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:56:58",
+   "url": "https://makerworld.com/en/models/3838145-sleepy-baby-otter-bookshelf-edge-sitter"
+  },
+  "MW_88_Prowling_Alert_Baby_Dragon": {
+   "archetype": "bookish_shelf",
+   "desc_line": "158.7mm 1-piece crouching prowling baby dragon shelf guardian w/ coplanar claws & 31.4mm...",
+   "dm_keyword": "PROWLING",
+   "emoji": "🧰",
+   "mw_title": "Prowling Baby Book Dragon - Shelf Edge Guardian",
+   "short_id": "MW_88",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-22T09:25:47",
+   "url": "https://makerworld.com/en/models/3871982-prowling-baby-book-dragon-shelf-edge-guardian"
+  },
+  "MW_89_Apron_Wearing_Library_Mouse": {
+   "archetype": "bookish_shelf",
+   "desc_line": "0.16 mm layer height, 3 walls, 15% gyroid infill, organic tree supports (buildplate...",
+   "dm_keyword": "MOUSE",
+   "emoji": "🧰",
+   "mw_title": "Apron Library Mouse - Cottagecore Shelf Sitter",
+   "short_id": "MW_89",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:57:23",
+   "url": "https://makerworld.com/en/models/3845875-spectacled-book-mouse-bookshelf-edge-statue"
+  },
+  "MW_90_Perching_Mischievous_Goblin": {
+   "archetype": "bookish_shelf",
+   "desc_line": "150mm tall 1-piece mischievous fantasy book goblin w/ 10.5 cm² planar-trued perch pad &...",
+   "dm_keyword": "GOBLIN",
+   "emoji": "🧰",
+   "mw_title": "Perching Mischievous Book Goblin - Shelf Sitter",
+   "short_id": "MW_90",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:57:45",
+   "url": "https://makerworld.com/en/models/3845800-scheming-fantasy-goblin-bookshelf-edge-sitter"
+  },
+  "MW_91_Curled_Tentacle_Shelf_Octopus": {
+   "archetype": "bookish_shelf",
+   "desc_line": "360-degree dermal-textured shelf-edge octopus (fits 180mm A1 Mini & 256mm plates) w/...",
+   "dm_keyword": "OCTOPUS",
+   "emoji": "🧰",
+   "mw_title": "Curled-Tentacle Shelf Octopus - Ledge Sitter",
+   "short_id": "MW_91",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-12T22:33:19",
+   "url": "https://makerworld.com/en/models/3792404-curled-tentacle-shelf-octopus-ledge-sitter"
+  },
+  "MW_92_Standing_Highland_Cow_And_Wooden_Fence": {
+   "archetype": "bookish_shelf",
+   "desc_line": "2-Part No-AMS Scottish Highland pasture diorama: Part 1 Standing Cow (141mm,...",
+   "dm_keyword": "FENCE",
+   "emoji": "🧰",
+   "mw_title": "Highland Cow & Split-Rail Fence - 2-Part Diorama",
+   "short_id": "MW_92",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "updated_at": "2026-12-17T22:58:23",
+   "url": "https://makerworld.com/en/models/3845760-highland-cow-split-rail-fence-2-part-diorama"
+  },
+  "MW_94_Kinetic_Blooming_Lotus_Tea_Lamp": {
+   "archetype": "cosplay_led",
+   "desc_line": "10 watertight 2-manifold zero-support STLs: 60:15:30 planetary clockwork lotus lamp w/...",
+   "dm_keyword": "LOTUS",
+   "emoji": "🛡️",
+   "mw_title": "Kinetic Blooming Lotus Tea Lamp - Planetary Gears",
+   "short_id": "MW_94",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-12T22:33:24",
+   "url": "https://makerworld.com/en/models/3801550-kinetic-blooming-lotus-tea-lamp-planetary-gears"
+  },
+  "MW_99_Baroque_Diamond_Filigree_Ponytail_Crest": {
+   "archetype": "cosplay_led",
+   "desc_line": "0.16mm 3-Plate Crest + Support-Free Pin Kit [43/50 chars]",
+   "dm_keyword": "CREST",
+   "emoji": "🛡️",
+   "mw_title": "Baroque Ponytail Hair Crest — Curved Wig Pin Rig",
+   "short_id": "MW_99",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "updated_at": "2026-12-15T18:00:13",
+   "url": "https://makerworld.com/en/models/3815404-vodyanitsas-ponytail-hair-crest-filigree-genshin"
+  },
+  "MW_302_Popoi_Secret_Of_Mana_Cosplay_Hair_Feathers": {
+   "short_id": "MW_302",
+   "mw_title": "Popoi Secret of Mana Cosplay Hair Feathers",
+   "url": "https://makerworld.com/en/models/3906800",
+   "dm_keyword": "POPOI",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm • Plate 1: Zero supports | Plate 2: Tree (Hybrid) supports, build plate only...",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-24T15:51:37"
+  },
+  "MW_93_Sleeping_Nine_Tailed_Kitsune_Waterfall": {
+   "short_id": "MW_93",
+   "mw_title": "Sleeping Nine-Tailed Kitsune - Bookshelf Sitter",
+   "url": "https://makerworld.com/en/models/3907692",
+   "dm_keyword": "SLEEPING",
+   "archetype": "bookish_shelf",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "desc_line": "1-piece print ready to slice at 0.20 mm layers, 3 walls, 15% infill, organic tree...",
+   "emoji": "🧰",
+   "updated_at": "2026-12-27T16:58:31"
+  },
+  "MW_43AL_Dwarven_Forge_Anvil_Hammer_Bracer": {
+   "short_id": "MW_43AL",
+   "mw_title": "Dwarven Forge Anvil & Hammer Cosplay Bracer",
+   "url": "https://makerworld.com/en/models/3915526",
+   "dm_keyword": "DWARVEN",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:32"
+  },
+  "MW_304B_Jester_Mask_Only": {
+   "short_id": "3917749",
+   "mw_title": "Jester Mask - The Freak Circus Cosplay",
+   "url": "https://makerworld.com/en/models/3917749-jester-mask-the-freak-circus-cosplay",
+   "dm_keyword": "JESTER",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-28T00:27:16"
+  },
+  "MW_311A_Evangelion_Rei_Interface_Headset": {
+   "short_id": "MW_311A",
+   "mw_title": "Evangelion Rei Interface Headset Hair Clips Pair",
+   "url": "https://makerworld.com/en/models/3918337-evangelion-rei-interface-headset-hair-clips-pair",
+   "dm_keyword": "EVANGELION",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm layer height (0.20 mm initial layer — 0.16mm Optimal @BBL P2S) • Tree Hybrid...",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:35"
+  },
+  "MW_311B_Evangelion_Asuka_Interface_Headset": {
+   "short_id": "MW_311B",
+   "mw_title": "Evangelion Asuka Interface Headset Hair Clips Pair",
+   "url": "https://makerworld.com/en/models/3918341-evangelion-asuka-interface-headset-hair-clips-pair",
+   "dm_keyword": "EVANGELION",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm layer height (0.20 mm initial layer — 0.16mm High Quality @BBL P2S) • Tree...",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:36"
+  },
+  "MW_44AL_Void_Walker_Runic_Smoke_Bracer": {
+   "short_id": "11441032",
+   "mw_title": "Void Wraith & Runic Smoke Cosplay Forearm Bracer",
+   "url": "https://makerworld.com/en/models/3928915-void-wraith-runic-smoke-cosplay-forearm-bracer",
+   "dm_keyword": "VOID",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:36"
+  },
+  "MW_49AL_Druid_Living_Bark_Mushroom_Vine_Bracer": {
+   "short_id": "11441340",
+   "mw_title": "Forest Druid Bark, Mushroom & Vine Cosplay Bracer",
+   "url": "https://makerworld.com/en/models/3928358-forest-druid-bark-mushroom-vine-cosplay-bracer",
+   "dm_keyword": "DRUID",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:36"
+  },
+  "MW_51AL_Striking_Fanged_Cobra_Serpent_Bracer": {
+   "short_id": "11441540",
+   "mw_title": "Striking Skeletal Cobra Serpent Cosplay Bracer",
+   "url": "https://makerworld.com/en/models/3928522",
+   "dm_keyword": "STRIKING",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:37"
+  },
+  "MW_37AL_Beholder_Eye_Tyrant_Tentacle_Bracer": {
+   "short_id": "11441875",
+   "mw_title": "Eldritch Eye-Tyrant Tentacle Cosplay Bracer",
+   "url": "https://makerworld.com/en/models/3928949-eldritch-eye-tyrant-tentacle-cosplay-bracer",
+   "dm_keyword": "BEHOLDER",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:37"
+  },
+  "MW_52AL_EmberCore_Elven_Openwork_Gem_Filigree_Bracer": {
+   "short_id": "11442075",
+   "mw_title": "Elven Openwork Gem Filigree Cosplay Bracer",
+   "url": "https://makerworld.com/en/models/3928905-elven-openwork-gem-filigree-cosplay-bracer",
+   "dm_keyword": "EMBERCORE",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:37"
+  },
+  "MW_265_Stealth_Feline_Filigree_Coasters_And_Caddy": {
+   "short_id": "11442299",
+   "mw_title": "Stealth Cat Butt Filigree Coasters & Fluted Caddy",
+   "url": "https://makerworld.com/en/models/3933928",
+   "dm_keyword": "STEALTH",
+   "archetype": "cosplay_led",
+   "tag_line": "New Release • Wearable Cosplay STL",
+   "desc_line": "0.16 mm – 0.20 mm • Organic Tree Supports (buildplate only)",
+   "emoji": "🛡️",
+   "updated_at": "2026-12-27T16:58:37"
+  },
+  "MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack": {
+   "short_id": "3937155",
+   "mw_title": "Pipes & Drums Scatter Pack 28mm | GrimDad",
+   "url": "https://makerworld.com/en/models/3937155-pipes-drums-scatter-pack-28mm-grimdad",
+   "dm_keyword": "INDUSTRIAL",
+   "archetype": "utility_parametric",
+   "tag_line": "New Release • Workshop Utility Suite",
+   "desc_line": "0.20 mm (0.20 mm first layer) • NONE — 100% Support-Free & No Brim",
+   "emoji": "🧰",
+   "updated_at": "2026-12-27T22:08:30"
+  }
+ },
+ "catalog": [
+  {
+   "id": "MW_18_Christmas_Ornamental_Ball",
+   "code": "MW_18",
+   "title": "Botanical Filigree Christmas Tree Bauble Ornament",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3667643-botanical-filigree-christmas-tree-bauble-ornament",
+   "stage": "published"
+  },
+  {
+   "id": "MW_19_Cat_Butt_Christmas_Ornament_Bauble",
+   "code": "MW_19",
+   "title": "Cat Butt Filigree Christmas Bauble - Tree Prank!",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3678213-cat-butt-filigree-christmas-bauble-tree-prank",
+   "stage": "published"
+  },
+  {
+   "id": "MW_201_Captive_Dual_Helix_Star_Passthrough",
+   "code": "MW_201",
+   "title": "HelixLock 12-Fin Star Passthrough Fidget Spinner",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3862599-helixlock-12-fin-star-passthrough-fidget-spinner",
+   "stage": "published"
+  },
+  {
+   "id": "MW_202_Triple_Concentric_Counter_Vortex_Spire",
+   "code": "MW_202",
+   "title": "Triple Counter-Vortex Spire - 3-Stage Fidget Cone",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3861988-triple-counter-vortex-spire-3-stage-fidget-cone",
+   "stage": "published"
+  },
+  {
+   "id": "MW_209_Mechanical_6Blade_Twist_Iris_Vault_Box",
+   "code": "MW_209",
+   "title": "6-Blade Twist Iris Vault Box - No Screws/Supports",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3861664-6-blade-twist-iris-vault-box-no-screws-supports",
+   "stage": "published"
+  },
+  {
+   "id": "MW_212_Topological_Truss_Clamp_Headphone_And_Cable_Dock",
+   "code": "MW_212",
+   "title": "Truss Desk Clamp Headphone & USB-C Cable Dock",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3862553-truss-desk-clamp-headphone-usb-c-cable-dock",
+   "stage": "published"
+  },
+  {
+   "id": "MW_225_High_Rise_Invasion_Sniper_Mask",
+   "code": "MW_225",
+   "title": "High-Rise Invasion Sniper Mask (4 & 5-Strap Kit)",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3870338-high-rise-invasion-sniper-mask-4-5-strap-kit",
+   "stage": "published"
+  },
+  {
+   "id": "MW_226_Sleeping_Shelf_Edge_Cat",
+   "code": "MW_226",
+   "title": "Sleeping Shelf-Edge Cat - Bookshelf Ledge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3870512-sleeping-shelf-edge-cat-print-in-place",
+   "stage": "published"
+  },
+  {
+   "id": "MW_228_Reading_Shelf_Edge_Fairy",
+   "code": "MW_228",
+   "title": "Reading Woodland Fairy - Bookshelf Edge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3870576-reading-woodland-fairy-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_250_Six_Layer_Spiral_Lotus_Passthrough_Cone",
+   "code": "MW_250",
+   "title": "HexaLotus 6-Layer Two-Way Spiral Cone Fidget",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3889170-hexalotus-6-layer-two-way-spiral-cone-fidget",
+   "stage": "published"
+  },
+  {
+   "id": "MW_258_Lint_Slayer_Fantasy_Sword_Port_Pick",
+   "code": "MW_258",
+   "title": "Lint Slayer Fantasy Sword Charging Port Pick Kit",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3891846",
+   "stage": "published"
+  },
+  {
+   "id": "MW_259_FlexiWave_Compliant_Accordion_Torus_Fidget",
+   "code": "MW_259",
+   "title": "FlexiWave Squishy Accordion Torus Fidget (No TPU)",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3896335",
+   "stage": "published"
+  },
+  {
+   "id": "MW_262_Festival_Wristband_Keepsake_Remover",
+   "code": "MW_262",
+   "title": "Festival Wristband Keepsake Remover (2-Tool Kit)",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3891780",
+   "stage": "published"
+  },
+  {
+   "id": "MW_263_Customizable_Digital_Cash_Gift_Card",
+   "code": "MW_263",
+   "title": "Customizable Digital Cash Gift Card (4-Color AMS)",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3891238-customizable-digital-cash-gift-card-4-color-ams",
+   "stage": "published"
+  },
+  {
+   "id": "MW_265_Stealth_Feline_Filigree_Coasters_And_Caddy",
+   "code": "MW_265",
+   "title": "Stealth Cat Butt Filigree Coasters & Fluted Caddy",
+   "publish_status": "LIVE",
+   "series_band": "viral_utility",
+   "makerworld_url": "https://makerworld.com/en/models/3933928",
+   "stage": "published"
+  },
+  {
+   "id": "MW_28_Fantasy_War_Hammer",
+   "code": "MW_28",
+   "title": "Demonic Skull Runic Battle Hammer Prop",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3679514-demonic-skull-runic-battle-hammer-prop",
+   "stage": "published"
+  },
+  {
+   "id": "MW_302_Popoi_Secret_Of_Mana_Cosplay_Hair_Feathers",
+   "code": "MW_302",
+   "title": "Popoi Secret of Mana Cosplay Hair Feathers",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3906800",
+   "stage": "published"
+  },
+  {
+   "id": "MW_304A_Jester_Mask_The_Freak_Circus",
+   "code": "MW_304",
+   "title": "Horned Jester Cosplay Mask - Full Adult Kit",
+   "publish_status": "WITHDRAWN",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "",
+   "stage": "withdrawn"
+  },
+  {
+   "id": "MW_304B_Jester_Mask_Only",
+   "code": "MW_304B_Jester_Mask_Only",
+   "title": "Jester Mask - The Freak Circus Cosplay",
+   "publish_status": "LIVE",
+   "series_band": "other",
+   "makerworld_url": "https://makerworld.com/en/models/3917749-jester-mask-the-freak-circus-cosplay",
+   "stage": "published"
+  },
+  {
+   "id": "MW_305_Prestige_Crystal_Rose_Caitlyn_Rifle",
+   "code": "MW_305",
+   "title": "`MW_305` — Prestige Select Crystal Rose Caitlyn Rifle (*League of Legends: Wild Rift*) — 52\" Pure Analytical Cosplay Prop Kit",
+   "publish_status": "DIRECT_WEB_ONLY",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "",
+   "stage": "shelved"
+  },
+  {
+   "id": "MW_30_Middle_Finger_Lattice_Christmas_Ornament",
+   "code": "MW_30",
+   "title": "Sneaky Middle Finger Filigree Christmas Bauble!",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3642672-sneaky-middle-finger-filigree-christmas-bauble",
+   "stage": "published"
+  },
+  {
+   "id": "MW_311A_Evangelion_Rei_Interface_Headset",
+   "code": "MW_311",
+   "title": "Evangelion Rei Interface Headset Hair Clips Pair",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3918337-evangelion-rei-interface-headset-hair-clips-pair",
+   "stage": "published"
+  },
+  {
+   "id": "MW_311B_Evangelion_Asuka_Interface_Headset",
+   "code": "MW_311B_Evangelion_Asuka_Interface_Headset",
+   "title": "Evangelion Asuka Interface Headset Hair Clips Pair",
+   "publish_status": "LIVE",
+   "series_band": "other",
+   "makerworld_url": "https://makerworld.com/en/models/3918341-evangelion-asuka-interface-headset-hair-clips-pair",
+   "stage": "published"
+  },
+  {
+   "id": "MW_312_LoveLive_Rina_Chan_Board_Cosplay_Mask",
+   "code": "MW_312",
+   "title": "Flip-Up Pixel Emotion Cosplay Mask - 2 Editions",
+   "publish_status": "DIRECT_WEB_ONLY",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "",
+   "stage": "shelved"
+  },
+  {
+   "id": "MW_31_Octagonal_European_4in1_Chainmail_Full_Plate",
+   "code": "MW_31",
+   "title": "Print-in-Place European 4-in-1 Chainmail Sheet",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3653285-print-in-place-european-4-in-1-chainmail-sheet",
+   "stage": "published"
+  },
+  {
+   "id": "MW_35_EmberCore_Holy_Hand_Grenade",
+   "code": "MW_35",
+   "title": "EmberCore Holy Hand Grenade - LED Cosplay Prop",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3680175-embercore-holy-hand-grenade-led-cosplay-prop",
+   "stage": "published"
+  },
+  {
+   "id": "MW_37AL_Beholder_Eye_Tyrant_Tentacle_Bracer",
+   "code": "MW_37",
+   "title": "Eldritch Eye-Tyrant Tentacle Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3928949-eldritch-eye-tyrant-tentacle-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_39AL_Winged_Demoness_Barbed_Vine_Bracer",
+   "code": "MW_39",
+   "title": "Winged Demoness & Barbed Vine Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3899493-winged-demoness-barbed-vine-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_43AL_Dwarven_Forge_Anvil_Hammer_Bracer",
+   "code": "MW_43",
+   "title": "Dwarven Forge Anvil & Hammer Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3915526",
+   "stage": "published"
+  },
+  {
+   "id": "MW_44AL_Void_Walker_Runic_Smoke_Bracer",
+   "code": "MW_44",
+   "title": "Void Wraith & Runic Smoke Cosplay Forearm Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3928915-void-wraith-runic-smoke-cosplay-forearm-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_46AL_Kraken_Octopus_Tentacle_Bracer",
+   "code": "MW_46",
+   "title": "Kraken Octopus Tentacle Cosplay Forearm Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3881715-kraken-octopus-tentacle-cosplay-forearm-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_48AL_Elven_WorldTree_Yggdrasil_Runic_Bracer",
+   "code": "MW_48",
+   "title": "World Tree Yggdrasil & Runes Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3895355",
+   "stage": "published"
+  },
+  {
+   "id": "MW_49AL_Druid_Living_Bark_Mushroom_Vine_Bracer",
+   "code": "MW_49",
+   "title": "Forest Druid Bark, Mushroom & Vine Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3928358-forest-druid-bark-mushroom-vine-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack",
+   "code": "MW_502",
+   "title": "Pipes & Drums Scatter Pack 28mm | GrimDad",
+   "publish_status": "LIVE",
+   "series_band": "tabletop_terrain",
+   "makerworld_url": "https://makerworld.com/en/models/3937155-pipes-drums-scatter-pack-28mm-grimdad",
+   "stage": "published"
+  },
+  {
+   "id": "MW_50AL_Cyberpunk_SciFi_Circuit_Conduit_Bracer",
+   "code": "MW_50",
+   "title": "Cyberpunk Circuit Cosplay Bracer (1\" Strap Slots)",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3813829-cyberpunk-circuit-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_51AL_Striking_Fanged_Cobra_Serpent_Bracer",
+   "code": "MW_51",
+   "title": "Striking Skeletal Cobra Serpent Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3928522",
+   "stage": "published"
+  },
+  {
+   "id": "MW_52AL_EmberCore_Elven_Openwork_Gem_Filigree_Bracer",
+   "code": "MW_52",
+   "title": "Elven Openwork Gem Filigree Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3928905-elven-openwork-gem-filigree-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_58AL_DeathKnight_Horned_Skull_Runic_Bracer",
+   "code": "MW_58",
+   "title": "Death-Knight Horned Skull Runic Cosplay Bracer",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3871219-death-knight-horned-skull-runic-cosplay-bracer",
+   "stage": "published"
+  },
+  {
+   "id": "MW_60_Flinns_Lantern_XL_19in",
+   "code": "MW_60",
+   "title": "Flins Lantern XL 19\" EmberCore Phone-App Prop",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3875450-flins-lantern-xl-19-embercore-phone-app-prop",
+   "stage": "published"
+  },
+  {
+   "id": "MW_60_Flins_Lantern_Wall_Hook",
+   "code": "MW_60",
+   "title": "Flins Lantern Gothic Wall Hook & Hidden Cleat",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3875753-flins-lantern-gothic-wall-hook-hidden-cleat",
+   "stage": "published"
+  },
+  {
+   "id": "MW_61_World_Tree_Pauldron",
+   "code": "MW_61",
+   "title": "World Tree Yggdrasil Cosplay Shoulder Pauldron",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3895165",
+   "stage": "published"
+  },
+  {
+   "id": "MW_64_Dragon_Shield_Door_Knocker",
+   "code": "MW_64",
+   "title": "Articulated Dragon Shield Door Knocker (2 Sizes)",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3815138-medieval-dragon-door-knocker-hidden-wall-cleat",
+   "stage": "published"
+  },
+  {
+   "id": "MW_66_Lumine_Inteyvat_Hair_Flowers",
+   "code": "MW_66",
+   "title": "Lumine Inteyvat Hair Flowers - 5-in-1 Wig Mount",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3806363-lumine-inteyvat-hair-flowers-5-in-1-wig-mount",
+   "stage": "published"
+  },
+  {
+   "id": "MW_69_Parametric_Filigree_Snowflake_Generator",
+   "code": "MW_69",
+   "title": "Customizable Snowflake Ornament Generator + 6Pack",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3749021-customizable-snowflake-ornament-generator-6pack",
+   "stage": "published"
+  },
+  {
+   "id": "MW_70_Universal_Studio_Prop_And_Ornament_Cradle_Suite",
+   "code": "MW_70",
+   "title": "Studio Prop, Weapon & Ornament Cradle Suite",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3792443-studio-prop-weapon-ornament-cradle-suite",
+   "stage": "published"
+  },
+  {
+   "id": "MW_71_Parametric_Mini_Book_Keychain_And_Shelf_Suite",
+   "code": "MW_71",
+   "title": "Mini TBR Arched Bookshelf & Sticker Book Keychains",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3785209-mini-tbr-arched-bookshelf-sticker-book-keychains",
+   "stage": "published"
+  },
+  {
+   "id": "MW_74_Baby_Dragon_Nest_In_Book",
+   "code": "MW_74",
+   "title": "Baby Dragon Nest in Book - Carved Tome Book Nook",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3792038-baby-dragon-nest-in-book-carved-tome-book-nook",
+   "stage": "published"
+  },
+  {
+   "id": "MW_78_Laying_On_Back_Book_Baby_Dragon",
+   "code": "MW_78",
+   "title": "Supine Baby Book Dragon - 4-Paw Book Holder Stand",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3792132-happy-baby-dragon-on-back-bookshelf-book-cradle",
+   "stage": "published"
+  },
+  {
+   "id": "MW_82_Sleeping_Shelf_Highland_Cow",
+   "code": "MW_82",
+   "title": "Sleeping Highland Cow - Bookshelf Edge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3830410-sleeping-highland-cow-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_83_Floppy_Eared_Basset_Hound_Pup",
+   "code": "MW_83",
+   "title": "Floppy-Eared Basset Hound Pup - Shelf Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3830439-floppy-eared-basset-hound-pup-shelf-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_84_Floppy_Eared_Lop_Shelf_Bunny",
+   "code": "MW_84",
+   "title": "Floppy-Eared Lop Bunny - Bookshelf Edge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3871946-floppy-eared-lop-bunny-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_85_Perched_Shelf_Edge_Little_Owl",
+   "code": "MW_85",
+   "title": "Perched Shelf-Edge Little Owl - Library Mascot",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3830467-perched-shelf-edge-little-owl-library-mascot",
+   "stage": "published"
+  },
+  {
+   "id": "MW_86_Chubby_Baby_Pygmy_Hippo",
+   "code": "MW_86",
+   "title": "Chubby Baby Pygmy Hippo - Bookshelf Edge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3870827-chubby-baby-pygmy-hippo-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_87_Sleepy_Shelf_Edge_Baby_Otter",
+   "code": "MW_87",
+   "title": "Sleepy Baby Otter - Bookshelf Edge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3838145-sleepy-baby-otter-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_88_Prowling_Alert_Baby_Dragon",
+   "code": "MW_88",
+   "title": "Prowling Baby Book Dragon - Shelf Edge Guardian",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3871982-prowling-baby-book-dragon-shelf-edge-guardian",
+   "stage": "published"
+  },
+  {
+   "id": "MW_89_Apron_Wearing_Library_Mouse",
+   "code": "MW_89",
+   "title": "Apron Library Mouse - Cottagecore Shelf Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3845875-spectacled-book-mouse-bookshelf-edge-statue",
+   "stage": "published"
+  },
+  {
+   "id": "MW_90_Perching_Mischievous_Goblin",
+   "code": "MW_90",
+   "title": "Perching Mischievous Book Goblin - Shelf Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3845800-scheming-fantasy-goblin-bookshelf-edge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_91_Curled_Tentacle_Shelf_Octopus",
+   "code": "MW_91",
+   "title": "Curled-Tentacle Shelf Octopus - Ledge Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3792404-curled-tentacle-shelf-octopus-ledge-sitter",
+   "stage": "published"
+  },
+  {
+   "id": "MW_92_Standing_Highland_Cow_And_Wooden_Fence",
+   "code": "MW_92",
+   "title": "Highland Cow & Split-Rail Fence - 2-Part Diorama",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3845760-highland-cow-split-rail-fence-2-part-diorama",
+   "stage": "published"
+  },
+  {
+   "id": "MW_93_Sleeping_Nine_Tailed_Kitsune_Waterfall",
+   "code": "MW_93",
+   "title": "Sleeping Nine-Tailed Kitsune - Bookshelf Sitter",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3907692",
+   "stage": "published"
+  },
+  {
+   "id": "MW_94_Kinetic_Blooming_Lotus_Tea_Lamp",
+   "code": "MW_94",
+   "title": "Kinetic Blooming Lotus Tea Lamp - Planetary Gears",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3801550-kinetic-blooming-lotus-tea-lamp-planetary-gears",
+   "stage": "published"
+  },
+  {
+   "id": "MW_96_Theater_Performer_Giant_Lollipop_Figurine",
+   "code": "MW_96",
+   "title": "Theater Performer with Giant Lollipop (*Clue* • Nov 12–15, 2026 • DPAC Secret Santa Gift)",
+   "publish_status": "SHELVED",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "",
+   "stage": "shelved"
+  },
+  {
+   "id": "MW_99_Baroque_Diamond_Filigree_Ponytail_Crest",
+   "code": "MW_99",
+   "title": "Baroque Ponytail Hair Crest — Curved Wig Pin Rig",
+   "publish_status": "LIVE",
+   "series_band": "hero_cosplay",
+   "makerworld_url": "https://makerworld.com/en/models/3815404-vodyanitsas-ponytail-hair-crest-filigree-genshin",
+   "stage": "published"
+  },
+  {
+   "id": "01_Hype_Chains_And_Warriors_Vault",
+   "code": "01_Hype_Chains_And_Warriors_Vault",
+   "title": "Custom Word Hype Chain & Award Medallion Maker",
+   "publish_status": "LIVE",
+   "series_band": "parametric_suite",
+   "makerworld_url": "https://makerworld.com/en/models/3714075-custom-word-hype-chain-award-medallion-maker",
+   "stage": "published"
+  },
+  {
+   "id": "01_Universal_Miniature_Bases",
+   "code": "01_Universal_Miniature_Bases",
+   "title": "Miniature Bases 15-170mm Maker | GrimDad",
+   "publish_status": "LIVE",
+   "series_band": "tabletop_suite",
+   "makerworld_url": "https://makerworld.com/en/models/3713706-miniature-bases-15-170mm-maker-grimdad",
+   "stage": "published"
+  },
+  {
+   "id": "02_Parametric_Movement_Trays",
+   "code": "02_Parametric_Movement_Trays",
+   "title": "Wargaming Movement Trays 15-170mm | GrimDad",
+   "publish_status": "LIVE",
+   "series_band": "tabletop_suite",
+   "makerworld_url": "https://makerworld.com/en/models/3714475-wargaming-movement-trays-15-170mm-grimdad",
+   "stage": "published"
+  },
+  {
+   "id": "03_Base_Size_Converters",
+   "code": "03_Base_Size_Converters",
+   "title": "Base Size Converters & Rings | GrimDad",
+   "publish_status": "LIVE",
+   "series_band": "tabletop_suite",
+   "makerworld_url": "https://makerworld.com/en/models/3714660-base-size-converters-rings-grimdad",
+   "stage": "published"
+  },
+  {
+   "id": "04_Display_Plinths_And_Flight_Stands",
+   "code": "04_Display_Plinths_And_Flight_Stands",
+   "title": "Display Plinths & Flight Stands | GrimDad",
+   "publish_status": "LIVE",
+   "series_band": "tabletop_suite",
+   "makerworld_url": "https://makerworld.com/en/models/3714625-display-plinths-flight-stands-grimdad",
+   "stage": "published"
+  }
+ ]
+}

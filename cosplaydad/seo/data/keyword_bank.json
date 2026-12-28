@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "generated_for": "seo_sprint_04_catalog_rescue",
+  "notes": "Curated 100% IP-safe MakerWorld keyword bank for @CosplayDad3D + GrimDad across all 5 strategic lanes. Every tag is lowercase, space-separated, deduplicated within each lane, free of waste tags, and verified against cosplaydad.publishing.ip_and_seo.BANNED_IP_TOKENS + audit_rules_v2.TERRAIN_IP_REDLIST + Nora firewall.",
+  "tag_rules": {
+    "exact_tag_count": 10,
+    "title_max_chars": 50,
+    "core_noun_window_chars": 25,
+    "slot_minimums": {"core": 2, "niche": 2, "feature": 1, "buyer": 1},
+    "brand_tag_required_lanes": ["grimdad_tabletop"],
+    "feature_claim_requires_evidence": true,
+    "preserve_kevin_franchise_names_in_titles": true
+  },
+  "global_waste_tags": [
+    "3d print", "3d printing", "3d printed", "3dprint", "3dprinting", "3d printable", "printable",
+    "bambu", "bambulab", "bambu lab", "pla", "petg", "stl", "stl file", "model", "3d model", "3d",
+    "cool", "awesome", "free", "makerworld", "print", "new", "best", "nice", "fun", "art", "design",
+    "file", "files", "printing", "maker", "gift", "funny", "sculpture", "practical print", "quick print",
+    "cosplaydad3d", "cosplaydad", "cosplay dad", "wearable", "mechanical", "kinetic", "fluted", "truss",
+    "snap", "heirloom"
+  ],
+  "unspaced_compound_fixes": {
+    "printinplace": "print in place", "a1mini": "a1 mini", "nosupports": "no supports", "noams": "no ams",
+    "catbutt": "cat butt", "lopbunny": "lop bunny", "librarymouse": "library mouse", "bookmouse": "book mouse",
+    "shelfsitter": "shelf sitter", "cozydecor": "cozy decor", "booknook": "book nook", "worldtree": "world tree",
+    "deathknight": "death knight", "catarmor": "cat armor", "shelfedgecompanions": "shelf edge sitter",
+    "worldofwarcraft": "(franchise - remove)", "6pack": "6 pack"
+  },
+  "designer_speak_banned": [
+    "engineered", "engineering", "architecture", "topological", "topology", "compliant mechanism", "paradigm",
+    "seamless", "elevate", "unleash", "next-level", "next level", "game-changer", "game changer", "synergy",
+    "bespoke", "curated", "reads as", "surface-normal", "involute", "isohedral", "chiral", "anisotropic",
+    "hyperboloid", "phyllotaxis", "quadrature", "epicyclic", "kinematic", "monolithic", "premium",
+    "ultimate", "state-of-the-art", "cutting-edge", "meet the", "telemetry", "watertight", "2-manifold"
+  ],
+  "personal_name_tokens": ["kevin", "magz", "mia"],
+  "searchable_core_nouns": [
+    "fidget", "spinner", "passthrough", "cone", "ring", "box", "iris box", "clamp", "headphone", "stand",
+    "holder", "lamp", "lantern", "light", "tea light", "bracer", "pauldron", "mask", "headset", "hair",
+    "crown", "clip", "feathers", "flowers", "hammer", "grenade", "chainmail", "ornament", "bauble",
+    "snowflake", "bookshelf", "book", "keychain", "dragon", "cat", "owl", "otter", "bunny", "cow", "hippo",
+    "mouse", "goblin", "octopus", "kitsune", "fairy", "hound", "diorama", "coaster", "coasters", "card",
+    "remover", "cleaner", "knocker", "hook", "bases", "trays", "converters", "plinths", "scatter", "terrain",
+    "chain", "medallion", "sitter", "nook", "wristband"
+  ],
+  "lanes": {
+    "grimdad_tabletop": {
+      "label": "GrimDad Tabletop (28-32mm terrain, ruins, bases, trays, scatter, markers, painting utilities)",
+      "brand_tag": "grimdad",
+      "title_formula": "[Searchable Words] [Scale] | GrimDad",
+      "high_volume_cores": [
+        "tabletop terrain", "wargaming terrain", "miniature bases", "scatter terrain", "wargaming",
+        "tabletop", "miniatures", "movement trays", "28mm terrain", "32mm terrain", "miniature terrain",
+        "gothic ruins"
+      ],
+      "mid_tier_niche_tags": [
+        "grimdark terrain", "ruined building", "industrial terrain", "scifi terrain", "fantasy terrain",
+        "objective markers", "base converter", "base adapter", "rebasing", "flight stand", "display plinth",
+        "28mm bases", "32mm bases", "oval bases", "square bases", "magnet bases", "skirmish terrain",
+        "barricades", "crates and barrels", "pipes and tanks", "battlefield scatter", "paint handle",
+        "miniature painting", "wet palette", "dice tray", "tabletop scenery", "bunker ruins", "modular walls"
+      ],
+      "feature_filter_tags": [
+        "support free", "no supports", "a1 mini", "customizable", "openscad", "ready to print",
+        "magnet ready", "single color", "no ams", "filled plates", "stackable"
+      ],
+      "buyer_intent_tags": [
+        "wargaming gift", "tabletop gaming", "miniature painter", "skirmish game", "game night",
+        "hobby desk", "board game", "tabletop rpg", "club terrain", "tournament play"
+      ],
+      "banned_jargon_leads": [
+        "scatterforge", "canforge", "foldforge", "citadel-vault", "parametric", "universal", "ultimate",
+        "1.", "topological"
+      ]
+    },
+    "cosplay_armor_masks": {
+      "label": "Cosplay armor, bracers, pauldrons, masks, wig-safe mounts & hero props (LARP, ren faire, conventions)",
+      "brand_tag": "",
+      "high_volume_cores": [
+        "cosplay", "cosplay armor", "cosplay prop", "cosplay mask", "bracer", "pauldron", "mask",
+        "costume", "cosplay weapon", "larp", "hair clip", "hair accessory", "battle hammer", "hair crown"
+      ],
+      "mid_tier_niche_tags": [
+        "forearm bracer", "vambrace", "gauntlet", "shoulder armor", "fantasy armor", "dark fantasy",
+        "fantasy hammer", "skull prop", "demon skull", "larp weapon", "ren faire", "renaissance faire",
+        "ponytail crown", "hair crest", "cosplay hairpin", "cosplay hair accessory", "wig accessory",
+        "wig clip", "filigree", "fantasy cosplay", "jester mask", "horned mask", "halloween mask",
+        "anime cosplay", "elven armor", "druid", "viking", "medieval armor", "costume prop"
+      ],
+      "feature_filter_tags": [
+        "no supports", "a1 mini", "strap slots", "wig safe", "multi part", "split for printing",
+        "no glue", "led ready", "magnet mount", "single color"
+      ],
+      "buyer_intent_tags": [
+        "convention", "halloween prop", "halloween costume", "larp gear", "ren faire costume",
+        "cosplayer gift", "costume party", "display piece", "masquerade"
+      ],
+      "banned_jargon_leads": [
+        "baroque", "supine", "rig", "inteyvat", "vodyanitsas", "demonic", "runic", "eldritch", "armory"
+      ]
+    },
+    "embercore_led_props": {
+      "label": "EmberCore LED props, lanterns, glowing staffs, MH001 lamps, tea lights, CyberBrick",
+      "brand_tag": "embercore",
+      "high_volume_cores": [
+        "led lamp", "lantern", "night light", "tea light holder", "lamp", "led lantern", "cosplay prop",
+        "light up prop", "desk lamp", "mood light", "lotus lamp", "flower lamp"
+      ],
+      "mid_tier_niche_tags": [
+        "blooming lotus", "kinetic lamp", "planetary gears", "led tea light", "mechanical flower",
+        "shadow lamp", "gothic lantern", "glowing staff", "lamp kit", "esp32", "phone controlled",
+        "wifi led", "animated fire", "filigree lamp", "tea light lamp", "candle holder",
+        "cosplay lantern", "glowing prop", "table lamp", "ambient light", "ambient lamp"
+      ],
+      "feature_filter_tags": [
+        "no supports", "no screws", "no glue", "a1 mini", "led", "mh001", "cyberbrick",
+        "battery powered", "no ams", "single color"
+      ],
+      "buyer_intent_tags": [
+        "home decor", "bedroom decor", "housewarming gift", "mothers day gift", "relaxing light",
+        "cosplay lighting", "halloween decor", "meditation decor", "gift for mom"
+      ],
+      "banned_jargon_leads": [
+        "kinetic", "planetary", "star-planetary", "clockwork", "helical", "epicyclic", "embercore-only",
+        "bafflecore"
+      ]
+    },
+    "bambu_functional_desk": {
+      "label": "Bambu P2S/H2S/AMS accessories, desk clamps, headphone holders, cable clips, Gridfinity, EDC tools, photo stands",
+      "brand_tag": "",
+      "high_volume_cores": [
+        "headphone stand", "headphone holder", "desk organizer", "cable organizer", "desk clamp",
+        "keychain", "display stand", "phone stand", "gridfinity", "desk accessories",
+        "phone port cleaner", "photo stand", "wristband remover", "keychain tool"
+      ],
+      "mid_tier_niche_tags": [
+        "headphone hanger", "usb c cable holder", "cable clip", "desk setup", "gaming setup",
+        "usb c cleaner", "lint cleaner", "edc tool", "mini sword", "fantasy sword",
+        "festival wristband", "concert keepsake", "music festival", "rave gear", "turntable",
+        "product photography", "ornament stand", "sphere stand", "sword stand", "prop stand",
+        "ams accessories", "p2s accessories", "h2s accessories", "spool holder", "filament clip",
+        "cable comb", "under desk mount"
+      ],
+      "feature_filter_tags": [
+        "no supports", "a1 mini", "customizable", "openscad", "no screws", "print in place",
+        "snap fit", "no glue", "single color", "no ams"
+      ],
+      "buyer_intent_tags": [
+        "gamer gift", "office gift", "stocking stuffer", "festival gift", "dad gift", "home office",
+        "cosplay photography", "small business", "desk upgrade"
+      ],
+      "banned_jargon_leads": [
+        "truss", "topological", "dock", "suite", "lint slayer", "keepsake", "cradle", "aegis"
+      ]
+    },
+    "pip_fidgets_decor": {
+      "label": "Print-in-place chainmail, passthrough fidgets, clickers, bookshelf edge sitters, book nooks, ornaments, planters",
+      "brand_tag": "",
+      "high_volume_cores": [
+        "fidget toy", "fidget", "desk toy", "shelf sitter", "bookshelf decor", "book nook",
+        "christmas ornament", "planter", "chainmail", "home decor", "spiral cone", "iris box",
+        "book holder", "mini bookshelf", "snowflake ornament", "bookshelf", "desk organizer", "keychain"
+      ],
+      "mid_tier_niche_tags": [
+        "passthrough fidget", "impossible passthrough", "spiral fidget", "impossible cone",
+        "lotus fidget", "kinetic toy", "kinetic desk toy", "optical illusion", "squishy fidget",
+        "fidget ring", "sensory fidget", "flexible print", "mechanical box", "twist box", "dice box",
+        "ring box", "stash box", "fidget clicker", "book dragon", "baby dragon", "book stand",
+        "mini book keychain", "miniature book", "tbr shelf", "sticker book", "name ornament",
+        "personalized ornament", "custom name", "pet ornament", "gift tag", "winter decor",
+        "booktok", "romantasy", "cottagecore", "succulent planter"
+      ],
+      "feature_filter_tags": [
+        "print in place", "no supports", "no ams", "a1 mini", "no glue", "no screws", "no tpu",
+        "customizable", "openscad", "single color"
+      ],
+      "buyer_intent_tags": [
+        "stress relief", "office gift", "book lover", "reader gift", "bookish gift", "teacher gift",
+        "stocking stuffer", "christmas gift", "kids gift", "book club"
+      ],
+      "banned_jargon_leads": [
+        "helixlock", "hexalotus", "flexiwave", "vortex", "counter-vortex", "spire", "torus", "compliant",
+        "supine", "vault", "6-blade", "tbr", "generator", "6pack"
+      ]
+    }
+  }
+}

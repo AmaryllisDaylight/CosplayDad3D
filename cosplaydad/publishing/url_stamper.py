@@ -48,6 +48,11 @@ from cosplaydad.publishing.facebook_community import (
     extract_model_specs,
     resolve_model_folder,
 )
+from cosplaydad.seo.links_hub_seo import (
+    card_meta_from_specs,
+    load_registry_models,
+    upgrade_existing_links_html,
+)
 
 MAKERWORLD_MODEL_URL_RE = re.compile(
     r"^https://(?:www\.)?makerworld\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?models/\d+[^\s]*$",
@@ -335,23 +340,9 @@ def update_instagram_instructions_docx(
     return ig_docx
 
 
-def _card_meta_for_specs(specs, dm_keyword: str) -> tuple[str, str, str]:
-    """Return `(emoji, tag_line, desc_line)` for the Bio Link Hub card."""
-    if specs.archetype == "holiday_gag":
-        emoji = "🎄" if specs.sub_flavor != "gag_prank" else "🐱"
-        tag = f"New Release • Free Holiday Print (Code: {dm_keyword})"
-    elif specs.archetype == "cosplay_led":
-        emoji = "🔥" if specs.is_led_esp32 else "🛡️"
-        tag = f"New Release • {'LED Prop + PDF Guide' if specs.is_led_esp32 else 'Wearable Cosplay STL'}"
-    else:
-        emoji = "⚙️" if specs.is_scad else "🧰"
-        tag = f"New Release • {'Live OpenSCAD Customizer' if specs.is_scad else 'Workshop Utility Suite'}"
-
-    desc_src = specs.file_note or specs.profile_summary or f"{specs.layer_height} • {specs.supports}"
-    desc = " ".join(desc_src.split())
-    if len(desc) > 92:
-        desc = desc[:89].rsplit(" ", 1)[0] + "..."
-    return emoji, tag, desc
+def _card_meta_for_specs(specs, dm_keyword: str, folder_name: str = "") -> tuple[str, str, str]:
+    """Return `(emoji, tag_line, desc_line)` via the deterministic 8-Collection hub classifier."""
+    return card_meta_from_specs(specs, dm_keyword, folder_name=folder_name)
 
 
 ANALYTICS_SCRIPT_TAG = '<script src="/analytics.js" defer></script>'
@@ -367,13 +358,27 @@ def _strip_retired_velvetcaliper_cards(html_text: str) -> str:
     return _RETIRED_ACCESSORIES_CARD_RE.sub("\n\n    ", html_text)
 
 
+def _seo_upgrade_hub_html(html_text: str, funnel_dir: Path) -> str:
+    """Re-render the hub as the categorized 8-Collection SEO page (canonical, OG, JSON-LD)."""
+    reg_path = Path(funnel_dir) / "live_makerworld_links.json"
+    if not reg_path.is_file():
+        return html_text
+    reg_models = load_registry_models(reg_path)
+    if not reg_models:
+        return html_text
+    return upgrade_existing_links_html(html_text, registry_models=reg_models)
+
+
 def _mirror_hub_html_to_pwa(hub_path: Path, workspace_root: Path) -> Path | None:
     """Mirror `MakerWorld_Bio_Link_Hub_Preview.html` into `pwa_public/links.html` with analytics enabled."""
     pwa_dir = workspace_root / "pwa_public"
     if not pwa_dir.exists():
         return None
     pwa_links = pwa_dir / "links.html"
-    content = _strip_retired_velvetcaliper_cards(hub_path.read_text(encoding="utf-8"))
+    content = _seo_upgrade_hub_html(
+        _strip_retired_velvetcaliper_cards(hub_path.read_text(encoding="utf-8")),
+        hub_path.parent,
+    )
     if "/analytics.js" not in content:
         if "</body>" in content:
             content = content.replace("</body>", f"  {ANALYTICS_SCRIPT_TAG}\n</body>", 1)
@@ -441,7 +446,7 @@ def update_bio_link_hub_html(
     else:
         updated_html = cleaned_html.replace("</div>\n</body>", f"{new_card}\n  </div>\n</body>")
 
-    hub_path.write_text(updated_html, encoding="utf-8")
+    hub_path.write_text(_seo_upgrade_hub_html(updated_html, funnel_dir), encoding="utf-8")
     updated_paths = [hub_path]
 
     # Sync deploy-ready mirror into `pwa_public/links.html` for `https://cosplaydad3d.web.app/links.html`
@@ -483,7 +488,7 @@ def remove_bio_link_hub_card(
     cleaned_html = card_pattern.sub(lambda m: "" if _should_remove(m) else m.group(0), raw_html)
     updated_paths: list[Path] = []
     if cleaned_html != raw_html:
-        hub_path.write_text(cleaned_html, encoding="utf-8")
+        hub_path.write_text(_seo_upgrade_hub_html(cleaned_html, funnel_dir), encoding="utf-8")
         updated_paths.append(hub_path)
 
     pwa_dir = workspace_root / "pwa_public"
@@ -578,7 +583,7 @@ def stamp_makerworld_url(
         model_dir.name,
         existing_kw=dm_keyword or existing_entry.get("dm_keyword"),
     )
-    emoji, tag_line, desc_line = _card_meta_for_specs(specs, final_kw)
+    emoji, tag_line, desc_line = _card_meta_for_specs(specs, final_kw, folder_name=model_dir.name)
 
     now_iso = dt.datetime.now().isoformat(timespec="seconds")
     reg_data["updated_at"] = now_iso

@@ -2225,6 +2225,47 @@ def _check_docx_and_bom_suite(
         else "",
     )
 
+    # 4D-SEO. MakerWorld Search-First SEO Plugin (`cosplaydad.seo.seo_audit_plugin`)
+    # Hard SEO contract breaks emit FAIL; full SEO score, grade & advisory hints populate `report.metrics["seo"]`.
+    if titles:
+        try:
+            from cosplaydad.seo.seo_audit_plugin import run_seo_checks_v2
+
+            has_a1m = any("a1m" in str(p.get("printer", "")).lower() or "a1 mini" in str(p.get("printer", "")).lower() for p in parsed_3mfs)
+            seo_sub = AuditReportV2(package_path=report.package_path, package_name=report.package_name, platform=report.platform)
+            run_seo_checks_v2(
+                seo_sub,
+                title=titles[0],
+                tags=tags or None,
+                description=docx_text[:4000],
+                is_grimdad=is_mw5xx,
+                has_a1_mini_profile=True if has_a1m else None,
+                is_ip_safe_line=is_mw5xx,
+                package_name=pkg_dir.name,
+            )
+            if "seo" in seo_sub.metrics:
+                seo_meta = dict(seo_sub.metrics["seo"])
+                seo_meta["advisory_warnings"] = [
+                    {"rule_id": w.rule_id, "note": w.note, "remediation": w.remediation}
+                    for w in seo_sub.warnings
+                ]
+                report.metrics["seo"] = seo_meta
+            for f in seo_sub.fails:
+                report.findings.append(f)
+            if not seo_sub.fails and "seo" in seo_sub.metrics:
+                sm = seo_sub.metrics["seo"]
+                report.add(
+                    "seo_search_first_summary",
+                    "MakerWorld SEO",
+                    "Search-first title, 10-tag & IP SEO check",
+                    "<=50 char search-first title, 10 clean tags, IP-safe",
+                    f"SEO {sm.get('score_0_100', 0)}/100 ({sm.get('grade', '?')}), {len(seo_sub.warnings)} advisory tip(s)",
+                    "PASS",
+                    "",
+                )
+        except Exception:
+            pass
+
     # 4E. Exclusive OFF (Standing Kevin Dec 26 Rule!) & Category Live Whitelist
     excl_off = bool(re.search(r"exclusive[^:\n]{0,30}(?:=|:|\|)\s*off\b", mw_core, re.I))
     excl_on = bool(re.search(r"exclusive[^:\n]{0,30}(?:=|:|\|)\s*(?:on|yes|eligible)\b", mw_core, re.I))

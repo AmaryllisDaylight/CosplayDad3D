@@ -618,6 +618,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     rep.add_argument("--all", action="store_true", help="Include all historical events + archived daily rollups")
     rep.add_argument("--json", action="store_true", help="Output structured JSON")
     rep.add_argument("--no-support", action="store_true", help="Skip support forum inbox check")
+    rep.add_argument("--seo", action="store_true", help="Include 17-bucket organic search, UTM & landing-page funnel report")
+    rep.add_argument("--gsc-export", default=None, help="Path to Google Search Console .zip or folder export")
+    rep.add_argument("--gsc-pages", default=None, help="Path to Google Search Console Pages.csv")
+    rep.add_argument("--gsc-queries", default=None, help="Path to Google Search Console Queries.csv")
+    rep.add_argument("--catalog", default=None, help="Path to models_catalog.json for query clustering")
+    rep.add_argument("--format", choices=["cli", "md", "json"], default="cli", help="SEO report format")
 
     rol = sub.add_parser("rollup", help="Compact raw events older than N days into daily archive docs")
     rol.add_argument("--older-than", type=int, default=90, help="Days threshold (default: 90)")
@@ -636,8 +642,40 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         events = fetch_events(start_day=start_day)
         archives = fetch_daily_archives(start_day=start_day)
-        summary = summarize_analytics(events, daily_archives=archives, now_utc=now, days=days)
         support_snap = None if getattr(args, "no_support", False) else fetch_support_snapshot()
+
+        wants_seo = bool(
+            getattr(args, "seo", False)
+            or getattr(args, "gsc_export", None)
+            or getattr(args, "gsc_pages", None)
+            or getattr(args, "gsc_queries", None)
+        )
+        if wants_seo:
+            from cosplaydad.seo import seo_telemetry
+
+            combined = seo_telemetry.summarize_seo_analytics(
+                events,
+                daily_archives=archives,
+                gsc_export=getattr(args, "gsc_export", None),
+                gsc_pages=seo_telemetry.import_gsc_csv(args.gsc_pages, kind="pages") if getattr(args, "gsc_pages", None) else None,
+                gsc_queries=seo_telemetry.import_gsc_csv(args.gsc_queries, kind="queries") if getattr(args, "gsc_queries", None) else None,
+                catalog_path=getattr(args, "catalog", None) or (REPO_ROOT / "pwa_public" / "models_catalog.json"),
+                now_utc=now,
+                days=days,
+            )
+            fmt = "json" if getattr(args, "json", False) else getattr(args, "format", "cli")
+            if fmt == "json":
+                out = dict(combined)
+                if support_snap is not None:
+                    out["support_inbox"] = support_snap
+                print(json.dumps(out, indent=2, ensure_ascii=False))
+            elif fmt == "md":
+                print(seo_telemetry.format_seo_report_md(combined))
+            else:
+                print(seo_telemetry.format_combined_analytics_seo_report(combined, support_snap=support_snap))
+            return 0
+
+        summary = summarize_analytics(events, daily_archives=archives, now_utc=now, days=days)
 
         if getattr(args, "json", False):
             out = dict(summary)

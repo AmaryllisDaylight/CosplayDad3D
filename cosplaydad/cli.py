@@ -28,7 +28,8 @@ Examples:
     cd3d vault [search|fetch|list|...]  # CC0 Organic Donor Vault & Anti-Clone Chimera Forge
     cd3d inbox [convert-inbox|...]      # Run CMS inbox processor
     cd3d support [check|view|reply]     # Builder Support Forum CLI
-    cd3d analytics [report|rollup]      # First-party cosplaydad3d.web.app traffic & clicks CLI
+    cd3d analytics [report|rollup]      # First-party cosplaydad3d.web.app traffic & clicks CLI (--seo supported)
+    cd3d seo [score|build-pwa|...]      # MakerWorld SEO scorer, PWA SSR/sitemap/JSON-LD, rescue & Pinterest kit
     cd3d command-center                 # Launch local Desktop Command Center (:5055)
     cd3d labs [--audit] [--json]        # Show active R&D labs, archive summary & graduation hygiene audit
 """
@@ -352,6 +353,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return _delegate_module("cosplaydad.ops.support_forum", rest or ["check"])
     if cmd == "analytics":
         return _delegate_module("cosplaydad.ops.site_analytics", rest or ["report"])
+    if cmd == "seo":
+        from cosplaydad.seo import cli_main as _seo_cli_main
+
+        return int(_seo_cli_main(rest))
     if cmd == "command-center":
         return _delegate_module("cosplaydad.ops.command_center", rest)
 

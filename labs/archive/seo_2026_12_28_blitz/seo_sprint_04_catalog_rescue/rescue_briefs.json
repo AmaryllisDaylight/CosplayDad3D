@@ -1,0 +1,284 @@
+{
+  "schema_version": 2,
+  "notes": "Curated rescue briefs (copy layer). The engine (catalog_seo_rescuer.py) picks the best title candidate that passes every hard gate, filters and slot-balances the tag priority list to exactly 10, verifies each feature tag against positive AND contradicting package evidence, and validates the 2-line hook for voice/IP/firewall/privacy. Facts in hooks come from each model's own MODEL_LISTING.md / 00_MAKERWORLD_UPLOAD_ANSWERS.docx (read-only).",
+  "known_leak_watchlist": [
+    "MW_201_Captive_Dual_Helix_Star_Passthrough",
+    "MW_202_Triple_Concentric_Counter_Vortex_Spire",
+    "MW_250_Six_Layer_Spiral_Lotus_Passthrough_Cone",
+    "MW_259_FlexiWave_Compliant_Accordion_Torus_Fidget",
+    "MW_78_Laying_On_Back_Book_Baby_Dragon",
+    "MW_212_Topological_Truss_Clamp_Headphone_And_Cable_Dock",
+    "MW_209_Mechanical_6Blade_Twist_Iris_Vault_Box",
+    "MW_94_Kinetic_Blooming_Lotus_Tea_Lamp",
+    "MW_99_Baroque_Diamond_Filigree_Ponytail_Crest",
+    "MW_258_Lint_Slayer_Fantasy_Sword_Port_Pick",
+    "MW_262_Festival_Wristband_Keepsake_Remover",
+    "MW_70_Universal_Studio_Prop_And_Ornament_Cradle_Suite",
+    "MW_71_Parametric_Mini_Book_Keychain_And_Shelf_Suite",
+    "MW_69_Parametric_Filigree_Snowflake_Generator",
+    "MW_28_Fantasy_War_Hammer"
+  ],
+  "briefs": {
+    "MW_201_Captive_Dual_Helix_Star_Passthrough": {
+      "core_noun": "Passthrough Fidget",
+      "title_candidates": [
+        "Star Passthrough Fidget with Twist-Lock Desk Stand",
+        "Passthrough Fidget Spinner - Star Spiral, 2 Modes"
+      ],
+      "tag_priority": [
+        "fidget toy", "desk toy", "passthrough fidget", "impossible passthrough", "spiral fidget",
+        "kinetic toy", "stress relief", "no supports", "no ams", "a1 mini", "office gift"
+      ],
+      "hook": [
+        "Star passthrough fidget that drops straight through itself, or twist-locks onto its own desk stand so the outer ring stops rolling off the table.",
+        "I got tired of chasing the sleeve under my desk... so it got a stand. Prints in 3 parts with no supports and no AMS color swaps."
+      ],
+      "why": "Coined codename 'HelixLock' leads the live title; buyers search 'passthrough fidget', not invented brand words. 74 views / 0 downloads at 4.5 days."
+    },
+    "MW_202_Triple_Concentric_Counter_Vortex_Spire": {
+      "core_noun": "Spiral Cone Fidget",
+      "title_candidates": [
+        "Spiral Cone Fidget - 3 Layers Spin Opposite Ways",
+        "3-Layer Spiral Cone Fidget - Counter-Spinning Toy"
+      ],
+      "tag_priority": [
+        "fidget toy", "spiral cone", "spiral fidget", "impossible cone", "passthrough fidget", "desk toy",
+        "stress relief", "no supports", "a1 mini", "no ams", "office gift"
+      ],
+      "hook": [
+        "Spiral cone fidget with 3 layers that spin opposite ways at the same time: pinch the tip, lift, and watch it twist.",
+        "Basic 2-piece spiral cones tend to jam halfway up, so this one uses 3 counter-spinning stages instead. No supports, and no AMS purge if you print each piece its own color."
+      ],
+      "why": "Invented phrase 'Counter-Vortex Spire' leads; the searchable noun 'Fidget Cone' sits past character 30. 77 views / 0 downloads."
+    },
+    "MW_250_Six_Layer_Spiral_Lotus_Passthrough_Cone": {
+      "core_noun": "Spiral Cone Fidget",
+      "title_candidates": [
+        "6-Layer Lotus Spiral Cone Fidget - No Supports",
+        "Lotus Spiral Cone Fidget - 6 Layers, Two Ways"
+      ],
+      "tag_priority": [
+        "spiral cone", "fidget toy", "passthrough fidget", "impossible cone", "lotus fidget",
+        "kinetic desk toy", "optical illusion", "stress relief", "no supports", "no glue", "a1 mini"
+      ],
+      "hook": [
+        "6-layer spiral cone fidget that passes straight through both ways: up out the top like a lotus opening, or down through the bottom like a waterfall.",
+        "Most spiral cones stop at 2 or 3 layers before the tips pinch shut... this one gets to 6 with no supports, no glue and no brim. Print-and-play PDF guide included."
+      ],
+      "why": "Coined codename 'HexaLotus' leads the live title and URL slug. 36 views / 0 downloads."
+    },
+    "MW_259_FlexiWave_Compliant_Accordion_Torus_Fidget": {
+      "core_noun": "Fidget Ring",
+      "title_candidates": [
+        "Squishy Fidget Ring - Bendy PLA, No TPU, 3 Sizes",
+        "Squishy Fidget Ring in Plain PLA - No TPU, 3 Sizes"
+      ],
+      "tag_priority": [
+        "fidget toy", "desk toy", "squishy fidget", "fidget ring", "sensory fidget", "stress relief",
+        "flexible print", "print in place", "no supports", "no tpu", "a1 mini"
+      ],
+      "hook": [
+        "Squishy fidget ring that actually flexes and springs back, printed in plain PLA (no TPU needed) and offered in 3 sizes.",
+        "It's all accordion folds, so it squishes in your hand like a stress ball. Prints in place with no supports, and every size fits an A1 Mini."
+      ],
+      "why": "Coined codename 'FlexiWave' leads; academic folder words (compliant / torus) leak into tags ('compliant mechanism'). 19 views / 0 downloads."
+    },
+    "MW_78_Laying_On_Back_Book_Baby_Dragon": {
+      "core_noun": "Book Holder",
+      "title_candidates": [
+        "Baby Dragon Book Holder - 4-Paw Bookshelf Stand",
+        "Baby Dragon Book Holder - Holds Book on 4 Paws"
+      ],
+      "tag_priority": [
+        "book holder", "shelf sitter", "bookshelf decor", "book dragon", "baby dragon", "book stand",
+        "booktok", "romantasy", "reader gift", "single color", "no glue"
+      ],
+      "hook": [
+        "Baby dragon book holder: he lies on his back on your shelf and holds your current read up on all four paws.",
+        "One-piece single-color print that sits flat and steady (no rocking on his spine), so a paperback or small e-reader stays put. Fun gift for any book lover."
+      ],
+      "why": "Academic lead word 'Supine' in registry vs 'Happy Baby Dragon on Back' live; URL slug still carries the old cradle name. 149 views / 2 downloads at 13.6 days.",
+      "feature_note": "Package uses build-plate organic tree supports, so NO 'no supports' tag is claimed (single-color 1-piece print verified)."
+    },
+    "MW_212_Topological_Truss_Clamp_Headphone_And_Cable_Dock": {
+      "core_noun": "Headphone Stand",
+      "title_candidates": [
+        "Headphone Stand Desk Clamp + USB-C Cable Holder",
+        "Headphone Holder Desk Clamp with USB-C Cable Clip"
+      ],
+      "tag_priority": [
+        "headphone stand", "headphone holder", "desk clamp", "headphone hanger", "usb c cable holder",
+        "desk setup", "gaming setup", "no supports", "a1 mini", "gamer gift", "cable organizer"
+      ],
+      "hook": [
+        "Headphone stand that clamps onto your desk edge (12-46 mm thick) with a 3-slot USB-C cable holder right at desk height.",
+        "Prints flat on its side so the clamp won't snap along the layer lines when you crank it tight, and the wide cradle won't dent your headband. No supports."
+      ],
+      "why": "Jargon lead 'Truss'; the buyer noun 'Headphone' sits behind it and 'truss' / 'usb c' are wasted tags. 137 views / 4 downloads."
+    },
+    "MW_209_Mechanical_6Blade_Twist_Iris_Vault_Box": {
+      "core_noun": "Iris Box",
+      "title_candidates": [
+        "Mechanical Iris Box - Twist to Open, No Screws",
+        "Iris Box - Twist-Open Mechanical Box, No Screws"
+      ],
+      "tag_priority": [
+        "iris box", "desk organizer", "mechanical box", "twist box", "dice box", "ring box", "stash box",
+        "no supports", "no screws", "stocking stuffer", "a1 mini"
+      ],
+      "hook": [
+        "Mechanical iris box: twist the collar and 6 blades swing open to a full 55 mm opening, then twist back to close.",
+        "No screws and no supports, and the pins are big and hidden underneath so they don't snap during assembly. Good for dice, rings or a little keepsake."
+      ],
+      "why": "Numeric lead '6-Blade' + jargon 'Vault' push 'Iris Box' to character 15; description opens with codename 'Aegis-6' and all-caps banner. 236 views / 5 downloads."
+    },
+    "MW_94_Kinetic_Blooming_Lotus_Tea_Lamp": {
+      "core_noun": "Tea Light Holder",
+      "title_candidates": [
+        "Blooming Lotus Tea Light Holder - Twist to Open",
+        "Lotus Flower Tea Light Lamp - Twist Base to Bloom"
+      ],
+      "tag_priority": [
+        "tea light holder", "lotus lamp", "flower lamp", "blooming lotus", "led tea light",
+        "planetary gears", "mechanical flower", "no supports", "no screws", "home decor", "housewarming gift"
+      ],
+      "hook": [
+        "Blooming lotus tea light holder: twist the base and 12 filigree petals open from a closed bud into a glowing flower.",
+        "All mechanical with real planetary gears you can watch turning... no screws, no glue, no supports. Drop in an LED tea light and it throws leaf shadows on the wall."
+      ],
+      "why": "Jargon lead 'Kinetic' and gear-spec tail 'Planetary Gears' hide the buyer noun 'tea light holder'. 162 views / 0 downloads at 12 days = biggest view-to-download leak in the catalog."
+    },
+    "MW_99_Baroque_Diamond_Filigree_Ponytail_Crest": {
+      "core_noun": "Hair Crown",
+      "title_candidates": [
+        "Filigree Ponytail Hair Crown for Cosplay Wigs",
+        "Cosplay Ponytail Hair Crown - Filigree Wig Clip"
+      ],
+      "tag_priority": [
+        "hair crown", "cosplay", "hair clip", "ponytail crown", "cosplay hair accessory", "wig accessory",
+        "cosplay hairpin", "filigree", "a1 mini", "cosplayer gift", "fantasy cosplay"
+      ],
+      "hook": [
+        "Filigree ponytail hair crown for cosplay wigs that curves to fit the back of your head, so it sits snug at the top of a high ponytail.",
+        "It pins in with a curved center pin and a hidden wig rig, so nothing metal shows from the front. Fits an A1 Mini and comes with a 2-page pinning guide."
+      ],
+      "why": "Em dash + 'Baroque' lead + 'Rig' jargon; URL slug still carries a legacy franchise-style name. 126 views / 0 downloads.",
+      "feature_note": "Plate 1 (curved crest) uses build-plate tree supports (only Plate 2 pin kit is support-free), so NO 'no supports' tag is claimed (A1 Mini profile verified)."
+    },
+    "MW_258_Lint_Slayer_Fantasy_Sword_Port_Pick": {
+      "core_noun": "Port Lint Cleaner",
+      "title_candidates": [
+        "Phone Port Lint Cleaner - Fantasy Sword Keychain",
+        "USB-C Port Cleaner Keychain - Tiny Fantasy Sword"
+      ],
+      "tag_priority": [
+        "phone port cleaner", "keychain tool", "usb c cleaner", "lint cleaner", "fantasy sword", "mini sword",
+        "edc tool", "stocking stuffer", "no supports", "a1 mini", "dad gift"
+      ],
+      "hook": [
+        "Phone port lint cleaner shaped like a tiny fantasy sword that clips on your keychain and digs pocket lint out of USB-C or Lightning ports.",
+        "Most of the time your cable is fine... it's packed lint at the bottom of the port. Safer than a paperclip, and each sword prints flat in about 6 g with no supports."
+      ],
+      "why": "Coined lead 'Lint Slayer'; the actual search term 'port cleaner' is missing from the title. 25 views / 0 downloads."
+    },
+    "MW_262_Festival_Wristband_Keepsake_Remover": {
+      "core_noun": "Wristband Remover",
+      "title_candidates": [
+        "Festival Wristband Remover Keychain - No Scissors",
+        "Wristband Remover Tool - Save Festival Bands Whole"
+      ],
+      "tag_priority": [
+        "wristband remover", "keychain tool", "festival wristband", "concert keepsake", "music festival",
+        "rave gear", "edc tool", "festival gift", "no supports", "a1 mini"
+      ],
+      "hook": [
+        "Festival wristband remover that slides into the clasp so you can take your concert or festival band off whole, no scissors.",
+        "Works like the old drinking-straw trick, only stronger and reusable. 2 tools that clip on a keychain, and both fit an A1 Mini with no supports."
+      ],
+      "why": "Filler word 'Keepsake' sits between the buyer nouns; 'practical print' / 'quick print' are wasted tags. 26 views / 0 downloads."
+    },
+    "MW_70_Universal_Studio_Prop_And_Ornament_Cradle_Suite": {
+      "core_noun": "Display Stands",
+      "title_candidates": [
+        "Photo Display Stands for Props, Swords & Ornaments",
+        "Display Stand Set for Props, Swords & Ornaments"
+      ],
+      "tag_priority": [
+        "display stand", "photo stand", "product photography", "turntable", "ornament stand", "sphere stand",
+        "sword stand", "prop stand", "no supports", "cosplay photography", "customizable"
+      ],
+      "hook": [
+        "Photo display stands that hold ornaments, swords, hammers and masks still on a turntable or tabletop so they quit rolling off mid-shot.",
+        "12 pieces plus an OpenSCAD customizer for odd sizes, all printed with no supports, and dark enough to disappear into a black photo backdrop."
+      ],
+      "why": "Jargon 'Cradle Suite' instead of the searched noun 'display stand'; 124 views / 0 downloads. Package STL filename '06_Warhammer_Hero_Riser...' carries a banned IP token (rename on next file edit)."
+    },
+    "MW_71_Parametric_Mini_Book_Keychain_And_Shelf_Suite": {
+      "core_noun": "Mini Bookshelf",
+      "title_candidates": [
+        "Mini Bookshelf & Mini Book Keychains - TBR Shelf",
+        "Miniature Bookshelf with Mini Book Keychains"
+      ],
+      "tag_priority": [
+        "mini bookshelf", "keychain", "mini book keychain", "miniature book", "tbr shelf", "sticker book",
+        "booktok", "bookish gift", "book club", "no supports", "book lover"
+      ],
+      "hook": [
+        "Mini bookshelf and mini book keychains you can wrap with your own tiny cover stickers, for a desktop TBR shelf that looks like the real thing.",
+        "Everything prints flat with no supports, and there's a printable sticker sheet plus a step-by-step guide in the files. Great little gift for a book club."
+      ],
+      "why": "Acronym lead 'Mini TBR' at the 50-char cap; 'mini bookshelf' & 'mini book keychain' (BookTok head terms) are buried. 157 views / 2 downloads."
+    },
+    "MW_69_Parametric_Filigree_Snowflake_Generator": {
+      "core_noun": "Snowflake Ornament",
+      "title_candidates": [
+        "Custom Name Snowflake Ornament + 6 Ready Designs",
+        "Personalized Name Snowflake Ornament - Custom Text"
+      ],
+      "tag_priority": [
+        "snowflake ornament", "christmas ornament", "name ornament", "personalized ornament", "custom name",
+        "pet ornament", "gift tag", "winter decor", "customizable", "christmas gift", "openscad"
+      ],
+      "hook": [
+        "Custom name snowflake ornament: type up to 8 names (family, pets, kids or a team) with the Customize button and print your own filigree set.",
+        "Works in one color on any printer (optional 2-color with AMS), plus 6 ready-made snowflakes if you just want to hit print. Nice as gift tags too."
+      ],
+      "why": "'Generator' jargon + unspaced '6Pack'; the buyer intent (personalized name ornament) is missing. 110 views / 0 downloads at 19.5 days. Seasonal: winter angle keeps it relevant after Christmas."
+    },
+    "MW_28_Fantasy_War_Hammer": {
+      "core_noun": "Battle Hammer",
+      "title_candidates": [
+        "Demon Skull Battle Hammer Cosplay Prop - 17 Inch",
+        "Skull Battle Hammer Cosplay Prop - 2-Part Print"
+      ],
+      "tag_priority": [
+        "battle hammer", "cosplay prop", "cosplay weapon", "fantasy hammer", "demon skull", "larp weapon",
+        "ren faire", "dark fantasy", "halloween prop", "split for printing", "convention"
+      ],
+      "hook": [
+        "Demon skull battle hammer cosplay prop, about 17 inches tall, with a horned skull head, runic bands and a wrapped grip.",
+        "Splits into 2 printed parts with a hidden seam and a hex pin, so the handle stays dead straight. Built for convention days, ren faire and shelf display."
+      ],
+      "why": "Package tag list carries banned IP tokens ('warhammer' in the first 10, plus 'dnd' and an unspaced franchise tag); 'cosplay' missing from title. 202 views / 1 download at 29.7 days.",
+      "feature_note": "Uses organic tree supports under hammer horns/flanges, so NO 'no supports' tag is claimed (2-plate split + hex tang pin verified)."
+    }
+  },
+  "feature_evidence_patterns": {
+    "no supports": ["no supports", "zero supports", "zero-support", "support-free", "support free", "0 supports", "0% supports", "no support", "supports**: **none", "supports:** **none", "supports / brim**: **none", "100% support-free"],
+    "no ams": ["no ams", "zero ams", "no-ams", "zero-ams", "without ams", "zero filament purge", "single color", "1-color default"],
+    "a1 mini": ["a1 mini", "a1m", "180 x 180", "180x180", "180 × 180"],
+    "print in place": ["print in place", "print-in-place", "printinplace"],
+    "no glue": ["no glue", "zero glue", "zero-glue", "glue-free", "1-piece", "one-piece"],
+    "no screws": ["no screws", "zero screws", "zero-screw", "screw-free", "no screw"],
+    "no tpu": ["no tpu"],
+    "customizable": ["customiz", "openscad", "parametric"],
+    "openscad": ["openscad"],
+    "single color": ["single color", "1-color", "one color", "single-color", "1 color", "matte bone", "1-piece"],
+    "split for printing": ["split", "hex tang pin", "2-plate"],
+    "flexible print": ["compliant", "flex", "squish"]
+  },
+  "feature_contradiction_patterns": {
+    "no supports": ["organic tree support", "tree supports (auto", "tree supports:", "supports: organic", "supports: tree", "supports required"],
+    "support free": ["organic tree support", "tree supports (auto", "tree supports:", "supports: organic", "supports: tree", "supports required"]
+  }
+}

@@ -1194,7 +1194,7 @@ def stage_mw305_caitlyn() -> Dict[str, Any]:
             },
         ],
         "highlights": [
-            "Build Status: Fully CAD-verified, 3D build-plate audited (0 failures), and long-prop structurally checked, NOT yet physically test-printed (52.8\" is too large for Kevin's print queue right now, so it is shared free directly here instead of MakerWorld) — first builders please dry-fit & report tolerances!",
+            "Build Status: Fully CAD-verified, 3D build-plate audited (0 failures), and long-prop structurally checked, NOT yet physically test-printed (52.8\" is too large for @CosplayDad3D's print queue right now, so it is shared free directly here instead of MakerWorld) — first builders please dry-fit & report tolerances!",
             "True color-by-part layered architecture (0.22 mm Goldilocks glue clearances) — every gold rail, porcelain shroud, starry indigo spine, sky-blue barrel, 12-blade pastel feather wing, cyan crystal & sapphire buttplate prints in its own color with ZERO vertical color stripes and NO AMS required.",
             "Continuous 790 mm (31.1\") Ø13.25 mm internal spine tunnel runs 52 mm deep into the Receiver Halo through the Muzzle Crown for a 1/2\" (12.7 mm OD) aluminum tube or hardwood dowel (~1.45 kg / 3.2 lbs balanced convention carry).",
             "Tool-free mid-barrel Hexagonal Anti-Rotation Takedown Joint (X = 872 mm) locked with flat-printed Gold Lock Pin (02F) or M4 bolt — splits the 52.8\" rifle cleanly in half for car or suitcase travel!",
@@ -1266,10 +1266,10 @@ def main() -> None:
         stage_mw305_caitlyn(),
     ]
     out = {
-        "updated_at": "2026-12-27",
+        "updated_at": "2026-12-28",
         "creator": {
             "handle": "@CosplayDad3D",
-            "name": "Kevin McKinney",
+            "name": "@CosplayDad3D",
             "tagline": "Original Cosplay Props, Multi-Color AMS .3MF Print Profiles, LED Kits & Wearable Armor — Free Direct Downloads, Zero Gatekeeping.",
             "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
             "instagram_url": "https://instagram.com/cosplaydad3d",
@@ -1279,6 +1279,12 @@ def main() -> None:
     catalog_path = PWA / "models_catalog.json"
     catalog_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     generate_pretty_model_pages(models)
+    try:
+        from cosplaydad.seo.pwa_seo_compiler import compile_pwa_seo
+
+        compile_pwa_seo(PWA, PWA, write_sanitized_catalog=True)
+    except Exception as exc:
+        print(f"WARN: pwa_seo_compiler post-pass skipped: {exc}")
 
     print(f"Wrote {catalog_path} + stamped /{', /'.join(m['slug'] for m in models)}/ pages:")
     for m in models:

@@ -1,0 +1,63 @@
+// Drop-in Firestore Security Rules v2 Patch for `cosplaydad_analytics_events`
+// ===========================================================================
+// Target file during `seo_sprint_07_integrate`: `firestore.rules`
+// Replaces the existing `match /cosplaydad_analytics_events/{evtId}` block.
+//
+// Backward-compatible:
+//   - All 10 original fields remain REQUIRED (`hasAll`).
+//   - 6 optional zero-PII SEO string fields are permitted (`hasOnly`) with strict
+//     type and length bounds so v1 and v2 clients work simultaneously with zero
+//     downtime during rollout.
+
+    function isOptionalBoundedStr(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= maxLen
+      );
+    }
+
+    // 3. @CosplayDad3D First-Party Cookieless Web Analytics (Zero PII, append-only)
+    match /cosplaydad_analytics_events/{evtId} {
+      allow read: if true;
+
+      allow create: if hasValidAdminSig(evtId) || (
+        request.resource.data.keys().hasAll([
+          'day', 'ts', 'event', 'path', 'target', 'source', 'device', 'vid', 'sid', 'is_new'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'day', 'ts', 'event', 'path', 'target', 'source', 'device', 'vid', 'sid', 'is_new',
+          'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'landing_path', 'search_engine'
+        ]) &&
+        request.resource.data.day is string &&
+        request.resource.data.day.matches('^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$') &&
+        request.resource.data.ts is string &&
+        request.resource.data.ts.size() >= 10 &&
+        request.resource.data.ts.size() <= 40 &&
+        request.resource.data.event in ['pageview', 'click_mw', 'open_pdf', 'download', 'tab_view', 'calc_use', 'thread_open', 'model_find', 'forge_action'] &&
+        request.resource.data.path is string &&
+        request.resource.data.path.size() >= 1 &&
+        request.resource.data.path.size() <= 120 &&
+        request.resource.data.target is string &&
+        request.resource.data.target.size() <= 180 &&
+        request.resource.data.source is string &&
+        request.resource.data.source.size() >= 1 &&
+        request.resource.data.source.size() <= 64 &&
+        request.resource.data.device in ['mobile', 'tablet', 'desktop'] &&
+        request.resource.data.vid is string &&
+        request.resource.data.vid.size() >= 6 &&
+        request.resource.data.vid.size() <= 24 &&
+        request.resource.data.sid is string &&
+        request.resource.data.sid.size() >= 6 &&
+        request.resource.data.sid.size() <= 24 &&
+        request.resource.data.is_new is bool &&
+        isOptionalBoundedStr(request.resource.data, 'utm_source', 48) &&
+        isOptionalBoundedStr(request.resource.data, 'utm_medium', 32) &&
+        isOptionalBoundedStr(request.resource.data, 'utm_campaign', 64) &&
+        isOptionalBoundedStr(request.resource.data, 'utm_content', 48) &&
+        isOptionalBoundedStr(request.resource.data, 'landing_path', 120) &&
+        isOptionalBoundedStr(request.resource.data, 'search_engine', 32)
+      );
+
+      allow update: if false;
+      allow delete: if hasValidAdminSig(evtId);
+    }

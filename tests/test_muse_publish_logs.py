@@ -463,3 +463,23 @@ class TestShelvedPersonalModels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_parse_publish_log_handles_grimdad_pipe_in_title(tmp_path: Path) -> None:
+    from cosplaydad.catalog.publish_log import parse_makerworld_publish_log
+
+    log_p = tmp_path / "MakerWorld_Publish_Log.md"
+    log_p.write_text(
+        "| 2026-12-27 | MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack | 3937155 | VERIFYING | "
+        "Pipes & Drums Scatter Pack 28mm | GrimDad | "
+        "https://makerworld.com/en/models/3937155-industrial-pipes-drums-10-piece-scatter-pack | "
+        "GrimDad retrofit pilot edit submitted |\n",
+        encoding="utf-8",
+    )
+    rows, warns = parse_makerworld_publish_log(log_p)
+    assert warns == []
+    assert len(rows) == 1
+    assert rows[0].title == "Pipes & Drums Scatter Pack 28mm | GrimDad"
+    assert rows[0].url == "https://makerworld.com/en/models/3937155-industrial-pipes-drums-10-piece-scatter-pack"
+    assert rows[0].status == "VERIFYING"
+    assert "GrimDad retrofit" in rows[0].notes

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T22:13:24+00:00",
+  "updated_at": "2026-12-28T02:02:58+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -2486,6 +2486,42 @@
       "featured": false
     },
     {
+      "code": "MW_314",
+      "folder": "MW_314_ZZZ_Sunna_Mischief_Meteor_Hammer",
+      "title": "ZZZ Sunna Mischief Meteor Hammer",
+      "display": "MW_314 — ZZZ Sunna Mischief Meteor Hammer",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_315",
+      "folder": "MW_315_ZZZ_Sunna_Megaphone",
+      "title": "ZZZ Sunna Megaphone",
+      "display": "MW_315 — ZZZ Sunna Megaphone",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
       "code": "MW_31",
       "folder": "MW_31_Octagonal_European_4in1_Chainmail_Full_Plate",
       "title": "Octagonal European 4-in-1 Chainmail Full Plate",
@@ -2868,6 +2904,24 @@
       "folder": "MW_503_Gothic_Sanctuary_And_Urban_10pc_Scatter_Pack",
       "title": "Gothic Sanctuary And Urban 10pc Scatter Pack",
       "display": "MW_503 — Gothic Sanctuary And Urban 10pc Scatter Pack",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_504",
+      "folder": "MW_504_EmberSpark32_Grimdark_Micro_Lights",
+      "title": "EmberSpark32 Grimdark Micro Lights",
+      "display": "MW_504 — EmberSpark32 Grimdark Micro Lights",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",

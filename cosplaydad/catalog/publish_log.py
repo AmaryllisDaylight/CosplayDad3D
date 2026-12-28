@@ -220,11 +220,33 @@ def parse_makerworld_publish_log(log_path: Path) -> Tuple[List[PublishLogRow], L
         if all(set(c.strip()) <= {"-", ":"} for c in cells if c.strip()):
             continue
 
-        # Pad to 7 columns or join overflow into notes
+        # Pad to 7 columns; if a title contains an unescaped pipe (e.g. "Pipes & Drums 28mm | GrimDad"),
+        # locate the real URL/placeholder column and re-join the title segments cleanly!
         if len(cells) < 7:
             cells.extend([""] * (7 - len(cells)))
         elif len(cells) > 7:
-            cells = cells[:6] + [" | ".join(cells[6:])]
+            def _looks_like_url_or_placeholder(c: str) -> bool:
+                cc = _clean_cell(c)
+                return (
+                    cc.startswith(("http://", "https://"))
+                    or bool(re.match(r"^\[[^\]]*\]\(https?://[^)\s]+\)$", cc))
+                    or _is_placeholder_url(cc)
+                )
+
+            if not _looks_like_url_or_placeholder(cells[5]):
+                url_idx = next(
+                    (i for i in range(6, len(cells)) if _looks_like_url_or_placeholder(cells[i])),
+                    None,
+                )
+                if url_idx is not None:
+                    cells = (
+                        cells[:4]
+                        + [" | ".join(cells[4:url_idx])]
+                        + [cells[url_idx]]
+                        + [" | ".join(cells[url_idx + 1 :])]
+                    )
+            if len(cells) > 7:
+                cells = cells[:6] + [" | ".join(cells[6:])]
 
         date_s = _clean_cell(cells[0])
         folder_key = _clean_cell(cells[1])

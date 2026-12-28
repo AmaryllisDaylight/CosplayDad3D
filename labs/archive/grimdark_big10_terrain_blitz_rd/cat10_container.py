@@ -359,28 +359,34 @@ def build_b92_blast_breached_cargo_container() -> Tuple[mf.Manifold, Dict[str, A
         ((4.0, W * 0.5 - 0.5, 19.5), (0.0, 1.0, 0.0), 7.2, 2.2, 1.55, 18.0, 9245),
     ])
 
-    # R4 Interior Upgrade: Full-height corrugated inner wall lining + vertical steel framing ribs + horizontal mid-purlin!
+    # R4 Interior Upgrade + Slicer-Zero-Float Fix: Full-height corrugated inner wall lining + vertical steel framing ribs + grounded debris!
     int_corr = build_trapezoidal_rib_panel(length=28.5, height=25.5, base_thick=1.6, rib_depth=1.35, pitch=5.2, rib_top_frac=0.40).rotate([0.0, 0.0, 180.0]).translate([-2.0, W * 0.5 - 5.0, 3.2])
     int_corr = int_corr - batch_union([roof_tear1, roof_tear2])
     int_ribs = [chamfered_z_prism(2.4, 2.8, H - 7.0, ch_xy=0.35, ch_top=0.4).translate([rx, W * 0.5 - 5.2, 3.0]) for rx in (-13.0, -3.5, 6.0)]
     int_purlin = beveled_y_plate(-16.0, 12.0, 13.5, 16.2, y_surface=W * 0.5 - 4.8, proud_mm=1.6, outward_sign=-1.0, anchor_mm=1.8)
-    bent_girder1 = build_steel_ibeam(length_mm=19.5, width_mm=3.6, depth_mm=3.6).rotate([24.0, -18.0, 15.0]).translate([-11.8, -7.8, 4.2])
-    bent_girder2 = build_steel_ibeam(length_mm=15.0, width_mm=3.2, depth_mm=3.2).rotate([-16.0, 26.0, -22.0]).translate([8.2, 2.5, 5.5])
+    # Grounded interior steel girders anchored solidly into the Z=0 base/floor (<= 25 deg lean, zero mid-air start!)
+    bent_girder1 = build_steel_ibeam(length_mm=22.0, width_mm=3.6, depth_mm=3.6).rotate([18.0, -14.0, 15.0]).translate([-9.5, -5.5, 0.0])
+    bent_girder2 = build_steel_ibeam(length_mm=18.5, width_mm=3.2, depth_mm=3.2).rotate([-12.0, 18.0, -22.0]).translate([7.8, 2.5, 0.0])
 
+    # Breach-edge torn metal petals: bottom root buried solidly inside container wall, TOP flares outward (zero floating bottom tips!)
     petals = []
     for px, py, pz, rx_d, ry_d, rz_d, pw, ph in (
-        (-15.5, -W * 0.5 + 1.0, 14.5, -26.0, -22.0, 18.0, 2.9, 6.4),
-        (12.2, -W * 0.5 + 1.0, 14.0, -24.0, 24.0, -16.0, 2.9, 6.0),
-        (-11.5, -W * 0.5 + 2.4, 24.5, -20.0, -28.0, 12.0, 3.0, 5.4),
-        (10.5, -W * 0.5 + 2.5, 22.8, -22.0, 26.0, -14.0, 2.8, 5.2),
-        (-2.0, W * 0.5 - 8.5, 17.5, -28.0, 6.0, 0.0, 3.4, 5.0),
+        (-15.8, -W * 0.5 + 2.8, 12.0, 18.0, -14.0, 12.0, 2.4, 7.0),
+        (12.8, -W * 0.5 + 2.8, 12.0, 18.0, 14.0, -12.0, 2.4, 6.6),
+        (-13.8, -W * 0.5 + 3.2, 22.0, 16.0, -16.0, 10.0, 2.4, 5.8),
+        (11.8, -W * 0.5 + 3.2, 21.0, 16.0, 16.0, -10.0, 2.3, 5.5),
+        (-2.0, W * 0.5 - 4.4, 15.5, -14.0, 6.0, 0.0, 2.8, 5.5),
     ):
-        pt = ensure_ccw([(-pw, 0.0), (pw, 0.0), (pw * 0.6, ph * 0.72), (0.0, ph), (-pw * 0.65, ph * 0.62)])
-        petals.append(extrude_xz_profile(pt, -0.9, 0.9).rotate([rx_d, ry_d, rz_d]).translate([px, py, pz]))
+        # Tapered upward tear whose bottom stays buried deep inside the solid wall
+        pt = ensure_ccw([(-pw * 0.65, 0.0), (pw * 0.65, 0.0), (pw * 0.8, ph * 0.55), (0.0, ph), (-pw * 0.8, ph * 0.55)])
+        petals.append(extrude_xz_profile(pt, -1.8, 1.8).rotate([rx_d, ry_d, rz_d]).translate([px, py, pz]))
 
-    blown_flap = build_trapezoidal_rib_panel(length=15.5, height=11.0, base_thick=1.6, rib_depth=1.3, pitch=5.2).rotate([-74.0, 6.0, -16.0]).translate([-4.0, -W * 0.5 - 3.2, 2.6])
-    crate1 = build_crate_or_barrel_prop("crate", scale=0.66).rotate([0.0, 0.0, 24.0]).translate([-6.2, -W * 0.5 + 4.8, 3.0])
-    crate2 = build_detailed_ammo_tin(10.8, 6.4, 7.4).rotate([0.0, 0.0, -34.0]).translate([6.2, -W * 0.5 - 0.5, 1.5])
+    # Grounded blown-out hull flap resting flat on a rubble berm + grounded ammo tin seated cleanly on Z=0!
+    flap_berm = build_sculpted_rubble_drift((-3.2, -W * 0.5 - 2.2), radius_xy=(12.5, 6.8), max_height_mm=3.6, n_stones=12, seed=9219)
+    organic = batch_union([organic, flap_berm])
+    blown_flap = build_trapezoidal_rib_panel(length=15.5, height=11.0, base_thick=2.2, rib_depth=1.3, pitch=5.2).rotate([-48.0, 6.0, -16.0]).translate([-3.8, -W * 0.5 - 1.8, 0.0])
+    crate1 = build_crate_or_barrel_prop("crate", scale=0.66).rotate([0.0, 0.0, 24.0]).translate([-6.2, -W * 0.5 + 4.8, 2.6])
+    crate2 = build_detailed_ammo_tin(10.8, 6.4, 7.4).rotate([0.0, 0.0, -34.0]).translate([6.2, -W * 0.5 - 0.5, 0.0])
     grit = build_trench_mud_grit_cluster(rx=32.5, ry=18.5, z_ground=1.8, n_chips=42, exclude_boxes=[(-32, 32, -14.5, 16.5)], seed=9291)
 
     return _hybrid_battleforge_container(
@@ -414,9 +420,9 @@ def build_b93_open_walkthrough_tunnel_container() -> Tuple[mf.Manifold, Dict[str
         slab = box_xyz(-door_th, 0.0, y0, y1, 0.0, door_h)
         out_p = beveled_x_plate(y0 + 1.4, y1 - 1.4, 2.2, door_h - 2.4, x_surface=-door_th, proud_mm=0.85, outward_sign=-1.0)
         in_p = beveled_x_plate(y0 + 1.6, y1 - 1.6, 2.6, door_h - 2.8, x_surface=0.0, proud_mm=0.75, outward_sign=+1.0)
-        rod1 = mf.Manifold.cylinder(door_h - 1.8, 0.62, 0.62, 10).translate([-door_th - 0.95, ym - 2.4, 0.4])
-        rod2 = mf.Manifold.cylinder(door_h - 1.8, 0.62, 0.62, 10).translate([-door_th - 0.95, ym + 2.4, 0.4])
-        latch = beveled_x_plate(ym - 3.2, ym + 3.2, door_h * 0.42, door_h * 0.54, x_surface=-door_th - 0.6, proud_mm=0.95, outward_sign=-1.0)
+        rod1 = mf.Manifold.cylinder(door_h - 0.6, 0.68, 0.68, 10).translate([-door_th - 0.35, ym - 2.4, 0.0])
+        rod2 = mf.Manifold.cylinder(door_h - 0.6, 0.68, 0.68, 10).translate([-door_th - 0.35, ym + 2.4, 0.0])
+        latch = beveled_x_plate(ym - 3.2, ym + 3.2, door_h * 0.42, door_h * 0.54, x_surface=-door_th - 0.35, proud_mm=0.95, outward_sign=-1.0)
         return batch_union([slab, out_p, in_p, rod1, rod2, latch])
 
     d_l = _build_open_door_leaf(-1.0).rotate([0.0, 0.0, -126.0]).translate([-L * 0.5 + 0.5, -W * 0.5 + 2.4, 0.0])

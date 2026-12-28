@@ -342,6 +342,130 @@ def load_and_canonicalize_hy3d_mesh(
     return solid
 
 
+def choose_nonmirrored_front_yaw(
+    raw_mesh_path: Path,
+    concept_img_path: Path,
+    target_height_mm: float = 210.0,
+    rot_x_deg: float = 90.0,
+    candidate_yaws: Sequence[float] = (0.0, 180.0),
+    canvas_h: int = 360,
+    canvas_w: int = 270,
+    tie_margin_pct: float = 1.5,
+) -> Tuple[mf.Manifold, float, Dict[str, Any]]:
+    """
+    Canonicalize a raw neural 3D mesh (`Hunyuan3D-2` / `Tripo`) and pick the best
+    front-facing yaw (`rot_z_deg`) using STRICTLY NON-MIRRORED (`mirror_x=False`)
+    orthographic `-Y` front-silhouette IoU against the 2D concept.
+
+    Prevents the classic `allow_mirror_x=True` trap where a `180°`-backwards asymmetric
+    export scores identical silhouette IoU and ships flipped left-to-right!
+    Uses only lower-layer `cosplaydad.cad.concept_mask` (zero AutoLab layer inversion).
+    """
+    c_res = extract_concept_mask(concept_img_path, canvas_h=canvas_h, canvas_w=canvas_w)
+    c_outer = c_res["outer_mask"] > 0
+    c_true = c_res["true_mask"] > 0
+    if int(c_outer.sum()) < 50:
+        first_yaw = float(candidate_yaws[0])
+        solid = load_and_canonicalize_hy3d_mesh(
+            raw_mesh_path, target_height_mm=target_height_mm, rot_x_deg=rot_x_deg, rot_z_deg=first_yaw
+        )
+        return solid, first_yaw, {"scores_by_yaw": {}, "winner_margin_pct": 0.0, "is_asymmetric": False}
+
+    # Concept horizontal asymmetry signature: IoU between concept and its own X-flip
+    c_flip = c_true[:, ::-1]
+    self_sym_iou = 100.0 * float((c_true & c_flip).sum()) / max(1.0, float((c_true | c_flip).sum()))
+    is_asymmetric = self_sym_iou < 92.0
+    _, c_xs = np.where(c_true)
+    cx_norm = (float(c_xs.mean()) - 0.5 * (float(c_xs.min()) + float(c_xs.max()))) / max(
+        1.0, float(c_xs.max() - c_xs.min())
+    )
+
+    def _raster_front_no_mirror(solid_m: mf.Manifold) -> Tuple[np.ndarray, float]:
+        mm = solid_m.to_mesh()
+        verts = np.asarray(mm.vert_properties[:, :3], dtype=np.float64)
+        faces = np.asarray(mm.tri_verts, dtype=np.int64)
+        ux, uz = verts[:, 0], verts[:, 2]
+        xmin, xmax = float(ux.min()), float(ux.max())
+        zmin, zmax = float(uz.min()), float(uz.max())
+        bw = max(1e-6, xmax - xmin)
+        bh = max(1e-6, zmax - zmin)
+        scale = min(float(canvas_h) * 0.88 / bh, float(canvas_w) * 0.90 / bw)
+        nw, nh = bw * scale, bh * scale
+        ox, oy = 0.5 * (canvas_w - nw), 0.5 * (canvas_h - nh)
+        px = np.round((ux - xmin) * scale + ox).astype(np.int32)
+        py = np.round((zmax - uz) * scale + oy).astype(np.int32)
+        pts2d = np.stack([px, py], axis=1)
+        tris2d = pts2d[faces]
+        dx1 = tris2d[:, 1, 0] - tris2d[:, 0, 0]
+        dy1 = tris2d[:, 1, 1] - tris2d[:, 0, 1]
+        dx2 = tris2d[:, 2, 0] - tris2d[:, 0, 0]
+        dy2 = tris2d[:, 2, 1] - tris2d[:, 0, 1]
+        cross_z = dx1 * dy2 - dy1 * dx2
+        pos = cross_z > 0
+        neg = cross_z < 0
+        tris_keep = tris2d[pos if pos.sum() >= neg.sum() else neg]
+        mask = np.zeros((canvas_h, canvas_w), dtype=np.uint8)
+        for tri in tris_keep:
+            cv2.fillConvexPoly(mask, tri, 255)
+        m_bool = mask > 0
+        _, m_xs = np.where(m_bool)
+        mx_norm = (
+            (float(m_xs.mean()) - 0.5 * (float(m_xs.min()) + float(m_xs.max())))
+            / max(1.0, float(m_xs.max() - m_xs.min()))
+            if len(m_xs) > 0
+            else 0.0
+        )
+        return m_bool, mx_norm
+
+    def _shift_x(m_bool: np.ndarray, dx: int) -> np.ndarray:
+        if dx == 0:
+            return m_bool
+        out = np.zeros_like(m_bool)
+        if dx > 0:
+            out[:, dx:] = m_bool[:, :-dx]
+        else:
+            out[:, :dx] = m_bool[:, -dx:]
+        return out
+
+    evaluated: list[Tuple[float, float, float, mf.Manifold]] = []
+    scores_by_yaw: Dict[str, float] = {}
+    centroids_by_yaw: Dict[str, float] = {}
+    for yaw in candidate_yaws:
+        yaw_f = float(yaw)
+        solid = load_and_canonicalize_hy3d_mesh(
+            raw_mesh_path, target_height_mm=target_height_mm, rot_x_deg=rot_x_deg, rot_z_deg=yaw_f
+        )
+        m_bool, mx_norm = _raster_front_no_mirror(solid)
+        best_iou = 0.0
+        for dx in range(-16, 17, 4):
+            sh = _shift_x(m_bool, dx)
+            iou = 100.0 * float((c_true & sh).sum()) / max(1.0, float((c_true | sh).sum()))
+            if iou > best_iou:
+                best_iou = iou
+        scores_by_yaw[f"{yaw_f:g}"] = round(best_iou, 2)
+        centroids_by_yaw[f"{yaw_f:g}"] = round(mx_norm, 4)
+        evaluated.append((best_iou, yaw_f, mx_norm, solid))
+
+    # Pick highest non-mirrored IoU, keeping candidate_yaws[0] on near-ties (symmetric props)
+    best_iou, best_yaw, _, best_solid = evaluated[0]
+    sorted_eval = sorted(evaluated, key=lambda t: t[0], reverse=True)
+    margin = sorted_eval[0][0] - (sorted_eval[1][0] if len(sorted_eval) > 1 else 0.0)
+    if sorted_eval[0][0] > best_iou + float(tie_margin_pct):
+        best_iou, best_yaw, _, best_solid = sorted_eval[0]
+
+    info = {
+        "scores_by_yaw": scores_by_yaw,
+        "centroids_by_yaw": centroids_by_yaw,
+        "concept_x_centroid": round(cx_norm, 4),
+        "concept_self_sym_iou": round(self_sym_iou, 2),
+        "is_asymmetric": bool(is_asymmetric),
+        "winner_yaw_deg": float(best_yaw),
+        "winner_iou_pct": round(float(best_iou), 2),
+        "winner_margin_pct": round(float(margin), 2),
+    }
+    return best_solid, float(best_yaw), info
+
+
 def symmetrize_manifold_x(
     solid: mf.Manifold,
     keep_side: str = "pos_x",

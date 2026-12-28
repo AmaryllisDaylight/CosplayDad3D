@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -37,6 +38,7 @@ from cosplaydad.labs.autolab.vision_diff import compare_stl_to_concept, extract_
 
 def _compact_metrics(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
     """Extract the compact CV dictionary expected by `judge.py` and `meta_grader.py`."""
+    qa = round_metrics.get("qa") or {}
     return {
         "silhouette_iou": round(float(round_metrics.get("silhouette_iou") or 0.0), 2),
         "outer_envelope_iou": round(float(round_metrics.get("outer_envelope_iou") or 0.0), 2),
@@ -44,6 +46,7 @@ def _compact_metrics(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
         "width_profile_mae": round(float(round_metrics.get("width_profile_mae") or 0.0), 4),
         "chamfer_dist_pct": round(float(round_metrics.get("chamfer_dist_pct") or 0.0), 3),
         "relief_contrast": round(float(round_metrics.get("relief_contrast") or 0.0), 2),
+        "cliff_area_pct": round(float(qa.get("cliff_area_pct") or 0.0), 2),
         "composite_interior_score": (
             round(float(round_metrics["composite_interior_score"]), 2)
             if round_metrics.get("composite_interior_score") is not None
@@ -55,8 +58,16 @@ def _compact_metrics(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
 def _round_qa_gate(round_metrics: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize `audit_prop_stl` output to `{"qa_pass": bool, ...}` for fail-closed judging."""
     qa = dict(round_metrics.get("qa") or {})
+    surface_clean = bool(qa.get("surface_clean", True))
     if "qa_pass" not in qa:
-        qa["qa_pass"] = bool(qa.get("is_closed_manifold", False) and int(qa.get("islands", 0)) == 1)
+        qa["qa_pass"] = bool(
+            qa.get("is_closed_manifold", False)
+            and int(qa.get("islands", 0)) == 1
+            and surface_clean
+        )
+    elif not surface_clean:
+        # Fail closed: jagged heightmap cliff spikes must NEVER pass champion promotion!
+        qa["qa_pass"] = False
     return qa
 
 
@@ -138,12 +149,13 @@ class AutoLabSession:
         existing_ortho_clay: Optional[Path] = None,
         existing_audit_sheet: Optional[Path] = None,
         concept_override: Optional[Path] = None,
+        allow_mirror_x: bool = True,
     ) -> Dict[str, Any]:
         """
         Run the complete objective evaluation suite for one AutoLab round:
-          1. Watertight mesh QA (`audit_prop_stl`) + printability QA (`audit_dfam_part`)
-          2. Studio audit sheet + 0-deg ortho clay render (unless `skip_render=True`)
-          3. Silhouette CV diff (`compare_stl_to_concept`)
+          1. Watertight + surface-spike QA (`audit_prop_stl`) + printability QA (`audit_dfam_part`)
+          2. Studio audit sheet + 0-deg ortho clay render + grazing macro (unless `skip_render=True`)
+          3. Silhouette CV diff (`compare_stl_to_concept`; pass `allow_mirror_x=False` on asymmetric props!)
           4. Interior Relief CV diff (`compare_interior_relief` when ortho clay exists)
           5. Error-Budget Bottleneck Routing (`route_next_bottleneck`)
         """
@@ -152,6 +164,14 @@ class AutoLabSession:
         concept_ref = Path(concept_override) if concept_override else self.concept_img
 
         qa = audit_prop_stl(stl_path)
+        if not qa.get("surface_clean", True):
+            warnings.warn(
+                f"{self.asset_id} {round_id}: surface spike audit FAILED "
+                f"(cliff_area_pct={qa.get('cliff_area_pct')}% > 3.5%). "
+                "Inspect grazing close-up; champion promotion will fail closed.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         dfam = audit_dfam_part(Path(bed_stl_path) if bed_stl_path else stl_path)
 
         render_info: Dict[str, Any] = {}
@@ -181,6 +201,7 @@ class AutoLabSession:
             out_diff_img=diff_sil,
             clay_render_path=clay_for_contrast if (clay_for_contrast and clay_for_contrast.is_file()) else None,
             title=f"{self.asset_id} {round_id} — Silhouette Diff",
+            allow_mirror_x=allow_mirror_x,
         )
 
         interior_metrics: Optional[Dict[str, Any]] = None
@@ -212,6 +233,7 @@ class AutoLabSession:
             "dfam": dfam,
             "ortho_clay": str(ortho_clay) if ortho_clay else None,
             "audit_sheet": str(audit_sheet) if audit_sheet else None,
+            "grazing_macro": render_info.get("grazing_macro"),
             "panel_description": render_info.get("panel_description", ""),
             "strip_header_px": int(render_info.get("strip_header_px", 42)),
             "diff_sil": str(diff_sil),
@@ -225,6 +247,9 @@ class AutoLabSession:
             "width_profile_mae": sil_metrics.get("width_profile_mae"),
             "chamfer_dist_pct": sil_metrics.get("chamfer_dist_pct"),
             "relief_contrast": sil_metrics.get("relief_contrast"),
+            "mirrored_x": bool(sil_metrics.get("mirrored_x", False)),
+            "cliff_area_pct": float(qa.get("cliff_area_pct", 0.0)),
+            "surface_clean": bool(qa.get("surface_clean", True)),
             "composite_interior_score": (
                 interior_metrics.get("composite_interior_score") if interior_metrics else None
             ),
@@ -336,6 +361,8 @@ class AutoLabSession:
                 "blind_score_after": judge_score,
                 "bottleneck_stage": metrics.get("bottleneck", {}).get("stage"),
                 "watertight": bool(metrics.get("qa", {}).get("is_closed_manifold")),
+                "surface_clean": bool(metrics.get("qa", {}).get("surface_clean", True)),
+                "cliff_area_pct": metrics.get("qa", {}).get("cliff_area_pct"),
                 "dfam_pass": bool(metrics.get("dfam", {}).get("qa_pass")),
             }
         )
@@ -420,6 +447,8 @@ class AutoLabSession:
                 "blind_score_after": score_after,
                 "bottleneck_stage": challenger_metrics.get("bottleneck", {}).get("stage"),
                 "watertight": bool(challenger_metrics.get("qa", {}).get("is_closed_manifold")),
+                "surface_clean": bool(challenger_metrics.get("qa", {}).get("surface_clean", True)),
+                "cliff_area_pct": challenger_metrics.get("qa", {}).get("cliff_area_pct"),
                 "dfam_pass": bool(challenger_metrics.get("dfam", {}).get("qa_pass")),
                 "gate": gate,
             }

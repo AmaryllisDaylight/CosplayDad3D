@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 import tempfile
 import time
+import warnings
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -47,6 +48,7 @@ from cosplaydad.cad.parts.hybrid_relief_fusion import (
 from cosplaydad.cad.parts.image_relief import ReliefExtractionConfig, extract_sculpted_relief
 from cosplaydad.cad.parts.local_3d_sculpt import (
     Local3DSculptConfig,
+    choose_nonmirrored_front_yaw,
     load_and_canonicalize_hy3d_mesh,
     run_local_hy3d_shape_raw,
     sharpen_bone_crests_mesh,
@@ -67,6 +69,7 @@ from cosplaydad.cad.stl_io import (
     audit_dfam_part,
     audit_prop_stl,
     export_binary_stl_from_manifold,
+    export_watertight_stl,
 )
 from cosplaydad.labs.autolab.vision_diff import extract_concept_blueprint
 
@@ -297,6 +300,15 @@ def build_weapon_from_concept(
          and SIGGRAPH bilateral normal fairing (`0/0/0/1` closed manifold verified!).
     """
     cfg = cfg or WeaponPipelineConfig()
+    if float(cfg.relief_depth_mm) > 8.0:
+        warnings.warn(
+            f"WeaponPipelineConfig.relief_depth_mm={cfg.relief_depth_mm:.1f} mm exceeds the empirically safe "
+            "8.0 mm V8 heightmap ceiling. Deep 2D heightmaps over thin base slabs create severe vertical "
+            "pixel-cliff spikes (flagged by `audit_surface_spikes`); keep relief_depth_mm <= 8.0 mm or use "
+            "pure parametric spline lofts for smooth stylized anime cosplay props!",
+            UserWarning,
+            stacklevel=2,
+        )
     t0 = time.time()
     concept_img = Path(concept_img)
     out_stl = Path(out_stl)
@@ -457,6 +469,14 @@ def build_weapon_from_concept(
     )
 
     qa = audit_prop_stl(out_stl)
+    if not qa.get("surface_clean", True):
+        warnings.warn(
+            f"build_weapon_from_concept surface spike audit FAILED on {out_stl.name}: "
+            f"cliff_area_pct={qa.get('cliff_area_pct')}% > 3.5%. Reduce relief_depth_mm (<= 8.0 mm) "
+            "or switch to parametric spline lofting.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
     dfam = audit_dfam_part(out_stl)
     return {
         "domain": "weapon",
@@ -645,6 +665,22 @@ def _select_best_organic_orientation(
         if iou180 > iou0 + 2.0:
             return m180, 180.0, scores
         return m0, 0.0, scores
+
+    # Single-view front-only mode: first check strict non-mirrored front silhouette IoU
+    # so asymmetric props (hooks, crescents, halberds) NEVER lock 180-deg backwards!
+    m_nm, yaw_nm, nm_info = choose_nonmirrored_front_yaw(
+        raw_glb,
+        front_img_path,
+        target_height_mm=target_height_mm,
+        rot_x_deg=90.0,
+        candidate_yaws=(0.0, 180.0),
+    )
+    if nm_info.get("is_asymmetric") and float(nm_info.get("winner_margin_pct", 0.0)) >= 3.0:
+        return m_nm, float(yaw_nm), {
+            "nonmirrored_front_iou_rot0": nm_info["scores_by_yaw"].get("0", 0.0),
+            "nonmirrored_front_iou_rot180": nm_info["scores_by_yaw"].get("180", 0.0),
+            "nonmirrored_margin_pct": nm_info["winner_margin_pct"],
+        }
 
     s0 = _mesh_front_depth_score(m0, front_img_path)
     s180 = _mesh_front_depth_score(m180, front_img_path)
@@ -855,6 +891,13 @@ def build_organic_from_concept(
     export_binary_stl_from_manifold(solid, out_stl, keep_largest_island=True, max_tris=cfg.max_tris)
 
     qa = audit_prop_stl(out_stl)
+    if not qa.get("surface_clean", True):
+        warnings.warn(
+            f"build_organic_from_concept surface spike audit FAILED on {out_stl.name}: "
+            f"cliff_area_pct={qa.get('cliff_area_pct')}% > 3.5%. Inspect grazing close-up before promoting.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
     dfam = audit_dfam_part(out_stl)
     return {
         "domain": "organic",
@@ -1311,6 +1354,251 @@ def build_photoframe_from_concept(
 
 
 # ==============================================================================
+# 3B. GRIMDARK TABLETOP TERRAIN CONCEPT-TO-STL PIPELINE (`--domain terrain`)
+# ==============================================================================
+@dataclass
+class TerrainPipelineConfig:
+    """Tunable parameters for picture-guided programmatic grimdark terrain generation."""
+
+    archetype: str = "auto"               # "auto" (CV compiler!) OR any slug in TERRAIN_ARCHETYPES (20+ kits!)
+    bed: str = "auto"                     # "auto" | "a1_mini" (170mm) | "standard" (246mm) | "large"
+    weathering_material: str = "auto"     # "auto" | "none" | "limestone" | "cast_ferrocrete" | "weathered_timber" | "battle_mud"
+    weathering_amp_mm: Optional[float] = None
+    battle_damage: str = "none"           # "none" | "light" | "medium" | "heavy" (BattleForge ZBrush sculpt pass!)
+    hint_text: str = ""
+    params: Dict[str, Any] = field(default_factory=dict)
+    export_individual_parts: bool = True
+    seed: int = 101
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def build_terrain_from_concept(
+    concept_img: Optional[Path],
+    out_stl: Path,
+    work_dir: Optional[Path] = None,
+    cfg: Optional[TerrainPipelineConfig] = None,
+) -> Dict[str, Any]:
+    """
+    Build 100% original, MakerWorld-Exclusive-safe programmatic grimdark tabletop terrain
+    guided by an optional reference photo (`archetype="auto"` uses the zero-GPU CV
+    `terrain_compiler`!), optionally finishing with DfAM-safe C++ `terrain_weathering`,
+    exporting the showcase STL + individual part STLs, verifying the underside Foundry Shield,
+    and running the un-cheatable `audit_terrain_stl` gameplay & printability gate.
+    """
+    from cosplaydad.cad.parts.terrain_forge import build_terrain_manifold
+    from cosplaydad.cad.parts.terrain_weathering import WeatheringConfig, apply_terrain_weathering
+    from cosplaydad.cad.terrain_audit import TerrainAuditSpec, audit_terrain_stl
+    from cosplaydad.labs.autolab.terrain_compiler import (
+        ARCHETYPE_PROFILES,
+        compile_terrain_blueprint,
+        verify_underside_foundry_shield,
+    )
+
+    t0 = time.time()
+    cfg = cfg or TerrainPipelineConfig()
+    out_stl = Path(out_stl)
+    out_stl.parent.mkdir(parents=True, exist_ok=True)
+    work_dir = Path(work_dir) if work_dir else (out_stl.parent / f"{out_stl.stem}_parts")
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    blueprint_dict: Optional[Dict[str, Any]] = None
+    eff_arch = str(cfg.archetype).lower().strip()
+    eff_bed = str(cfg.bed).lower().strip()
+    eff_w_mat = str(cfg.weathering_material).lower().strip()
+    eff_w_amp = cfg.weathering_amp_mm
+    apply_post_w = False
+
+    if eff_arch == "auto":
+        if concept_img is not None and Path(concept_img).is_file():
+            bp = compile_terrain_blueprint(
+                Path(concept_img),
+                hint_text=cfg.hint_text or None,
+                bed=eff_bed,
+                weathering=eff_w_mat,
+                out_json=work_dir / "terrain_blueprint.json",
+            )
+            blueprint_dict = bp.to_dict()
+            eff_arch = bp.archetype
+            eff_bed = bp.bed
+            eff_w_mat = bp.weathering_material
+            if eff_w_amp is None:
+                eff_w_amp = bp.weathering_amp_mm
+            apply_post_w = bp.apply_post_weathering
+        else:
+            eff_arch = "two_storey_corner"
+            eff_bed = "standard" if eff_bed == "auto" else eff_bed
+            eff_w_mat = "none" if eff_w_mat == "auto" else eff_w_mat
+    else:
+        prof = ARCHETYPE_PROFILES.get(eff_arch)
+        if eff_bed == "auto":
+            eff_bed = prof.bed if prof is not None else "standard"
+        if eff_w_mat == "auto":
+            if prof is not None and prof.default_weathering != "none" and not prof.pre_weathered:
+                eff_w_mat = prof.default_weathering
+                apply_post_w = True
+            else:
+                eff_w_mat = "none"
+                apply_post_w = False
+        elif eff_w_mat != "none":
+            apply_post_w = True
+
+    p_dict = dict(cfg.params or {})
+    p_dict.setdefault("seed", int(cfg.seed))
+    showcase_m, indiv_map, meta = build_terrain_manifold(
+        archetype=eff_arch,
+        concept_img=Path(concept_img) if concept_img else None,
+        params=p_dict,
+    )
+
+    prof_meta = ARCHETYPE_PROFILES.get(eff_arch)
+    balc_z: Optional[float] = None
+    if eff_arch == "two_storey_corner":
+        balc_z = float(meta.get("config", {}).get("floor1_z_mm", 76.2))
+    elif meta.get("expected_balcony_z_mm") is not None:
+        balc_z = float(meta["expected_balcony_z_mm"])
+    elif prof_meta is not None and prof_meta.balcony_z_mm is not None:
+        balc_z = float(prof_meta.balcony_z_mm)
+    min_base_mm = float(prof_meta.min_base_mm) if prof_meta is not None else 40.0
+
+    # Optional DfAM-safe C++ surface weathering pass (protects Z<=3.2 bed/shield, balcony deck & overhangs!)
+    weathering_applied = False
+    if apply_post_w and eff_w_mat != "none":
+        protect_planes = (balc_z,) if balc_z is not None else ()
+        w_cfg = WeatheringConfig(
+            material=eff_w_mat,
+            amp_mm=float(eff_w_amp if eff_w_amp is not None else 0.48),
+            protect_z_planes=protect_planes,
+            seed=int(cfg.seed),
+        )
+        if len(indiv_map) == 1:
+            showcase_m = apply_terrain_weathering(showcase_m, w_cfg)
+            sole_key = next(iter(indiv_map))
+            indiv_map = {sole_key: showcase_m}
+        else:
+            showcase_m = apply_terrain_weathering(showcase_m, w_cfg)
+            indiv_map = {k: apply_terrain_weathering(v, w_cfg) for k, v in indiv_map.items()}
+        weathering_applied = True
+
+    # Optional BattleForge ZBrush-grade edge-chipping & battle-damage pass (`--battle-damage light|medium|heavy`)
+    battle_lvl = str(cfg.battle_damage or "none").lower().strip()
+    battle_applied = False
+    battle_tel: Dict[str, Any] = {}
+    if battle_lvl in ("light", "medium", "heavy"):
+        from cosplaydad.cad.parts.battle_sculpt import BattleSculptConfig, apply_zbrush_battle_sculpt
+
+        inten_map = {"light": 0.65, "medium": 1.0, "heavy": 1.25}
+        preset_map = {
+            "cast_ferrocrete": "cast_ferrocrete",
+            "weathered_timber": "trench_timber",
+            "battle_mud": "battle_earth",
+        }
+        b_preset = preset_map.get(eff_w_mat, "gothic_stone")
+        protect_planes = (balc_z,) if balc_z is not None else ()
+        b_cfg = BattleSculptConfig(
+            preset=b_preset,
+            intensity=inten_map[battle_lvl],
+            sculpt_edge_mm=0.95,
+            target_output_tris=220_000,
+            z_bed_protect_mm=3.2,
+            protect_z_planes=protect_planes,
+            seed=int(cfg.seed) + 301,
+        )
+        if len(indiv_map) == 1:
+            showcase_m, battle_tel = apply_zbrush_battle_sculpt(showcase_m, b_cfg)
+            sole_key = next(iter(indiv_map))
+            indiv_map = {sole_key: showcase_m}
+        else:
+            showcase_m, battle_tel = apply_zbrush_battle_sculpt(showcase_m, b_cfg)
+            indiv_map = {k: apply_zbrush_battle_sculpt(v, b_cfg)[0] for k, v in indiv_map.items()}
+        battle_applied = True
+
+    is_multi = (len(indiv_map) > 1) or bool(meta.get("allow_multi_body", False)) or (
+        prof_meta.allow_multi_body if prof_meta is not None else False
+    )
+    export_watertight_stl(
+        showcase_m,
+        out_stl,
+        header=f"CosplayDad3D AutoLab Terrain ({eff_arch})".encode("ascii", "ignore")[:78],
+        keep_largest_island=not is_multi,
+        ground_z=True,
+    )
+
+    showcase_spec = TerrainAuditSpec(
+        archetype=eff_arch,
+        bed="large" if (is_multi and eff_bed == "a1_mini") else eff_bed,
+        allow_multi_body=is_multi,
+        support_free_required=True,
+        expected_balcony_z_mm=balc_z,
+        min_balcony_base_mm=min_base_mm,
+    )
+    t_audit = audit_terrain_stl(out_stl, spec=showcase_spec)
+
+    # Export every individual clickable part STL cleanly for multi-object Bambu .3mf plates!
+    indiv_paths: Dict[str, str] = {}
+    indiv_audits: Dict[str, Any] = {}
+    if cfg.export_individual_parts:
+        import shutil as _shutil
+
+        for pname, pm in indiv_map.items():
+            p_out = work_dir / f"{pname}.stl"
+            if len(indiv_map) == 1 and not is_multi:
+                # Single-part kit: reuse the identical verified showcase STL & audit (2x faster!)
+                _shutil.copy2(out_stl, p_out)
+                indiv_paths[pname] = str(p_out)
+                indiv_audits[pname] = t_audit
+                continue
+            is_pip_part = ("hinged" in pname.lower()) or ("foldable" in pname.lower())
+            export_watertight_stl(
+                pm,
+                p_out,
+                header=f"CosplayDad3D Terrain Part {pname}".encode("ascii", "ignore")[:78],
+                keep_largest_island=(not is_pip_part),
+                ground_z=True,
+            )
+            indiv_paths[pname] = str(p_out)
+            indiv_audits[pname] = audit_terrain_stl(
+                p_out,
+                spec=TerrainAuditSpec(
+                    archetype=eff_arch,
+                    bed=eff_bed,
+                    allow_multi_body=is_pip_part,
+                    support_free_required=True,
+                    expected_balcony_z_mm=(balc_z if len(indiv_map) == 1 else None),
+                    min_balcony_base_mm=min_base_mm,
+                ),
+            )
+
+    shield_check = verify_underside_foundry_shield(out_stl)
+
+    all_parts_pass = all(a["terrain_pass"] for a in indiv_audits.values()) if indiv_audits else t_audit["terrain_pass"]
+
+    return {
+        "domain": "terrain",
+        "archetype": eff_arch,
+        "bed": eff_bed,
+        "weathering_applied": weathering_applied,
+        "weathering_material": eff_w_mat if weathering_applied else "none",
+        "battle_damage_applied": battle_applied,
+        "battle_damage_level": battle_lvl if battle_applied else "none",
+        "battle_damage_tel": battle_tel,
+        "stl": str(out_stl),
+        "individual_stls": indiv_paths,
+        "elapsed_s": round(time.time() - t0, 2),
+        "terrain_pass": bool(t_audit["terrain_pass"] and all_parts_pass),
+        "underside_foundry_shield": shield_check,
+        "terrain_audit": t_audit,
+        "individual_audits": indiv_audits,
+        "blueprint": blueprint_dict,
+        "qa": t_audit["qa"],
+        "dfam": t_audit["dfam"],
+        "meta": meta,
+        "config": cfg.to_dict(),
+    }
+
+
+# ==============================================================================
 # 4. UNIFIED STUDIO AUDIT RENDER BUNDLE (REUSES `cosplaydad.cad.render` & `sheets`)
 # ==============================================================================
 def render_audit_bundle(
@@ -1321,13 +1609,17 @@ def render_audit_bundle(
     title: str = "",
     samples: int = 36,
     bg_white_ortho: bool = False,
+    include_grazing_macro: bool = True,
 ) -> Dict[str, Any]:
     """
     Render standardized studio inspection imagery for ANY AutoLab round:
       - ALWAYS renders exact 0-deg orthographic matte clay (`ortho_clay`) for `interior_diff`
-      - `weapon`     : 4-panel `edge_audit4` (Front Hero | 3/4 Clay | Side 90° | Edge-On Taper)
-      - `organic`    : 2x2 clay + hero board (0° Ortho Clay | 3/4 Raking Clay | Side 90° Clay | Bronze/Bone Hero)
-      - `photoframe` : 2x2 frame audit board (0° Ortho Clay | 3/4 Raking Clay | Cast Bronze Hero | Detail Macro Crop)
+      - `weapon`     : 4-panel `edge_audit4` (Front Hero | 3/4 Clay | Edge-On Taper | Steel Macro)
+                       + optional low-angle `10°` grazing clay close-up (`grazing_macro`)
+      - `organic`    : 3x2 clay + grazing surface audit board (0° Ortho | 3/4 Raking | 90° Side |
+                       Rear 3/4 | 10° Grazing Horizon | 2x Surface Macro Crop for spike detection!)
+      - `photoframe` : 2x2 frame audit board (0° Ortho Clay | 3/4 Raking Clay | Cast Bronze Hero |
+                       Low-Angle Grazing Macro Crop)
     """
     stl_path = Path(stl_path)
     out_dir = Path(out_dir)
@@ -1351,9 +1643,24 @@ def render_audit_bundle(
             p_sheet,
             samples=samples,
         )
+        p_grazing: Optional[Path] = None
+        if include_grazing_macro:
+            p_grazing = out_dir / f"{stem}_04_grazing_macro.png"
+            with acquire_blender_gpu_lock():
+                render_stl(
+                    stl_path,
+                    p_grazing,
+                    preset="weapon_clay",
+                    width=1024,
+                    height=1024,
+                    samples=samples,
+                    azim_deg=22.0,
+                    elev_deg=10.0,
+                )
         return {
             "domain": dom,
             "ortho_clay": str(p_ortho),
+            "grazing_macro": str(p_grazing) if p_grazing else None,
             "audit_sheet": str(p_sheet),
             "panel_description": (
                 "4-panel weapon audit: [1] Forged Bronze 3/4 | [2] Honest Matte Clay (Raking 18 deg) | "
@@ -1365,6 +1672,7 @@ def render_audit_bundle(
     p_clay34 = out_dir / f"{stem}_01_clay_34.png"
     p_side = out_dir / f"{stem}_02_side_90.png"
     p_hero = out_dir / f"{stem}_03_hero.png"
+    p_grazing_o = out_dir / f"{stem}_04_grazing_10deg.png"
     p_sheet = out_dir / f"{stem}_audit_2x2.jpg"
 
     if dom == "organic":
@@ -1372,6 +1680,42 @@ def render_audit_bundle(
             render_stl(stl_path, p_clay34, preset="weapon_clay", width=1024, height=1024, samples=samples, azim_deg=34.0, elev_deg=14.0)
             render_stl(stl_path, p_side, preset="weapon_clay", width=1024, height=1024, samples=samples, azim_deg=90.0, elev_deg=4.0)
             render_stl(stl_path, p_hero, preset="weapon_clay", width=1024, height=1024, samples=samples, azim_deg=-138.0, elev_deg=18.0)
+            if include_grazing_macro:
+                render_stl(stl_path, p_grazing_o, preset="weapon_clay", width=1024, height=1024, samples=samples, azim_deg=24.0, elev_deg=10.0)
+        if include_grazing_macro and p_grazing_o.is_file():
+            im_g = open_rgb(p_grazing_o)
+            gw, gh = im_g.size
+            # Center-weighted 2x grazing surface macro crop (exposes heightmap cliff sawtooth immediately!)
+            im_g_macro = im_g.crop((int(0.22 * gw), int(0.22 * gh), int(0.78 * gw), int(0.78 * gh)))
+            compose_grid_sheet(
+                [
+                    ("1. FRONT 0° ORTHO CLAY", open_rgb(p_ortho)),
+                    ("2. 3/4 RAKING MATTE CLAY", open_rgb(p_clay34)),
+                    ("3. 90° SIDE PROFILE CLAY", open_rgb(p_side)),
+                    ("4. REAR 3/4 CRANIUM / BACK AUDIT", open_rgb(p_hero)),
+                    ("5. 10° GRAZING HORIZON (Surface Smoothness)", im_g),
+                    ("6. 2x GRAZING SURFACE MACRO (Spike Audit)", im_g_macro),
+                ],
+                p_sheet,
+                cols=3,
+                tile_size=(540, 540),
+                title=title or stem,
+            )
+            return {
+                "domain": dom,
+                "ortho_clay": str(p_ortho),
+                "clay_34": str(p_clay34),
+                "side_90": str(p_side),
+                "rear_34": str(p_hero),
+                "grazing_macro": str(p_grazing_o),
+                "audit_sheet": str(p_sheet),
+                "panel_description": (
+                    "3x2 organic clay + grazing surface audit: [TL] 0° Front Ortho Clay | [TC] 3/4 Raking Clay | "
+                    "[TR] 90° Side Profile | [BL] Rear 3/4 Back Audit | [BC] 10° Grazing Horizon Clay | "
+                    "[BR] 2x Grazing Surface Macro Crop (inspect for jagged heightmap cliffs/spikes!)"
+                ),
+                "strip_header_px": 44,
+            }
         compose_grid_sheet(
             [
                 ("1. FRONT 0° ORTHO CLAY", open_rgb(p_ortho)),
@@ -1390,6 +1734,7 @@ def render_audit_bundle(
             "clay_34": str(p_clay34),
             "side_90": str(p_side),
             "rear_34": str(p_hero),
+            "grazing_macro": None,
             "audit_sheet": str(p_sheet),
             "panel_description": (
                 "2x2 organic 360-deg clay audit: [TL] 0° Front Ortho Clay | [TR] 3/4 Raking Clay | "
@@ -1398,20 +1743,99 @@ def render_audit_bundle(
             "strip_header_px": 44,
         }
 
+    if dom == "terrain":
+        from PIL import Image, ImageDraw
+
+        p_ortho_w = out_dir / f"{stem}_00_ortho_clay_studio.png"
+        render_ortho_clay_0deg(
+            stl_path,
+            p_ortho_w,
+            width=1024,
+            height=1024,
+            samples=samples,
+            bg_white=True,
+        )
+        p_hero_fl = out_dir / f"{stem}_01_hero_34_fl.png"
+        p_rear_int = out_dir / f"{stem}_02_interior_34_back.png"
+        p_top_plan = out_dir / f"{stem}_03_top_plan.png"
+        p_grazing_t = out_dir / f"{stem}_04_grazing_10deg.png"
+        p_underside = out_dir / f"{stem}_05_underside_shield.png"
+        p_sheet_t = out_dir / f"{stem}_terrain_audit_3x2.jpg"
+        with acquire_blender_gpu_lock():
+            # Hero 3/4 Front-Left (classic MakerWorld tabletop cover angle, zero clipping!)
+            render_stl(stl_path, p_hero_fl, preset="terrain_clay", width=1024, height=1024, samples=samples, azim_deg=-38.0, elev_deg=22.0)
+            # Rear / Interior 3/4 (audits 360-deg back detail, balconies & interior craft!)
+            render_stl(stl_path, p_rear_int, preset="terrain_clay", width=1024, height=1024, samples=samples, azim_deg=142.0, elev_deg=26.0)
+            # True Axis-Aligned Top-Down Plan View (zero skew!)
+            render_stl(stl_path, p_top_plan, preset="terrain_clay", width=1024, height=1024, samples=samples, azim_deg=0.0, elev_deg=87.0)
+            # Low-angle 11 deg grazing horizon (exposes relief depth, overhangs & bed seating!)
+            render_stl(stl_path, p_grazing_t, preset="terrain_clay", width=1024, height=1024, samples=samples, azim_deg=26.0, elev_deg=11.0)
+            # Dedicated Underside Z=0 Foundry Shield & Connector Verification render (Wave 2 upgrade!)
+            render_stl(stl_path, p_underside, preset="terrain_clay", width=768, height=768, samples=max(18, samples - 6), azim_deg=0.0, elev_deg=-86.0)
+
+        im_top = open_rgb(p_top_plan).copy()
+        if p_underside.is_file():
+            im_u = open_rgb(p_underside).resize((310, 310), Image.Resampling.LANCZOS)
+            tw, th = im_top.size
+            pad = 16
+            x0_in, y0_in = tw - 310 - pad, th - 310 - pad
+            draw = ImageDraw.Draw(im_top)
+            draw.rectangle([x0_in - 4, y0_in - 26, x0_in + 314, y0_in + 314], fill=(22, 24, 28))
+            draw.text((x0_in + 6, y0_in - 21), "UNDERSIDE Z=0 (SHIELD & PORTS)", fill=(245, 220, 140))
+            im_top.paste(im_u, (x0_in, y0_in))
+
+        im_g = open_rgb(p_grazing_t)
+        gw, gh = im_g.size
+        im_macro = im_g.crop((int(0.22 * gw), int(0.20 * gh), int(0.78 * gw), int(0.76 * gh)))
+        compose_grid_sheet(
+            [
+                ("1. HERO 3/4 FRONT-LEFT (Tabletop Read)", open_rgb(p_hero_fl)),
+                ("2. REAR / INTERIOR 3/4 (360° & Playability)", open_rgb(p_rear_int)),
+                ("3. FRONT 0° ORTHO CLAY (True Elevation)", open_rgb(p_ortho_w)),
+                ("4. TOP-DOWN PLAN + UNDERSIDE Z=0 SHIELD", im_top),
+                ("5. 11° GRAZING HORIZON (Relief & Overhangs)", im_g),
+                ("6. 2x DETAIL MACRO CROP (Drybrush Sharpness)", im_macro),
+            ],
+            p_sheet_t,
+            cols=3,
+            tile_size=(540, 540),
+            title=title or stem,
+        )
+        return {
+            "domain": dom,
+            "ortho_clay": str(p_ortho_w),
+            "hero_34": str(p_hero_fl),
+            "interior_34": str(p_rear_int),
+            "top_plan": str(p_top_plan),
+            "grazing_macro": str(p_grazing_t),
+            "underside_shield": str(p_underside),
+            "audit_sheet": str(p_sheet_t),
+            "panel_description": (
+                "3x2 grimdark terrain clay audit: [TL] 3/4 Front-Left Tabletop Hero | "
+                "[TC] Rear/Interior 3/4 360-deg & Playability | [TR] 0° Front Ortho Clay | "
+                "[BL] True Top-Down Plan w/ Underside Z=0 Foundry Shield & Ports Inset | "
+                "[BC] 11° Grazing Horizon Relief & Overhangs | [BR] 2x Detail Macro Crop"
+            ),
+            "strip_header_px": 44,
+        }
+
     # photoframe (and general relief plaques)
     with acquire_blender_gpu_lock():
         render_stl(stl_path, p_clay34, preset="clay", width=1100, height=1100, samples=samples, azim_deg=34.0, elev_deg=18.0)
         render_stl(stl_path, p_hero, preset="weapon_hero", width=1100, height=1100, samples=samples, azim_deg=-24.0, elev_deg=14.0)
+        if include_grazing_macro:
+            render_stl(stl_path, p_grazing_o, preset="clay", width=1100, height=1100, samples=samples, azim_deg=24.0, elev_deg=11.0)
 
     im_c = open_rgb(p_clay34)
-    cw, ch = im_c.size
-    im_macro = im_c.crop((int(0.10 * cw), int(0.08 * ch), int(0.56 * cw), int(0.54 * ch)))
+    im_src = open_rgb(p_grazing_o) if (include_grazing_macro and p_grazing_o.is_file()) else im_c
+    cw, ch = im_src.size
+    im_macro = im_src.crop((int(0.10 * cw), int(0.08 * ch), int(0.56 * cw), int(0.54 * ch)))
     compose_grid_sheet(
         [
             ("1. FRONT 0° ORTHO CLAY (True Relief)", open_rgb(p_ortho)),
             ("2. 3/4 RAKING MATTE CLAY (Depth & Overhangs)", im_c),
             ("3. CAST BRONZE HERO (Finish Read)", open_rgb(p_hero)),
-            ("4. DETAIL MACRO CROP (True Geometry Sharpness)", im_macro),
+            ("4. 11° GRAZING MACRO CROP (True Geometry Sharpness)", im_macro),
         ],
         p_sheet,
         cols=2,
@@ -1423,10 +1847,11 @@ def render_audit_bundle(
         "ortho_clay": str(p_ortho),
         "clay_34": str(p_clay34),
         "hero": str(p_hero),
+        "grazing_macro": str(p_grazing_o) if (include_grazing_macro and p_grazing_o.is_file()) else None,
         "audit_sheet": str(p_sheet),
         "panel_description": (
             "2x2 sculpted frame audit: [TL] 0° Front Ortho Clay | [TR] 3/4 Raking Clay | "
-            "[BL] Cast Bronze Hero | [BR] Detail Macro Crop"
+            "[BL] Cast Bronze Hero | [BR] 11° Grazing Detail Macro Crop"
         ),
         "strip_header_px": 44,
     }
@@ -1435,9 +1860,11 @@ def render_audit_bundle(
 __all__ = [
     "OrganicPipelineConfig",
     "PhotoFramePipelineConfig",
+    "TerrainPipelineConfig",
     "WeaponPipelineConfig",
     "build_organic_from_concept",
     "build_photoframe_from_concept",
+    "build_terrain_from_concept",
     "build_weapon_from_concept",
     "render_audit_bundle",
 ]

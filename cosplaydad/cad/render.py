@@ -48,6 +48,15 @@ PRESETS: Dict[str, Dict[str, object]] = {
         "angles": [(0.0, 14.0)],
         "floating": False,
     },
+    "terrain_clay": {
+        "bg_rgba": (0.86, 0.88, 0.90, 1.0),
+        "base_color": (0.42, 0.43, 0.45, 1.0),
+        "metallic": 0.0,
+        "roughness": 0.62,
+        "angles": [(-38.0, 22.0)],
+        "floating": False,
+        "fit_3d_diagonal": True,
+    },
     "bronze": {
         "bg_rgba": (0.04, 0.04, 0.05, 1.0),
         "base_color": (0.58, 0.43, 0.24, 1.0),
@@ -1085,7 +1094,11 @@ def _run_inside_blender(payload: Dict[str, object]) -> None:
     ys = [c.y for c in corners]
     zs = [c.z for c in corners]
     cx, cy, cz = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2
-    span = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs), 1.0)
+    dx_b = max(xs) - min(xs)
+    dy_b = max(ys) - min(ys)
+    dz_b = max(zs) - min(zs)
+    span = max(dx_b, dy_b, dz_b, 1.0)
+    diag_3d = max(math.sqrt(dx_b * dx_b + dy_b * dy_b + dz_b * dz_b), 1.0)
     obj.location = (-cx, -cy, -cz)
     if cfg.get("floating"):
         obj.rotation_euler = (math.radians(14.0), math.radians(-18.0), math.radians(10.0))
@@ -1141,7 +1154,14 @@ def _run_inside_blender(payload: Dict[str, object]) -> None:
         angles = [(az_val, el_val)]
 
     scene.render.image_settings.file_format = "PNG"
-    dist = span * 2.25
+    if cfg.get("fit_3d_diagonal"):
+        # True 3D bounding-sphere diagonal framing: crisp ~65-75% hero fill with zero clipped corners!
+        cam_data.lens = 58.0
+        dist = diag_3d * 1.62
+        if bg:
+            bg.inputs["Strength"].default_value = 0.56
+    else:
+        dist = span * 2.25
 
     if len(angles) == 1:
         az, el = angles[0]

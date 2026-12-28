@@ -60,6 +60,31 @@ def mirror_z(m: mf.Manifold, z_pivot: float = 0.0) -> mf.Manifold:
     return m.translate([0.0, 0.0, -z_pivot]).mirror([0.0, 0.0, 1.0]).translate([0.0, 0.0, z_pivot])
 
 
+def minkowski_clearance_envelope(
+    m: mf.Manifold,
+    clearance_mm: float = 1.8,
+) -> mf.Manifold:
+    """
+    Build a guaranteed 3D clearance envelope around ANY `manifold3d.Manifold` via
+    15-shift (identity + 6 axial + 8 octant-diagonal) Minkowski dilation.
+
+    Subtracting this envelope from a mating housing/bail/socket mathematically
+    guarantees `(housing ^ m).volume() == 0.00000 mm^3` even around sharp polygonal
+    corners where naive radial cross-section offsets can pinch or leave corner kisses!
+    """
+    c = max(0.05, float(clearance_mm))
+    d = c * 0.72
+    shifts = (
+        (0.0, 0.0, 0.0),
+        (c, 0.0, 0.0), (-c, 0.0, 0.0),
+        (0.0, c, 0.0), (0.0, -c, 0.0),
+        (0.0, 0.0, c), (0.0, 0.0, -c),
+        (d, d, d), (d, -d, d), (-d, d, d), (-d, -d, d),
+        (d, d, -d), (d, -d, -d), (-d, d, -d), (-d, -d, -d),
+    )
+    return batch_union([m.translate([dx, dy, dz]) for dx, dy, dz in shifts])
+
+
 def basis_from_vec(d: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Build a right-handed orthonormal frame `(t, b, n)` from direction vector `d`."""
     d_arr = np.asarray(d, dtype=np.float64)

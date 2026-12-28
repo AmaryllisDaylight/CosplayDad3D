@@ -7,12 +7,20 @@ and studio hardware modules:
   - `print_assembly` : Collar auto-splitting, dovetail hex keys, spine bores, LED bays
   - `mechanisms`     : 45 deg conical PIP hinges, involute/planetary/bevel gears, kinematic QA
   - `wearable_armor` : Adult head/shoulder mannequin clearance fields & ergonomic fit QA
-  - `pack_3mf`       : Unified native Bambu multi-plate `.3mf` packager
+  - `pack_3mf`       : Unified native Bambu multi-plate `.3mf` packager (`0.20mm Standard` default)
   - `plate_audit`    : Mandatory 3D build-plate orientation & geometry audit
+  - `long_prop_audit`: Long-prop (`>= 600 mm`) structural, wall-loop, rod-bore & Silk-PLA QA gate
   - `preprint_qa`    : Pre-print structural & tolerance QA gate
   - `maker_mark`     : Primary Armorer's Shield (`COSPLAY / DAD 3D`, >= 20 mm)
   - `mask_buckle`    : v2.0 wig-safe flat strap clasp kit
   - `photo_frame`    : Support-free 4x6" picture frame chassis & hardware kit
+  - `terrain_forge`  : 100% IP-safe programmatic grimdark tabletop terrain CAD SDK (68 archetypes)
+  - `scatter_forge`  : 30-piece worn & battled 28mm/32mm ScatterForge CAD suite (`S01`–`S30`)
+  - `scatter_primitives`: Support-free feathered aprons, keel bars, split boulders, pipes & drums
+  - `canforge_primitives`: Upcycled Caliber-66/76 can-bore crush-ribs, CanLock docks, guardrails & industrial hardware
+  - `industrial_surface_craft`: 2-Stream OpenVDB concrete/cast-steel sculpting + forged steel hardware (bolts, welds, gauges, checkerplate)
+  - `battle_sculpt`  : ZBrush-grade BattleForge battle damage (`TrimDynamic`, concave craters, `Orb_Cracks`)
+  - `terrain_audit`  : Tabletop gameplay, balcony overhang, bed-fit & IP-firewall QA gate
   - `audit_dfam_part`: Canonical printability & Bambu bed-fit STL DfAM auditor
 """
 
@@ -22,6 +30,10 @@ import importlib
 from typing import Any, Dict, List
 
 _SUBMODULES: Dict[str, str] = {
+    "battle_sculpt": "cosplaydad.cad.parts.battle_sculpt",
+    "canforge_primitives": "cosplaydad.cad.parts.canforge_primitives",
+    "industrial_surface_craft": "cosplaydad.cad.parts.industrial_surface_craft",
+    "long_prop_audit": "cosplaydad.cad.long_prop_audit",
     "maker_mark": "cosplaydad.cad.maker_mark",
     "mask_buckle": "cosplaydad.cad.mask_buckle",
     "mechanisms": "cosplaydad.cad.parts.mechanisms",
@@ -30,11 +42,38 @@ _SUBMODULES: Dict[str, str] = {
     "plate_audit": "cosplaydad.cad.plate_audit",
     "preprint_qa": "cosplaydad.cad.preprint_qa",
     "print_assembly": "cosplaydad.cad.parts.print_assembly",
+    "scatter_forge": "cosplaydad.cad.parts.scatter_forge",
+    "scatter_primitives": "cosplaydad.cad.parts.scatter_primitives",
+    "terrain_audit": "cosplaydad.cad.terrain_audit",
+    "terrain_forge": "cosplaydad.cad.parts.terrain_forge",
+    "terrain_kits": "cosplaydad.cad.parts.terrain_kits",
+    "terrain_primitives": "cosplaydad.cad.parts.terrain_primitives",
+    "terrain_weathering": "cosplaydad.cad.parts.terrain_weathering",
     "wearable_armor": "cosplaydad.cad.parts.wearable_armor",
 }
 
 _SYMBOL_TO_MODULE: Dict[str, str] = {
+    "BattleSculptConfig": "cosplaydad.cad.parts.battle_sculpt",
+    "IndustrialVDBConfig": "cosplaydad.cad.parts.industrial_surface_craft",
+    "SCATTER_30_ARCHETYPES": "cosplaydad.cad.parts.scatter_forge",
+    "ShellCraterSpec": "cosplaydad.cad.parts.battle_sculpt",
+    "TerrainAuditSpec": "cosplaydad.cad.terrain_audit",
+    "WeatheringConfig": "cosplaydad.cad.parts.terrain_weathering",
+    "apply_macro_battle_damage": "cosplaydad.cad.parts.battle_sculpt",
+    "apply_terrain_weathering": "cosplaydad.cad.parts.terrain_weathering",
+    "apply_zbrush_battle_sculpt": "cosplaydad.cad.parts.battle_sculpt",
+    "audit_assembled_long_prop": "cosplaydad.cad.long_prop_audit",
     "audit_dfam_part": "cosplaydad.cad.stl_io",
+    "audit_long_prop_3mf": "cosplaydad.cad.long_prop_audit",
+    "audit_terrain_ip_metadata": "cosplaydad.cad.terrain_audit",
+    "audit_terrain_stl": "cosplaydad.cad.terrain_audit",
+    "build_canlock_dock_port": "cosplaydad.cad.parts.canforge_primitives",
+    "build_compliant_can_bore_with_ribs": "cosplaydad.cad.parts.canforge_primitives",
+    "build_scatter_manifold": "cosplaydad.cad.parts.scatter_forge",
+    "build_terrain_manifold": "cosplaydad.cad.parts.terrain_forge",
+    "build_vaulted_cap_bore_cutter": "cosplaydad.cad.parts.canforge_primitives",
+    "compare_spine_rods": "cosplaydad.cad.long_prop_audit",
+    "sculpt_industrial_openvdb": "cosplaydad.cad.parts.industrial_surface_craft",
 }
 
 __all__ = sorted(set(_SUBMODULES) | set(_SYMBOL_TO_MODULE))

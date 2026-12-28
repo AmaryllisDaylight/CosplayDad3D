@@ -29,6 +29,7 @@ _SUBMODULES = frozenset(
         "part_lab",
         "pipelines",
         "session",
+        "terrain_compiler",
         "vision_diff",
     }
 )
@@ -51,6 +52,10 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     # ledger
     "AutoLabLedger": "cosplaydad.labs.autolab.ledger",
     "route_next_bottleneck": "cosplaydad.labs.autolab.ledger",
+    # long_prop_audit
+    "audit_assembled_long_prop": "cosplaydad.cad.long_prop_audit",
+    "audit_long_prop_3mf": "cosplaydad.cad.long_prop_audit",
+    "compare_spine_rods": "cosplaydad.cad.long_prop_audit",
     # mesh_io
     "audit_prop_stl": "cosplaydad.labs.autolab.mesh_io",
     "export_manifold_stl": "cosplaydad.labs.autolab.mesh_io",
@@ -62,14 +67,26 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     # pipelines
     "OrganicPipelineConfig": "cosplaydad.labs.autolab.pipelines",
     "PhotoFramePipelineConfig": "cosplaydad.labs.autolab.pipelines",
+    "TerrainPipelineConfig": "cosplaydad.labs.autolab.pipelines",
     "WeaponPipelineConfig": "cosplaydad.labs.autolab.pipelines",
     "build_organic_from_concept": "cosplaydad.labs.autolab.pipelines",
     "build_photoframe_from_concept": "cosplaydad.labs.autolab.pipelines",
+    "build_terrain_from_concept": "cosplaydad.labs.autolab.pipelines",
     "build_weapon_from_concept": "cosplaydad.labs.autolab.pipelines",
     "render_audit_bundle": "cosplaydad.labs.autolab.pipelines",
+    # terrain_audit & terrain_compiler
+    "ARCHETYPE_PROFILES": "cosplaydad.labs.autolab.terrain_compiler",
+    "TerrainAuditSpec": "cosplaydad.cad.terrain_audit",
+    "TerrainBlueprint": "cosplaydad.labs.autolab.terrain_compiler",
+    "audit_terrain_ip_metadata": "cosplaydad.cad.terrain_audit",
+    "audit_terrain_stl": "cosplaydad.cad.terrain_audit",
+    "compile_terrain_blueprint": "cosplaydad.labs.autolab.terrain_compiler",
+    "extract_terrain_visual_signature": "cosplaydad.labs.autolab.terrain_compiler",
+    "verify_underside_foundry_shield": "cosplaydad.labs.autolab.terrain_compiler",
     # session
     "AutoLabSession": "cosplaydad.labs.autolab.session",
     # vision_diff
+    "compare_stl_orientation_locked": "cosplaydad.labs.autolab.vision_diff",
     "compare_stl_to_concept": "cosplaydad.labs.autolab.vision_diff",
     "compute_relief_contrast": "cosplaydad.labs.autolab.vision_diff",
     "extract_concept_blueprint": "cosplaydad.labs.autolab.vision_diff",

@@ -42,6 +42,43 @@ import cosplaydad  # noqa: F401
 from cosplaydad.cad import bambu_thumbnails, plate_audit
 from cosplaydad.config import find_workspace_root
 
+# Quality profiles for Bambu Studio P2S (`pack_3mf` defaults to `standard_020` for large multi-plate props!)
+QUALITY_PROFILES: Dict[str, Dict[str, str]] = {
+    "standard_020": {
+        "print_settings_id": "0.20mm Standard @BBL P2S",
+        "layer_height": "0.2",
+        "initial_layer_print_height": "0.2",
+        "top_shell_layers": "4",
+        "bottom_shell_layers": "3",
+        "wall_loops": "3",
+        "sparse_infill_density": "15%",
+        "sparse_infill_pattern": "gyroid",
+        # Easy-peel single-wall slim tree supports (User permanent standard for 0.20mm layers!)
+        "support_style": "tree_slim",
+        "tree_support_wall_count": "1",
+        "support_threshold_angle": "42",
+        "support_top_z_distance": "0.3",
+        "support_bottom_z_distance": "0.3",
+        "support_object_xy_distance": "0.7",
+        "support_interface_top_layers": "2",
+        "support_interface_bottom_layers": "2",
+    },
+    "fine_016": {
+        "print_settings_id": "0.16mm High Quality @BBL P2S",
+        "layer_height": "0.16",
+        "initial_layer_print_height": "0.2",
+        "top_shell_layers": "5",
+        "bottom_shell_layers": "4",
+    },
+    "high_012": {
+        "print_settings_id": "0.12mm High Quality @BBL P2S",
+        "layer_height": "0.12",
+        "initial_layer_print_height": "0.2",
+        "top_shell_layers": "6",
+        "bottom_shell_layers": "4",
+    },
+}
+
 # Reusable Bambu Studio object-override presets
 PLATE_PRESETS: Dict[str, Dict[str, str]] = {
     "zero_support": {
@@ -60,12 +97,98 @@ PLATE_PRESETS: Dict[str, Dict[str, str]] = {
         "support_type": "tree(auto)",
         "support_on_build_plate_only": "1",
     },
+    "prop_shell_light": {
+        "brim_type": "outer_only",
+        "brim_width": "8",
+        "enable_support": "1",
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": "1",
+        "wall_loops": "3",
+        "sparse_infill_density": "10%",
+    },
+    "prop_shell_brim": {
+        "brim_type": "outer_only",
+        "brim_width": "8",
+        "enable_support": "0",
+        "wall_loops": "3",
+        "sparse_infill_density": "10%",
+    },
+    "prop_spine_strong": {
+        "brim_type": "outer_only",
+        "brim_width": "8",
+        "enable_support": "0",
+        "wall_loops": "4",
+        "sparse_infill_density": "15%",
+    },
+    "prop_spine_tree": {
+        "brim_type": "outer_only",
+        "brim_width": "8",
+        "enable_support": "1",
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": "1",
+        "wall_loops": "4",
+        "sparse_infill_density": "15%",
+    },
+    "connector_solid": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "5",
+        "sparse_infill_density": "100%",
+        "sparse_infill_pattern": "rectilinear",
+    },
     "petg_diffuser": {
         "brim_type": "outer_only",
         "brim_width": "5",
         "enable_support": "0",
         "wall_loops": "4",
         "sparse_infill_density": "0%",
+    },
+    "petg_diffuser_nobrim": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "4",
+        "sparse_infill_density": "0%",
+    },
+    # Grimdark Tabletop Terrain presets (0.20mm / 0.16mm support-free, low-filament PLA!)
+    "terrain_standard": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "2",
+        "sparse_infill_density": "8%",
+        "sparse_infill_pattern": "lightning",
+    },
+    "terrain_brim": {
+        "brim_type": "outer_only",
+        "brim_width": "5",
+        "enable_support": "0",
+        "wall_loops": "2",
+        "sparse_infill_density": "8%",
+        "sparse_infill_pattern": "gyroid",
+    },
+    "terrain_fuzzy_concrete": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "3",
+        "sparse_infill_density": "8%",
+        "sparse_infill_pattern": "lightning",
+        "fuzzy_skin": "outside",
+        "fuzzy_skin_point_distance": "0.25",
+        "fuzzy_skin_thickness": "0.15",
+    },
+    "terrain_scatter_fine": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "3",
+        "sparse_infill_density": "12%",
+        "sparse_infill_pattern": "gyroid",
+    },
+    # Foldable / articulated PIP terrain hardened for Bambu PLA Tough+ (245 C)
+    "terrain_foldable_tough": {
+        "brim_type": "no_brim",
+        "enable_support": "0",
+        "wall_loops": "3",
+        "sparse_infill_density": "10%",
+        "sparse_infill_pattern": "gyroid",
     },
 }
 
@@ -88,11 +211,21 @@ def pack_plates(
     also_copy_to: Sequence[Path] = (),
     run_audit: bool = False,
     project_overrides: Optional[Dict[str, Any]] = None,
+    quality: str = "standard_020",
 ) -> Path:
     """
     Build a verified native Bambu Studio multi-plate `.3mf` archive.
     Each physical STL becomes its own separate clickable `<object>` (`islands == 1`).
+    Defaults to `standard_020` (`0.20mm Standard @BBL P2S`) for stronger Z-layer adhesion
+    and faster print times on multi-plate cosplay props; pass `quality="high_012"` for
+    tiny jewelry/miniatures.
     """
+    if quality not in QUALITY_PROFILES:
+        raise ValueError(f"Unknown quality profile {quality!r}; choose from {sorted(QUALITY_PROFILES)}")
+    merged_overrides: Dict[str, Any] = dict(QUALITY_PROFILES[quality])
+    if project_overrides:
+        merged_overrides.update(project_overrides)
+
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bm = _load_bambu_builder()
@@ -101,7 +234,7 @@ def pack_plates(
         list(filaments),
         out_path,
         title,
-        project_overrides=project_overrides,
+        project_overrides=merged_overrides,
     )
 
     for extra in also_copy_to:
@@ -173,6 +306,7 @@ def pack_from_manifest(manifest_path: Path, run_audit_override: Optional[bool] =
         also_copy_to=copies,
         run_audit=do_audit,
         project_overrides=data.get("project_overrides"),
+        quality=str(data.get("quality", "standard_020")),
     )
 
 
@@ -183,6 +317,7 @@ def pack_single_plate_stls(
     preset: str = "zero_support",
     color: str = "#8A734D",
     run_audit: bool = False,
+    quality: str = "standard_020",
 ) -> Path:
     """Quick helper: pack 1–4 STLs onto a single `256x256 mm` Bambu P2S plate."""
     stls = [Path(s).resolve() for s in stl_paths]
@@ -207,6 +342,7 @@ def pack_single_plate_stls(
         out_path=Path(out_path),
         title=plate_title,
         run_audit=run_audit,
+        quality=quality,
     )
 
 
@@ -233,6 +369,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Print override preset for quick STL packing",
     )
     ap.add_argument("--color", default="#8A734D", help="Filament hex color")
+    ap.add_argument(
+        "--quality",
+        choices=sorted(QUALITY_PROFILES.keys()),
+        default="standard_020",
+        help="Bambu quality profile (default: standard_020 = 0.20mm Standard)",
+    )
     ap.add_argument("--audit", action="store_true", help="Run 3D plate orientation audit after packing")
     args = ap.parse_args(argv)
 
@@ -249,6 +391,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             preset=args.preset,
             color=args.color,
             run_audit=args.audit,
+            quality=args.quality,
         )
     print(f"[pack_3mf] Packed verified native Bambu .3mf -> {out}")
     return 0

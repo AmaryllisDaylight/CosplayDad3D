@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -341,7 +342,14 @@ def _render_diff_diagnostic_image(
 
     # Header metrics banner
     hdr_txt = title if title else "AUTOLAB VISUAL DIFF"
-    draw.text((12, 8), hdr_txt, fill=(248, 224, 156), font=f_title)
+    if metrics.get("mirrored_x"):
+        hdr_txt = f"{hdr_txt}  [MIRRORED X!]"
+    draw.text(
+        (12, 8),
+        hdr_txt,
+        fill=(255, 118, 86) if metrics.get("mirrored_x") else (248, 224, 156),
+        font=f_title,
+    )
     m_line = (
         f"Sil-IoU: {metrics['silhouette_iou']:.1f}% | Outer-IoU: {metrics['outer_envelope_iou']:.1f}% | "
         f"Chamfer: {metrics['chamfer_dist_pct']:.2f}% | W-MAE: {metrics['width_profile_mae']:.3f} | "
@@ -539,11 +547,45 @@ def compare_stl_to_concept(
         "mirrored_x": bool(m_res["info"].get("mirrored_x", False)),
     }
 
+    if metrics["mirrored_x"]:
+        warnings.warn(
+            f"compare_stl_to_concept mirrored {Path(stl_path).name} horizontally across X to maximize silhouette IoU. "
+            "Pass allow_mirror_x=False (or call compare_stl_orientation_locked) when verifying asymmetric prop orientation!",
+            UserWarning,
+            stacklevel=2,
+        )
+
     if out_diff_img is not None:
         _render_diff_diagnostic_image(c_res, m_res, metrics, c_prof, m_prof, Path(out_diff_img), title=title)
         metrics["diff_image"] = str(out_diff_img)
 
     return metrics
+
+
+def compare_stl_orientation_locked(
+    stl_path: Path,
+    concept_img_path: Path,
+    flip_v: bool = False,
+    clay_render_path: Optional[Path] = None,
+    out_diff_img: Optional[Path] = None,
+    title: str = "",
+    view_axis: str = "Y",
+) -> Dict[str, Any]:
+    """
+    Non-mirrored orientation-locked silhouette audit (`allow_mirror_x=False`).
+    Mandatory when verifying left-vs-right handedness or choosing `rot_z = 0°` vs `180°`
+    on asymmetric cosplay props, hooks, crescents, axes, or neural 3D exports!
+    """
+    return compare_stl_to_concept(
+        stl_path=stl_path,
+        concept_img_path=concept_img_path,
+        flip_v=flip_v,
+        clay_render_path=clay_render_path,
+        out_diff_img=out_diff_img,
+        title=title,
+        view_axis=view_axis,
+        allow_mirror_x=False,
+    )
 
 
 def extract_concept_blueprint(

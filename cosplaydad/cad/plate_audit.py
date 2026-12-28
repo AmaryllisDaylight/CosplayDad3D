@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -133,10 +134,16 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
         # Parse model_settings.config for plate assignments, names, and per-object overrides
         ms_root = ET.fromstring(zf.read("Metadata/model_settings.config"))
         obj_meta: dict[str, dict[str, str]] = {}
+        obj_part_ext: dict[str, set[str]] = {}
         for o in ms_root.findall("object"):
             oid = o.attrib["id"]
             md = {m.attrib["key"]: m.attrib["value"] for m in o.findall("metadata") if "key" in m.attrib}
             obj_meta[oid] = md
+            exts = set()
+            for part_el in o.findall("part"):
+                pmd = {m.attrib["key"]: m.attrib["value"] for m in part_el.findall("metadata") if "key" in m.attrib}
+                exts.add(pmd.get("extruder", md.get("extruder", "1")))
+            obj_part_ext[oid] = exts
 
         # Parse assemble offsets if any (Bambu Studio stores world plate origin offsets in build transforms!)
         plates_out = []
@@ -153,6 +160,7 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
                 M_item = item_mats.get((oid, iidx), np.eye(4))
                 # Assemble mesh for this object
                 all_v, all_f = [], []
+                sub_meshes: list[tuple[np.ndarray, np.ndarray]] = []
                 v_off = 0
                 if oid in obj_comps:
                     for pth, coid, M_comp in obj_comps[oid]:
@@ -160,6 +168,7 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
                         M_tot = M_item @ M_comp
                         vh = np.hstack([vs, np.ones((len(vs), 1))])
                         vw = (vh @ M_tot.T)[:, :3]
+                        sub_meshes.append((vw, ts))
                         all_v.append(vw)
                         all_f.append(ts + v_off)
                         v_off += len(vw)
@@ -167,6 +176,7 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
                     vs, ts = inline_meshes[oid]
                     vh = np.hstack([vs, np.ones((len(vs), 1))])
                     vw = (vh @ M_item.T)[:, :3]
+                    sub_meshes.append((vw, ts))
                     all_v.append(vw)
                     all_f.append(ts)
                 if not all_v:
@@ -184,6 +194,8 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
                     "name": md.get("name", f"Obj_{oid}"),
                     "verts": V,
                     "faces": F,
+                    "sub_meshes": sub_meshes,
+                    "is_multicolor_ams": len(sub_meshes) > 1 and len(obj_part_ext.get(oid, set())) > 1,
                     "enable_support": sup,
                     "brim_width": bwid,
                 })
@@ -204,7 +216,10 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
                 if cy < 0.0 or cy > bed_d:
                     sy = 0.5 * bed_d - cy
                 for o in raw_objs:
-                    o["verts"] = o["verts"] + np.array([sx, sy, 0.0])
+                    shift = np.array([sx, sy, 0.0])
+                    o["verts"] = o["verts"] + shift
+                    if o.get("sub_meshes"):
+                        o["sub_meshes"] = [(sv + shift, sf) for sv, sf in o["sub_meshes"]]
 
             plates_out.append({"plate_id": pid, "name": pname, "objects": raw_objs})
     return (bed_w, bed_d, bed_h), plates_out
@@ -225,10 +240,40 @@ def audit_3mf(tmf_path: Path, out_dir: Path | None = None, allow_pip: bool = Fal
         pid = pl["plate_id"]
         pname = pl["name"]
         print(f"\n  --- Plate {pid}: {pname} ({len(pl['objects'])} clickable object(s)) ---")
+        bad_pchars = re.findall(r'[<>:/\\|?*"]', pname or "")
+        if bad_pchars:
+            failures.append(
+                f"[P{pid}] INVALID BAMBU PLATE NAME ({pname!r} contains forbidden chars {sorted(set(bad_pchars))})"
+            )
         obj_reports = []
         for obj in pl["objects"]:
             nm = obj["name"]
             tm = trimesh.Trimesh(vertices=obj["verts"], faces=obj["faces"], process=False)
+            # For true multi-color AMS assemblies (2+ touching sub-parts with distinct extruders),
+            # audit exterior surface geometry on their manifold union so internal color-mating seams
+            # are not falsely flagged as floating islands or unsupported air overhangs!
+            if obj.get("is_multicolor_ams") and len(obj.get("sub_meshes", [])) > 1:
+                try:
+                    import manifold3d as m3d
+
+                    acc = None
+                    for sv, sf in obj["sub_meshes"]:
+                        m_part = m3d.Manifold(
+                            m3d.Mesh(
+                                vert_properties=np.asarray(sv, dtype=np.float32),
+                                tri_verts=np.asarray(sf, dtype=np.uint32),
+                            )
+                        )
+                        acc = m_part if acc is None else (acc + m_part)
+                    if acc is not None and acc.num_tri() > 0:
+                        um = acc.to_mesh()
+                        tm = trimesh.Trimesh(
+                            vertices=np.asarray(um.vert_properties, dtype=np.float64)[:, :3],
+                            faces=np.asarray(um.tri_verts, dtype=np.int64),
+                            process=False,
+                        )
+                except Exception:
+                    pass
             trimesh.repair.fix_normals(tm)
             n_islands = len(tm.split(only_watertight=False))
             v = tm.vertices
@@ -260,6 +305,10 @@ def audit_3mf(tmf_path: Path, out_dir: Path | None = None, allow_pip: bool = Fal
             if not allow_pip and n_islands > 1:
                 status = "FAIL"
                 reasons.append(f"MERGED MULTI-PART OBJECT ({n_islands} disconnected parts fused into 1 object!)")
+            bad_ochars = re.findall(r'[<>:/\\|?*"]', nm or "")
+            if bad_ochars:
+                status = "FAIL"
+                reasons.append(f"INVALID BAMBU OBJECT NAME ({nm!r} contains forbidden chars {sorted(set(bad_ochars))})")
             if zmin > 0.15:
                 status = "FAIL"
                 reasons.append(f"FLOATING ABOVE BED (min_z={zmin:.2f} mm)")

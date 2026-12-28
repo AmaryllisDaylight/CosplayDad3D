@@ -6,7 +6,8 @@ RTX 3090 Hunyuan3D hybrid surgery, organic SDF, SubD, and donor-vault modules:
   - `image_relief`, `hybrid_relief_fusion` (V8 2D-to-3D relief & chassis fusion)
   - `local_3d_sculpt`, `tripo_sculpt`, `horn_forge`, `fang_forge` (RTX 3090, opt-in Tripo v3, keratin/dental)
   - `organic_sculpt`, `ortho_sculpt`, `organic_vault` (SDF, dual-ortho, CC0 donors)
-  - `selective_finish`, `subd_sculpt` (regional feature-locked finish & Catmull-Clark)
+  - `selective_finish`, `subd_sculpt`, `battle_sculpt` (regional finish, Catmull-Clark, ZBrush-grade BattleForge)
+  - `openvdb_stone_sculpt`, `industrial_surface_craft` (Path A OpenVDB Gothic stone + 2-Stream industrial concrete/cast-steel)
 """
 
 from __future__ import annotations
@@ -15,11 +16,14 @@ import importlib
 from typing import Any, Dict, List
 
 _SUBMODULES: Dict[str, str] = {
+    "battle_sculpt": "cosplaydad.cad.parts.battle_sculpt",
     "fang_forge": "cosplaydad.cad.parts.fang_forge",
     "horn_forge": "cosplaydad.cad.parts.horn_forge",
     "hybrid_relief_fusion": "cosplaydad.cad.parts.hybrid_relief_fusion",
     "image_relief": "cosplaydad.cad.parts.image_relief",
+    "industrial_surface_craft": "cosplaydad.cad.parts.industrial_surface_craft",
     "local_3d_sculpt": "cosplaydad.cad.parts.local_3d_sculpt",
+    "openvdb_stone_sculpt": "cosplaydad.cad.parts.openvdb_stone_sculpt",
     "organic_sculpt": "cosplaydad.cad.parts.organic_sculpt",
     "organic_vault": "cosplaydad.cad.organic_vault",
     "ortho_sculpt": "cosplaydad.cad.parts.ortho_sculpt",

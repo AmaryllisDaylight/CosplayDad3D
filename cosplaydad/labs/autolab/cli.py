@@ -10,6 +10,7 @@ blind shuffled A/B boards, and process meta-grading:
   cd3d autolab diff <model.stl> <concept_img> [--render ortho_clay.png] [--out-dir dir]
   cd3d autolab blind <concept_img> --cand id1=img1 --cand id2=img2 --out blind.jpg
   cd3d autolab grade <experiment_ledger.jsonl> [--out scorecard.png]
+  cd3d autolab long-prop-audit <kit.3mf> [--length 1340] [--bore 13.25] [--rod-length 784]
 """
 
 from __future__ import annotations
@@ -37,9 +38,11 @@ def _cmd_build(args: argparse.Namespace) -> int:
     from cosplaydad.labs.autolab.pipelines import (
         OrganicPipelineConfig,
         PhotoFramePipelineConfig,
+        TerrainPipelineConfig,
         WeaponPipelineConfig,
         build_organic_from_concept,
         build_photoframe_from_concept,
+        build_terrain_from_concept,
         build_weapon_from_concept,
         render_audit_bundle,
     )
@@ -85,6 +88,21 @@ def _cmd_build(args: argparse.Namespace) -> int:
             export_hardware_kit=bool(args.hardware_kit),
         )
         res = build_photoframe_from_concept(concept_p, out_stl, work_dir=work_dir, cfg=cfg)
+    elif dom == "terrain":
+        cfg = TerrainPipelineConfig(
+            archetype=str(args.archetype),
+            bed=str(args.bed),
+            weathering_material=str(args.weathering),
+            battle_damage=str(args.battle_damage),
+            hint_text=str(args.hint or ""),
+            seed=int(args.seed),
+        )
+        res = build_terrain_from_concept(
+            concept_p if concept_p.is_file() else None,
+            out_stl,
+            work_dir=work_dir,
+            cfg=cfg,
+        )
     else:
         print(f"Unsupported domain: {dom!r}", file=sys.stderr)
         return 2
@@ -186,6 +204,52 @@ def _cmd_tripo_balance(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_long_prop_audit(args: argparse.Namespace) -> int:
+    from cosplaydad.cad.long_prop_audit import _print_3mf_report, audit_long_prop_3mf
+
+    rep = audit_long_prop_3mf(
+        Path(args.tmf),
+        prop_length_mm=args.length,
+        rod_bore_mm=args.bore,
+        rod_length_mm=float(args.rod_length),
+        max_plastic_mass_g=float(args.max_mass_g),
+    )
+    if args.json:
+        print(json.dumps(rep, indent=2))
+    else:
+        _print_3mf_report(rep)
+    return 0 if rep["passed"] else 1
+
+
+def _cmd_terrain_compile(args: argparse.Namespace) -> int:
+    from cosplaydad.labs.autolab.terrain_compiler import compile_terrain_blueprint
+
+    bp = compile_terrain_blueprint(
+        Path(args.concept_img),
+        hint_text=args.hint,
+        bed=str(args.bed),
+        weathering=str(args.weathering),
+        out_json=Path(args.out) if args.out else None,
+    )
+    print(json.dumps(bp.to_dict(), indent=2))
+    return 0
+
+
+def _cmd_terrain_audit(args: argparse.Namespace) -> int:
+    from cosplaydad.cad.terrain_audit import TerrainAuditSpec, audit_terrain_stl
+
+    spec = TerrainAuditSpec(
+        archetype=str(args.archetype),
+        bed=str(args.bed),
+        allow_multi_body=bool(args.multi_body),
+        expected_balcony_z_mm=float(args.balcony_z) if args.balcony_z is not None else None,
+        min_balcony_base_mm=float(args.min_base),
+    )
+    rep = audit_terrain_stl(Path(args.stl), spec=spec)
+    print(json.dumps(rep, indent=2))
+    return 0 if rep["terrain_pass"] else 1
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         prog="cd3d autolab",
@@ -201,7 +265,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_build = sub.add_parser("build", help="Build a watertight STL directly from a 2D concept image")
     p_build.add_argument("concept_img")
-    p_build.add_argument("--domain", required=True, choices=("weapon", "organic", "photoframe"))
+    p_build.add_argument("--domain", required=True, choices=("weapon", "organic", "photoframe", "terrain"))
+    p_build.add_argument("--archetype", default="auto", help="Terrain archetype ('auto' or any of 20+ TERRAIN_ARCHETYPES)")
+    p_build.add_argument("--bed", default="auto", choices=("auto", "a1_mini", "standard", "large"), help="Target Bambu bed cap (terrain domain)")
+    p_build.add_argument("--weathering", default="auto", choices=("auto", "none", "limestone", "cast_ferrocrete", "weathered_timber", "battle_mud"), help="C++ surface weathering preset (terrain domain)")
+    p_build.add_argument("--battle-damage", default="none", choices=("none", "light", "medium", "heavy"), help="BattleForge ZBrush-grade TrimDynamic edge chipping & battle-sculpt pass (terrain domain)")
+    p_build.add_argument("--hint", default="", help="Optional plain-English hint for --archetype auto terrain compiler")
     p_build.add_argument("--out", required=True, help="Output STL path")
     p_build.add_argument("--work-dir", default=None, help="Intermediate working directory")
     p_build.add_argument("--backend", default="hy3d", choices=("hy3d", "tripo"), help="Organic 3D backend: free local hy3d or opt-in paid tripo")
@@ -251,6 +320,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_tb = sub.add_parser("tripo-balance", help="Check live Tripo 3D v3 API credit balance (read-only, 0 credits)")
     p_tb.set_defaults(func=_cmd_tripo_balance)
+
+    p_lp = sub.add_parser("long-prop-audit", help="Structural, wall-loop, rod-bore & Silk-PLA audit for long props (>= 600 mm)")
+    p_lp.add_argument("tmf", help="Path to multi-plate Bambu Studio .3mf file")
+    p_lp.add_argument("--length", type=float, default=None, help="Assembled prop length in mm")
+    p_lp.add_argument("--bore", type=float, default=None, help="Spine rod bore diameter in mm (e.g. 13.25)")
+    p_lp.add_argument("--rod-length", type=float, default=780.0, help="Spine rod length in mm")
+    p_lp.add_argument("--max-mass-g", type=float, default=2200.0, help="Target max printed plastic mass in g")
+    p_lp.add_argument("--json", action="store_true", help="Output JSON report")
+    p_lp.set_defaults(func=_cmd_long_prop_audit)
+
+    p_tc = sub.add_parser("terrain-compile", help="Zero-GPU CV Any-Photo-to-Terrain Blueprint Compiler (auto-selects archetype, bed & weathering)")
+    p_tc.add_argument("concept_img", help="Path to any terrain reference photo")
+    p_tc.add_argument("--hint", default=None, help="Optional plain-English hint (e.g. 'wwi dugout trench')")
+    p_tc.add_argument("--bed", default="auto", choices=("auto", "a1_mini", "standard", "large"))
+    p_tc.add_argument("--weathering", default="auto", choices=("auto", "none", "limestone", "cast_ferrocrete", "weathered_timber", "battle_mud"))
+    p_tc.add_argument("--out", default=None, help="Optional output blueprint JSON path")
+    p_tc.set_defaults(func=_cmd_terrain_compile)
+
+    p_ta = sub.add_parser("terrain-audit", help="Tabletop gameplay, balcony base-fit, overhang & bed-fit audit for grimdark terrain STL")
+    p_ta.add_argument("stl", help="Path to terrain STL file")
+    p_ta.add_argument("--archetype", default="generic")
+    p_ta.add_argument("--bed", default="standard", choices=("a1_mini", "standard", "large"))
+    p_ta.add_argument("--multi-body", action="store_true", help="Allow multiple disconnected islands")
+    p_ta.add_argument("--balcony-z", type=float, default=None, help="Expected upper balcony height in mm (e.g. 76.2)")
+    p_ta.add_argument("--min-base", type=float, default=40.0, help="Minimum required flat inscribed base diameter in mm")
+    p_ta.set_defaults(func=_cmd_terrain_audit)
 
     args = ap.parse_args(list(argv) if argv is not None else None)
     if not getattr(args, "func", None):

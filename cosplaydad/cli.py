@@ -8,14 +8,19 @@ Examples:
     cd3d status                         # Instant studio dashboard (models, funnel, labs, inbox)
     cd3d sync [--with-pwa]              # Rebuild Single Source of Truth catalog & all derived views
     cd3d qa path/to/file.3mf            # Auto-runs 3D build-plate audit (.3mf) or preprint QA gate
+    cd3d qa --long-prop path/to/kit.3mf # Runs long-prop structural, wall-loop & rod-bore audit
     cd3d audit MW_46AL                  # Mandatory Pre-Handoff Reality Audit Gate (MakerWorld/IG/Cults3D)
     cd3d render model.stl --preset clay # Unified headless Blender studio render
     cd3d pack-3mf kit.json --audit      # Unified native Bambu multi-plate .3mf packager
     cd3d autolab [blueprint|build|...]  # AutoLab Concept-to-STL, CV Diffs, Blind A/B & Grading
+    cd3d terrain-vault [--queue KIT]    # Refresh & inspect Grim Dark Terrain Vault ledger
+    cd3d terrain-promote <KIT_ID>       # Promote Grim Dark vault kit -> MW_500–599 + cd3d sync
     cd3d sculpt-3d front.jpg --out a.stl # Local RTX 3090 Multi-View 3D Concept Sculptor
+    cd3d sculpt-industrial in.stl --out out.stl # 2-Stream OpenVDB Concrete/Cast-Steel Surface Sculptor
     cd3d vault [search|fetch|list|...]  # CC0 Organic Donor Vault & Anti-Clone Chimera Forge
     cd3d inbox [convert-inbox|...]      # Run CMS inbox processor
     cd3d support [check|view|reply]     # Builder Support Forum CLI
+    cd3d analytics [report|rollup]      # First-party cosplaydad3d.web.app traffic & clicks CLI
     cd3d command-center                 # Launch local Desktop Command Center (:5055)
     cd3d labs [--audit] [--json]        # Show active R&D labs, archive summary & graduation hygiene audit
 """
@@ -243,8 +248,11 @@ def _delegate_module(mod_name: str, extra_args: Sequence[str]) -> int:
 
 def _cmd_qa(extra: Sequence[str]) -> int:
     if not extra:
-        print("Usage: cd3d qa <file.3mf | model_or_stl> [args...]")
+        print("Usage: cd3d qa [--long-prop] <file.3mf | model_or_stl> [args...]")
         return 2
+    if "--long-prop" in extra:
+        clean_args = [a for a in extra if a != "--long-prop"]
+        return _delegate_module("cosplaydad.cad.long_prop_audit", clean_args)
     first = extra[0]
     if first.lower().endswith(".3mf"):
         return _delegate_module("cosplaydad.cad.plate_audit", extra)
@@ -299,14 +307,27 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return _delegate_module("cosplaydad.cad.pack_3mf", rest)
     if cmd == "autolab":
         return _delegate_module("cosplaydad.labs.autolab.cli", rest or ["--help"])
+    if cmd == "terrain-vault":
+        return _delegate_module("cosplaydad.publishing.terrain_promote", ["vault", *rest])
+    if cmd == "terrain-promote":
+        return _delegate_module("cosplaydad.publishing.terrain_promote", rest or ["--help"])
     if cmd == "sculpt-3d":
         return _delegate_module("cosplaydad.cad.parts.local_3d_sculpt", rest or ["--help"])
+    if cmd == "sculpt-industrial":
+        from cosplaydad.cad.parts.industrial_surface_craft import main as _sculpt_industrial_main
+
+        try:
+            return int(_sculpt_industrial_main(rest or ["--help"]))
+        except SystemExit as exc:
+            return int(exc.code) if isinstance(exc.code, int) else 0
     if cmd == "vault":
         return _delegate_module("cosplaydad.cad.organic_vault.cli", rest or ["--help"])
     if cmd == "inbox":
         return _delegate_module("cosplaydad.ops.cms_manager", rest or ["convert-inbox"])
     if cmd == "support":
         return _delegate_module("cosplaydad.ops.support_forum", rest or ["check"])
+    if cmd == "analytics":
+        return _delegate_module("cosplaydad.ops.site_analytics", rest or ["report"])
     if cmd == "command-center":
         return _delegate_module("cosplaydad.ops.command_center", rest)
 

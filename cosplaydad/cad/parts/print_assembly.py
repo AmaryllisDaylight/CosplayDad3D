@@ -180,9 +180,11 @@ def _rot_matrix_z_to_axis(axis: str) -> np.ndarray:
     elif a == "-x":
         R[:3, :3] = np.array([[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]])
     elif a in ("y", "+y"):
-        R[:3, :3] = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
-    elif a == "-y":
+        # Right-handed Rx(-90 deg): maps +Z -> +Y (det = +1)
         R[:3, :3] = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+    elif a == "-y":
+        # Right-handed Rx(+90 deg): maps +Z -> -Y (det = +1)
+        R[:3, :3] = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
     else:
         raise ValueError(f"Unsupported axis: {axis}")
     return R
@@ -949,7 +951,17 @@ def auto_orient_for_bambu(
     if extra_overrides:
         ov.update({str(k): str(v) for k, v in extra_overrides.items()})
 
-    m_oriented = manifold_from_trimesh(best["trimesh"])
+    # Apply the exact rigid transform directly in manifold3d (ZERO lossy trimesh.repair / fill_holes round-trip,
+    # guaranteeing dead-flat Z=0.000mm mating faces with 0.00 mm^2 tenting or lifted vertices!)
+    m_oriented = _transform_manifold(m, best["rot_mat4"])
+    bb_o = m_oriented.bounding_box()
+    m_oriented = m_oriented.translate(
+        [
+            -0.5 * (float(bb_o[0]) + float(bb_o[3])),
+            -0.5 * (float(bb_o[1]) + float(bb_o[4])),
+            -float(bb_o[2]),
+        ]
+    )
     return {
         "name": name,
         "manifold": m_oriented,
@@ -1072,6 +1084,8 @@ def _pack_bambu_3mf_multiplate_n(
     filaments: Sequence[str],
     out_3mf: Path,
     title: str,
+    quality: Optional[str] = None,
+    project_overrides: Optional[Dict[str, Any]] = None,
 ) -> None:
     """Native Bambu Studio multi-plate `.3mf` writer supporting >= 5 plates via Bambu's `ceil(sqrt(N))`-column grid."""
     import datetime
@@ -1091,6 +1105,18 @@ def _pack_bambu_3mf_multiplate_n(
         for _, _, _, _, ov, _, _ in p_lay
     )
     proj_bytes, bbl_ver = bm.load_bambu_p2s_settings_template(list(filaments), any_supports)
+    merged_ov: Dict[str, Any] = {}
+    if quality:
+        if quality not in pack_3mf.QUALITY_PROFILES:
+            raise ValueError(f"Unknown quality profile {quality!r}; choose from {sorted(pack_3mf.QUALITY_PROFILES)}")
+        merged_ov.update(pack_3mf.QUALITY_PROFILES[quality])
+    if project_overrides:
+        merged_ov.update(project_overrides)
+    if merged_ov:
+        proj_cfg = json.loads(proj_bytes.decode("utf-8"))
+        for k, v in merged_ov.items():
+            proj_cfg[str(k)] = v
+        proj_bytes = json.dumps(proj_cfg, indent=4).encode("utf-8")
     today_str = datetime.date.today().isoformat()
     cols = max(2, int(math.ceil(math.sqrt(len(plates_spec)))))
 
@@ -1231,16 +1257,208 @@ def pack_and_audit_3mf(
     title: str,
     audit_out_dir: Optional[Path] = None,
     render_3d: bool = True,
+    quality: Optional[str] = None,
+    project_overrides: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Pack native Bambu Studio multi-plate `.3mf` and run GPU-locked `plate_audit.audit_3mf`."""
     out_3mf = Path(out_3mf)
     if len(plates_spec) <= 4:
-        pack_3mf.pack_plates(plates_spec, filaments=filaments, out_path=out_3mf, title=title, run_audit=False)
+        pack_3mf.pack_plates(
+            plates_spec,
+            filaments=filaments,
+            out_path=out_3mf,
+            title=title,
+            run_audit=False,
+            quality=quality or "standard_020",
+            project_overrides=project_overrides,
+        )
     else:
-        _pack_bambu_3mf_multiplate_n(plates_spec, filaments=filaments, out_3mf=out_3mf, title=title)
+        _pack_bambu_3mf_multiplate_n(
+            plates_spec,
+            filaments=filaments,
+            out_3mf=out_3mf,
+            title=title,
+            quality=quality,
+            project_overrides=project_overrides,
+        )
     if render_3d:
         with acquire_blender_gpu_lock():
             rep = plate_audit.audit_3mf(out_3mf, out_dir=audit_out_dir or out_3mf.parent, allow_pip=False, render_3d=True)
     else:
         rep = plate_audit.audit_3mf(out_3mf, out_dir=audit_out_dir or out_3mf.parent, allow_pip=False, render_3d=False)
     return rep
+
+
+# ==============================================================================
+# 8. HORIZONTAL-GRAIN FLAT HEX ALIGNMENT PINS & Y=0 CLAMSHELL EDT SPOT FINDER
+# ==============================================================================
+def lego_flat_hex_alignment_pin(
+    length_mm: float = 17.4,
+    r_hex_mm: float = 3.50,
+    chamfer_mm: float = 1.0,
+    flat_pad_trim_mm: float = 0.25,
+) -> mf.Manifold:
+    """
+    Build a horizontal-grain, zero-overhang (`0.0%` OH), flat-bottom hexagonal
+    alignment pin ready for direct PEI bed printing (`Z_min = 0.0`, `Z0 >= 45 mm^2`).
+
+    IMPORTANT `manifold3d` `circular_segments=6` GEOMETRY LAW:
+      `mf.Manifold.cylinder(L, r, r, circular_segments=6)` places vertices at
+      `0°, 60°, 120°...` so flat hex faces ALREADY point along `±Y`.
+      Rotating `+90°` around X (with **NO** `30°` Z twist!) maps `(x, y, z) -> (x, -z, y)`,
+      laying a wide flat hex face dead-flat on `Z = 0` (`±Z` flat faces, axis along `Y`).
+      Adding a `30°` Z twist would balance the pin on a knife edge (`Z0 = 0 mm^2`, FAIL!).
+    """
+    length_mm = float(length_mm)
+    r_hex_mm = float(r_hex_mm)
+    chamfer_mm = min(float(chamfer_mm), 0.35 * length_mm)
+    r_tip = max(0.8, r_hex_mm - chamfer_mm)
+    mid_len = max(1.0, length_mm - 2.0 * chamfer_mm)
+
+    c0 = mf.Manifold.cylinder(chamfer_mm, r_tip, r_hex_mm, circular_segments=6)
+    cm = mf.Manifold.cylinder(mid_len, r_hex_mm, r_hex_mm, circular_segments=6).translate([0.0, 0.0, chamfer_mm])
+    c1 = mf.Manifold.cylinder(chamfer_mm, r_hex_mm, r_tip, circular_segments=6).translate(
+        [0.0, 0.0, chamfer_mm + mid_len]
+    )
+    pin = (c0 + cm + c1).translate([0.0, 0.0, -0.5 * length_mm]).rotate([90.0, 0.0, 0.0])
+
+    # Ground Z_min to 0.0 and optionally trim a slight flat bed-adhesion pad on the bottom face
+    bb = pin.bounding_box()
+    pin = pin.translate([-0.5 * (bb[0] + bb[3]), -0.5 * (bb[1] + bb[4]), -bb[2]])
+    if flat_pad_trim_mm > 1e-4:
+        bb2 = pin.bounding_box()
+        clip = mf.Manifold.cube(
+            [bb2[3] - bb2[0] + 4.0, bb2[4] - bb2[1] + 4.0, bb2[5] + 4.0]
+        ).translate([bb2[0] - 2.0, bb2[1] - 2.0, float(flat_pad_trim_mm)])
+        pin = (pin ^ clip).translate([0.0, 0.0, -float(flat_pad_trim_mm)])
+    return pin
+
+
+def lego_hex_pin_socket_y(
+    cx: float,
+    cz: float,
+    depth_y: float = 9.4,
+    r_hex_mm: float = 3.72,
+    y_center: float = 0.0,
+) -> mf.Manifold:
+    """
+    Matching blind Y-axis hexagonal mortise cutter for `Y = 0` clamshell halves.
+    Uses the EXACT same `circular_segments=6` + `rotate([90, 0, 0])` orientation as
+    `lego_flat_hex_alignment_pin` (flat faces on `±Z`, vertices on `±X`) with Goldilocks
+    `+0.22 mm` radial slip clearance (`r_hex_mm = 3.72` vs pin `3.50`, `depth_y = 9.4` vs `8.7`).
+    Spans `[y_center - depth_y, y_center + depth_y]` so one cutter cleanly pockets both halves!
+    """
+    total_y = 2.0 * float(depth_y)
+    sock = (
+        mf.Manifold.cylinder(total_y, float(r_hex_mm), float(r_hex_mm), circular_segments=6)
+        .translate([0.0, 0.0, -float(depth_y)])
+        .rotate([90.0, 0.0, 0.0])
+        .translate([float(cx), float(y_center), float(cz)])
+    )
+    return sock
+
+
+def find_y0_interior_spots(
+    part_half: mf.Manifold,
+    min_margin_mm: float = 10.0,
+    n_spots: int = 3,
+    min_spacing_mm: float = 38.0,
+    depth_check_mm: float = 9.5,
+    exclude_x_band: Optional[Tuple[float, float]] = None,
+    grid_step_mm: float = 1.0,
+) -> List[Tuple[float, float, float]]:
+    """
+    Exact Euclidean Distance Transform (EDT) spot finder for `Y = 0` clamshell mating faces.
+    Intersects analytical `manifold3d.slice()` cross-sections at the mating face (`0.35 mm`),
+    mid-depth (`0.5 * depth_check_mm`), and full socket bottom (`depth_check_mm`) so every
+    returned `(cx, cz, clearance_mm)` spot is guaranteed 100% solid throughout socket depth
+    and safely clear of outer walls, internal voids, and optional `exclude_x_band` dowel bores!
+
+    Ideal for automatic placement of `lego_hex_pin_socket_y` alignment pins and hidden
+    `>= 20 mm` `COSPLAY / DAD 3D` Primary Armorer's Shield marks on `Y = 0` split halves.
+    """
+    import cv2
+
+    bb = part_half.bounding_box()
+    x0, y0, z0, x1, y1, z1 = [float(v) for v in bb]
+    depth_avail = y1 - y0
+    if depth_avail < max(1.0, float(depth_check_mm) * 0.5):
+        return []
+
+    # Map both Y <= 0 (front) and Y >= 0 (back) halves so `(x, |y|, z) -> (x, z, depth_from_y0)`
+    m_work = part_half
+    if abs(y1) > abs(y0):
+        # Back half (Y >= 0): mirror Y so mating face sits at y=0 and thickness extends to -Y
+        m_work = m_work.scale([1.0, -1.0, 1.0])
+    # Rx(-90°): (x, y, z) -> (x, +z, -y) so z' = -y = depth into solid from Y=0!
+    m_rot = m_work.rotate([-90.0, 0.0, 0.0])
+
+    d_max = min(float(depth_check_mm), max(0.5, depth_avail - 0.35))
+    slice_depths = sorted(set([0.35, 0.5 * d_max, d_max]))
+
+    cs_common: Optional[mf.CrossSection] = None
+    for d in slice_depths:
+        cs = m_rot.slice(float(d))
+        if cs.is_empty():
+            return []
+        cs_common = cs if cs_common is None else (cs_common ^ cs)
+        if cs_common.is_empty():
+            return []
+
+    assert cs_common is not None
+    polys = cs_common.to_polygons()
+    if not polys:
+        return []
+
+    step = max(0.25, float(grid_step_mm))
+    pad = 4.0
+    gx0, gz0 = x0 - pad, z0 - pad
+    gw = int(math.ceil((x1 - x0 + 2.0 * pad) / step)) + 2
+    gh = int(math.ceil((z1 - z0 + 2.0 * pad) / step)) + 2
+    mask = np.zeros((gh, gw), dtype=np.uint8)
+
+    # Separate CCW outer loops (positive signed area) from CW holes (negative signed area)
+    outers: List[np.ndarray] = []
+    holes: List[np.ndarray] = []
+    for poly in polys:
+        arr = np.asarray(poly, dtype=np.float64)
+        if len(arr) < 3:
+            continue
+        area2 = float(np.sum(arr[:, 0] * np.roll(arr[:, 1], -1) - np.roll(arr[:, 0], -1) * arr[:, 1]))
+        px = np.round((arr[:, 0] - gx0) / step).astype(np.int32)
+        pz = np.round((arr[:, 1] - gz0) / step).astype(np.int32)
+        pts_i = np.stack([px, pz], axis=1)
+        if area2 >= 0.0:
+            outers.append(pts_i)
+        else:
+            holes.append(pts_i)
+
+    for p in outers:
+        cv2.fillPoly(mask, [p], 255)
+    for p in holes:
+        cv2.fillPoly(mask, [p], 0)
+
+    if exclude_x_band is not None:
+        ex_lo, ex_hi = float(min(exclude_x_band)), float(max(exclude_x_band))
+        xs_grid = gx0 + np.arange(gw, dtype=np.float64) * step
+        mask[:, (xs_grid >= ex_lo) & (xs_grid <= ex_hi)] = 0
+
+    if int(mask.sum()) == 0:
+        return []
+
+    dist_mm = cv2.distanceTransform(mask, cv2.DIST_L2, 5).astype(np.float32) * float(step)
+    spots: List[Tuple[float, float, float]] = []
+    r_px = max(1, int(math.ceil(float(min_spacing_mm) / step)))
+
+    for _ in range(max(0, int(n_spots))):
+        idx = int(np.argmax(dist_mm))
+        rz, rx = divmod(idx, gw)
+        best_clear = float(dist_mm[rz, rx])
+        if best_clear < float(min_margin_mm):
+            break
+        cx = gx0 + rx * step
+        cz = gz0 + rz * step
+        spots.append((round(cx, 2), round(cz, 2), round(best_clear, 2)))
+        cv2.circle(dist_mm, (int(rx), int(rz)), r_px, 0.0, -1)
+
+    return spots

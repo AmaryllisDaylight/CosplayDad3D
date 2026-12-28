@@ -39,6 +39,7 @@ Use engineering judgment to pick the best build strategy for the specific object
 | :--- | :--- | :--- |
 | **Weapons, daggers, swords, shields, carved plaques, medallions** | V8 Blueprint-Driven Tapered Chassis + 2D-to-3D Relief Fusion (`T_xy` chirality gate preserves spiral grips while keeping guards/blades symmetrical!) | `pipelines.build_weapon_from_concept` (`cd3d autolab build --domain weapon`), `sculpt.image_relief`, `sculpt.hybrid_relief_fusion`, `motifs.*` |
 | **Sculpted 4×6" photo frames & flat-backed relief frames** | High-Res Detrended V8 Relief Fusion onto precision support-free `FrameChassis` (`195×244 mm`, `95×145 mm` aspect-locked sight warp, `0.00000 mm` flat PEI back + 4-part Plate 2 Hardware Kit) | `pipelines.build_photoframe_from_concept` (`cd3d autolab build --domain photoframe`), `dfam.photo_frame` |
+| **Grimdark tabletop wargaming terrain (ruins, trenches, bunkers, scatter, industrial grids, upcycled can terrain, foldable WTC ruins)** | **100% Parametric CAD (`terrain_forge` + `openvdb_stone_sculpt` + `industrial_surface_craft` + `canforge_primitives` + `battle_sculpt`):** `38+` archetypes + **Path A OpenVDB Stone** (`plinth_cobble` / `masonry_and_crumble`) + **2-Stream Industrial Surface Craft** (`cd3d sculpt-industrial`: `board_formed_concrete` @ `0.98–1.05` / sharp-edge-protected `cast_steel_armor` @ `0.16–0.35` refined steel + post-VDB continuous welds, backing-plated paired 2-bar checkerplate, open-dial needle gauges, `32×36`-seg pipes & Caliber-66/76 crush-rib bores), zero-GPU CV Any-Photo Blueprint Compiler (`--archetype auto`), `BattleForge` sculpting, exact `3.0"` (`76.2 mm`) balconies (`>= 45–55 mm` flat base), `<= 41°` peaked OpenLOCK & two-centered Gothic arches, upward-only captive PIP hinges, & `audit_terrain_stl` + underside `COSPLAY / DAD 3D` shield verification! Reference KB: `docs/lab_notes/GRIM_DARK_KNOWLEDGE_BASE.md` | `pipelines.build_terrain_from_concept` (`cd3d autolab build --domain terrain --archetype auto --battle-damage medium`), `cd3d autolab terrain-compile`, `cd3d sculpt-industrial`, `sculpt.openvdb_stone_sculpt`, `sculpt.industrial_surface_craft`, `dfam.canforge_primitives`, `dfam.terrain_forge`, `dfam.battle_sculpt`, `dfam.terrain_audit` |
 | **Gritty organic creatures, skulls, busts, statues, gnarled flora** | **Tier 1 (Free Local Default):** Local RTX 3090 `Hunyuan3D-2mv` (Front + Side) w/ Side-Profile IoU Yaw Lock + `380k` decimation + posterior seal + bone sharpening (`horn_forge`/`fang_forge` surgery), or `cd3d vault` CC0 donors.<br>**Tier 2 (Opt-In Paid Heavy Artillery):** **Tripo 3D v3.1 `detailed`** (`--backend tripo --allow-paid-tripo`, supports 1–4 views `front/left/back/right`!) when hero creature/baroque anatomy needs sharper starting geometry than local Hy3D — **ALWAYS check `cd3d autolab tripo-balance` and ask user approval before spending credits!** | `pipelines.build_organic_from_concept` (`cd3d autolab build --domain organic [--backend tripo --allow-paid-tripo]`), `sculpt.local_3d_sculpt`, `sculpt.tripo_sculpt`, `sculpt.horn_forge`, `sculpt.fang_forge`, `sculpt.organic_vault` |
 | **Smooth stylized anime cosplay pieces (hair feathers, horns, crowns, clips, bows, buckles)** | **Custom parametric CAD written on the fly** (`manifold3d` Bezier/spline lofts + crisp `0.6 mm` engraved paint-line grooves OR separate AMS color bodies + exact hidden wig-clip/headband/wire sockets) | `core.geom_utils` (`loft_rings_manifold`, `mirror_x`, `batch_union`), `core.stl_io`, `sculpt.subd_sculpt`, `dfam.print_assembly` |
 | **Moving mechanisms, fidgets, hinges, gears, LED lanterns, wearable armor** | Parametric Foundry SDK assembly (`45°` conical PIP hinges, involute/planetary gears, `1.64 mm` LED diffusers, mannequin clearance shells, `COSPLAY / DAD 3D` shield mark `>= 20 mm`) | `dfam.mechanisms`, `dfam.wearable_armor`, `dfam.print_assembly`, `dfam.maker_mark`, `motifs.arcane_botanical` |
@@ -48,12 +49,13 @@ Use engineering judgment to pick the best build strategy for the specific object
 
 ### Stage 4 — Hard Mechanical/DfAM QA + Honest Studio Rendering (`AutoLabSession`)
 Run every iteration through `sess.evaluate_round(round_id, stl_path, bed_stl_path=...)`:
-1. **Zero-Tolerance Watertight Gate (`audit_prop_stl`):** Reject immediately if `open_edges > 0`, `nonmanifold_edges > 0`, `degenerate_tris > 0`, or `islands != 1` (unless explicit PIP multi-body assembly).
-2. **Real Printability / DfAM Gate (`audit_dfam_part`):** Check Bambu `256×256` bed fit, `min_z == 0.0 mm`, `Z0` bed contact area, tip-over `H/base` ratio, and `>52° / >55°` overhang area on the actual print-bed orientation. Also enforce domain checks where relevant (`audit_wearable_fit` mannequin `0.0000 mm³` clash + head-entry donning sweep; `audit_kinematic_assembly` across 9 poses).
+1. **Zero-Tolerance Watertight & Surface-Spike Gate (`audit_prop_stl` + `audit_surface_spikes`):** Reject immediately if `open_edges > 0`, `nonmanifold_edges > 0`, `degenerate_tris > 0`, `islands != 1` (unless explicit PIP multi-body assembly), OR `surface_clean == False` (`cliff_area_pct > 3.5%` — catches jagged vertical heightmap pixel cliffs hidden in wide clay renders!).
+2. **Real Printability / DfAM Gate (`audit_dfam_part`):** Check Bambu `256×256` bed fit, `min_z == 0.0 mm`, `Z0` bed contact area, tip-over `H/base` ratio (`<= 4.5`, so keep tall upright shaft segments `H <= 4.35 × base_OD`), and `>52° / >55°` overhang area on the actual print-bed orientation. Also enforce domain checks where relevant (`audit_wearable_fit` mannequin `0.0000 mm³` clash + head-entry donning sweep; `audit_kinematic_assembly` across 9 poses).
 3. **Serialized Honest Studio Renders (`acquire_blender_gpu_lock`, `<= 44` samples):**
-   - Always render **Honest Monochrome Matte Clay** (zero fake bump maps!) including `0°` exact orthographic clay (`render_ortho_clay_0deg`), plus domain-appropriate views: `edge_audit4` (90° edge-on distal taper for weapons), 360° raking `weapon_clay` 2×2 (for organics/accessories), or 2×2 + Detail Macro (for frames/reliefs).
-4. **Objective Zero-Quota CV Truth (`compare_stl_to_concept` + `compare_interior_relief` + `route_next_bottleneck`):**
-   - Silhouette IoU alone cannot catch backwards orientation, flat relief, or chiral grip corruption — ALWAYS check `composite_interior_score`, `cavity_ncc`, `edge_f1`, `relief_energy_ratio`, and `worst_band`!
+   - Always render **Honest Monochrome Matte Clay** (zero fake bump maps!) including `0°` exact orthographic clay (`render_ortho_clay_0deg`), plus domain-appropriate views AND a **low-angle `10°` grazing horizon / `2×` surface macro close-up** (`render_audit_bundle(..., include_grazing_macro=True)`) so heightmap cliffs or jagged triangles are immediately exposed before champion promotion!
+4. **Objective Zero-Quota CV Truth (`compare_stl_to_concept` / `compare_stl_orientation_locked` + `compare_interior_relief` + `route_next_bottleneck`):**
+   - On **asymmetric** props (hooks, crescents, staves, halberds, asymmetric helmets), ALWAYS lock orientation with `allow_mirror_x=False` (`compare_stl_orientation_locked` or `choose_nonmirrored_front_yaw`) so a `180°`-backwards export can NEVER silently flip and score identical IoU!
+   - Silhouette IoU alone cannot catch backwards orientation, flat relief, jagged heightmap cliffs, or chiral grip corruption — ALWAYS check `cliff_area_pct <= 3.5%`, `composite_interior_score`, `cavity_ncc`, `edge_f1`, `relief_energy_ratio`, and `worst_band`!
    - Follow the 4-stage error hierarchy: **Stage 1 Macro Silhouette → Stage 2 Architecture/Voids → Stage 3 Secondary Relief & Interior Craft → Stage 4 Micro-Polish**.
 
 ### Stage 5 — Fail-Closed Dual-Tier Blind Judging & Disciplined Stopping
@@ -67,8 +69,9 @@ Run every iteration through `sess.evaluate_round(round_id, stl_path, bed_stl_pat
   - **DfAM / Mechanical / Optical `.3mf` Kits:** genuinely reach **`9.0–9.6 / 10`**.
   - **Single-STL Sculptural Clay (`<= 380k–750k` tris):** honestly plateaus around **`7.5–8.5 Pro` / `8.0–9.1 Flash`**. Stop once changes produce ties/splits instead of burning rounds chasing `9.8 Pro`.
 
-### Stage 6 — Print-Ready Handoff & Process Scorecard
-- Mirror paired wearables (Left + Right), orient parts cleanly for zero/minimal supports on PEI, and pack multi-plate Bambu `.3mf` via `cd3d pack-3mf --audit` + mandatory `cd3d qa <file.3mf>` (`0` failures) + visual `read_file` sign-off on `*_PlateAudit_3D.jpg`.
+### Stage 6 — Print-Ready Handoff, Long-Prop Structural Audit & Process Scorecard
+- Mirror paired wearables (Left + Right), orient parts cleanly for zero/minimal supports on PEI, and pack multi-plate Bambu `.3mf` via `cd3d pack-3mf --audit` (**defaults to `0.20mm Standard @BBL P2S`** for large multi-plate props — stronger Z-layer adhesion & ~2× faster prints; reserve `quality="high_012"` for tiny jewelry/miniatures!) + mandatory `cd3d qa <file.3mf>` (`0` failures) + visual `read_file` sign-off on `*_PlateAudit_3D.jpg`.
+- **Mandatory Long-Prop Structural Gate (`>= 600 mm` rifles, staffs, swords, spears, polearms):** Run `cd3d autolab long-prop-audit <file.3mf> --length <mm> --bore <mm>` (and `audit_assembled_long_prop(...)` in world space) until **0 failures** — enforces `>= 0.20 mm` layer height, role-tuned balance (`4w/15%` load-bearing spine, `5w/100%` solid non-Silk connectors/pegs, `3w/10%` lightweight cosmetic shells, `4w/0%` optical diffusers), `>= 1,000 mm³` peg socket wall engagement on BOTH halves, `0` part overlap, `>= 30 mm` 360° rod anchor depth, and catches nominal `1/2"` Schedule 40 PVC (`21.34 mm` OD) bore traps!
 - Embed only the official Primary Armorer's Shield (`COSPLAY / DAD 3D`, `>= 20 mm`) via `dfam.maker_mark` / `apply_foundry_mark_to_flat_face` (never `CD3D`).
 - Emit evolution strip (`sess.compose_evolution(...)`) and Process Meta-Grader Scorecard (`sess.grade(out_png=...)`) on Drive, and report results clearly in plain English with clickable `file:///` links.
 
@@ -84,11 +87,19 @@ Run every iteration through `sess.evaluate_round(round_id, stl_path, bed_stl_pat
 - **V8 Relief & Weapon Laws:** Pre-subdivide giant flats (`subdivide_to_size`), concentrate micro-tris via PyMeshLab `selectedonly=True`, reverse hole contours (`poly[::-1]`) before `mf.CrossSection` subtraction so internal voids stay open, chamfer pierced cutouts (`void_bevel_mm`), use quadratic distal blade taper + sleek `0.48 mm` half-edge thickness to eliminate clam-shell edge seams, and pair with SIGGRAPH bilateral face-normal fairing (`3/5, sigma_n=0.22–0.24`).
 - **Hybrid Organic Rule (`organic_vault` + `local_3d_sculpt`):** Pure Python dominates hard-surface, stylized anime smooth lofts, armor, frames, and mechanisms. For skulls/creatures/organic anatomy, start from local RTX 3090 `Hunyuan3D-2mv` or `cd3d vault` CC0 donors, decimate to `<= 380k` tris, reinforce thin posterior walls, upgrade hero horns/teeth with `horn_forge` & `fang_forge`, and verify meaningful derivative modification (`cd3d vault check-modified`).
 - **Float32 Vertex-Collision Nudger (`stl_io.py`):** Use `export_watertight_stl` / `export_binary_stl_from_manifold` for fast `0/0/0/1` closed manifolds without destructive hole-ripping.
-- **Zero-Support Mechanics:** `45°` conical PIP hinges (`0.40–0.44 mm` clearance), `45°` rear frame rabbets & keyhole roofs, `50°` ramped bayonet L-hooks, `1.64 mm` LED diffusers.
+- **Zero-Support Mechanics & Multi-Part Clamshell Kit Laws:**
+  - `45°` conical PIP hinges (`0.40–0.44 mm` clearance), `45°` rear frame rabbets & keyhole roofs, `50°` ramped bayonet L-hooks, `1.64 mm` LED diffusers.
+  - **Surface-Cliff Spike Audit (`core.audit_surface_spikes`):** Empirically calibrated sawtooth-cliff detector (`cliff_area_pct <= 3.5%` pass; `> 3.5%` fail-closed in `audit_prop_stl` & `AutoLabSession`). Smooth parametric CAD & clean Hy3D score `0.09%–0.65%`; spiky over-amplified V8 heightmaps score `6.4%–9.6%`.
+  - **3D Minkowski Clearance Envelope (`core.minkowski_clearance_envelope`):** Use 15-shift axial + octant-diagonal dilation around moving parts (e.g., hanging hex rings inside bails) before boolean subtraction — guarantees `0.00000 mm³` clash even around sharp polygonal corners where analytic scaling kisses!
+  - **Symmetric `Y = 0` Clamshell Split + Captive Seamless Ring + EDT Spots (`dfam.print_assembly`):** Split bilateral props on `Y = 0` so both halves lie dead-flat on PEI (`0` supports), trap a seamless closed moving ring inside the split bail, auto-locate safe interior pin & `>= 20 mm` `COSPLAY / DAD 3D` shield spots via `find_y0_interior_spots(..., exclude_x_band=...)`, and print horizontal-grain alignment pins via `lego_flat_hex_alignment_pin()` + `lego_hex_pin_socket_y()` (NEVER rotate `segs=6` hex cylinders by `30°` around Z — `segs=6` already has `±Y` flat faces so `rotate([90, 0, 0])` lays them dead-flat on `Z = 0`!).
+  - **Tall Upright Staff/Shaft Stability Rule:** Keep upright cylindrical shaft segments at `H <= 4.35 × base_OD` (passes `plate_audit` `tip_ratio <= 4.5` with `0.0%` overhangs and zero brim/supports).
+  - **Non-Mirrored Asymmetric Yaw Lock (`sculpt.local_3d_sculpt.choose_nonmirrored_front_yaw` & `compare_stl_orientation_locked`):** Strictly evaluate `allow_mirror_x=False` when checking `rot_z = 0°` vs `180°` on asymmetric props.
 
 ### AVOID (`RETIRE_OR_FIX`)
 - **Blind global mirror-averaging** on concepts with spiral/helical grips (creates X-crosshatch).
-- **Over-amplifying V8 relief (`> 8 mm` on thin blades/guards)** or heavy coarse-neural micro-relief (`> 2.5 mm` on Hy3D frames) — produces pitted/chalky surface chatter that loses decisively blind.
+- **Over-amplifying V8 2D heightmaps (`relief_depth_mm > 8.0 mm`) or forcing V8 onto smooth stylized anime cosplay props** (smooth cel-shaded crescents, ribbons, feathers, wings) — produces severe vertical raster cliff spikes hidden in wide thumbnails (`cliff_area_pct = 6.4%–9.6%`). Use analytical parametric spline lofts (`loft_rings_manifold`) instead!
+- **Leaving `keep_largest_island=True` on multi-body / movable-part assembled STL exports** — silently drops disconnected moving parts like hanging rings (`export_watertight_stl` now emits a `RuntimeWarning` whenever dropped islands exceed `1%` volume).
+- **Allowing `allow_mirror_x=True` when checking front-vs-back orientation on asymmetric props** — masks `180°` left-right flips with identical IoU scores.
 - **Global Blender voxel-remesh on forged metalwork**, pre-sculpt QEM decimation, periodic "churro" bark, and flat horizontal print-in-place ceilings.
 - **Measuring `relief_contrast` on titled 2×2 grid sheets** (always measure on clean `ortho_clay`).
 - **Parallel lab Git pollution:** During concurrent labs, write ONLY inside `labs/active/<lab>/` and Drive; never edit `parts/__init__.py` or commit until consolidated `lab-graduation`.
@@ -105,9 +116,14 @@ cd3d autolab build front.jpg --side side.jpg --domain organic --out skull.stl --
 cd3d autolab build front.jpg --side side.jpg --back back.jpg --domain organic --backend tripo --allow-paid-tripo --out skull_tripo.stl --render
 cd3d autolab tripo-balance
 cd3d autolab build frame.jpg --domain photoframe --engine v8_relief --hardware-kit --out frame.stl --render
+cd3d autolab terrain-compile ref.jpg --out terrain_bp.json
+cd3d autolab build ref.jpg --domain terrain --archetype auto --weathering auto --out terrain.stl --render
+cd3d autolab terrain-audit terrain.stl --bed a1_mini --balcony-z 76.2 --min-base 40
+cd3d sculpt-industrial hull.stl --out hull_concrete.stl --preset board_formed_concrete --intensity 1.0
 cd3d autolab diff model.stl concept.jpg --render ortho_clay.png --out-dir ./audit
 cd3d autolab blind concept.jpg --cand r1=r1_audit.jpg --cand r2=r2_audit.jpg --strip-header-px 36 --out blind.jpg
 cd3d autolab grade experiment_ledger.jsonl --out scorecard.png
+cd3d autolab long-prop-audit kit.3mf --length 1340 --bore 13.25 --rod-length 784
 ```
 
 ### Python Workbench (All Lazy-Loaded, ~95 ms Cold Import)
@@ -136,8 +152,8 @@ from cosplaydad.labs.autolab import (
     unshuffle_and_decide,
 )
 # Role facades:
-#   core   : gpu_lock, stl_io (export_watertight_stl, audit_prop_stl, audit_dfam_part), sheets, mesh_qa, mesh_filters, geom_utils, concept_mask
-#   sculpt : image_relief, hybrid_relief_fusion, local_3d_sculpt, tripo_sculpt, horn_forge, fang_forge, organic_sculpt, ortho_sculpt, selective_finish, subd_sculpt, organic_vault
-#   dfam   : photo_frame, audit_dfam_part, print_assembly, mechanisms, wearable_armor, pack_3mf, plate_audit, preprint_qa, maker_mark, mask_buckle
+#   core   : gpu_lock, stl_io (export_watertight_stl, audit_prop_stl, audit_surface_spikes, audit_dfam_part), sheets, mesh_qa, mesh_filters, geom_utils (minkowski_clearance_envelope, loft_rings_manifold, ...), concept_mask
+#   sculpt : image_relief, hybrid_relief_fusion, local_3d_sculpt (choose_nonmirrored_front_yaw, ...), tripo_sculpt, horn_forge, fang_forge, openvdb_stone_sculpt, industrial_surface_craft, organic_sculpt, ortho_sculpt, selective_finish, subd_sculpt, organic_vault
+#   dfam   : photo_frame, audit_dfam_part, print_assembly (lego_flat_hex_alignment_pin, lego_hex_pin_socket_y, find_y0_interior_spots, ...), mechanisms, wearable_armor, canforge_primitives, industrial_surface_craft, pack_3mf, plate_audit, long_prop_audit, preprint_qa, maker_mark, mask_buckle
 #   motifs : arcane_botanical, shields, v3_museum, dwarven_norse, gothic_cathedral, weapon_gothic, staff_gothic, celtic_knotwork_weave, ...
 ```

@@ -19,8 +19,9 @@ from __future__ import annotations
 
 import shutil
 import struct
+import warnings
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Tuple, Union
 
 import manifold3d as mf
 import numpy as np
@@ -118,6 +119,17 @@ def export_watertight_stl(
         comps = m.decompose()
         if len(comps) > 1:
             comps.sort(key=lambda c: c.volume(), reverse=True)
+            main_vol = max(1e-9, abs(float(comps[0].volume())))
+            dropped_vol = sum(abs(float(c.volume())) for c in comps[1:])
+            if dropped_vol / main_vol > 0.01:
+                warnings.warn(
+                    f"export_watertight_stl(keep_largest_island=True) dropped {len(comps) - 1} secondary "
+                    f"island(s) totaling {dropped_vol / 1000.0:.2f} cm^3 ({100.0 * dropped_vol / main_vol:.1f}% "
+                    f"of main body) when writing '{out_path.name}'. Pass keep_largest_island=False if exporting "
+                    f"an intentional multi-body or movable-part assembly!",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
             m = comps[0]
 
     if center_xy or ground_z:
@@ -297,13 +309,109 @@ def export_binary_stl_from_manifold(
     )
 
 
+def audit_surface_spikes(
+    stl_or_mesh: Union[Path, trimesh.Trimesh],
+    *,
+    dihedral_deg: float = 35.0,
+    min_aspect_ratio: float = 3.5,
+    max_sliver_alt_mm: float = 2.5,
+    min_cliff_faces: int = 32,
+    max_cliff_area_pct: float = 3.5,
+    warn_cliff_area_pct: float = 2.5,
+) -> Dict[str, Any]:
+    """
+    Detect jagged heightmap sawtooth walls and vertical raster cliff spikes
+    (e.g. over-amplified V8 displacement > 8 mm).
+
+    Empirically calibrated on real studio STLs & CAD primitives:
+      - Clean boxes / prisms / plates: `0.00%` (large planar walls have `alt > 2.5 mm` & low face count)
+      - Clean smooth parametric / neural CAD (`R09`, `R06`, `Pommel`, `Hy3D`): `0.07% - 0.65%`
+      - Safe shallow V8 metalwork (`<= 8 mm` relief): `<= 2.9%`
+      - Spiky over-amplified heightmap cliffs (`R08` @ `16.5 mm`): `6.4% - 9.6%` (`> 9,000` cliff faces, med alt `1.13 mm`)
+
+    Measures `cliff_area_pct`: surface-area % occupied by micro-scale slender stretched
+    triangles (`aspect_ratio > min_aspect_ratio` AND sliver width `alt <= max_sliver_alt_mm`)
+    bounded by `>= 2` sharp dihedral jumps (`> dihedral_deg`), requiring at least
+    `min_cliff_faces` triangles so clean low-poly boxes/plates never false-positive.
+    """
+    if isinstance(stl_or_mesh, trimesh.Trimesh):
+        tm = stl_or_mesh
+    else:
+        tm = trimesh.load_mesh(str(stl_or_mesh), force="mesh", process=True)
+
+    v = np.asarray(tm.vertices, dtype=np.float64)
+    f = np.asarray(tm.faces, dtype=np.int64)
+    if len(v) == 0 or len(f) == 0:
+        return {
+            "cliff_area_pct": 0.0,
+            "cliff_face_pct": 0.0,
+            "cliff_face_count": 0,
+            "needle_area_pct": 0.0,
+            "surface_clean": True,
+            "surface_warning": False,
+            "surface_issues": [],
+        }
+
+    areas = np.asarray(tm.area_faces, dtype=np.float64)
+    tot_area = max(float(areas.sum()), 1e-9)
+    e0 = np.linalg.norm(v[f[:, 1]] - v[f[:, 0]], axis=1)
+    e1 = np.linalg.norm(v[f[:, 2]] - v[f[:, 1]], axis=1)
+    e2 = np.linalg.norm(v[f[:, 0]] - v[f[:, 2]], axis=1)
+    emax = np.maximum(e0, np.maximum(e1, e2))
+    alt = 2.0 * areas / np.maximum(emax, 1e-9)
+    ar = emax / np.maximum(alt, 1e-9)
+
+    needle_area_pct = 100.0 * float(areas[(ar > 8.0) & (alt <= float(max_sliver_alt_mm))].sum()) / tot_area
+
+    adj = np.asarray(tm.face_adjacency, dtype=np.int64)
+    if len(adj) > 0:
+        ang = np.degrees(np.asarray(tm.face_adjacency_angles, dtype=np.float64))
+        edge_sharp = ang > float(dihedral_deg)
+        face_sharp_cnt = np.zeros(len(f), dtype=np.int32)
+        if np.any(edge_sharp):
+            np.add.at(face_sharp_cnt, adj[edge_sharp, 0], 1)
+            np.add.at(face_sharp_cnt, adj[edge_sharp, 1], 1)
+        cliff_mask = (
+            (face_sharp_cnt >= 2)
+            & (ar > float(min_aspect_ratio))
+            & (alt <= float(max_sliver_alt_mm))
+        )
+    else:
+        cliff_mask = np.zeros(len(f), dtype=bool)
+
+    cliff_face_count = int(cliff_mask.sum())
+    if cliff_face_count < int(min_cliff_faces):
+        cliff_area_pct = 0.0
+        cliff_face_pct = 0.0
+    else:
+        cliff_area_pct = 100.0 * float(areas[cliff_mask].sum()) / tot_area
+        cliff_face_pct = 100.0 * float(cliff_mask.mean())
+
+    issues = []
+    if cliff_area_pct > float(max_cliff_area_pct):
+        issues.append(
+            f"surface_cliff_spikes(cliff_area={cliff_area_pct:.2f}% > {max_cliff_area_pct:.1f}%)"
+        )
+    return {
+        "cliff_area_pct": round(cliff_area_pct, 2),
+        "cliff_face_pct": round(cliff_face_pct, 2),
+        "cliff_face_count": cliff_face_count,
+        "needle_area_pct": round(needle_area_pct, 2),
+        "surface_clean": len(issues) == 0,
+        "surface_warning": cliff_area_pct > float(warn_cliff_area_pct),
+        "surface_issues": issues,
+    }
+
+
 def audit_prop_stl(
     stl_path: Path,
     height_range_mm: Tuple[float, float] = (120.0, 1400.0),
     max_width_mm: float = 600.0,
     min_depth_mm: float = 8.0,
+    check_surface_spikes: bool = True,
+    max_cliff_area_pct: float = 3.5,
 ) -> Dict[str, Any]:
-    """Generic watertight + bounding-box + island QA usable for any prop/armor/kit STL."""
+    """Generic watertight + bounding-box + island + surface-spike QA usable for any prop/armor/kit STL."""
     stl_path = Path(stl_path)
     topo = audit_stl_watertight(stl_path)
     mesh_raw = trimesh.load_mesh(str(stl_path), force="mesh", process=True)
@@ -313,6 +421,12 @@ def audit_prop_stl(
         islands = 1
     ext = [float(x) for x in mesh_raw.extents]  # (X, Y, Z)
     vol_cm3 = abs(float(mesh_raw.volume)) / 1000.0 if mesh_raw.is_volume else 0.0
+
+    surf = (
+        audit_surface_spikes(mesh_raw, max_cliff_area_pct=max_cliff_area_pct)
+        if check_surface_spikes
+        else {"cliff_area_pct": 0.0, "surface_clean": True, "surface_warning": False, "surface_issues": []}
+    )
 
     issues = []
     if not topo["is_closed_manifold"]:
@@ -327,6 +441,8 @@ def audit_prop_stl(
         issues.append(f"width={ext[0]:.1f}mm > {max_width_mm}")
     if ext[1] < min_depth_mm:
         issues.append(f"depth={ext[1]:.1f}mm < {min_depth_mm}")
+    if check_surface_spikes and surf["surface_issues"]:
+        issues.extend(surf["surface_issues"])
 
     return {
         "stl": str(stl_path),
@@ -338,6 +454,9 @@ def audit_prop_stl(
         "islands": int(islands),
         "dims_mm": [round(ext[0], 1), round(ext[1], 1), round(ext[2], 1)],
         "volume_cm3": round(vol_cm3, 1),
+        "cliff_area_pct": float(surf["cliff_area_pct"]),
+        "surface_clean": bool(surf["surface_clean"]),
+        "surface_warning": bool(surf["surface_warning"]),
         "qa_pass": len(issues) == 0,
         "issues": issues,
     }

@@ -6,10 +6,10 @@
 - **`mw229_v4_steampunk_automaton/`** — Miss Zepp Clockwork Velocity Orrery Desk (`v4` active sprint; awaiting final hostile v4.2 sign-off, test print, and `MakerWorld_Ready/`).
 - **`bracer_v8_silhouette_subunits/`** — V8 Floating Non-Flat Silhouette & Subunits Bracer Lab (`W2 9.4`, `W3 9.2`, `W1 9.0` completed; awaiting Bambu P2S `.3mf` pack via `cd3d pack-3mf` and V9 Celtic/EmberCore fusion).
 - **`mw65_companion_lamp_rfc.md`** — Design RFC for reusable `MW_65` Boo Tao / Companion Figurine Nightlight automation.
-- **`sculpted_picture_frames/`** — AutoLab V8/V9 3-Engine Sculpted Picture Frames (`V8 ReliefFusion` vs `V9 FullFrame` vs `V9 Modular Kitbash` dogs & floral shootouts + `.3mf` pack).
-- **`sakura_torii_bonsai/`** — Shogun's Moonlit Torii Sakura Bonsai iterative AutoLab sprint + no-AMS `.3mf` pack.
+- **`sculpted_picture_frames/`** (`MW_276` Floral) — AutoLab V8–V10.1 Sculpted 4×6" Floral Picture Frame (`Roses & Sunflowers` V10.1 champion + zero-support 2-plate `.3mf`; Dogs frame dropped Dec 27).
+- **`sakura_torii_bonsai/`** (`MW_278`) — Shogun's Moonlit Torii Sakura Bonsai iterative AutoLab sprint + 9-plate no-AMS snap-on `.3mf` pack.
 - **`aether_chevron_slider/`**, **`arcane_iris_ring_fidget/`**, **`star_vortex_hourglass/`** — Kinetic fidget & spiral hourglass viral utility sprints.
-- **`monitor_top_shelf/`**, **`tactical_mini_jesus_dice_tower/`**, **`cyberbrick/`**, **`con_wig_stand/`** (`MW_318`) — Active utility, gift, CyberBrick & portable wig stand sprints.
+- **`monitor_top_shelf/`** (`MW_277`), **`tactical_mini_jesus_dice_tower/`**, **`cyberbrick/`**, **`con_wig_stand/`** (`MW_318`) — Active utility, gift, CyberBrick & portable wig stand sprints.
 - **`aphelios_spirit_blossom_chakram/`**, **`calligraphy_brush_staff/`** (`MW_317`), **`mw305_caitlyn_crystal_rose_rifle/`** (`MW_305`, Direct Web Only), **`mw307_miss_fortune_broken_covenant_pistol/`**, **`nocturnes_curtain_call/`** (`MW_316`), **`spirit_blossom_soraka_staff/`**, **`sunna_hammer_autolab/`** (`MW_314`), **`sunna_megaphone_autolab/`** (`MW_315`) — Active cosplay weapon, staff & wearable prop AutoLab sprints.
 - **`canforge_upcycled_terrain/`** — CanForge 10-Piece V2 Textured Upcycled Coke & Pringles Can Terrain Suite (`CF01`–`CF10`, `10/10 PASS`, `mean_ov52 = 2.51%`, `853.8 g` PLA, 7-plate Bambu P2S `.3mf` `0` failures; reusable 2-Stream Industrial Surface Craft & CanForge Primitives SDKs already promoted to `cosplaydad.cad.parts.{industrial_surface_craft,canforge_primitives}` + `cd3d sculpt-industrial`, awaiting test print before graduating builder to `models/terrain/`).
 - **`grimdad_brand/`**, **`rebuild_miniature_bases_2026/`** — Active GrimDad sub-brand lockup/retrofit suite and tabletop miniature bases refresh.

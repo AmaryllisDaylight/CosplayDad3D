@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T04:17:15+00:00",
+  "updated_at": "2026-12-28T04:24:29+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -2032,6 +2032,60 @@
       "folder": "MW_275_Stealth_Feline_Filigree_Tissue_Box_Cover",
       "title": "Stealth Feline Filigree Tissue Box Cover",
       "display": "MW_275 — Stealth Feline Filigree Tissue Box Cover",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_276",
+      "folder": "MW_276_Floral_Roses_Sunflowers_Sculpted_Picture_Frame",
+      "title": "Floral Roses Sunflowers Sculpted Picture Frame",
+      "display": "MW_276 — Floral Roses Sunflowers Sculpted Picture Frame",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_277",
+      "folder": "MW_277_Adjustable_Monitor_Top_Shelf",
+      "title": "Adjustable Monitor Top Shelf",
+      "display": "MW_277 — Adjustable Monitor Top Shelf",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_278",
+      "folder": "MW_278_Shoguns_Moonlit_Torii_Sakura_Bonsai",
+      "title": "Shoguns Moonlit Torii Sakura Bonsai",
+      "display": "MW_278 — Shoguns Moonlit Torii Sakura Bonsai",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",

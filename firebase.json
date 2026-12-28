@@ -30,6 +30,23 @@
         ]
       },
       {
+        "source": "/files/dl/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Content-Disposition",
+            "value": "attachment"
+          }
+        ]
+      },
+      {
         "source": "/images/**",
         "headers": [
           {

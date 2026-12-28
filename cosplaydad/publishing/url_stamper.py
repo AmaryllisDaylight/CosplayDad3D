@@ -354,6 +354,25 @@ def _card_meta_for_specs(specs, dm_keyword: str) -> tuple[str, str, str]:
     return emoji, tag, desc
 
 
+ANALYTICS_SCRIPT_TAG = '<script src="/analytics.js" defer></script>'
+
+
+def _mirror_hub_html_to_pwa(hub_path: Path, workspace_root: Path) -> Path | None:
+    """Mirror `MakerWorld_Bio_Link_Hub_Preview.html` into `pwa_public/links.html` with analytics enabled."""
+    pwa_dir = workspace_root / "pwa_public"
+    if not pwa_dir.exists():
+        return None
+    pwa_links = pwa_dir / "links.html"
+    content = hub_path.read_text(encoding="utf-8")
+    if "/analytics.js" not in content:
+        if "</body>" in content:
+            content = content.replace("</body>", f"  {ANALYTICS_SCRIPT_TAG}\n</body>", 1)
+        else:
+            content = content + f"\n{ANALYTICS_SCRIPT_TAG}\n"
+    pwa_links.write_text(content, encoding="utf-8")
+    return pwa_links
+
+
 def update_bio_link_hub_html(
     funnel_dir: Path,
     workspace_root: Path,
@@ -416,10 +435,8 @@ def update_bio_link_hub_html(
     updated_paths = [hub_path]
 
     # Sync deploy-ready mirror into `pwa_public/links.html` for `https://cosplaydad3d.web.app/links.html`
-    pwa_dir = workspace_root / "pwa_public"
-    if pwa_dir.exists():
-        pwa_links = pwa_dir / "links.html"
-        shutil.copy2(hub_path, pwa_links)
+    pwa_links = _mirror_hub_html_to_pwa(hub_path, workspace_root)
+    if pwa_links is not None:
         updated_paths.append(pwa_links)
 
     return updated_paths
@@ -463,8 +480,9 @@ def remove_bio_link_hub_card(
     if pwa_dir.exists():
         pwa_links = pwa_dir / "links.html"
         if updated_paths or (pwa_links.exists() and (folder_name in pwa_links.read_text(encoding="utf-8", errors="ignore") or (stale_url and stale_url in pwa_links.read_text(encoding="utf-8", errors="ignore")))):
-            shutil.copy2(hub_path, pwa_links)
-            updated_paths.append(pwa_links)
+            mirrored = _mirror_hub_html_to_pwa(hub_path, workspace_root)
+            if mirrored is not None:
+                updated_paths.append(mirrored)
 
     return updated_paths
 

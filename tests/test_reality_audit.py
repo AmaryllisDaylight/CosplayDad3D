@@ -184,3 +184,132 @@ def test_cults3d_nora_audit_catches_dashes_firewall_and_headers(tmp_path: Path) 
     assert by_check["VelvetCaliper firewall strings"] == "FAIL"
     assert by_check["Zip STL count, zeroed headers & price"] == "FAIL"
     assert rep.verdict == "BLOCKED"
+
+
+def test_makerworld_audit_supports_multiplate_overrides(tmp_path: Path) -> None:
+    pkg = tmp_path / "MW_998_MultiPlate"
+    mwr = pkg / "MakerWorld_Ready"
+    mwr.mkdir(parents=True)
+    box1 = trimesh.creation.box(extents=(140.0, 140.0, 21.0))
+    box2 = trimesh.creation.box(extents=(84.0, 62.0, 191.0))
+    box1.export(mwr / "Part1_Band.stl")
+    box2.export(mwr / "Part2_Plume.stl")
+
+    ps = {
+        "layer_height": "0.16",
+        "initial_layer_print_height": "0.2",
+        "print_settings_id": "0.12mm High Quality @BBL P2S",
+        "wall_loops": "3",
+        "sparse_infill_density": "15%",
+        "sparse_infill_pattern": "gyroid",
+        "enable_support": "1",
+        "support_type": "tree(auto)",
+        "support_style": "tree_hybrid",
+        "support_on_build_plate_only": "1",
+        "support_top_z_distance": "0.2",
+        "brim_type": "no_brim",
+        "brim_width": "5",
+        "filament_type": ["PLA", "PLA"],
+        "filament_settings_id": ["Bambu PLA Tough+ @BBL P2S", "Bambu PLA Basic @BBL P2S"],
+        "printer_model": "Bambu Lab P2S",
+        "printer_settings_id": "Bambu Lab P2S 0.4 nozzle",
+        "curr_bed_type": "Textured PEI Plate",
+    }
+    ms = f"""<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <object id="2">
+    <metadata key="name" value="Part1_Band"/>
+    <metadata key="extruder" value="1"/>
+    <metadata key="wall_loops" value="4"/>
+    <metadata key="sparse_infill_density" value="20%"/>
+    <metadata key="enable_support" value="0"/>
+    <metadata key="brim_type" value="no_brim"/>
+    <metadata face_count="{len(box1.faces)}"/>
+  </object>
+  <object id="3">
+    <metadata key="name" value="Part2_Plume"/>
+    <metadata key="extruder" value="2"/>
+    <metadata key="wall_loops" value="3"/>
+    <metadata key="sparse_infill_density" value="0%"/>
+    <metadata key="enable_support" value="1"/>
+    <metadata key="brim_type" value="outer_only"/>
+    <metadata key="brim_width" value="8"/>
+    <metadata face_count="{len(box2.faces)}"/>
+  </object>
+  <plate><metadata key="plater_id" value="1"/><metadata key="plater_name" value="Plate 1"/></plate>
+  <plate><metadata key="plater_id" value="2"/><metadata key="plater_name" value="Plate 2"/></plate>
+</config>"""
+    with zipfile.ZipFile(mwr / "MultiPlate.3mf", "w") as z:
+        z.writestr("Metadata/project_settings.config", json.dumps(ps))
+        z.writestr("Metadata/model_settings.config", ms)
+
+    d = docx.Document()
+    d.add_paragraph("Option 1 [44/50 chars]: Anime Sprite Cosplay Hair Feathers Headband")
+    d.add_paragraph("Category: Props & Cosplays > Costumes")
+    d.add_paragraph("Tags: cosplay, hair feathers, headband, wig prop, anime, retro, costume, hollow, filament pin, painting")
+    d.add_paragraph("AIGC = NO | Exclusive Model Program = OFF")
+    d.add_heading("Bill of Materials (BOM)", level=2)
+    d.add_paragraph("White PLA ~116 g, Dark PLA ~35 g. Hardware: NONE.")
+    d.add_paragraph("--- START COPY ---")
+    h = d.add_heading("", level=2)
+    h.add_run("Print Settings").bold = True
+    d.add_paragraph("")
+    d.add_paragraph(
+        "Bambu Lab P2S 2-plate profile at 0.16 mm layer height in PLA. "
+        "Plate 1: 4 walls, 20% gyroid infill, no brim, zero supports. "
+        "Plate 2: 3 walls, 0% infill, 8 mm outer brim, Tree (Hybrid) supports on build plate only."
+    )
+    d.add_paragraph("")
+    d.add_paragraph("Slide feathers into headband.", style="List Number")
+    d.add_paragraph("Lock with 1.75 mm filament snip.", style="List Number")
+    d.add_paragraph("--- END COPY ---")
+    d.save(mwr / "00_MAKERWORLD_UPLOAD_ANSWERS.docx")
+
+    rep = audit_makerworld_package(pkg, thumb_out=tmp_path / "thumb.png", drive_root=tmp_path)
+    by_check = {r.check: r.status for r in rep.rows}
+    assert by_check["Layer height"] == "PASS"
+    assert by_check["Walls"] == "PASS"
+    assert by_check["Infill %"] == "PASS"
+    assert by_check["Infill pattern"] == "PASS"
+    assert by_check["Support type/style"] == "PASS"
+    assert by_check["Build-plate-only"] == "PASS"
+    assert by_check["Brim"] == "PASS"
+    assert by_check["Tag count"] == "PASS"
+    assert by_check["Category"] == "PASS"
+    assert by_check["AIGC"] == "PASS"
+    assert by_check["Title franchise check"] == "PASS"
+    assert by_check["Bill of Materials (BOM)"] == "PASS"
+    assert by_check["Rich-text paste format"] == "PASS"
+
+    # Flat plain-text description without BOM must FAIL both new gates!
+    d_flat = docx.Document()
+    d_flat.add_paragraph("Option 1 [44/50 chars]: Anime Sprite Cosplay Hair Feathers Headband")
+    d_flat.add_paragraph("--- START COPY ---")
+    d_flat.add_paragraph("Plain flat paragraph one.")
+    d_flat.add_paragraph("Plain flat paragraph two.")
+    d_flat.add_paragraph("--- END COPY ---")
+    d_flat.save(mwr / "00_MAKERWORLD_UPLOAD_ANSWERS.docx")
+    rep_flat = audit_makerworld_package(pkg, thumb_out=tmp_path / "thumb.png", drive_root=tmp_path)
+    by_flat = {r.check: r.status for r in rep_flat.rows}
+    assert by_flat["Bill of Materials (BOM)"] == "FAIL"
+    assert by_flat["Rich-text paste format"] == "FAIL"
+    # Restore good docx for subsequent assertions
+    d.save(mwr / "00_MAKERWORLD_UPLOAD_ANSWERS.docx")
+
+    # Now introduce a bogus 15% infill claim and confirm it STILL FAILS
+    d.add_paragraph("Bonus note: 15% gyroid infill.")
+    d.save(mwr / "00_MAKERWORLD_UPLOAD_ANSWERS.docx")
+    rep_bad = audit_makerworld_package(pkg, thumb_out=tmp_path / "thumb.png", drive_root=tmp_path)
+    by_bad = {r.check: r.status for r in rep_bad.rows}
+    assert by_bad["Infill %"] == "FAIL"
+
+    # Real photo count gate: 3 photos must FAIL (require 4-5 real photos spanning >=3 distinct angles)
+    for fn in ("03_RealLife_1_Hero.jpg", "04_RealLife_2_Side.jpg", "05_RealLife_3_PEI.jpg"):
+        Image.new("RGB", (1800, 2400)).save(mwr / fn)
+    rep_3 = audit_makerworld_package(pkg, thumb_out=tmp_path / "thumb.png", drive_root=tmp_path)
+    assert {r.check: r.status for r in rep_3.rows}["Real photo angles"] == "FAIL"
+
+    # Adding 4th distinct real photo flips automated count check from FAIL -> UNVERIFIED (awaiting visual angle audit)
+    Image.new("RGB", (1800, 2400)).save(mwr / "05b_RealLife_4_Context.jpg")
+    rep_4 = audit_makerworld_package(pkg, thumb_out=tmp_path / "thumb.png", drive_root=tmp_path)
+    assert {r.check: r.status for r in rep_4.rows}["Real photo angles"] == "UNVERIFIED"

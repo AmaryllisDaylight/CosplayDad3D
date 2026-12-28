@@ -19,12 +19,17 @@ Category Accent Color Map (5 high-separation hue bands):
   - `lamps_led`     -> Vibrant Magenta (#F43F8E pill / #FF85BC sub)
 
 Composition Rotation System (no two sibling covers back-to-back share a layout):
-  - `top_center`        : Centered hero (65-75% scale) + classic top-centered header
-  - `left_split`        : Hero pushed off-center right + left-aligned editorial header
-  - `right_split`       : Hero pushed off-center left + right-aligned editorial header
-  - `macro_bleed`       : Tight detail crop (86-92% frame fill) + compact high-impact header
-  - `lifestyle_context` : In-context real environment (tree / bookshelf / door / vanity)
-  - `three_quarter`     : Dynamic 3/4 perspective angle with directional rim light
+  - `top_center`        : Centered hero (75-85% frame height) + classic top-centered header
+  - `left_split`        : Hero pushed off-center right (75-85% height) + left-aligned editorial header
+  - `right_split`       : Hero pushed off-center left (75-85% height) + right-aligned editorial header
+  - `macro_bleed`       : Tight detail crop (80-85% frame height, unclipped) + compact high-impact header
+  - `lifestyle_context` : In-context real environment (hero fills 75-85% height)
+  - `three_quarter`     : Dynamic 3/4 perspective angle (75-85% frame height) with directional rim light
+
+Hero Framing Standard (enforced for all MakerWorld Web 4:3 and App 3:4 covers):
+  - Hero product MUST fill **75-85% of frame height** (`HERO_HEIGHT_MIN_FRAC = 0.75`,
+    `HERO_HEIGHT_MAX_FRAC = 0.85`), with the full product inside frame (small clean margin,
+    zero clipping) and visually verified at 120px thumbnail width before packaging.
 
 Every generated cover can be verified at exact 120px thumbnail width via
 `build_thumbnail_test_sheet()` and `build_before_after_sheet()`.
@@ -42,6 +47,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 FONT_PATH = r"C:\Windows\Fonts\bahnschrift.ttf"
+
+# Standing MakerWorld Cover Framing Standard: hero product fills 75-85% of frame height.
+HERO_HEIGHT_MIN_FRAC: float = 0.75
+HERO_HEIGHT_MAX_FRAC: float = 0.85
+HERO_HEIGHT_TARGET_FRAC: float = 0.80
 
 CategoryKey = Literal[
     "ornaments",
@@ -166,6 +176,18 @@ class CoverSpec:
     # Optional custom 3:4 App framing override
     app_focus_xy: tuple[float, float] | None = None
     app_zoom: float | None = None
+    # Precision hero-height framing (standing rule: hero fills 75-85% of frame height, unclipped)
+    auto_fit_hero_height: bool = False
+    target_hero_height_frac: float = HERO_HEIGHT_TARGET_FRAC
+    app_target_hero_height_frac: float | None = None
+    hero_bbox_override: tuple[int, int, int, int] | None = None
+    hero_x_center: float | None = None
+    hero_y_center: float | None = None
+    app_hero_x_center: float | None = None
+    app_hero_y_center: float | None = None
+    hero_margin_frac: float = 0.03
+    compact_header: bool = False
+    split_col_frac: float = 0.45
     # Lighting & atmosphere grading
     rim_rgb: tuple[int, int, int] | None = None        # Override category rim RGB (e.g., per-bauble!)
     rim_direction: Literal["left", "right", "top", "both", "radial", "none"] = "left"
@@ -182,11 +204,12 @@ class CoverSpec:
     saturation: float = 1.05
     brightness: float = 1.00
     suppress_turntable: bool = False
+    suppress_neutral_turntable_felt: bool = False
     relight_bauble_mode: Literal["none", "green_gold", "purple_gold"] = "none"
     # Metadata
     priority: int = 4
     composition_note: str = ""
-    hero_scale_pct: int = 75
+    hero_scale_pct: int = 80
 
 
 def load_din(size: int, weight: int = 700, width: int = 84) -> ImageFont.FreeTypeFont:
@@ -245,6 +268,212 @@ def pad_studio_asymmetric(
             t = t * t * (3.0 - 2.0 * t)
             arr[pt:pt + h, pl + w - 1 - dx] = bg * (1.0 - t) + arr[pt:pt + h, pl + w - 1 - dx] * t
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+
+
+def detect_studio_subject_bbox(
+    im: Image.Image,
+    exclude_neutral_felt: bool = True,
+    pad_px: int = 8,
+) -> tuple[int, int, int, int]:
+    """
+    Detect the hero product bounding box `(x0, y0, x1, y1)` in a dark-studio photograph.
+    When `exclude_neutral_felt=True`, suppresses neutral dark/mid-grey felt turntable discs
+    so the measured height reflects the physical product itself.
+    """
+    arr = np.asarray(im.convert("RGB"), dtype=np.float32)
+    h, w, _ = arr.shape
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+
+    border = np.concatenate(
+        [lum[:20, :].ravel(), lum[-20:, :].ravel(), lum[:, :20].ravel(), lum[:, -20:].ravel()]
+    )
+    bg_med = float(np.median(border))
+
+    if exclude_neutral_felt:
+        # Bright highlights OR clearly tinted/metallic subject pixels (excludes neutral dark grey felt)
+        mask = (lum > max(bg_med + 95.0, 108.0)) | ((lum > max(bg_med + 26.0, 38.0)) & (chroma > 18.0))
+    else:
+        mask = lum > (bg_med + 24.0)
+
+    # Fallback if monochrome/matte grey subject has too few pixels under chroma filter
+    if int(mask.sum()) < max(200, int(w * h * 0.01)):
+        mask = lum > (bg_med + 24.0)
+
+    m_im = Image.fromarray((mask * 255).astype(np.uint8))
+    m_im = m_im.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
+    ys, xs = np.where(np.asarray(m_im) > 128)
+    if len(xs) < 100:
+        return (0, 0, w, h)
+
+    x0 = max(0, int(np.percentile(xs, 0.15)) - pad_px)
+    x1 = min(w, int(np.percentile(xs, 99.85)) + pad_px)
+    y0 = max(0, int(np.percentile(ys, 0.15)) - pad_px)
+    y1 = min(h, int(np.percentile(ys, 99.85)) + pad_px)
+    return (x0, y0, x1, y1)
+
+
+def frame_hero_to_height_frac(
+    im: Image.Image,
+    tw: int,
+    th: int,
+    hero_bbox: tuple[int, int, int, int],
+    target_height_frac: float = HERO_HEIGHT_TARGET_FRAC,
+    hero_x_center: float = 0.50,
+    hero_y_center: float = 0.55,
+    margin_frac: float = 0.03,
+    bg_rgb: tuple[int, int, int] = (9, 11, 15),
+    suppress_neutral_felt: bool = False,
+) -> tuple[Image.Image, tuple[int, int, int, int]]:
+    """
+    Scale and position `im` onto a `(tw, th)` studio canvas so the hero bounding box fills
+    `target_height_frac` of frame height (default 80%, standing standard 75-85%) with the
+    full hero unclipped inside `margin_frac` borders and seamless Hermite-feathered edges.
+
+    Returns `(framed_image, dst_hero_bbox)` where `dst_hero_bbox` is `(dx0, dy0, dx1, dy1)`.
+    """
+    src = im.convert("RGB")
+    sw, sh = src.size
+    hx0, hy0, hx1, hy1 = hero_bbox
+    hw = max(1, hx1 - hx0)
+    hh = max(1, hy1 - hy0)
+
+    # Optional non-destructive neutral grey turntable felt suppression strictly OUTSIDE hero core:
+    # Uses macro Gaussian-blurred luminance & chroma so felt fibers dim smoothly like velvet (zero grit/speckles!)
+    if suppress_neutral_felt:
+        s_arr = np.asarray(src, dtype=np.float32)
+        sm_arr = np.asarray(src.filter(ImageFilter.GaussianBlur(radius=11)), dtype=np.float32)
+        sm_r, sm_g, sm_b = sm_arr[..., 0], sm_arr[..., 1], sm_arr[..., 2]
+        sm_lum = 0.299 * sm_r + 0.587 * sm_g + 0.114 * sm_b
+        sm_chroma = np.maximum(np.maximum(sm_r, sm_g), sm_b) - np.minimum(np.minimum(sm_r, sm_g), sm_b)
+        syy = np.arange(sh, dtype=np.float32)[:, None]
+        sxx = np.arange(sw, dtype=np.float32)[None, :]
+        hcx = 0.5 * (hx0 + hx1)
+        hrx = max(1.0, 0.5 * hw)
+        # Tapered safe core protection: narrower at lower wrist/cuff than upper rim, never touching hero pixels
+        lower_w = np.clip((syy - (hy0 + 0.42 * hh)) / max(1.0, 0.20 * hh), 0.0, 1.0)
+        neutral_w = np.clip((28.0 - sm_chroma) / 14.0, 0.0, 1.0)
+        mid_dark_w = np.clip((138.0 - sm_lum) / 42.0, 0.0, 1.0)
+        # Also protect any individual bright/warm metallic highlight pixel inside the hero bbox
+        px_r, px_g, px_b = s_arr[..., 0], s_arr[..., 1], s_arr[..., 2]
+        px_lum = 0.299 * px_r + 0.587 * px_g + 0.114 * px_b
+        px_warm = np.clip((px_r - px_b - 12.0) / 16.0, 0.0, 1.0)
+        in_bbox = (
+            (sxx >= hx0 - 6) & (sxx <= hx1 + 6) & (syy >= hy0 - 6) & (syy <= hy1 + 6)
+        ).astype(np.float32)
+        hero_protect = in_bbox * np.maximum(px_warm, np.clip((px_lum - 115.0) / 35.0, 0.0, 1.0))
+        dx_norm = np.abs(sxx - hcx) / (hrx * 0.94)
+        dy_below = np.clip((syy - (hy1 - 0.01 * hh)) / max(1.0, 0.06 * hh), 0.0, 1.0)
+        outside_core = np.maximum(np.clip((dx_norm - 0.72) / 0.28, 0.0, 1.0), dy_below)
+        felt_w = lower_w * neutral_w * mid_dark_w * outside_core * (1.0 - hero_protect) * 0.94
+        # Smooth the weight field itself so transitions are 100% seamless velvet
+        felt_im = Image.fromarray(np.clip(felt_w * 255.0, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=7))
+        felt_w = np.asarray(felt_im, dtype=np.float32) / 255.0
+        bg_vec = np.array(bg_rgb, dtype=np.float32)
+        s_arr = s_arr * (1.0 - felt_w[..., None]) + bg_vec * felt_w[..., None]
+        src = Image.fromarray(np.clip(s_arr, 0, 255).astype(np.uint8))
+
+    # Compute scale to achieve exact target_height_frac while guaranteeing zero horizontal/vertical clipping
+    max_h_px = th * (1.0 - 2.0 * margin_frac)
+    max_w_px = tw * (1.0 - 2.0 * margin_frac)
+    target_h_px = min(th * target_height_frac, max_h_px)
+    scale = target_h_px / float(hh)
+    if hw * scale > max_w_px:
+        scale = max_w_px / float(hw)
+
+    dst_hw = hw * scale
+    dst_hh = hh * scale
+
+    # Clamp hero center so the full scaled hero stays strictly within margin_frac of all 4 edges
+    min_cx = tw * margin_frac + dst_hw * 0.5
+    max_cx = tw * (1.0 - margin_frac) - dst_hw * 0.5
+    min_cy = th * margin_frac + dst_hh * 0.5
+    max_cy = th * (1.0 - margin_frac) - dst_hh * 0.5
+    cx = float(np.clip(hero_x_center * tw, min_cx, max_cx))
+    cy = float(np.clip(hero_y_center * th, min_cy, max_cy))
+
+    scaled_w = max(1, int(round(sw * scale)))
+    scaled_h = max(1, int(round(sh * scale)))
+    scaled = src.resize((scaled_w, scaled_h), Image.Resampling.LANCZOS)
+
+    hcx_s = 0.5 * (hx0 + hx1) * scale
+    hcy_s = 0.5 * (hy0 + hy1) * scale
+    ox = int(round(cx - hcx_s))
+    oy = int(round(cy - hcy_s))
+
+    # Build feathered alpha mask strictly along source edges that land inside the target canvas,
+    # guaranteeing zero encroachment into the scaled hero bbox!
+    s_arr = np.asarray(scaled, dtype=np.float32)
+    alpha = np.ones((scaled_h, scaled_w), dtype=np.float32)
+    shx0, shy0 = int(math.floor(hx0 * scale)), int(math.floor(hy0 * scale))
+    shx1, shy1 = int(math.ceil(hx1 * scale)), int(math.ceil(hy1 * scale))
+
+    if ox > 0:
+        band = max(12, min(int(scaled_w * 0.14), max(12, shx0 - 8)))
+        t = np.linspace(0.0, 1.0, band, dtype=np.float32)
+        t = t * t * (3.0 - 2.0 * t)
+        alpha[:, :band] *= t[None, :]
+    if ox + scaled_w < tw:
+        band = max(12, min(int(scaled_w * 0.14), max(12, scaled_w - shx1 - 8)))
+        t = np.linspace(1.0, 0.0, band, dtype=np.float32)
+        t = t * t * (3.0 - 2.0 * t)
+        alpha[:, scaled_w - band :] *= t[None, :]
+    if oy > 0:
+        band = max(12, min(int(scaled_h * 0.12), max(12, shy0 - 8)))
+        t = np.linspace(0.0, 1.0, band, dtype=np.float32)
+        t = t * t * (3.0 - 2.0 * t)
+        alpha[:band, :] *= t[:, None]
+    if oy + scaled_h < th:
+        band = max(12, min(int(scaled_h * 0.12), max(12, scaled_h - shy1 - 8)))
+        t = np.linspace(1.0, 0.0, band, dtype=np.float32)
+        t = t * t * (3.0 - 2.0 * t)
+        alpha[scaled_h - band :, :] *= t[:, None]
+
+    # Composite overlapping slice onto clean studio backdrop
+    canvas = np.empty((th, tw, 3), dtype=np.float32)
+    canvas[..., 0] = float(bg_rgb[0])
+    canvas[..., 1] = float(bg_rgb[1])
+    canvas[..., 2] = float(bg_rgb[2])
+
+    dst_x0 = max(0, ox)
+    dst_y0 = max(0, oy)
+    dst_x1 = min(tw, ox + scaled_w)
+    dst_y1 = min(th, oy + scaled_h)
+    src_x0 = dst_x0 - ox
+    src_y0 = dst_y0 - oy
+    src_x1 = src_x0 + (dst_x1 - dst_x0)
+    src_y1 = src_y0 + (dst_y1 - dst_y0)
+
+    if dst_x1 > dst_x0 and dst_y1 > dst_y0:
+        a = alpha[src_y0:src_y1, src_x0:src_x1, None]
+        patch = s_arr[src_y0:src_y1, src_x0:src_x1]
+        canvas[dst_y0:dst_y1, dst_x0:dst_x1] = canvas[dst_y0:dst_y1, dst_x0:dst_x1] * (1.0 - a) + patch * a
+
+    dst_bbox = (
+        int(round(cx - dst_hw * 0.5)),
+        int(round(cy - dst_hh * 0.5)),
+        int(round(cx + dst_hw * 0.5)),
+        int(round(cy + dst_hh * 0.5)),
+    )
+    return Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8)), dst_bbox
+
+
+def verify_cover_hero_framing(
+    hero_bbox: tuple[int, int, int, int],
+    canvas_size: tuple[int, int],
+    min_frac: float = HERO_HEIGHT_MIN_FRAC,
+    max_frac: float = HERO_HEIGHT_MAX_FRAC,
+) -> tuple[bool, float, str]:
+    """Verify hero product fills `min_frac..max_frac` of frame height with zero edge clipping."""
+    tw, th = canvas_size
+    x0, y0, x1, y1 = hero_bbox
+    h_frac = (y1 - y0) / float(max(1, th))
+    clipped = (x0 < 2) or (y0 < 2) or (x1 > tw - 2) or (y1 > th - 2)
+    in_range = (min_frac - 0.005) <= h_frac <= (max_frac + 0.005)
+    ok = in_range and not clipped
+    msg = f"hero_h={h_frac * 100:.1f}% (target {min_frac * 100:.0f}-{max_frac * 100:.0f}%), bbox={hero_bbox}, clipped={clipped}"
+    return ok, h_frac, msg
 
 
 def fit_crop(
@@ -413,9 +642,10 @@ def apply_category_rim_and_atmosphere(
     fg_w = np.clip((lum - 24.0) / 36.0, 0.0, 1.0)
 
     # Optional soft dark floor suppression for EmberStage turntable discs in studio shots
+    # Uses Gaussian-blurred luminance `sm` (never raw noisy pixels!) so felt fades smoothly with zero speckles!
     if suppress_turntable:
         floor_zone = np.clip((yy - 0.62) / 0.22, 0.0, 1.0)
-        dark_disc = np.clip((68.0 - lum) / 30.0, 0.0, 1.0)
+        dark_disc = np.clip((76.0 - sm) / 32.0, 0.0, 1.0)
         disc_w = floor_zone * dark_disc * 0.72
         arr = arr * (1.0 - disc_w[..., None]) + np.array(bg_tint_rgb, dtype=np.float32) * disc_w[..., None]
 
@@ -530,10 +760,12 @@ def draw_branded_cover_overlay(
     bottom_pills: list[str] | None = None,
     scrim_opacity: float = 0.88,
     scrim_frac: float = 0.30,
+    compact_header: bool = False,
+    split_col_frac: float = 0.45,
 ) -> Image.Image:
     """
     Renders the @CosplayDad3D typography system in the chosen layout while keeping
-    all text safely inside MakerWorld UI safe margins (>=5.2% from all borders).
+    all text safely inside MakerWorld UI safe margins (>=3.0% top compact / >=5.2% standard).
     """
     w, h = im.size
     portrait = h > w
@@ -547,18 +779,18 @@ def draw_branded_cover_overlay(
 
     canvas = im
     if eff_layout == "left_split":
-        canvas = apply_directional_scrim(canvas, "left", frac=0.50, opacity=scrim_opacity, dark_rgb=scrim_rgb)
-        canvas = apply_directional_scrim(canvas, "top", frac=0.16, opacity=0.45, dark_rgb=scrim_rgb)
+        canvas = apply_directional_scrim(canvas, "left", frac=max(0.50, split_col_frac + 0.04), opacity=scrim_opacity, dark_rgb=scrim_rgb)
+        canvas = apply_directional_scrim(canvas, "top", frac=0.14, opacity=0.40, dark_rgb=scrim_rgb)
     elif eff_layout == "right_split":
-        canvas = apply_directional_scrim(canvas, "right", frac=0.50, opacity=scrim_opacity, dark_rgb=scrim_rgb)
-        canvas = apply_directional_scrim(canvas, "top", frac=0.16, opacity=0.45, dark_rgb=scrim_rgb)
-    elif eff_layout == "macro_bleed":
-        canvas = apply_directional_scrim(canvas, "top", frac=min(0.28, scrim_frac), opacity=scrim_opacity, dark_rgb=scrim_rgb)
+        canvas = apply_directional_scrim(canvas, "right", frac=max(0.50, split_col_frac + 0.04), opacity=scrim_opacity, dark_rgb=scrim_rgb)
+        canvas = apply_directional_scrim(canvas, "top", frac=0.14, opacity=0.40, dark_rgb=scrim_rgb)
+    elif eff_layout == "macro_bleed" or compact_header:
+        canvas = apply_directional_scrim(canvas, "top", frac=min(0.24, scrim_frac), opacity=scrim_opacity, dark_rgb=scrim_rgb)
     else:
         canvas = apply_directional_scrim(canvas, "top", frac=scrim_frac, opacity=scrim_opacity, dark_rgb=scrim_rgb)
 
     if bottom_pills:
-        canvas = apply_directional_scrim(canvas, "bottom", frac=0.16, opacity=0.78, dark_rgb=scrim_rgb)
+        canvas = apply_directional_scrim(canvas, "bottom", frac=0.12 if compact_header else 0.16, opacity=0.72 if compact_header else 0.78, dark_rgb=scrim_rgb)
 
     canvas_rgba = canvas.convert("RGBA")
     sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -569,13 +801,13 @@ def draw_branded_cover_overlay(
     if eff_layout in ("left_split", "right_split"):
         is_left = eff_layout == "left_split"
         margin_x = int(w * 0.052)
-        col_w = int(w * 0.45)
+        col_w = int(w * split_col_frac)
         bar_w = 13
         bar_gap = 22
 
-        badge_sz = 40
-        title_sz = 158
-        sub_sz = 54
+        badge_sz = 44 if split_col_frac >= 0.50 else 40
+        title_sz = 182 if split_col_frac >= 0.50 else 158
+        sub_sz = 60 if split_col_frac >= 0.50 else 54
 
         f_badge = load_din(badge_sz, 700, 85)
         while (f_badge.getbbox(badge_text)[2] - f_badge.getbbox(badge_text)[0]) > (col_w - 50) and badge_sz > 22:
@@ -606,7 +838,8 @@ def draw_branded_cover_overlay(
         t_lh = int(title_sz * 1.03)
         s_lh = int(sub_sz * 1.18)
         block_h = ph + 34 + len(title_lines) * t_lh + 22 + len(sub_lines) * s_lh
-        y_start = int(h * 0.44 - block_h * 0.50)
+        y_center_target = 0.48 if split_col_frac >= 0.50 else 0.44
+        y_start = int(h * y_center_target - block_h * 0.50)
         y_start = max(int(h * 0.08), y_start)
 
         # Vertical category accent bar
@@ -652,10 +885,10 @@ def draw_branded_cover_overlay(
         # Top-centered OR compact macro-bleed header (keeps unmistakable @CosplayDad3D identity!)
         title_line = " ".join(title_text.replace("\n", " ").split())
         sub_line = " ".join(sub_text.replace("\n", " ").split())
-        is_macro = eff_layout == "macro_bleed"
+        is_macro = eff_layout == "macro_bleed" or compact_header
         badge_sz = (36 if is_macro else 40) if not portrait else 35
         title_sz = (128 if is_macro else 142) if not portrait else 112
-        sub_sz = (52 if is_macro else 58) if not portrait else 45
+        sub_sz = (50 if is_macro else 58) if not portrait else 45
 
         f_badge = load_din(badge_sz, 700, 85)
         f_title = load_din(title_sz, 700, 84)
@@ -671,22 +904,29 @@ def draw_branded_cover_overlay(
             sub_sz -= 2
             f_sub = load_din(sub_sz, 700, 84)
 
-        y_top = int(h * (0.046 if not portrait else 0.054))
+        if compact_header:
+            y_top = int(h * (0.036 if not portrait else 0.036))
+            gap_bt = int(h * (0.011 if not portrait else 0.010))
+            gap_ts = int(h * (0.010 if not portrait else 0.009))
+        else:
+            y_top = int(h * (0.046 if not portrait else 0.054))
+            gap_bt = int(h * 0.015)
+            gap_ts = int(h * 0.013)
         bb = f_badge.getbbox(badge_text)
         bw, bh = bb[2] - bb[0], bb[3] - bb[1]
-        px_pad, py_pad = int(badge_sz * 0.68), int(badge_sz * 0.30)
+        px_pad, py_pad = int(badge_sz * 0.68), int(badge_sz * 0.28 if compact_header else badge_sz * 0.30)
         pw, ph = bw + 2 * px_pad, bh + 2 * py_pad
         px0 = (w - pw) // 2
 
         tb = f_title.getbbox(title_line)
         tw = tb[2] - tb[0]
         tx = (w - tw) // 2 - tb[0]
-        ty = y_top + ph + int(h * 0.015) - tb[1]
+        ty = y_top + ph + gap_bt - tb[1]
 
         sb = f_sub.getbbox(sub_line)
         sw = sb[2] - sb[0]
         sx = (w - sw) // 2 - sb[0]
-        sy = ty + tb[3] + int(h * 0.013) - sb[1]
+        sy = ty + tb[3] + gap_ts - sb[1]
 
         sd.rounded_rectangle([px0, y_top + 6, px0 + pw, y_top + ph + 6], radius=ph // 2, fill=(0, 0, 0, 175))
         sd.text((tx, ty + 7), title_line, font=f_title, fill=(0, 0, 0, 210))
@@ -718,7 +958,7 @@ def draw_branded_cover_overlay(
                 items.append((txt, b, (b[2] - b[0]) + 2 * bpad_x, (b[3] - b[1]) + 2 * bpad_y))
             tot_w = sum(x[2] for x in items) + gap * (len(items) - 1)
 
-        by0 = int(h * 0.942) - items[0][3]
+        by0 = int(h * (0.962 if (compact_header and portrait) else 0.942)) - items[0][3]
         if eff_layout == "left_split":
             cx = int(w * 0.055)
         elif eff_layout == "right_split":
@@ -760,31 +1000,71 @@ def render_cover(
     bg_tint = spec.bg_tint_rgb if spec.bg_tint_rgb is not None else theme.bg_tint_rgb
     rim_rgb = spec.rim_rgb if spec.rim_rgb is not None else theme.rim_rgb
 
-    # Asymmetric studio headroom/side padding for off-center & top-header layouts
-    if is_portrait:
-        padded = pad_studio_asymmetric(
-            raw,
-            top_frac=max(0.24, spec.pad_top + 0.14),
-            bot_frac=max(0.14, spec.pad_bot + 0.10),
-            left_frac=0.0,
-            right_frac=0.0,
-            bg_rgb=bg_tint,
+    if spec.auto_fit_hero_height:
+        hero_bbox = (
+            spec.hero_bbox_override
+            if spec.hero_bbox_override is not None
+            else detect_studio_subject_bbox(raw, exclude_neutral_felt=spec.suppress_neutral_turntable_felt or spec.suppress_turntable)
         )
-        fxy = spec.app_focus_xy if spec.app_focus_xy is not None else (0.50, 0.50)
-        zm = spec.app_zoom if spec.app_zoom is not None else max(1.0, min(1.16, spec.zoom * 0.94))
-    else:
-        padded = pad_studio_asymmetric(
-            raw,
-            top_frac=spec.pad_top,
-            bot_frac=spec.pad_bot,
-            left_frac=spec.pad_left,
-            right_frac=spec.pad_right,
-            bg_rgb=bg_tint,
+        t_frac = (
+            spec.app_target_hero_height_frac
+            if (is_portrait and spec.app_target_hero_height_frac is not None)
+            else spec.target_hero_height_frac
         )
-        fxy = spec.focus_xy
-        zm = spec.zoom
+        # Sensible layout-aware default hero center when not explicitly set
+        if is_portrait:
+            default_x = 0.50
+            default_y = 0.525 if spec.bottom_pills else 0.555
+            hx_c = spec.app_hero_x_center if spec.app_hero_x_center is not None else default_x
+            hy_c = spec.app_hero_y_center if spec.app_hero_y_center is not None else default_y
+        else:
+            if spec.layout == "right_split":
+                default_x, default_y = 0.25, 0.50
+            elif spec.layout == "left_split":
+                default_x, default_y = 0.75, 0.50
+            else:
+                default_x, default_y = 0.50, 0.57
+            hx_c = spec.hero_x_center if spec.hero_x_center is not None else default_x
+            hy_c = spec.hero_y_center if spec.hero_y_center is not None else default_y
 
-    framed = fit_crop(padded, size[0], size[1], focus_xy=fxy, zoom=zm)
+        framed, _dst_bbox = frame_hero_to_height_frac(
+            raw,
+            size[0],
+            size[1],
+            hero_bbox=hero_bbox,
+            target_height_frac=t_frac,
+            hero_x_center=hx_c,
+            hero_y_center=hy_c,
+            margin_frac=spec.hero_margin_frac,
+            bg_rgb=bg_tint,
+            suppress_neutral_felt=spec.suppress_neutral_turntable_felt,
+        )
+    else:
+        # Legacy asymmetric studio headroom/side padding path
+        if is_portrait:
+            padded = pad_studio_asymmetric(
+                raw,
+                top_frac=max(0.24, spec.pad_top + 0.14),
+                bot_frac=max(0.14, spec.pad_bot + 0.10),
+                left_frac=0.0,
+                right_frac=0.0,
+                bg_rgb=bg_tint,
+            )
+            fxy = spec.app_focus_xy if spec.app_focus_xy is not None else (0.50, 0.50)
+            zm = spec.app_zoom if spec.app_zoom is not None else max(1.0, min(1.16, spec.zoom * 0.94))
+        else:
+            padded = pad_studio_asymmetric(
+                raw,
+                top_frac=spec.pad_top,
+                bot_frac=spec.pad_bot,
+                left_frac=spec.pad_left,
+                right_frac=spec.pad_right,
+                bg_rgb=bg_tint,
+            )
+            fxy = spec.focus_xy
+            zm = spec.zoom
+
+        framed = fit_crop(padded, size[0], size[1], focus_xy=fxy, zoom=zm)
 
     # Apply directional rim lighting & dark backdrop atmosphere
     if spec.relight_bauble_mode == "none":
@@ -818,6 +1098,8 @@ def render_cover(
         bottom_pills=spec.bottom_pills if not is_portrait else (spec.bottom_pills[:2] if spec.bottom_pills else None),
         scrim_opacity=spec.scrim_opacity,
         scrim_frac=spec.scrim_frac,
+        compact_header=spec.compact_header,
+        split_col_frac=spec.split_col_frac,
     )
 
 

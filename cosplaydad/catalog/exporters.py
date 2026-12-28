@@ -42,11 +42,19 @@ def reconcile_pipeline_state(catalog: Dict[str, Any], drive_root: Path) -> int:
     models_map = state.setdefault("models", {})
     updated = 0
     for item in catalog.get("models", []):
-        if item.get("stage") in ("verifying", "restricted"):
+        if item.get("stage") in ("verifying", "restricted", "shelved", "withdrawn"):
             continue
         if item.get("published_mw") and item.get("makerworld_url"):
             entry = models_map.setdefault(item["id"], {})
-            if str(entry.get("publish_status") or "").strip().upper() in ("VERIFYING", "RESTRICTED"):
+            if entry.get("shelved") or str(entry.get("publish_status") or "").strip().upper() in (
+                "VERIFYING",
+                "RESTRICTED",
+                "SHELVED",
+                "WITHDRAWN",
+                "DRAFT",
+                "PERSONAL",
+                "PRIVATE",
+            ):
                 continue
             changed = False
             if not entry.get("published_mw"):

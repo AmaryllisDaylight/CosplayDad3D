@@ -55,6 +55,16 @@ PLATE_PITCH = 307.2  # Exact 256.0 * 1.2 Bambu Studio P2S/X1C/P1S/A1 2-column gr
 # (stl_path, clean_label, tx, ty, per_object_overrides, extruder_slot_1based, color_hex)
 PlateItem = tuple[Path, str, float, float, dict[str, str], int, str]
 
+BAMBU_FORBIDDEN_NAME_RE = re.compile(r'[<>:/\\|?*"]')
+
+
+def sanitize_bambu_name(name: str) -> str:
+    """Strip characters rejected by Bambu Studio GUI (`<>:/\\|?*\"`)."""
+    cleaned = str(name or "").replace(":", " -")
+    cleaned = BAMBU_FORBIDDEN_NAME_RE.sub(" ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
 
 # ---------------------------------------------------------------------------
 # 1. Exact 2D Shelf Bin-Packer (Auto-Splits Overflow Plates Cleanly)
@@ -308,9 +318,10 @@ def build_native_multiplate_3mf(
     next_id = 1
     identify_id = 100
 
-    # Bambu Studio lays out 1-4 plates on a 2-column grid and 5-9 plates on a 3-column grid!
-    n_cols = 3 if len(plates_spec) >= 5 else 2
-    for p_idx, (p_title, _, _, p_items) in enumerate(plates_spec):
+    # Bambu Studio lays out plates on a ceil(sqrt(N))-column grid (1-4 -> 2 cols, 5-9 -> 3 cols, 10-16 -> 4 cols)!
+    n_cols = max(2, int(np.ceil(np.sqrt(max(1, len(plates_spec))))))
+    for p_idx, (p_title_raw, _, _, p_items) in enumerate(plates_spec):
+        p_title = sanitize_bambu_name(p_title_raw)
         col = p_idx % n_cols
         row = p_idx // n_cols
         ox = col * PLATE_PITCH
@@ -318,7 +329,8 @@ def build_native_multiplate_3mf(
         placed_boxes: list[tuple[str, float, float, float, float]] = []
         plate_instances_xml: list[str] = []
 
-        for stl_path, clean_lbl, cx, cy, overrides, ext_slot, _ in p_items:
+        for stl_path, clean_lbl_raw, cx, cy, overrides, ext_slot, _ in p_items:
+            clean_lbl = sanitize_bambu_name(clean_lbl_raw)
             vc, ts, (mx, my, mz), (hx, hy, hz) = _load_welded(stl_path)
             x0, x1, y0, y1 = cx - hx, cx + hx, cy - hy, cy + hy
             if x0 < 5.0 or x1 > BED_W - 5.0 or y0 < 5.0 or y1 > BED_H - 5.0:
@@ -447,7 +459,7 @@ def build_native_multiplate_3mf(
         f' <metadata name="CreationDate">{today_str}</metadata>\n'
         ' <metadata name="Designer">@CosplayDad3D</metadata>\n'
         f' <metadata name="ModificationDate">{today_str}</metadata>\n'
-        f' <metadata name="Title">{xml_escape(title)}</metadata>\n'
+        f' <metadata name="Title">{xml_escape(sanitize_bambu_name(title))}</metadata>\n'
         ' <resources>\n' + "\n".join(wrapper_objs_xml) + '\n </resources>\n'
         f' <build p:UUID="{uuid.uuid4()}">\n' + "\n".join(build_xml) + '\n </build>\n'
         '</model>\n'
@@ -534,7 +546,8 @@ def build_native_multiplate_3mf(
 
             # Preserve explicit plate titles (Bambu CLI --export-3mf resets plater_name to "")
             changed_ms = False
-            for pl_el, (p_title, _, _, _) in zip(v_plates, plates_spec):
+            for pl_el, (p_title_raw, _, _, _) in zip(v_plates, plates_spec):
+                p_title = sanitize_bambu_name(p_title_raw)
                 if not p_title:
                     continue
                 nm_el = pl_el.find("metadata[@key='plater_name']")

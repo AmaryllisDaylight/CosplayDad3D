@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@CosplayDad3D — Build Guides, File Support &amp; Model Requests</title>
-  <meta name="description" content="Official PDF build guides, armor/mask sizing calculator, ESP32 LED wiring help, Q&A support, and community model requests for @CosplayDad3D 3D printable files." />
-  <meta name="theme-color" content="#070b14" />
+  <title>@CosplayDad3D — Free 3D Models, Multi-Color .3MF Profiles &amp; Cosplay Props</title>
+  <meta name="description" content="Direct-hosted 3D printable cosplay props, ready-to-slice Multi-Color AMS .3MF profiles, raw STLs, and illustrated PDF build guides by @CosplayDad3D." />
+  <meta name="theme-color" content="#0b0f17" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="@CosplayDad3D — Build Guides, File Support &amp; Model Requests" />
-  <meta property="og:description" content="Find PDF build guides, calculate bracer & mask scale %, get direct slicer/wiring help, or vote on new 3D model requests." />
+  <meta property="og:title" content="@CosplayDad3D — Free 3D Models &amp; Multi-Color .3MF Library" />
+  <meta property="og:description" content="Download free cosplay 3D models, pre-colored Bambu Studio AMS .3MF profiles, zero-waste color splits, raw STLs &amp; illustrated build guides directly from @CosplayDad3D." />
   <meta property="og:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://cosplaydad3d.web.app/images/og_share_banner.jpg" />
@@ -19,34 +19,144 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="/" class="brand" onclick="switchTab('help');return false;">
+  <header class="topbar mw-topbar">
+    <div class="container topbar-inner mw-topbar-inner">
+      <a href="/" class="brand" onclick="switchTab('models');return false;">
         <img src="/icons/icon-192.png" alt="CosplayDad3D" />
-        <span>@CosplayDad<span class="accent">3D</span> Hub</span>
+        <span>@CosplayDad<span class="mw-accent">3D</span></span>
+        <span class="mw-brand-tag">MODELS</span>
       </a>
 
+      <div class="mw-global-search-wrap">
+        <span class="mw-search-ico" aria-hidden="true">🔎</span>
+        <input
+          id="mwGlobalSearch"
+          type="search"
+          class="mw-global-search"
+          placeholder="Search 3D models, AMS .3mf, Rei, Asuka, Rina..."
+          oninput="handleGlobalModelSearch()"
+        />
+        <button id="mwGlobalSearchClear" class="mw-search-clear" style="display:none;" onclick="clearGlobalModelSearch()" title="Clear search">✕</button>
+      </div>
+
       <nav class="nav-tabs" aria-label="Primary Sections">
-        <button id="tabBtn-help" class="nav-tab active" onclick="switchTab('help')">🛠️ File Help &amp; Q&amp;A</button>
-        <button id="tabBtn-guides" class="nav-tab" onclick="switchTab('guides')">📚 Build Guides &amp; Fit Calc</button>
-        <button id="tabBtn-requests" class="nav-tab" onclick="switchTab('requests')">💡 Request a Model</button>
+        <button id="tabBtn-models" class="nav-tab active" onclick="switchTab('models')">🟢 3D Models</button>
+        <button id="tabBtn-guides" class="nav-tab" onclick="switchTab('guides')">📚 Guides &amp; Calc</button>
+        <button id="tabBtn-help" class="nav-tab" onclick="switchTab('help')">💬 Q&amp;A</button>
+        <button id="tabBtn-requests" class="nav-tab" onclick="switchTab('requests')">💡 Requests</button>
       </nav>
 
       <div class="topbar-actions">
         <button id="installBtn" class="btn btn-sm" style="display:none;">📲 Install</button>
-        <a href="https://makerworld.com/en/@cosplaydad3d" target="_blank" rel="noopener" class="btn btn-sm">🟢 MakerWorld</a>
+        <a href="https://makerworld.com/en/@cosplaydad3d" target="_blank" rel="noopener" class="btn btn-sm">MakerWorld ↗</a>
         <button id="authStatusBtn" class="btn btn-sm" onclick="openAuthModal()">🔐 Sign In</button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- ==================== TAB 0 (DEFAULT): MAKERWORLD-STYLE 3D MODEL LIBRARY ==================== -->
+    <section id="tabPanel-models">
+      <!-- MakerWorld-Style Creator Profile Strip -->
+      <div class="mw-creator-banner">
+        <div class="mw-creator-left">
+          <img class="mw-creator-avatar" src="/icons/icon-192.png" alt="@CosplayDad3D" />
+          <div>
+            <div class="mw-creator-row">
+              <h1 class="mw-creator-name">@CosplayDad3D</h1>
+              <span class="mw-verified-pill">✓ DIRECT MODEL LIBRARY</span>
+            </div>
+            <p class="mw-creator-bio">
+              Free cosplay 3D models hosted directly here — ready-to-slice <strong>Multi-Color AMS <code>.3mf</code> profiles</strong>, zero-waste color splits, raw STLs, and illustrated build guides. Download straight into Bambu Studio with zero restrictions.
+            </p>
+          </div>
+        </div>
+        <div class="mw-creator-stats">
+          <div class="mw-stat-box">
+            <strong id="mwDirectCount">3</strong>
+            <span>Direct Releases</span>
+          </div>
+          <div class="mw-stat-box">
+            <strong id="mwProfileCount">10</strong>
+            <span>.3MF Profiles</span>
+          </div>
+          <div class="mw-stat-box">
+            <strong id="mwGuideCountTop">13</strong>
+            <span>PDF Guides</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MakerWorld-Style Category Filter Pills & Sort Bar -->
+      <div class="mw-toolbar">
+        <div class="mw-filter-pills" id="mwFilterPills">
+          <button class="mw-pill active" data-filter="all" onclick="setDirectFilter('all')">All Direct Models</button>
+          <button class="mw-pill" data-filter="ams" onclick="setDirectFilter('ams')">🎨 Multi-Color AMS</button>
+          <button class="mw-pill" data-filter="anime" onclick="setDirectFilter('anime')">✨ Anime &amp; Cosplay</button>
+          <button class="mw-pill" data-filter="masks" onclick="setDirectFilter('masks')">🎭 Masks &amp; Visors</button>
+          <button class="mw-pill" data-filter="real-print" onclick="setDirectFilter('real-print')">✅ Real Print Verified</button>
+          <button class="mw-pill" data-filter="no-supports" onclick="setDirectFilter('no-supports')">🚫 Zero Supports</button>
+          <button class="mw-pill" data-filter="a1-mini" onclick="setDirectFilter('a1-mini')">🧩 A1 Mini Ready</button>
+        </div>
+        <div class="mw-sort-wrap">
+          <select id="mwSortSelect" class="mw-sort-select" onchange="renderDirectModelsGrid()">
+            <option value="featured">Sort: Featured</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="profiles">Sort: Most .3MF Profiles</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MakerWorld-Style 4:3 Direct Models Grid -->
+      <div class="mw-cards-grid" id="mwDirectGrid">
+        <div style="padding:36px;text-align:center;color:var(--muted);grid-column:1/-1;">Loading 3D models...</div>
+      </div>
+
+      <!-- Bonus Combined 4-Color AMS Quick Download Strip -->
+      <div class="mw-combo-strip">
+        <div class="mw-combo-thumb">
+          <img src="/images/mw311a_rei/05b_ams_combo_preview.jpg" alt="Combined Rei and Asuka 4-Color AMS .3MF Preview" loading="lazy" />
+        </div>
+        <div class="mw-combo-body">
+          <span class="mw-badge-green">🔥 BONUS 4-COLOR AMS COMBO .3MF</span>
+          <h3>Print BOTH Rei &amp; Asuka Headsets Together on One Plate!</h3>
+          <p>
+            Have a 4-slot AMS (White, Matte Black, Silk Silver, Crimson Red)? Download the combined 1-plate Bambu Studio <code>.3mf</code> and print all 4 Evangelion clips in a single job — cutting purge waste per clip in half.
+          </p>
+        </div>
+        <div class="mw-combo-actions">
+          <a class="mw-btn-green" href="/files/dl/mw311a_rei/MW_311_Combined_Rei_And_Asuka_4Color_AMS_Bambu_P2S.3mf" download>
+            ⬇ Download 4-Color .3MF (6.5 MB)
+          </a>
+          <div class="mw-combo-sublinks">
+            <a href="/rei/">Rei Page →</a> · <a href="/asuka/">Asuka Page →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Section: Also Published on MakerWorld -->
+      <section class="mw-external-section" id="mwExternalSection">
+        <div class="mw-section-head">
+          <div>
+            <h2>🟢 Also on MakerWorld — Full @CosplayDad3D Catalog (<span id="mwLiveCatalogCount">0</span> Live Models)</h2>
+            <span>Additional models hosted on MakerWorld with direct PDF build guides &amp; sizing tools here</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="switchTab('guides')">📐 Armor/Mask Fit Calc</button>
+            <a class="btn btn-sm" href="https://makerworld.com/en/@cosplaydad3d" target="_blank" rel="noopener">All on MakerWorld ↗</a>
+          </div>
+        </div>
+        <div class="mw-ext-grid" id="mwExternalGrid"></div>
+        <div style="text-align:center;margin-top:16px;" id="mwExternalMoreWrap"></div>
+      </section>
+    </section>
+
     <!-- ==================== TAB 1: FILE HELP & Q&A ==================== -->
-    <section id="tabPanel-help">
+    <section id="tabPanel-help" style="display:none;">
       <!-- Above-the-Fold Instant Model & Build Guide Finder -->
       <div class="quick-help-shell">
         <div class="quick-help-top">
@@ -78,6 +188,7 @@
         </div>
 
         <div class="quick-shortcuts">
+          <a class="shortcut-chip" href="/rina/" style="text-decoration:none;border-color:rgba(244,72,152,0.55);color:#ff9ccc;">🎭 Rina-chan Board Mask (Not on MW)</a>
           <button class="shortcut-chip" onclick="quickFindModel('MW_60')">🏮 Flinn's Lantern (Std / 19" XL / Hook)</button>
           <button class="shortcut-chip" onclick="quickFindModel('Bracer')">🛡️ Bracer Wrist &amp; 1" Strap Specs</button>
           <button class="shortcut-chip" onclick="quickFindModel('Mask')">🎭 Cosplay Masks &amp; Wig Clasps</button>
@@ -443,6 +554,7 @@
   <!-- Firebase Auth Lightweight Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="/analytics.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

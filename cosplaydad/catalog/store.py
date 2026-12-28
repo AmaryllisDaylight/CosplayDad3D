@@ -44,6 +44,8 @@ def classify_series_band(folder_name: str, source_bucket: str) -> str:
         return "viral_utility"
     if 400 <= num <= 499:
         return "modular_embercore"
+    if 500 <= num <= 599:
+        return "tabletop_terrain"
     return "hero_cosplay"
 
 
@@ -136,12 +138,21 @@ def scan_model_entry(
 
     publish_status = str(st.get("publish_status") or "").strip().upper()
     publish_date = str(st.get("publish_date") or "").strip()
-    publish_notes = str(st.get("publish_notes") or "").strip()
+    publish_notes = str(st.get("publish_notes") or st.get("notes") or "").strip()
+    shelved = bool(st.get("shelved")) or publish_status in ("SHELVED", "PERSONAL", "PRIVATE")
 
-    if publish_status == "RESTRICTED":
+    if shelved:
+        makerworld_url = ""
+        published_mw = False
+        if not publish_status:
+            publish_status = "SHELVED"
+    elif publish_status == "WITHDRAWN":
+        makerworld_url = ""
+        published_mw = False
+    elif publish_status == "RESTRICTED":
         makerworld_url = str(st.get("makerworld_url") or link.get("url") or "").strip()
         published_mw = False
-    elif publish_status == "VERIFYING":
+    elif publish_status in ("VERIFYING", "DRAFT"):
         makerworld_url = str(st.get("makerworld_url") or "").strip()
         published_mw = False
     else:
@@ -154,7 +165,11 @@ def scan_model_entry(
     shot_emberstage = bool(st.get("shot_emberstage", shot_emberstage_detected))
 
     stl_total = len(stls) + len(scads)
-    if publish_status == "RESTRICTED":
+    if shelved:
+        stage = "shelved"
+    elif publish_status == "WITHDRAWN":
+        stage = "withdrawn"
+    elif publish_status == "RESTRICTED":
         stage = "restricted"
     elif publish_status == "VERIFYING":
         stage = "verifying"
@@ -204,6 +219,7 @@ def scan_model_entry(
             "shot_emberstage": shot_emberstage,
             "painted": bool(st.get("painted", False)),
             "paint_queue": bool(st.get("paint_queue", False)),
+            "shelved": shelved,
             "has_primed": has_primed,
             "has_ready": has_ready,
             "has_ig_ready": _dir_nonempty(ig_dir),

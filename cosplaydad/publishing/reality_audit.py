@@ -54,6 +54,10 @@ VERIFIED_MW_CATEGORIES: set[str] = {
     "fashion > jewelry",
     "fashion > rings",
     "fashion > other fashion models",
+    "miniatures > architecture",
+    "miniatures > other miniatures",
+    "toys & games > board games",
+    "toys & games > other toys & games",
 }
 
 # Printer build volume limits (X, Y, Z mm)
@@ -306,8 +310,17 @@ def parse_3mf_truth(path: Path) -> dict[str, Any]:
         uniq = list(dict.fromkeys(eff_vals))
         return uniq[0] if len(uniq) == 1 else ", ".join(uniq)
 
-    eff_brim_types = [o["brim_type"] for o in info["objects"] if o.get("brim_type")]
-    eff_brim_widths = [o["brim_width"] for o in info["objects"] if o.get("brim_width")]
+    active_brims = [
+        (o["brim_type"], o.get("brim_width"))
+        for o in info["objects"]
+        if o.get("brim_type") and o["brim_type"] != "no_brim"
+    ]
+    eff_brim_types = [bt for bt, _ in active_brims] or [
+        o["brim_type"] for o in info["objects"] if o.get("brim_type")
+    ]
+    eff_brim_widths = [bw for _, bw in active_brims if bw] or [
+        o["brim_width"] for o in info["objects"] if o.get("brim_width")
+    ]
     fil_types = ps.get("filament_type", [])
     fil_ids = ps.get("filament_settings_id", [])
     used_extruders = sorted({o["extruder"] for o in info["objects"]}) or [1]
@@ -409,6 +422,72 @@ def _extract_category_from_text(text: str) -> str:
     return ""
 
 
+def _check_docx_paste_formatting(path: Path) -> tuple[bool, str]:
+    """Verify the `--- START COPY ---`..`--- END COPY ---` block uses REAL Word formatting that survives paste."""
+    import docx
+
+    d = docx.Document(str(path))
+    in_copy = False
+    found_markers = False
+    bold_headings = 0
+    list_items = 0
+    blank_spacers = 0
+    prose_paras = 0
+
+    for p in d.paragraphs:
+        txt = p.text.strip()
+        low = txt.lower()
+        if "--- start copy ---" in low:
+            in_copy = True
+            found_markers = True
+            continue
+        if "--- end copy ---" in low:
+            in_copy = False
+            continue
+        if not in_copy:
+            continue
+        if not txt:
+            blank_spacers += 1
+            continue
+        sname = (p.style.name or "").lower() if p.style else ""
+        has_numpr = p._p.find(".//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}numPr") is not None
+        if sname.startswith("heading") or (p.runs and all(r.bold for r in p.runs if r.text.strip())):
+            bold_headings += 1
+        if "list" in sname or has_numpr:
+            list_items += 1
+        else:
+            prose_paras += 1
+
+    if not found_markers:
+        return True, "No START/END COPY block (legacy/minimal doc)"
+    issues: list[str] = []
+    if bold_headings < 1:
+        issues.append("missing bold Word headings")
+    if list_items < 2:
+        issues.append(f"only {list_items} real Word list items (use List Bullet / List Number, not plain text)")
+    if prose_paras >= 2 and blank_spacers < 1:
+        issues.append("missing explicit blank spacer paragraphs between sections/paragraphs")
+    detail = f"bold_headings={bold_headings}, real_list_items={list_items}, blank_spacers={blank_spacers}"
+    return (not issues), (detail if not issues else f"{detail}; {'; '.join(issues)}")
+
+
+def _has_bom_content(text: str) -> tuple[bool, str]:
+    """Verify text contains an explicit BOM section with filament/material gram quantities AND hardware note/count."""
+    has_bom_hdr = bool(re.search(r"(?:bill\s+of\s+materials|\bBOM\b)", text, re.I))
+    has_grams = bool(re.search(r"~?\d+(?:\.\d+)?\s*(?:g|grams)\b", text, re.I))
+    has_hw = bool(
+        re.search(r"hardware\s*[:|–\-]\s*none|\bhardware\b[^\n]{0,40}\b(?:none|0\s*pcs|m[2345]|screw|magnet|bolt|insert|led|esp32)", text, re.I)
+    )
+    missing = []
+    if not has_bom_hdr:
+        missing.append("BOM header/section")
+    if not has_grams:
+        missing.append("filament gram quantities")
+    if not has_hw:
+        missing.append("explicit Hardware: NONE or hardware count")
+    return (not missing), ("OK" if not missing else f"missing {', '.join(missing)}")
+
+
 def audit_makerworld_package(
     pkg_dir: Path,
     thumb_out: Optional[Path] = None,
@@ -479,9 +558,10 @@ def audit_makerworld_package(
             "" if lh_status == "PASS" else f"Copy must match actual 3MF layer_height={lh_str_2} mm (not preset name)",
         )
 
-        # Walls
+        # Walls (supports single-plate and multi-plate per-object wall overrides as exact set match)
         wall_claims = sorted(set(re.findall(r"(\d+)\s*(?:wall\s*loops?|walls?)", all_copy, re.I)))
-        wall_ok = (s3mf["wall_loops"] in wall_claims) and all(w == s3mf["wall_loops"] for w in wall_claims)
+        wall_expected = {x.strip() for x in s3mf["wall_loops"].split(",") if x.strip()}
+        wall_ok = bool(wall_claims) and (set(wall_claims) == wall_expected)
         report.add(
             "Walls",
             ", ".join(wall_claims) or "not stated",
@@ -490,9 +570,10 @@ def audit_makerworld_package(
             "" if wall_ok else f"Copy walls {wall_claims} != 3MF wall_loops={s3mf['wall_loops']}",
         )
 
-        # Infill %
+        # Infill % (supports single-plate and multi-plate per-object infill overrides as exact set match)
         inf_claims = sorted(set(re.findall(r"(\d+(?:\s*[–\-]\s*\d+)?%)\s*(?:aligned[\s\-]*rectilinear|gyroid|grid|cubic|rectilinear|adaptive\s+cubic|lightning|honeycomb|infill)", all_copy, re.I)))
-        inf_ok = bool(inf_claims) and all(c.strip() == s3mf["sparse_infill_density"] for c in inf_claims)
+        inf_expected = {x.strip() for x in s3mf["sparse_infill_density"].split(",") if x.strip()}
+        inf_ok = bool(inf_claims) and ({c.strip() for c in inf_claims} == inf_expected)
         report.add(
             "Infill %",
             ", ".join(inf_claims) or "not stated",
@@ -537,8 +618,9 @@ def audit_makerworld_package(
                 "" if pat_ok else f"Copy pattern {pat_claims_raw} != 3MF {pat_actual}",
             )
 
-        # Support type/style
-        sup_en = s3mf["enable_support"] == "1"
+        # Support type/style (enabled if ANY object/plate enables supports)
+        sup_vals = {x.strip() for x in s3mf["enable_support"].split(",") if x.strip()}
+        sup_en = "1" in sup_vals
         sup_style = s3mf["support_style"].lower()
         sup_type = s3mf["support_type"]
         sup_top_z = s3mf["support_top_z_distance"]
@@ -729,38 +811,46 @@ def audit_makerworld_package(
         report.thumb_audit_path = str(thumb_out)
     report.add(
         "Thumbnail readable",
-        "120px legible title & subject",
+        "Hero product fills 75-85% of frame height (unclipped) + 120px legible title & sculpt silhouette",
         f"Rendered 120px sheet -> {thumb_out.name} (requires direct visual read_file inspection)",
         "UNVERIFIED",
-        "Visually inspect the rendered 120px thumbnail sheet and confirm what is readable vs unreadable",
+        "Visually inspect the rendered 120px thumbnail sheet and confirm hero fills 75-85% of frame height unclipped and main silhouette/crest detail is clearly readable",
     )
 
     real_photos = sorted(
         p for p in mwr.iterdir() if p.is_file() and re.match(r"^0[345][a-z]?_RealLife_", p.name, re.I)
     )
     rp_dims = [f"{p.name} ({Image.open(p).size[0]}x{Image.open(p).size[1]})" for p in real_photos]
-    if len(real_photos) < 3:
-        report.add("Real photo angles", ">= 3 real upright angles + 1 off-plate context", f"Only {len(real_photos)} found: {rp_dims}", "FAIL", "Need >= 3 real-life photos")
+    if len(real_photos) < 4:
+        report.add(
+            "Real photo angles",
+            "4-5 real upright photos spanning >= 3 distinct angles/orientations (build-plate & raw un-posed auto-count; no duplicate orientations)",
+            f"Only {len(real_photos)} found: {rp_dims}",
+            "FAIL",
+            "Need 4-5 real-life photos spanning >= 3 genuinely distinct angles (prompt user for more angles if short; lower-quality distinct angle beats a duplicate orientation)",
+        )
     else:
         report.add(
             "Real photo angles",
-            ">= 3 upright angles + 1 off-plate real-world context + complete hardware/straps",
-            f"{len(real_photos)} files on disk ({', '.join(p.name for p in real_photos)}) — requires visual check for upright, off-plate context, and complete state",
+            "4-5 real upright photos spanning >= 3 distinct angles/orientations + >= 1 off-plate context + complete state",
+            f"{len(real_photos)} files on disk ({', '.join(p.name for p in real_photos)}) — requires visual check for upright, >=3 non-duplicate angles/orientations (build-plate & raw un-posed auto-count), off-plate context, and complete state",
             "UNVERIFIED",
-            "Visually inspect real photos for: upright orientation, >=3 distinct angles, >=1 off-plate real-world context shot, complete assembled/strapped state",
+            "Visually inspect real photos for: upright orientation, >=3 genuinely distinct camera angles/orientations (no same-orientation dupes; build-plate & raw un-posed auto-count; prompt user if short!), >=1 off-plate real-world context shot, complete assembled/strapped state",
         )
 
     # 6. AIGC & TITLE FRANCHISE CHECK
     has_tripo = any(pkg_dir.glob("03_Tripo*")) or any("tripo" in p.name.lower() or "meshy" in p.name.lower() for p in pkg_dir.iterdir())
     aigc_yes_in_copy = bool(re.search(r"AIGC\s*=\s*YES", mw_core_copy, re.I))
+    aigc_no_in_copy = bool(re.search(r"AIGC\s*=\s*NO", mw_core_copy, re.I))
     excl_off_in_copy = bool(re.search(r"EXCLUSIVE[^:\n]*=\s*OFF", mw_core_copy, re.I))
-    aigc_ok = (aigc_yes_in_copy and excl_off_in_copy) if has_tripo else excl_off_in_copy
+    excl_on_in_copy = bool(re.search(r"EXCLUSIVE[^:\n]*=\s*(?:ON|YES|ELIGIBLE)", mw_core_copy, re.I))
+    aigc_ok = (aigc_yes_in_copy and excl_off_in_copy) if has_tripo else (excl_off_in_copy or (aigc_no_in_copy and excl_on_in_copy))
     report.add(
         "AIGC",
-        f"AIGC=YES:{aigc_yes_in_copy}, Exclusive=OFF:{excl_off_in_copy}",
+        f"AIGC=YES:{aigc_yes_in_copy}/NO:{aigc_no_in_copy}, Exclusive=OFF:{excl_off_in_copy}/ON:{excl_on_in_copy}",
         f"Tripo/AI raw folder present={has_tripo}",
         "PASS" if aigc_ok else "FAIL",
-        "" if aigc_ok else "Tripo/Meshy base sculpt requires AIGC=YES and Exclusive=OFF",
+        "" if aigc_ok else "Tripo/Meshy base sculpt requires AIGC=YES and Exclusive=OFF (original CAD requires explicit AIGC=NO & Exclusive=ON/OFF)",
     )
 
     # Extract title options from Upload DOCX
@@ -801,6 +891,34 @@ def audit_makerworld_package(
                 cross_fails.append(f"FB docx references missing file: {fn}")
     if cross_fails:
         report.add("Cross-file consistency", "Zero contradictions", "; ".join(cross_fails), "FAIL", "; ".join(cross_fails))
+
+    # 7B. MANDATORY BILL OF MATERIALS (BOM) & PASTE-SURVIVING WORD FORMATTING
+    bom_fails: list[str] = []
+    if "00_MAKERWORLD_UPLOAD_ANSWERS.docx" in copy_sources:
+        ok_b, note_b = _has_bom_content(copy_sources["00_MAKERWORLD_UPLOAD_ANSWERS.docx"])
+        if not ok_b:
+            bom_fails.append(f"Upload DOCX BOM: {note_b}")
+    if "MODEL_LISTING.md" in copy_sources:
+        ok_m, note_m = _has_bom_content(copy_sources["MODEL_LISTING.md"])
+        if not ok_m:
+            bom_fails.append(f"MODEL_LISTING.md BOM: {note_m}")
+    report.add(
+        "Bill of Materials (BOM)",
+        "BOM table in Upload DOCX & MODEL_LISTING.md (filaments in grams + Hardware: NONE or counts)",
+        "Present in both files" if not bom_fails else "; ".join(bom_fails),
+        "PASS" if not bom_fails else "FAIL",
+        "; ".join(bom_fails),
+    )
+
+    if mw_docx.exists():
+        fmt_ok, fmt_detail = _check_docx_paste_formatting(mw_docx)
+        report.add(
+            "Rich-text paste format",
+            "Real Word bold headings, blank lines, real bullet/numbered lists inside START/END COPY",
+            fmt_detail,
+            "PASS" if fmt_ok else "FAIL",
+            "" if fmt_ok else fmt_detail,
+        )
 
     # 8. DUPLICATE CHECK (local trackers + note live MakerWorld profile verification)
     droot = drive_root or find_drive_root()

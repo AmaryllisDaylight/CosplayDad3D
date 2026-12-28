@@ -1,7 +1,7 @@
 {
-  "name": "@CosplayDad3D Build Guides, Support & Model Requests",
+  "name": "@CosplayDad3D — Free 3D Models & Multi-Color .3MF Library",
   "short_name": "CosplayDad3D",
-  "description": "Official PDF build guides, armor & mask fit calculator, ESP32 LED wiring help, Q&A forum, and community model requests for @CosplayDad3D.",
+  "description": "Free direct-hosted cosplay 3D models, ready-to-slice Multi-Color AMS .3MF profiles, raw STLs, and illustrated PDF build guides by @CosplayDad3D.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#070b14",

@@ -1,0 +1,212 @@
+{
+  "E1_01_FrontBezel_Silver": {
+    "file": "E1_01_FrontBezel_Silver.stl",
+    "print_extents_mm": [
+      196.98,
+      163.38,
+      6.8
+    ],
+    "volume_cm3": 76.49,
+    "est_mass_g_platough_30inf": 55.0,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_02_CornerAccents_Gunmetal": {
+    "file": "E1_02_CornerAccents_Gunmetal.stl",
+    "print_extents_mm": [
+      188.43,
+      125.5,
+      1.35
+    ],
+    "volume_cm3": 0.33,
+    "est_mass_g_platough_30inf": 0.2,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_03_RearCradle_Black": {
+    "file": "E1_03_RearCradle_Black.stl",
+    "print_extents_mm": [
+      200.0,
+      163.38,
+      9.2
+    ],
+    "volume_cm3": 95.19,
+    "est_mass_g_platough_30inf": 68.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_04_RearPiShroud_Black": {
+    "file": "E1_04_RearPiShroud_Black.stl",
+    "print_extents_mm": [
+      152.0,
+      110.0,
+      13.5
+    ],
+    "volume_cm3": 51.08,
+    "est_mass_g_platough_30inf": 36.7,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_05_VisorArm_Left": {
+    "file": "E1_05_VisorArm_Left.stl",
+    "print_extents_mm": [
+      57.0,
+      163.7,
+      9.0
+    ],
+    "volume_cm3": 32.08,
+    "est_mass_g_platough_30inf": 23.1,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_06_VisorArm_Right_WireChannel": {
+    "file": "E1_06_VisorArm_Right_WireChannel.stl",
+    "print_extents_mm": [
+      57.0,
+      163.7,
+      9.0
+    ],
+    "volume_cm3": 28.62,
+    "est_mass_g_platough_30inf": 20.6,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_06b_VisorArm_Right_WireCap": {
+    "file": "E1_06b_VisorArm_Right_WireCap.stl",
+    "print_extents_mm": [
+      26.17,
+      119.58,
+      1.3
+    ],
+    "volume_cm3": 1.12,
+    "est_mass_g_platough_30inf": 0.8,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_07_Earcup_Left": {
+    "file": "E1_07_Earcup_Left.stl",
+    "print_extents_mm": [
+      95.99,
+      73.0,
+      19.3
+    ],
+    "volume_cm3": 35.34,
+    "est_mass_g_platough_30inf": 25.4,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_08_Earcup_Right_ControlPod": {
+    "file": "E1_08_Earcup_Right_ControlPod.stl",
+    "print_extents_mm": [
+      95.99,
+      73.0,
+      19.3
+    ],
+    "volume_cm3": 33.93,
+    "est_mass_g_platough_30inf": 24.4,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_08b_RightPivot_RetainerCap": {
+    "file": "E1_08b_RightPivot_RetainerCap.stl",
+    "print_extents_mm": [
+      26.0,
+      25.99,
+      3.2
+    ],
+    "volume_cm3": 1.51,
+    "est_mass_g_platough_30inf": 1.1,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_10_Headband_MainArch": {
+    "file": "E1_10_Headband_MainArch.stl",
+    "print_extents_mm": [
+      199.2,
+      124.44,
+      28.0
+    ],
+    "volume_cm3": 56.77,
+    "est_mass_g_platough_30inf": 40.8,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_11_Headband_WireCap": {
+    "file": "E1_11_Headband_WireCap.stl",
+    "print_extents_mm": [
+      195.7,
+      122.69,
+      1.45
+    ],
+    "volume_cm3": 1.49,
+    "est_mass_g_platough_30inf": 1.1,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_12_RearBatteryDock_AnkerA1653": {
+    "file": "E1_12_RearBatteryDock_AnkerA1653.stl",
+    "print_extents_mm": [
+      202.19,
+      120.15,
+      44.3
+    ],
+    "volume_cm3": 73.42,
+    "est_mass_g_platough_30inf": 52.8,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E1_09_CloverBadge_White_Print2x": {
+    "file": "E1_09_CloverBadge_White_Print2x.stl",
+    "print_extents_mm": [
+      40.69,
+      40.7,
+      3.6
+    ],
+    "volume_cm3": 3.54,
+    "est_mass_g_platough_30inf": 2.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  }
+}

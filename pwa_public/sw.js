@@ -1,5 +1,21 @@
-const CACHE_NAME = "cosplaydad3d-support-v15";
-const SHELL_ASSETS = ["/", "/styles.css", "/app.js", "/catalog.json", "/manifest.webmanifest", "/forge.html", "/forge.css"];
+const CACHE_NAME = "cosplaydad3d-models-v18";
+const SHELL_ASSETS = [
+  "/",
+  "/styles.css",
+  "/model.css",
+  "/model.js",
+  "/model.html",
+  "/models_catalog.json",
+  "/analytics.js",
+  "/app.js",
+  "/catalog.json",
+  "/manifest.webmanifest",
+  "/forge.html",
+  "/forge.css",
+  "/rei/",
+  "/asuka/",
+  "/rina/",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -24,6 +40,10 @@ self.addEventListener("fetch", (event) => {
     event.request.url.includes("identitytoolkit.googleapis.com") ||
     event.request.url.includes("securetoken.googleapis.com") ||
     event.request.url.includes("/api/") ||
+    event.request.url.includes("/files/dl/") ||
+    event.request.url.endsWith(".3mf") ||
+    event.request.url.endsWith(".zip") ||
+    event.request.url.endsWith(".mp4") ||
     event.request.url.includes("localhost") ||
     event.request.url.includes("127.0.0.1") ||
     event.request.url.includes("trycloudflare.com")

@@ -86,13 +86,18 @@ def is_true_real_print_photo(filename: str) -> bool:
 
 
 def _load_completed_ids() -> set[str]:
-    """Return model IDs marked `completed` or `published_mw` in `pipeline_state.json`."""
+    """Return model IDs marked `completed`, `published_mw`, or `shelved` in `pipeline_state.json`."""
     done: set[str] = set()
     if PIPELINE_STATE_PATH.is_file():
         try:
             st = json.loads(PIPELINE_STATE_PATH.read_text(encoding="utf-8")).get("models", {})
             for mid, info in st.items():
-                if isinstance(info, dict) and (info.get("completed") or info.get("published_mw")):
+                if isinstance(info, dict) and (
+                    info.get("completed")
+                    or info.get("published_mw")
+                    or info.get("shelved")
+                    or str(info.get("publish_status") or "").strip().upper() in ("SHELVED", "PERSONAL", "PRIVATE")
+                ):
                     done.add(mid)
         except Exception:
             pass

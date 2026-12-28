@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D Model Details — @CosplayDad3D</title>
+  <meta name="description" content="Download free multi-color AMS .3MF profiles, zero-waste color splits, raw STLs, and illustrated PDF build guides from @CosplayDad3D." />
+  <meta name="theme-color" content="#080c14" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/model.css" />
+</head>
+<body>
+  <header class="m-topbar">
+    <div class="container m-topbar-inner">
+      <a class="m-brand" href="/">
+        <img src="/icons/icon-192.png" alt="@CosplayDad3D" />
+        <span>@CosplayDad<span class="grn">3D</span></span>
+        <span class="m-brand-tag">MODELS</span>
+      </a>
+      <nav class="m-nav">
+        <a class="m-btn" href="/">← All 3D Models</a>
+        <a class="m-btn" href="/?tab=guides">📚 Build Guides</a>
+        <a class="m-btn" href="/?tab=help">💬 Q&amp;A</a>
+        <a class="m-btn" href="https://makerworld.com/en/@cosplaydad3d" target="_blank" rel="noopener">MakerWorld ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="mAppRoot">
+    <div class="m-breadcrumb">
+      <a href="/">3D Models</a>
+      <span>›</span>
+      <span id="mBreadcrumbCat">Cosplay Props</span>
+      <span>›</span>
+      <strong id="mBreadcrumbTitle" style="color:var(--text);">Loading...</strong>
+    </div>
+
+    <div class="m-layout">
+      <!-- LEFT: Gallery + Tabs -->
+      <div>
+        <div class="m-gallery-card">
+          <div class="m-stage">
+            <button class="m-stage-arrow m-stage-prev" onclick="stepGallery(-1)" aria-label="Previous slide">‹</button>
+            <div id="mStageMedia" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+            <button class="m-stage-arrow m-stage-next" onclick="stepGallery(1)" aria-label="Next slide">›</button>
+            <span class="m-stage-counter" id="mCounter">1 / 1</span>
+            <button class="m-stage-expand" id="mExpandBtn" type="button">⛶ Zoom</button>
+          </div>
+          <div class="m-caption-bar" id="mCaption"></div>
+          <div class="m-thumbs" id="mThumbs"></div>
+        </div>
+
+        <div class="m-tabs-bar">
+          <button class="m-tab-btn active" data-tab="overview" onclick="switchModelTab('overview')">Overview &amp; BOM</button>
+          <button class="m-tab-btn" data-tab="profiles" onclick="switchModelTab('profiles')">Print Profiles (<span id="mTabProfilesCount">0</span>)</button>
+          <button class="m-tab-btn" data-tab="files" onclick="switchModelTab('files')">Files &amp; Raw STLs</button>
+          <button class="m-tab-btn" data-tab="qa" onclick="switchModelTab('qa')">Q&amp;A &amp; Help</button>
+        </div>
+
+        <section class="m-panel" id="mTabPanel"></section>
+      </div>
+
+      <!-- RIGHT: Sticky MakerWorld Print Profiles & Download Box -->
+      <aside class="m-sidebar">
+        <div class="m-side-card">
+          <div class="m-badges-row" id="mModelBadges"></div>
+          <h1 class="m-title" id="mModelTitle">Loading Model...</h1>
+          <div class="m-creator-bar">
+            <a class="m-creator-chip" href="/">
+              <img src="/icons/icon-192.png" alt="@CosplayDad3D" />
+              <span>@CosplayDad3D</span>
+            </a>
+            <button type="button" class="m-btn" style="padding:5px 10px;font-size:0.76rem;" onclick="copyModelUrl()">🔗 Share Link</button>
+          </div>
+
+          <div class="m-profiles-head">
+            <h2 id="mProfilesCountLabel">Print Profiles</h2>
+            <span style="font-size:0.73rem;color:var(--green-bright);font-weight:700;">Select .3MF</span>
+          </div>
+
+          <div class="m-profiles-list" id="mProfilesList"></div>
+
+          <div class="m-selected-summary" id="mSelectedSummary"></div>
+
+          <a id="mPrimaryDlBtn" class="m-btn m-btn-green m-btn-lg" href="#" download>⬇ Download Selected .3MF</a>
+          <div class="m-dl-filename" id="mDlFilename"></div>
+
+          <div class="m-bambu-tip">
+            🖨️ <strong>Bambu Studio / OrcaSlicer Ready:</strong> Double-click the downloaded <code>.3mf</code> — all colors, plates, supports &amp; settings load automatically!
+          </div>
+
+          <div class="m-secondary-btns" id="mSecondaryBtns"></div>
+        </div>
+
+        <div class="m-related-card" id="mRelatedCard" style="display:none;"></div>
+
+        <div class="m-side-card" style="padding:14px 16px;font-size:0.8rem;color:var(--muted);">
+          <div><strong style="color:var(--text);">Dimensions:</strong> <span id="mDimensionsSide"></span></div>
+          <div style="margin-top:5px;"><strong style="color:var(--text);">License:</strong> <span id="mLicenseText"></span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="m-footer">
+    <div class="container">
+      Engineered by <strong>@CosplayDad3D</strong> (Kevin McKinney) •
+      <a href="/">All Direct 3D Models</a> •
+      <a href="/?tab=guides">Build Guides</a> •
+      <a href="https://makerworld.com/en/@cosplaydad3d" target="_blank" rel="noopener">MakerWorld</a>
+    </div>
+  </footer>
+
+  <div class="m-lightbox" id="mLightbox" onclick="closeModelLightbox()">
+    <img id="mLightboxImg" src="" alt="Full resolution preview" />
+  </div>
+  <div class="m-toast" id="mToast"></div>
+
+  <script src="/analytics.js" defer></script>
+  <script src="/model.js" defer></script>
+</body>
+</html>

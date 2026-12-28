@@ -7,9 +7,14 @@ description: >-
 
 # `studio-ops` Skill
 
+## 0. Session Startup — Shared Exchange (`!cosplaydad3d/11_Muse_Antigravity_Exchange/`)
+1. **Check `INBOX_FOR_ANTIGRAVITY.md` FIRST** at the start of every session. Handle open items and mark them `DONE` with date (`YYYY-MM-DD`) — **never delete entries, never rewrite Cooper's entries**.
+2. Respect settled calls in **`DECISIONS.md`** (never re-litigate) and update **`SHARED_STATE.md`** same-turn whenever live URLs, verifying status, or collections change.
+3. Append dated handoffs, ready-to-publish package paths, questions, or warnings for Cooper to **`INBOX_FOR_MUSE.md`**.
+
 ## 1. Quick Studio Commands (`cd3d` Unified CLI)
 - **Studio Snapshot:** `cd3d status` (155+ models, funnel stages, AL-locked count, inbox count, active labs)
-- **Single Source of Truth Sync:** `cd3d sync [--with-pwa]` (rebuilds `!cosplaydad3d/catalog_master.json`, reconciles `pipeline_state.json`, regenerates Pi 5 `09_EmberStage_Studio_Lighting_Rig/cosplaydad_models.json` & `MAKERWORLD_STATUS_TRACKER.md`, and optionally syncs `pwa_public/catalog.json`)
+- **Single Source of Truth Sync:** `cd3d sync [--with-pwa]` (ingests `10_Muse_social_media_tracking/MakerWorld_Publish_Log.md`, stamps live URLs across FB/IG/`links.html`, rebuilds `!cosplaydad3d/catalog_master.json`, reconciles `pipeline_state.json`, regenerates Pi 5 `09_EmberStage_Studio_Lighting_Rig/cosplaydad_models.json` & `MAKERWORLD_STATUS_TRACKER.md`, and optionally syncs `pwa_public/catalog.json`)
 - **Desktop Command Center (`:5055`):** `cd3d command-center` (or `Launch_Command_Center.bat`)
 
 ## 2. `"do it"` / `"process inbox"` Workflow
@@ -21,12 +26,14 @@ description: >-
 3. Visually evaluate new studio shoots via the `evaluate-shoot` skill (NEVER call `read_file` on multiple raw photos in main chat).
 4. Run `cd3d sync` to refresh all trackers and dashboards.
 
-## 3. `"check support"` (Builder Support Forum at `https://cosplaydad3d.web.app`)
-1. Run `cd3d support check` (lists open/unanswered threads and saves attached troubleshooting photos locally).
-2. Inspect thread (`cd3d support view <thread_id>`), verify exact CAD/slicer/ESP32 specs in this repo, draft reply for user review, and publish verified **`🛡️ Official @CosplayDad3D`** answer via:
+## 3. `"check support"` & Web Analytics (`https://cosplaydad3d.web.app`)
+1. **Traffic, Clicks & Inbox Snapshot:** Run `cd3d analytics` (or `cd3d analytics report --days 7` / `--all`) to report first-party cookieless visitor counts, sessions, pageviews, traffic sources (`instagram`, `makerworld`, `direct`, etc.), top clicked MakerWorld models on `/links.html`, top opened PDF guides, AND unanswered Q&A / model request counts in one command.
+2. **Detailed Support Inbox:** Run `cd3d support check` (lists open/unanswered threads and saves attached troubleshooting photos locally).
+3. Inspect thread (`cd3d support view <thread_id>`), verify exact CAD/slicer/ESP32 specs in this repo, draft reply for user review, and publish verified **`🛡️ Official @CosplayDad3D`** answer via:
    ```powershell
    cd3d support reply <thread_id> --message "..." --solve
    ```
+4. **Owner Opt-Out:** Opening `https://cosplaydad3d.web.app/?notrack=1` once per personal browser excludes Kevin's own visits from analytics (`?notrack=0` re-enables).
 
 ## 4. Strict 2D Concept Rules for Tripo 3D
 1. **Matte Grey Clay on Pure `#FFFFFF` ONLY** — untextured neutral grey 3D clay/resin isolated on pure white.

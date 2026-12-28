@@ -143,11 +143,14 @@ const REQ_LIST_MASK = [
 ].map((f) => `mask.fieldPaths=${encodeURIComponent(f)}`).join("&");
 
 let CATALOG = { guides: [], models: [] };
+let DIRECT_MODELS = [];
 let THREADS = [];
 let REQUESTS = [];
 let MY_VOTED_REQ_IDS = new Set();
 
-let activeTab = "help";
+let activeTab = "models";
+let activeDirectFilter = "all";
+let mwExternalLimit = 12;
 let activeCat = "all";
 let activeReqType = "all";
 
@@ -441,17 +444,20 @@ function sanitizeBuilderHandle(raw) {
 
 /* ==================== TABS & URL DEEP-LINK ROUTING ==================== */
 function switchTab(tabName, updateUrl = true) {
-  activeTab = ["help", "guides", "requests"].includes(tabName) ? tabName : "help";
-  ["help", "guides", "requests"].forEach((t) => {
-    document.getElementById(`tabPanel-${t}`).style.display = t === activeTab ? "block" : "none";
-    document.getElementById(`tabBtn-${t}`).classList.toggle("active", t === activeTab);
+  activeTab = ["models", "help", "guides", "requests"].includes(tabName) ? tabName : "models";
+  ["models", "help", "guides", "requests"].forEach((t) => {
+    const panel = document.getElementById(`tabPanel-${t}`);
+    const btn = document.getElementById(`tabBtn-${t}`);
+    if (panel) panel.style.display = t === activeTab ? "block" : "none";
+    if (btn) btn.classList.toggle("active", t === activeTab);
   });
   if (activeTab === "requests" && !REQUESTS.length) {
     loadRequests();
   }
   if (updateUrl) {
-    const nextUrl = activeTab === "help" ? "/" : `/?tab=${activeTab}`;
+    const nextUrl = activeTab === "models" ? "/" : `/?tab=${activeTab}`;
     history.replaceState(null, "", nextUrl);
+    if (window.cd3dTrack) window.cd3dTrack("tab_view", activeTab);
   }
 }
 
@@ -482,8 +488,10 @@ async function applyUrlRoute() {
     return;
   }
 
-  if (tab === "guides" || tab === "requests" || tab === "help") {
+  if (tab === "models" || tab === "guides" || tab === "requests" || tab === "help") {
     switchTab(tab, false);
+  } else if (!modelQ && !askModel && !threadId && !reqId) {
+    switchTab("models", false);
   }
 
   if (modelQ) {
@@ -522,6 +530,8 @@ async function loadCatalog() {
   const pdfCount = (CATALOG.guides || []).length;
   const badgeEl = document.getElementById("pdfCountBadge");
   if (badgeEl) badgeEl.textContent = String(pdfCount);
+  const topGuideEl = document.getElementById("mwGuideCountTop");
+  if (topGuideEl) topGuideEl.textContent = String(pdfCount);
 
   const totalEl = document.getElementById("totalModelsCount");
   if (totalEl) totalEl.textContent = String((CATALOG.models || []).length);
@@ -536,6 +546,204 @@ async function loadCatalog() {
 
   renderPdfGuidesGrid();
   renderDirectoryGrid();
+  renderMakerWorldExternalGrid();
+}
+
+/* ==================== MAKERWORLD-STYLE DIRECT MODELS STOREFRONT ==================== */
+async function loadDirectModels() {
+  try {
+    const res = await fetch("/models_catalog.json");
+    if (res.ok) {
+      const data = await res.json();
+      DIRECT_MODELS = data.models || [];
+    }
+  } catch (err) {
+    console.warn("Direct models catalog warning:", err);
+  }
+
+  const directCountEl = document.getElementById("mwDirectCount");
+  if (directCountEl) directCountEl.textContent = String(DIRECT_MODELS.length);
+
+  const totalProfiles = DIRECT_MODELS.reduce((sum, m) => sum + ((m.profiles || []).length), 0);
+  const profEl = document.getElementById("mwProfileCount");
+  if (profEl) profEl.textContent = String(totalProfiles);
+
+  renderDirectModelsGrid();
+}
+
+function setDirectFilter(filterKey) {
+  activeDirectFilter = filterKey || "all";
+  document.querySelectorAll("#mwFilterPills .mw-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-filter") === activeDirectFilter);
+  });
+  renderDirectModelsGrid();
+}
+
+function handleGlobalModelSearch() {
+  const inp = document.getElementById("mwGlobalSearch");
+  const clr = document.getElementById("mwGlobalSearchClear");
+  const q = inp ? inp.value.trim() : "";
+  if (clr) clr.style.display = q ? "inline-block" : "none";
+  if (activeTab !== "models") {
+    switchTab("models", false);
+  }
+  renderDirectModelsGrid();
+  renderMakerWorldExternalGrid();
+}
+
+function clearGlobalModelSearch() {
+  const inp = document.getElementById("mwGlobalSearch");
+  const clr = document.getElementById("mwGlobalSearchClear");
+  if (inp) inp.value = "";
+  if (clr) clr.style.display = "none";
+  renderDirectModelsGrid();
+  renderMakerWorldExternalGrid();
+}
+
+function renderDirectModelsGrid() {
+  const grid = document.getElementById("mwDirectGrid");
+  if (!grid) return;
+
+  const q = (document.getElementById("mwGlobalSearch")?.value || "").trim().toLowerCase();
+  const sortBy = document.getElementById("mwSortSelect")?.value || "featured";
+
+  let items = [...DIRECT_MODELS];
+  if (activeDirectFilter !== "all") {
+    items = items.filter((m) => (m.filter_tags || []).includes(activeDirectFilter));
+  }
+  if (q) {
+    items = items.filter((m) => {
+      const hay = [
+        m.code,
+        m.title,
+        m.subtitle,
+        m.franchise,
+        m.category,
+        ...(m.tags || []),
+        ...(m.badges || []),
+        ...(m.profiles || []).map((p) => p.name),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (sortBy === "newest") {
+    items.sort((a, b) => String(b.published_date || "").localeCompare(String(a.published_date || "")));
+  } else if (sortBy === "profiles") {
+    items.sort((a, b) => (b.profiles || []).length - (a.profiles || []).length);
+  } else {
+    items.sort((a, b) => (a.featured_rank || 99) - (b.featured_rank || 99));
+  }
+
+  if (!items.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);background:var(--mw-card);border:1px solid var(--border);border-radius:14px;">No direct-hosted models match "${escapeHtml(q || activeDirectFilter)}" — check the full MakerWorld catalog below or clear filters.</div>`;
+    return;
+  }
+
+  grid.innerHTML = items
+    .map((m) => {
+      const primaryBadge = (m.badges && m.badges[0]) || "FREE .3MF";
+      const colors = m.colors || [];
+      const swatchesHtml = colors.length
+        ? `<div class="mw-card-swatches" title="Filament colors included">
+            ${colors
+              .slice(0, 4)
+              .map((c) => `<span class="mw-swatch-dot" style="background:${escapeHtml(c.hex)};" title="${escapeHtml(c.name)}"></span>`)
+              .join("")}
+            <span class="mw-swatch-label">${colors.length}-Color</span>
+          </div>`
+        : "";
+      const profileChips = (m.profiles || [])
+        .slice(0, 2)
+        .map((p) => `<span class="mw-chip">${escapeHtml(p.badge || p.name)}</span>`)
+        .join("");
+      const stats = m.summary_stats || {};
+      const profCount = (m.profiles || []).length;
+
+      return `
+      <a class="mw-card" href="${escapeHtml(m.url || `/model.html?id=${encodeURIComponent(m.id)}`)}">
+        <div class="mw-card-media">
+          <img src="${escapeHtml(m.cover_image)}" alt="${escapeHtml(m.title)}" loading="eager" />
+          ${swatchesHtml}
+          <span class="mw-badge-code mw-card-code-br">${escapeHtml(m.code)}</span>
+        </div>
+        <div class="mw-card-body">
+          <div class="mw-card-eyebrow-row">
+            <span class="mw-card-franchise">${escapeHtml(m.franchise || m.category || "Cosplay Prop")}</span>
+            <span class="mw-badge-green">${escapeHtml(primaryBadge)}</span>
+          </div>
+          <h3 class="mw-card-title">${escapeHtml(m.title)}</h3>
+          <p class="mw-card-desc">${escapeHtml(m.subtitle)}</p>
+          <div class="mw-card-chips">
+            ${profileChips}
+            <span class="mw-chip">📖 PDF Guide</span>
+          </div>
+          <div class="mw-card-footer">
+            <div class="mw-card-stats">
+              <span>⏱ ${escapeHtml(stats.print_time || "Ready")}</span>
+              <span>🧵 ${escapeHtml(stats.filament_g || "PLA")}</span>
+            </div>
+            <span class="mw-card-cta">${profCount} .3MF${profCount === 1 ? "" : "s"} →</span>
+          </div>
+        </div>
+      </a>`;
+    })
+    .join("");
+}
+
+function renderMakerWorldExternalGrid() {
+  const grid = document.getElementById("mwExternalGrid");
+  const countEl = document.getElementById("mwLiveCatalogCount");
+  const moreWrap = document.getElementById("mwExternalMoreWrap");
+  if (!grid) return;
+
+  const q = (document.getElementById("mwGlobalSearch")?.value || "").trim().toLowerCase();
+  const live = (CATALOG.models || []).filter((m) => m.has_direct_mw_url);
+  if (countEl) countEl.textContent = String(live.length);
+
+  const filtered = q
+    ? live.filter((m) =>
+        `${m.code} ${m.title} ${m.category} ${m.display}`.toLowerCase().includes(q)
+      )
+    : live;
+
+  const shown = q ? filtered.slice(0, 36) : filtered.slice(0, mwExternalLimit);
+  if (!shown.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);font-size:0.86rem;">No matching MakerWorld releases.</div>`;
+    if (moreWrap) moreWrap.innerHTML = "";
+    return;
+  }
+
+  grid.innerHTML = shown
+    .map((m) => {
+      const pdfBtn =
+        m.guide_pdfs && m.guide_pdfs.length
+          ? `<a class="btn btn-sm" href="${escapeHtml(m.guide_pdfs[0].url)}" target="_blank" rel="noopener">📄 PDF Guide</a>`
+          : "";
+      return `
+      <div class="mw-ext-card">
+        <div class="mw-ext-top">
+          <span class="mw-ext-cat">${escapeHtml(m.category || "3D Model")}</span>
+          <span class="mw-badge-code">${escapeHtml(m.code)}</span>
+        </div>
+        <h3 class="mw-ext-title">${escapeHtml(m.title)}</h3>
+        <div class="mw-ext-actions">
+          <a class="btn btn-sm" style="border-color:var(--mw-green-border);color:#7bf5b8;" data-model="${escapeHtml(m.folder || m.code)}" href="${escapeHtml(m.makerworld_url)}" target="_blank" rel="noopener">🟢 MakerWorld ↗</a>
+          ${pdfBtn}
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  if (moreWrap) {
+    if (!q && filtered.length > mwExternalLimit) {
+      moreWrap.innerHTML = `<button class="btn" onclick="mwExternalLimit += 24; renderMakerWorldExternalGrid();">Show More MakerWorld Releases (${filtered.length - mwExternalLimit} remaining)</button>`;
+    } else {
+      moreWrap.innerHTML = "";
+    }
+  }
 }
 
 function findCatalogModel(queryStr) {
@@ -632,6 +840,12 @@ function renderModelFinder() {
   }
 
   box.innerHTML = matches.slice(0, 9).map(renderModelCardHtml).join("");
+  if (q.length >= 2 && window.cd3dTrack) {
+    clearTimeout(window._cd3dSearchTrackTimer);
+    window._cd3dSearchTrackTimer = setTimeout(() => {
+      window.cd3dTrack("model_find", q.slice(0, 80));
+    }, 1400);
+  }
 }
 
 function renderPdfGuidesGrid() {
@@ -707,8 +921,14 @@ function onCalcTypeChanged() {
 
 document.getElementById("calcType").addEventListener("change", onCalcTypeChanged);
 
-function updateFitCalc() {
+function updateFitCalc(fromUser = true) {
   const type = document.getElementById("calcType").value;
+  if (fromUser && window.cd3dTrack) {
+    clearTimeout(window._cd3dCalcTrackTimer);
+    window._cd3dCalcTrackTimer = setTimeout(() => {
+      window.cd3dTrack("calc_use", type);
+    }, 1000);
+  }
   const rawVal = parseFloat(document.getElementById("calcMeasureVal").value) || 160;
   const padMm = parseFloat(document.getElementById("calcPadVal").value) || 0;
   const out = document.getElementById("calcOutputBox");
@@ -1114,6 +1334,7 @@ async function openThread(threadId, updateUrl = true) {
   if (updateUrl) {
     history.replaceState(null, "", `/?thread=${encodeURIComponent(threadId)}`);
   }
+  if (window.cd3dTrack) window.cd3dTrack("thread_open", threadId);
 
   try {
     const [docRes, repRes] = await Promise.all([
@@ -1636,7 +1857,7 @@ async function openRequestDetail(reqId) {
   renderSeriesShowcase();
   renderCategoryPills();
   renderRequestTypePills();
-  updateFitCalc();
-  await Promise.all([loadCatalog(), loadThreads()]);
+  updateFitCalc(false);
+  await Promise.all([loadDirectModels(), loadCatalog(), loadThreads()]);
   await applyUrlRoute();
 })();

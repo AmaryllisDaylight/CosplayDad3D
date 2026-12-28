@@ -41,16 +41,17 @@ Every project gets **THREE** flat, sequentially numbered sibling folders inside 
 | **`01b_Cover_Web_Bookshelf_4x3_2400x1800.jpg`** | **Alternate `* Web/App cover 4:3`** — **FDM-Layer-Preserving `img-to-img`** themed cover (retains real printer layer marks!) | **YES** (Hero Title + Pill Badge) |
 | **`02_Cover_App_3x4_1800x2400.jpg`** | **Step 2 -> Model Covers -> `App cover 3:4`** — Real studio print vertical cover (`1800×2400`) | **YES** (Hero Title + Pill Badge) |
 | **`02b_Cover_App_Bookshelf_3x4_1800x2400.jpg`** | **Alternate `App cover 3:4`** — **FDM-Layer-Preserving `img-to-img`** vertical cover (`1800×2400`) | **YES** (Hero Title + Pill Badge) |
-| **`03_RealLife_1_HeroAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #1)** — Un-composited real camera View 1 (`2400×1800`) | **NO TEXT / NO LINES / NO BG SWAP** |
-| **`04_RealLife_2_DetailAngle_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #2)** — Un-composited real camera View 2 (`2400×1800`) | **NO TEXT / NO LINES / NO BG SWAP** |
-| **`05_RealLife_3_BuildPlate_4x3.jpg`** | **Step 2 -> `* Real life photos` (Slot #3)** **AND** **Step 3 -> Print Profile Cover** (on Bambu PEI plate!) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`03_RealLife_1_HeroAngle_...jpg`** | **Step 2 -> `* Real life photos` (Slot #1)** — Un-composited real camera Angle 1 | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`04_RealLife_2_SecondAngle_...jpg`** | **Step 2 -> `* Real life photos` (Slot #2)** — Un-composited real camera Angle 2 (MUST be a genuinely different orientation/pose from Slot #1!) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`05_RealLife_3_BuildPlate_...jpg`** | **Step 2 -> `* Real life photos` (Slot #3)** **AND** **Step 3 -> Print Profile Cover** (Bambu PEI plate — auto-counts as distinct pose!) | **NO TEXT / NO LINES / NO BG SWAP** |
+| **`05b_RealLife_4_...jpg`** *(+ optional `05c_RealLife_5_`)* | **Step 2 -> `* Real life photos` (Slots #4–#5)** — 4th/5th distinct real shot (raw un-posed/candid/held/home-context shot — auto-counts as distinct pose!) | **NO TEXT / NO LINES / NO BG SWAP** |
 | **`06_Gallery_1_Lifestyle_Context_4x3.jpg`** (+ `06b_`) | **Step 2 -> `Model Pictures` (#2/#3 swipe slide!)** — FDM-Layer-Preserving `img-to-img` lifestyle scene (badged `06_` + clean `06b_`) | **YES** (`06_`) / **Clean** (`06b_`) |
 | **`07_Gallery_2_Exploded_Or_Callouts_4x3.jpg`** | **Step 2 -> `Model Pictures`** — Exploded multi-part engineering OR radial non-crossing callout diagram (`2400×1800`) | **YES** (Callout Diagram) |
 | **`08_Gallery_3_..._4x3.jpg` (+ `09_`–`11_`)** | **Step 2 -> `Model Pictures`** — Raw-to-Painted showcase, X-Ray/mechanics, CAD 4-view, & 360° camera spin GIF (`2400×1800`) | **YES** (Story Infographics) |
 | **`12_DOC_Build_Guide_And_BOM.pdf`** *(Multi-part/LED)* | **Step 2 -> `Documentation` (`Assembly Guide`)** — Illustrated step-by-step PDF manual w/ BOM & wiring | Illustrated PDF |
 | **`13_DOC_CopyPaste_Arduino_Code.pdf`** *(ESP32/LED)* | **Step 2 -> `Documentation`** — Pure-ASCII Courier code PDF (zero page numbers so `Ctrl+A -> Ctrl+C` compiles!) | Pure-ASCII Code PDF |
 
-> **Why `03_`–`05_` MUST have ZERO text/lines**: MakerWorld moderators require the `* Real life photos (Upload >= 3 photos, covering 3 views)` row to contain pure, un-annotated photographs of the physical 3D print. All annotated callout diagrams (`06_`), banners (`07_`), bottom-pill showcases (`08_`), and CAD renders (`09_+`) go into the **`Model Pictures`** row (which is the public swipe carousel shoppers see!). You can also tell the user to select `03_`, `04_`, and `06_`–`09_` together for `Model Pictures`.
+> **Why `03_`–`05c_` MUST have 4–5 photos, >= 3 distinct angles, and ZERO text/lines**: MakerWorld publishes **BOTH** `* Real life photos` (tagged with a verified **"Photo"** badge) and `Model Pictures` publicly in the listing carousel, and rejects/flags uploads when real photos look too repetitive or overly composited. Always ship **4–5 pure, un-annotated real-life photos** spanning **at least 3 genuinely distinct camera angles/orientations** (NEVER two shots in the same orientation!). **Build-plate photos** and **raw un-posed / candid / in-context photos** (e.g., workbench, handheld, pet/home) automatically count as distinct poses (as long as they aren't duplicates). Because EmberStage often shoots limited angles, **accept a slightly lower-quality photo if it provides a genuinely different angle** rather than repeating an orientation — and if the available shots still cannot supply **4–5 real photos with >= 3 distinct angles**, **STOP and explicitly prompt the user to take more angles** before declaring the package ready! Put `03_`–`05c_` ONLY in `* Real life photos` and put all annotated callout diagrams (`06_`), banners (`07_`), bottom-pill showcases (`08_`), and CAD renders (`09_+`) in **`Model Pictures`** — do NOT duplicate the exact same file in both rows or it will appear twice in the public gallery.
 
 ---
 
@@ -61,7 +62,7 @@ Every project gets **THREE** flat, sequentially numbered sibling folders inside 
 2. **Run a Laplacian Sharpness Scan** across all candidate real-print photos (`98th-percentile |Laplacian|` in the central subject region) AND visually inspect candidates with `read_file`.
    - **Discard blurry/out-of-focus shots immediately** — never put soft phone photos on a MakerWorld cover!
    - Verify what each photo actually shows with `read_file` (never trust folder names blindly).
-   - Pick at least **3 distinct real-world camera angles** (e.g., low-3/4 full assortment hero, overhead/45° macro texture/feature closeup, and on the Bambu Textured PEI build plate / in-use shot).
+   - Pick **4–5 real-life photos** covering **at least 3 genuinely distinct camera angles/orientations** (never two near-identical orientations!). Build-plate photos and raw un-posed/candid/real-world shots automatically count as distinct poses (assuming non-duplicates). Prefer a slightly lower-quality real photo that adds a new angle over a sharper duplicate angle — and if `< 4` real photos or `< 3` distinct angles exist (common with EmberStage shoots), **STOP and prompt the user for additional angle photos**!
 
 ### Step 2.2 — Authentic Non-Destructive Studio Retouching (Allowed by MakerWorld Guidelines)
 MakerWorld **bans** pure CAD renders as the primary cover and **bans** altering the 3D-printed geometry itself, **but encourages** clean studio lighting, contrast, and background cleanup on real prints:
@@ -112,21 +113,30 @@ Keep the unmistakable `@CosplayDad3D` identity (**rich dark studio/atmospheric b
 
 *(Real-photo no-text standout covers — such as tactile full-frame prints like Chainmail Sheet, glowing hand-held LED props, or hero in-hand painted weapons — remain valid brand accents when the photo alone tells the full story with zero ambiguity!)*
 
-### B. Composition Rotation & Hero Scale Variety (Zero Back-to-Back Sibling Clones!)
-1. **Rotate Layouts Within Every Category**: Call `suggest_next_layout(registry_path, category)` and alternate between:
-   - `lifestyle_context` — Real in-context scene (hanging on tree, perched on walnut bookshelf, mounted on door, styled on cosplay vanity)
-   - `macro_bleed` — Tight detail crop filling **86–92% of the frame** (minimal compact top header, no bottom pills)
-   - `left_split` — Hero pushed off-center **right** (`72–84%` scale) with clean dark negative space & **left-aligned** stacked header + vertical category accent bar
-   - `right_split` — Hero pushed off-center **left** with **right-aligned** stacked header + vertical category accent bar
-   - `three_quarter` — Dynamic low/angled 3/4 perspective shot (e.g., stacked parts with a tabletop miniature for scale, or angled 3/4 armor/door profile)
-   - `top_center` — Classic centered studio hero (`68–76%` scale) — use sparingly, never twice in a row within the same category!
-2. **Vary Hero Scale**: Deliberately mix tight full-bleed macros (`88–92%`) with medium studio splits (`74–82%`) and wider environmental lifestyle shots (`65–75%`).
+### B. Composition Rotation & Mandatory 75–85% Hero Framing Rule (Zero Zoomed-Out Thumbnails!)
+1. **MANDATORY HERO SCALE RULE (ALL FUTURE COVERS — WEB 4:3 & APP 3:4)**:
+   - **Hero product MUST fill 75–85% of frame height** (`cover_style_engine.CoverSpec(..., auto_fit_hero_height=True, target_hero_height_frac=0.80)`).
+   - Keep the **full product inside the frame with a small clean margin — ZERO clipping**.
+   - On split layouts (`left_split` / `right_split`), **NEVER leave half the frame empty dark void**: enlarge the hero to 75–85% height and balance it boldly against the editorial title block.
+   - Always source covers from the **highest-resolution real print photo available** (EmberStage master hero shots — NEVER upscale an already-rendered cover).
+   - **Verify at 120px thumbnail width before packaging**: silhouette and main sculpt/crest detail must be immediately readable without squinting, and include `_audit_120px_thumbs.png` in the package.
+2. **Rotate Layouts Within Every Category**: Call `suggest_next_layout(registry_path, category)` and alternate between:
+   - `lifestyle_context` — Real in-context scene (hanging on tree, perched on walnut bookshelf, mounted on door, styled on cosplay vanity; hero fills 75–85% height)
+   - `macro_bleed` — Tight detail crop filling **80–85% of frame height** unclipped (minimal compact top header, no bottom pills)
+   - `left_split` — Hero pushed off-center **right** (`78–85%` frame height) balanced tightly against **left-aligned** stacked header + vertical category accent bar
+   - `right_split` — Hero pushed off-center **left** (`78–85%` frame height) balanced tightly against **right-aligned** stacked header + vertical category accent bar
+   - `three_quarter` — Dynamic angled 3/4 perspective shot (`75–85%` frame height) with directional rim light
+   - `top_center` — Classic centered studio hero (`75–83%` frame height) with compact top header — use sparingly, never twice in a row within the same category!
 3. **Sibling Differentiation Rules**:
    - **Spherical Ornaments / Baubles**: Differentiate each sibling by background tint + lighting direction (e.g., Cyan/Gold, Forest Green/Gold, Royal Purple/Gold) AND vary crop scale/layout across siblings.
    - **Miniature Bases / Tabletop Utilities**: Never publish back-to-back top-down grey disc scatters — alternate top-down assortment scatters with low 3/4 stacked/angled scale shots (including a miniature figure on a base for scale), diagonal macro socket crops, and off-center vertical hero splits.
 4. **Safe Margins & Honesty Guardrails**:
    - Keep all text and optional bottom dark-glass pills at least **`5.2%`** inside all edges so MakerWorld's UI badges (Exclusive icon, Print Profile badge, download count) never cover your text.
    - Keep titles 100% accurate to what's in the download, keep the real printed object as the hero (**ZERO AI faces/people**), and preserve all required AIGC / Exclusive Program disclosures as-is.
+5. **Wearables Cover Standard — Two-Layer Layout (Headsets, Hair Clips, Masks, Crowns, Ears, Armor — Standing Rule)**:
+   - **BACKGROUND Layer (Context — "What is it and where does it go"):** A darkened, faded neutral-grey silhouette of the wearing context (e.g., head with twin-tails/wig, slender neck & shoulders — **`15–25%` opacity**, **zero face detail**, subtle 2D silhouette, never reading as a render or AI image). Render the wearable piece(s) **ON the silhouette in their signature color at true scale and true placement** (e.g., red clips tucked snugly at the top sides of the head like canonical reference, points back, slightly brighter so they pop against the grey). Neither text nor foreground product may cover the silhouette's rendered pieces.
+   - **FOREGROUND Layer (Product Hero — "What do I get and is the print real"):** The actual real printed photo, **big and sharp**, filling **`75–85%` of frame height** (unclipped), staged at a dynamic **three-quarter angle** (for pairs, one slightly overlapping the other with signature markings/chevrons clearly visible on both) and **offset to one side** so the background silhouette's placed pieces remain clearly visible behind. **NEVER** stage mirrored pairs upright, parallel, and symmetrical at large scale (avoids NSFW / anatomy misread).
+   - **Mandatory NSFW / Misread Eyeball Check (Full Size + `120px`):** Before delivering ANY wearable cover, inspect BOTH full resolution AND native `120px` thumbnail and ask: *"Could this be mistaken for anatomy, underwear, or anything adult at a glance? Does it instantly read as wearable cosplay pieces on a head/body with the real print clearly the hero?"* If there is any doubt, adjust and recheck before handoff.
 
 ### C. Feature Anatomy Callout Slide (`06_Gallery_1_Feature_Callouts_4x3.jpg`)
 - Render all dogleg leader lines + target bullseye dots on `line_layer` **FIRST**, and render all rounded dark-glass callout pills (`#0D1117` fill, `3 px` Category Accent / Gold border) on `pill_layer` **SECOND**.
@@ -157,8 +167,8 @@ Generate **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** inside `MakerWorld_Ready/` usin
 - Explicitly list which numbered file goes where:
   - `* Web/App cover 4:3` -> `01_Cover_Web_4x3_2400x1800.jpg`
   - `App cover 3:4` -> `02_Cover_App_3x4_1800x2400.jpg`
-  - `* Real life photos (3/16)` -> `03_RealLife_1_...jpg`, `04_RealLife_2_...jpg`, `05_RealLife_3_...jpg` (**clean un-annotated real photos ONLY!**)
-  - `Model Pictures (1/16)` -> `06_Gallery_1_...jpg` through `09_Gallery_4_...jpg` (+ `03_`, `04_`)
+  - `* Real life photos (4–5/16)` -> `03_RealLife_1_...jpg`, `04_RealLife_2_...jpg`, `05_RealLife_3_...jpg`, `05b_RealLife_4_...jpg` *(+ optional `05c_RealLife_5_...jpg`)* — **4–5 clean un-annotated real photos spanning >= 3 distinct angles/orientations ONLY!**
+  - `Model Pictures (1/16)` -> `06_Gallery_1_...jpg` through `09_Gallery_4_...jpg` (do NOT duplicate `03_`–`05c_` here since both rows show publicly!)
 
 ### Section 3 — Model Information, IP-Safe Tags & License
 1. **`* Model Name` (`0/50` — STRICT 50-CHARACTER HARD LIMIT!)**:
@@ -180,11 +190,31 @@ Generate **`00_MAKERWORLD_UPLOAD_ANSWERS.docx`** inside `MakerWorld_Ready/` usin
    - **Hand-Coded Parametric / Native CAD Models (`*.scad`, `build123d`, from-scratch Blender CAD — NO `03_Tripo_Raw_90MB/` mesh)**: Eligible for **Join the Exclusive Model Program -> `ON`** (+10%–25% bonus points & cash rewards when published exclusively on MakerWorld with `Standard Digital File License` and `Open Source` unchecked).
    - **Tripo / Meshy / AI-Assisted 3D Sculpts (`03_Tripo_Raw_90MB/` present, even after heavy Blender engineering & physical test printing)**: MakerWorld's Exclusive Program Agreement explicitly excludes any mesh *"generated in whole or in part using artificial intelligence"* and claws back points if enrolled. In `00_MAKERWORLD_UPLOAD_ANSWERS.docx`, **ALWAYS instruct the user to leave `Join Exclusive Model Program` -> `OFF` / Unchecked, and check `AI-Generated (AIGC)` -> `Yes` if prompted**—standard Public uploads with real print photos + `.3mf` profiles are 100% welcomed and earn full normal download & Boost points safely with zero clawback risk!
 
-### Section 4 — Rich-Text Copy-Paste `* Description` + `Boost Me` Popup Copy
-- Format Section 4 inside the `.docx` using **real Word `Heading 2` / `Heading 3` styles, bold bullet runs, and a clean Word `Table Grid` reference table** between `--- START COPY ---` and `--- END COPY ---` so when the user copies from Word into MakerWorld's rich-text editor, all bolding, bullets, and tables paste cleanly!
+### Section 3B — Mandatory Bill of Materials (BOM) Table (BOTH `MODEL_LISTING.md` AND Upload `.docx`!)
+- **NO EXCEPTIONS (Even Zero-Hardware Prints!):** Every MakerWorld package MUST include a structured **BOM table** in **BOTH** `MODEL_LISTING.md` and `00_MAKERWORLD_UPLOAD_ANSWERS.docx` so the MakerWorld **BOM toggle** is turned **ON**.
+- Include **one row per material**: exact MakerWorld filament/material name, color, and quantity in grams (or count for hardware/electronics/paint).
+- If a model requires zero screws, magnets, or purchased hardware, state **`Hardware: NONE`** explicitly and **still list every filament** with its color and gram estimate!
+
+### Section 4 — Paste-Surviving Rich-Text Copy-Paste `* Description` + `Boost Me` Popup Copy
+- **MUST SURVIVE WORD -> MAKERWORLD PASTE WITH ZERO MANUAL CLEANUP:** Inside `--- START COPY ---` and `--- END COPY ---` in `00_MAKERWORLD_UPLOAD_ANSWERS.docx`, NEVER write flat plain paragraphs or 1-cell shaded callout tables (which collapse when pasted!). Always use **REAL Word rich-text formatting**:
+  - **Real bold Word headings** (`Heading 2` with explicit `run.bold = True`)
+  - **An explicit blank paragraph (`doc.add_paragraph("")`) between every paragraph, list, heading, and table** so vertical spacing survives paste
+  - **Real Word numbered lists (`style="List Number"`)** for assembly steps (never manual `"1. "` prefixes in plain paragraphs)
+  - **Real Word bullet lists (`style="List Bullet"`)** for feature highlights and safety warnings (never manual `"• "` inside callout boxes!)
+  - **Real Word structured tables** (`Table Grid` with bold headers) for BOTH the **BOM** and **per-plate `.3mf` print settings** (matching real saved `.3mf` overrides: layer height, walls, infill, supports, brim).
 - Include ready-to-paste copy for the purple **`Boost Me`** toolbar popup:
   - **Boost Title Box**: Punchy 1-line hook (`<= 60` chars, e.g., `Saved You a Trip to the Game Store? Toss a Boost! 🚀`)
   - **Boost Message Box (`<= 500` chars)**: Friendly dad/maker CTA inviting Makes & comments.
+
+### Standing Package Checklist (Every Model — Missing Item = NOT Ready!)
+Before marking ANY package MakerWorld-Ready, verify every item is present and matches actual files on disk (if any item is missing, state what is missing instead of labeling it ready):
+1. Title `<= 50` chars, verified live Category, **exact 10 tags**, License, AIGC answer, Exclusive answer
+2. **BOM table** in BOTH `MODEL_LISTING.md` & `00_MAKERWORLD_UPLOAD_ANSWERS.docx` (every filament w/ exact name, color, grams + explicit `Hardware: NONE` or hardware counts)
+3. **Paste-surviving formatted Word Description** (bold headings, blank lines between paragraphs, real numbered & bullet lists, real tables, per-plate `.3mf` settings matching saved `.3mf` overrides)
+4. `Boost Me` message + Step 3 Print Profile name & description
+5. Web cover `2400×1800`, App cover `1800×2400` (**hero product fills 75–85% of frame height**, full product unclipped with small margin + 120px thumbnail visual check saved in package)
+6. **4–5 real upright uncropped complete photos** proving the finished set (`>= 3` distinct angles/orientations; build-plate & raw un-posed auto-count; prompt user if short)
+7. Clearly badged `3D CAD PREVIEW` slides, cross-file consistency, and live `@CosplayDad3D` duplicate check.
 
 ### Section 5 — Step 3 (`Add Print Profile ->`) Answers
 - Exact `.3mf` file path(s) to upload
@@ -250,7 +280,7 @@ Before telling the user or Muse ANY MakerWorld, Cults3D, or Instagram package is
 1. **3MF is Truth:** Read actual saved XML/JSON values (overridden `layer_height`, `wall_loops`, `sparse_infill_density/pattern`, `support_type/style`, `support_on_build_plate_only`, `support_top_z_distance`, global + per-object `brim`, `filament`, `printer`, `plates`, `objects`). Never quote preset names when overridden.
 2. **STL Geometry & Fit Arithmetic:** Measure bbox `X/Y/Z mm`, triangle count, watertightness, units, 3MF object face-count match, and verify all scale claims with explicit math (e.g., `height × scale% <= 180 mm` for A1 Mini).
 3. **Exact 10 Tags & Verified Live Category:** Exactly 10 comma-separated unique IP-safe tags; verified live MakerWorld category only.
-4. **Real, Complete, Upright Photos & 120px Thumbnail Check:** >=3 distinct upright uncropped angles of the complete real print (with straps/hardware attached), >=1 off-plate real-world context photo, renders/GIFs explicitly labeled, covers exact `2400×1800` & `1800×2400` visually verified at 120px.
+4. **Real, Complete, Upright Photos & 120px Thumbnail Check:** >=3 distinct upright uncropped angles of the complete real print (with straps/hardware attached), >=1 off-plate real-world context photo, renders/GIFs explicitly labeled, covers exact `2400×1800` & `1800×2400` with **hero product filling 75–85% of frame height** (unclipped, balanced against title block) visually verified at 120px before packaging.
 5. **Cross-File Consistency & Live Duplicate Check:** Sweep `MODEL_LISTING.md`, all `.docx`/`.pdf` files, covers, and filenames for contradictions; check live `https://makerworld.com/en/@CosplayDad3D` and trackers so duplicates are never queued.
 6. **Instagram & Cults3D (Nora) Extensions:** `3:4` Instagram carousels (`1440×1920`, never square or `4:5`); `1600×1600` EXIF-stripped square Cults3D galleries, zero em/en dashes, zero VelvetCaliper firewall strings, zeroed binary STL headers, and zip file-count/price match.
 7. **Strict Verdict Rule:** Deliver the full Audit Table (`| Check | Copy claims | Actual file value | Pass/Fail |`) + `FAILS` / `FIXED` / `UNVERIFIED`. **0 fails + 0 unverified = READY; anything else = BLOCKED.** Always re-audit after fixing any file.

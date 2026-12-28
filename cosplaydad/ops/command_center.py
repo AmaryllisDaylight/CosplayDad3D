@@ -200,20 +200,29 @@ def collect_all_pipeline_models() -> List[Dict]:
             publish_status = str(st_entry.get("publish_status", "")).strip().upper()
             publish_date = str(st_entry.get("publish_date", "")).strip()
             publish_notes = str(st_entry.get("publish_notes", "")).strip()
-            if publish_status in ("VERIFYING", "RESTRICTED"):
+            shelved = bool(st_entry.get("shelved", False)) or publish_status in ("SHELVED", "PERSONAL", "PRIVATE")
+            if shelved:
+                published_mw = False
+                if not publish_status:
+                    publish_status = "SHELVED"
+            elif publish_status in ("VERIFYING", "RESTRICTED", "WITHDRAWN", "DRAFT"):
                 published_mw = False
             else:
                 published_mw = bool(st_entry.get("published_mw", False))
                 if published_mw and not publish_status:
                     publish_status = "LIVE"
-            makerworld_url = str(st_entry.get("makerworld_url", ""))
+            makerworld_url = "" if (shelved or publish_status == "WITHDRAWN") else str(st_entry.get("makerworld_url", ""))
             paint_queue = bool(st_entry.get("paint_queue", False))
             painted = bool(st_entry.get("painted", False))
-            notes = str(st_entry.get("notes", ""))
+            notes = str(st_entry.get("notes", "") or publish_notes)
 
             stl_total = len(stls) + len(scads)
             # Compute primary funnel bucket
-            if publish_status == "RESTRICTED":
+            if shelved:
+                stage = "shelved"
+            elif publish_status == "WITHDRAWN":
+                stage = "withdrawn"
+            elif publish_status == "RESTRICTED":
                 stage = "restricted"
             elif publish_status == "VERIFYING":
                 stage = "verifying"
@@ -249,6 +258,7 @@ def collect_all_pipeline_models() -> List[Dict]:
                     "printed": printed,
                     "shot_emberstage": shot_emberstage,
                     "published_mw": published_mw,
+                    "shelved": shelved,
                     "publish_status": publish_status,
                     "publish_date": publish_date,
                     "publish_notes": publish_notes,
@@ -268,7 +278,7 @@ def collect_all_pipeline_models() -> List[Dict]:
     hype_dir = PARAMETRIC_DIR / "01_Hype_Chains_And_Warriors_Vault" / "Hype_Chain_Bail"
     if hype_dir.exists():
         mid = "Parametric_01_Hype_Chains"
-        st_entry = state.get(mid, {})
+        st_entry = {**state.get(mid, {}), **state.get("01_Hype_Chains_And_Warriors_Vault", {})}
         published_mw = bool(st_entry.get("published_mw", False))
         mw_ready_dir = hype_dir / "MakerWorld_Ready"
         has_mw_ready = mw_ready_dir.exists() and any(mw_ready_dir.iterdir())
@@ -318,7 +328,7 @@ def collect_all_pipeline_models() -> List[Dict]:
                 raw_imgs = [p for p in d.glob("IMG_*.jpg")]
                 profiles = list(d.rglob("*.3mf"))
                 stls = list(d.rglob("*.stl")) + list(d.rglob("*.scad"))
-                st_entry = state.get(mid, {})
+                st_entry = {**state.get(mid, {}), **state.get(d.name, {})}
                 published_mw = bool(st_entry.get("published_mw", False))
                 thumb = pick_best_thumbnail(d)
                 thumb_rel = str(thumb.relative_to(DRIVE_ROOT)).replace("\\", "/") if thumb else ""
@@ -326,7 +336,7 @@ def collect_all_pipeline_models() -> List[Dict]:
                     {
                         "id": mid,
                         "code": f"SCAD_{d.name[:2]}",
-                        "title": d.name[3:].replace("_", " "),
+                        "title": str(st_entry.get("makerworld_title") or "").strip() or d.name[3:].replace("_", " "),
                         "category": "Parametric OpenSCAD Suite",
                         "locked_al": False,
                         "rel_dir": f"07_Universal_Tabletop_Base_And_Tray_Suite/{d.name}",
@@ -408,7 +418,9 @@ def export_makerworld_tracker_md(
     live = [m for m in models if m["stage"] == "published"]
     verifying = [m for m in models if m["stage"] == "verifying"]
     restricted = [m for m in models if m["stage"] == "restricted"]
-    unpub = [m for m in models if m["stage"] not in ("published", "verifying", "restricted")]
+    withdrawn = [m for m in models if m["stage"] == "withdrawn"]
+    shelved = [m for m in models if m["stage"] == "shelved"]
+    unpub = [m for m in models if m["stage"] not in ("published", "verifying", "restricted", "withdrawn", "shelved")]
 
     ready_now = [m for m in unpub if m["stage"] == "ready_to_upload"]
     has_photos = [m for m in unpub if m["stage"] == "five_yard_line"]
@@ -454,7 +466,8 @@ def export_makerworld_tracker_md(
         f"| **📸 Tier 4 — `.3MF` Sliced & Ready to Print + Shoot** | **{len(sliced_wait_shoot)}** | Final STLs + `.3mf` ready — send to Bambu printer, shoot on EmberStage, `makerworld_ready` |",
         f"| **🧱 Tier 5 — Final STLs Done (Needs `.3MF` + Print + Shoot)** | **{len(stl_wait_slice_shoot)}** | Watertight STLs finished — slice `.3mf`, print, shoot on EmberStage |",
         f"| **🧪 Tier 6 — 2D Concept Only (No STL Yet)** | **{len(cad_wip)}** | Pull Tripo 3D mesh first |",
-        f"| **Total Unpublished Queue** | **{len(unpub)}** | *(Out of **{len(models)}** total catalog products; excludes {len(live)} live, {len(verifying)} verifying, {len(restricted)} restricted)* |",
+        f"| **📦 Shelved / Personal (Not for MakerWorld)** | **{len(shelved)}** | Personal/private keepsakes — files kept intact, permanently excluded from MakerWorld |",
+        f"| **Total Unpublished Queue** | **{len(unpub)}** | *(Out of **{len(models)}** total catalog products; excludes {len(live)} live, {len(verifying)} verifying, {len(restricted)} restricted, {len(withdrawn)} withdrawn, {len(shelved)} shelved)* |",
         "",
         "---",
         "",
@@ -581,8 +594,38 @@ def export_makerworld_tracker_md(
         "| :---: | :--- | :--- |",
     ]
     for m in live:
-        link = f"[{m['makerworld_url']}]({m['makerworld_url']})" if m["makerworld_url"] else "Live on `@CosplayDad3D`"
+        link = f"[{m['makerworld_url']}]({m['makerworld_url']})" if m["makerworld_url"] else "*(LIVE — exact URL pending readback & stamping)*"
         lines.append(f"| `{m['code']}` | `{m['id']}` | {link} |")
+
+    if withdrawn:
+        lines += [
+            "",
+            "---",
+            "",
+            f"## 🚫 Withdrawn / Superseded Listings ({len(withdrawn)})",
+            "*Explicitly withdrawn from MakerWorld — do not resubmit unless Kevin directs.*",
+            "",
+            "| Date | Code | Local Project | Note |",
+            "| :---: | :---: | :--- | :--- |",
+        ]
+        for m in withdrawn:
+            note = m.get("publish_notes") or m.get("notes") or "Withdrawn"
+            lines.append(f"| `{m.get('publish_date') or '-'}` | `{m['code']}` | `{m['id']}` | {note} |")
+
+    if shelved:
+        lines += [
+            "",
+            "---",
+            "",
+            f"## 📦 Shelved / Personal — Not for MakerWorld ({len(shelved)})",
+            "*All project files remain preserved on Drive; permanently excluded from MakerWorld ready/upload queues.*",
+            "",
+            "| Code | Local Project | Note |",
+            "| :---: | :--- | :--- |",
+        ]
+        for m in shelved:
+            note = m.get("notes") or m.get("publish_notes") or "Personal / private — never list on MakerWorld"
+            lines.append(f"| `{m['code']}` | `{m['id']}` | {note} |")
 
     lines.append("")
     target_path = Path(output_path) if output_path else MW_TRACKER_MD_PATH
@@ -1613,6 +1656,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           : `<span style="color:var(--muted);font-size:0.85rem;">No preview yet</span>`;
         let stageBadge = `<span class="badge">${x.code}</span>`;
         if (x.published_mw) stageBadge = `<span class="badge ready">✅ Live on MW</span>`;
+        else if (x.stage === "shelved") stageBadge = `<span class="badge al">📦 Shelved / Personal</span>`;
         else if (x.stage === "ready_to_upload") stageBadge = `<span class="badge ready">🚀 Upload Ready</span>`;
         else if (x.stage === "five_yard_line") stageBadge = `<span class="badge yard5">🎯 Has Photos</span>`;
         else if (x.has_mw_docs_only) stageBadge = `<span class="badge al">📋 Docs Built • Needs Shoot</span>`;

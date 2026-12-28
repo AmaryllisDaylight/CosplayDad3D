@@ -1,0 +1,516 @@
+{
+  "e1_geom": [
+    {
+      "file": "E1_01_FrontBezel_Silver.stl",
+      "extents": [
+        196.98,
+        163.38,
+        6.8
+      ],
+      "mass_g": 55.0,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 13097.1,
+      "overhang_mm2": 105.6,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_02_CornerAccents_Gunmetal.stl",
+      "extents": [
+        188.43,
+        125.5,
+        1.35
+      ],
+      "mass_g": 0.2,
+      "islands": 4,
+      "floating": 0,
+      "bed_mm2": 248.0,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_03_RearCradle_Black.stl",
+      "extents": [
+        200.0,
+        163.38,
+        9.2
+      ],
+      "mass_g": 68.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 12834.6,
+      "overhang_mm2": 229.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_04_RearPiShroud_Black.stl",
+      "extents": [
+        152.0,
+        110.0,
+        13.5
+      ],
+      "mass_g": 36.7,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 13224.3,
+      "overhang_mm2": 223.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_05_VisorArm_Left.stl",
+      "extents": [
+        57.0,
+        163.7,
+        9.0
+      ],
+      "mass_g": 23.1,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 3555.5,
+      "overhang_mm2": 54.9,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_06_VisorArm_Right_WireChannel.stl",
+      "extents": [
+        57.0,
+        163.7,
+        9.0
+      ],
+      "mass_g": 20.6,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 3555.5,
+      "overhang_mm2": 54.9,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_06b_VisorArm_Right_WireCap.stl",
+      "extents": [
+        26.17,
+        119.58,
+        1.3
+      ],
+      "mass_g": 0.8,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 863.7,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_07_Earcup_Left.stl",
+      "extents": [
+        95.99,
+        73.0,
+        19.3
+      ],
+      "mass_g": 25.4,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 4418.2,
+      "overhang_mm2": 2.3,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_08_Earcup_Right_ControlPod.stl",
+      "extents": [
+        95.99,
+        73.0,
+        19.3
+      ],
+      "mass_g": 24.4,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 4389.7,
+      "overhang_mm2": 23.5,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_08b_RightPivot_RetainerCap.stl",
+      "extents": [
+        26.0,
+        25.99,
+        3.2
+      ],
+      "mass_g": 1.1,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 472.1,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_09_CloverBadge_White_Print2x.stl",
+      "extents": [
+        40.69,
+        40.7,
+        3.6
+      ],
+      "mass_g": 2.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 1300.2,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_10_Headband_MainArch.stl",
+      "extents": [
+        199.2,
+        124.44,
+        28.0
+      ],
+      "mass_g": 40.8,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 2220.3,
+      "overhang_mm2": 50.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_11_Headband_WireCap.stl",
+      "extents": [
+        195.7,
+        122.69,
+        1.45
+      ],
+      "mass_g": 1.1,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 1024.8,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E1_12_RearBatteryDock_AnkerA1653.stl",
+      "extents": [
+        202.19,
+        120.15,
+        44.3
+      ],
+      "mass_g": 52.8,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 4847.5,
+      "overhang_mm2": 39.4,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    }
+  ],
+  "e2_geom": [
+    {
+      "file": "E2_01_MagBezel_Silver.stl",
+      "extents": [
+        174.24,
+        152.13,
+        5.2
+      ],
+      "mass_g": 25.9,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 7377.8,
+      "overhang_mm2": 205.6,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_02_RearCarrier_White.stl",
+      "extents": [
+        198.8,
+        152.13,
+        8.25
+      ],
+      "mass_g": 75.6,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 18439.6,
+      "overhang_mm2": 88.8,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_03_Faceplate_Classic_MeshEye.stl",
+      "extents": [
+        152.68,
+        130.59,
+        1.4
+      ],
+      "mass_g": 11.9,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 16387.5,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_04_Faceplate_Blank_DIY.stl",
+      "extents": [
+        152.68,
+        130.59,
+        1.0
+      ],
+      "mass_g": 12.3,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 17055.2,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_05_VisorArm_Left.stl",
+      "extents": [
+        50.99,
+        145.4,
+        7.0
+      ],
+      "mass_g": 12.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 2481.2,
+      "overhang_mm2": 54.9,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_06_VisorArm_Right.stl",
+      "extents": [
+        50.99,
+        145.4,
+        7.0
+      ],
+      "mass_g": 12.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 2481.2,
+      "overhang_mm2": 54.9,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_07_Earcup_Left.stl",
+      "extents": [
+        92.5,
+        61.99,
+        17.2
+      ],
+      "mass_g": 20.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 3894.6,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_08_Earcup_Right.stl",
+      "extents": [
+        92.5,
+        61.99,
+        17.2
+      ],
+      "mass_g": 20.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 3894.6,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_09_CloverBadge_White_Print2x.stl",
+      "extents": [
+        40.69,
+        40.7,
+        3.6
+      ],
+      "mass_g": 2.5,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 1300.2,
+      "overhang_mm2": 0.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "E2_10_Headband_SlimArch.stl",
+      "extents": [
+        198.0,
+        123.94,
+        20.0
+      ],
+      "mass_g": 29.2,
+      "islands": 1,
+      "floating": 0,
+      "bed_mm2": 2043.9,
+      "overhang_mm2": 65.0,
+      "open_edges": 0,
+      "status": "PASS",
+      "issues": []
+    }
+  ],
+  "e1_kin": {
+    "static_clashes": {
+      "bezel_vs_glass": 0.0,
+      "cradle_vs_glass": 0.0,
+      "bezel_vs_cradle": -0.0,
+      "cradle_vs_shroud": 0.0,
+      "dock_vs_anker": 0.0,
+      "dock_vs_mannequin": 0.0,
+      "band_vs_mannequin": 0.0,
+      "earcups_vs_mannequin": 0.0,
+      "band_vs_earcups": 0.0,
+      "dock_vs_earcups": 0.0
+    },
+    "sweep": {
+      "0deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "23deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "46deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "69deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "92deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      }
+    },
+    "nose_gap_mm": 15.77,
+    "occiput_gap_mm": 12.81
+  },
+  "e2_kin": {
+    "static_clashes": {
+      "bezel_vs_carrier": -0.0,
+      "bezel_vs_plate": 0.0,
+      "carrier_vs_plate": 0.0,
+      "band_vs_mannequin": 0.0,
+      "earcups_vs_mannequin": 0.0,
+      "band_vs_earcups": 0.0
+    },
+    "sweep": {
+      "0deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "23deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "46deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "69deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      },
+      "92deg": {
+        "vs_mannequin": 0.0,
+        "vs_band": 0.0,
+        "arms_vs_earcups": 0.0
+      }
+    },
+    "nose_gap_mm": 15.77
+  },
+  "strength": {
+    "e1_mass_balance": {
+      "front_printed_g": 160.4,
+      "front_hardware_g": 179.0,
+      "arms_g": 43.7,
+      "moving_total_g": 383.1,
+      "front_gravity_torque_Nmm": 485.3,
+      "counterbalance_AnkerA1653_5000mAh_pct": 42.6,
+      "counterbalance_10000mAh_velcro_pct": 69.1
+    },
+    "e1_visor_arm_strength": {
+      "F_per_arm_3g_N": 4.99,
+      "I_weakest_mm4": 5943.8,
+      "bending_stress_3g_MPa": 1.16,
+      "SF_PLA_Tough_XY": 38.8,
+      "static_tip_sag_1g_mm": 0.098
+    },
+    "e1_hollow_axle_z_strength": {
+      "OD_ID_mm": "16.0 / 7.4 (wall 4.3 mm)",
+      "section_area_mm2": 158.1,
+      "bending_stress_Z_MPa": 0.38,
+      "shear_stress_Z_MPa": 0.13,
+      "SF_PLA_Tough_Z_layers": 62.4,
+      "bolted_retainer_cap_present": true
+    },
+    "e1_gravity_torque_at_0deg_Nmm": 507.4,
+    "e1_gravity_torque_at_46deg_Nmm": 444.4,
+    "e1_gravity_torque_at_92deg_Nmm": 110.0,
+    "e1_detent_audit": {
+      "magnet_8x3_N52_shear_hold_Nmm": 140.4,
+      "tpu_washer_clutch_hold_Nmm": 240.0,
+      "total_up_hold_torque_Nmm": 380.4,
+      "gravity_torque_at_92deg_Nmm": 110.0,
+      "up_hold_SF": 3.46
+    },
+    "e2_mechanics": {
+      "moving_total_g": 150.4,
+      "gravity_torque_at_92deg_Nmm": 44.0,
+      "magnet_8x3_N52_hold_Nmm": 119.6,
+      "total_up_hold_torque_Nmm": 239.6,
+      "up_hold_SF": 5.45,
+      "bezel_6magnet_clamp_force_N": 48.0
+    }
+  },
+  "findings": []
+}

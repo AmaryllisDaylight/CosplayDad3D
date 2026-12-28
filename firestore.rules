@@ -186,6 +186,47 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    // 3. @CosplayDad3D First-Party Cookieless Web Analytics (Zero PII, append-only)
+    match /cosplaydad_analytics_events/{evtId} {
+      allow read: if true;
+
+      allow create: if hasValidAdminSig(evtId) || (
+        request.resource.data.keys().hasAll(['day', 'ts', 'event', 'path', 'target', 'source', 'device', 'vid', 'sid', 'is_new']) &&
+        request.resource.data.keys().hasOnly(['day', 'ts', 'event', 'path', 'target', 'source', 'device', 'vid', 'sid', 'is_new']) &&
+        request.resource.data.day is string &&
+        request.resource.data.day.matches('^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$') &&
+        request.resource.data.ts is string &&
+        request.resource.data.ts.size() >= 10 &&
+        request.resource.data.ts.size() <= 40 &&
+        request.resource.data.event in ['pageview', 'click_mw', 'open_pdf', 'download', 'tab_view', 'calc_use', 'thread_open', 'model_find', 'forge_action'] &&
+        request.resource.data.path is string &&
+        request.resource.data.path.size() >= 1 &&
+        request.resource.data.path.size() <= 120 &&
+        request.resource.data.target is string &&
+        request.resource.data.target.size() <= 180 &&
+        request.resource.data.source is string &&
+        request.resource.data.source.size() >= 1 &&
+        request.resource.data.source.size() <= 64 &&
+        request.resource.data.device in ['mobile', 'tablet', 'desktop'] &&
+        request.resource.data.vid is string &&
+        request.resource.data.vid.size() >= 6 &&
+        request.resource.data.vid.size() <= 24 &&
+        request.resource.data.sid is string &&
+        request.resource.data.sid.size() >= 6 &&
+        request.resource.data.sid.size() <= 24 &&
+        request.resource.data.is_new is bool
+      );
+
+      allow update: if false;
+      allow delete: if hasValidAdminSig(evtId);
+    }
+
+    // Rolled-up daily analytics archives (admin-managed via `cd3d analytics rollup`)
+    match /cosplaydad_analytics_daily/{dayId} {
+      allow read: if true;
+      allow create, update, delete: if hasValidAdminSig(dayId);
+    }
+
     // Legacy sync doc (locked down from public writes)
     match /cosplaydad_sync/{docId} {
       allow read, write: if isWhitelisted() || hasValidAdminSig(docId);

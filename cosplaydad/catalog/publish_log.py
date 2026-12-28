@@ -12,12 +12,22 @@ Valid statuses:
     - `LIVE`       -> Promotes into `live_makerworld_links.json`, `pipeline_state.json`
                       (`published_mw=True`, `publish_status="LIVE"`), stamps IG/FB guides
                       and `MakerWorld_Bio_Link_Hub_Preview.html` / `pwa_public/links.html`.
+                      If a `LIVE` row has a pending/empty URL (e.g. `(live, exact URL pending readback)`),
+                      marks `published_mw=True` (`publish_status="LIVE"`, `url_pending_stamp=True`)
+                      so the model stays out of the upload queue and logs it under `live_url_pending`
+                      until the exact public URL is appended.
     - `VERIFYING`  -> Records `publish_status="VERIFYING"`, `published_mw=False` in
                       `pipeline_state.json`. Never re-queues, never marks published.
     - `RESTRICTED` -> Records `publish_status="RESTRICTED"`, `published_mw=False` in
                       `pipeline_state.json`. Removes any live entry from
                       `live_makerworld_links.json` and bio link hub. Never re-queues,
                       never marks published.
+    - `WITHDRAWN`  -> Records `publish_status="WITHDRAWN"`, `published_mw=False` in
+                      `pipeline_state.json`. Removes any live entry from
+                      `live_makerworld_links.json` and bio link hub and excludes from
+                      active upload / verifying queues.
+    - `DRAFT`      -> Records `publish_status="DRAFT"`, `published_mw=False` in
+                      `pipeline_state.json`. Never marks published.
 
 Safety & Idempotency Guarantees:
     - Exact Drive folder name (`folder_key`) is the canonical key.
@@ -56,6 +66,10 @@ PUBLISH_LOG_REL_PATH = Path("10_Muse_social_media_tracking") / "MakerWorld_Publi
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _EMPTY_TOKENS = {"", "-", "—", "n/a", "na", "none", "tbd", "pending"}
+_MW_MODEL_ID_RE = re.compile(
+    r"^https?://(?:www\.)?makerworld\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?models/(\d+)(?:[-/?#]|$)",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -64,17 +78,47 @@ class PublishLogRow:
     date: str
     folder_key: str
     short_id: str
-    status: str  # Canonical: LIVE | VERIFYING | RESTRICTED
+    status: str  # Canonical: LIVE | VERIFYING | RESTRICTED | WITHDRAWN | DRAFT
     title: str
     url: str
     notes: str
     raw_status: str = ""
 
 
+def _is_placeholder_url(raw: str) -> bool:
+    """Return True for empty tokens, parenthetical status notes, or Creator Center dashboard links."""
+    s = (raw or "").strip()
+    low = s.lower()
+    if low in _EMPTY_TOKENS:
+        return True
+    if s.startswith("(") and s.endswith(")") and "http://" not in low and "https://" not in low:
+        return True
+    if "/my/creator-center" in low:
+        return True
+    return False
+
+
+def extract_makerworld_model_id(url: str) -> str:
+    """Extract numeric MakerWorld model ID from a public `/models/<id>...` URL, or ''."""
+    s = (url or "").strip()
+    m = _MW_MODEL_ID_RE.match(s)
+    return m.group(1) if m else ""
+
+
+def _has_url_slug(url: str) -> bool:
+    s = (url or "").strip()
+    m = re.match(
+        r"^https?://(?:www\.)?makerworld\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?models/\d+-(.+)$",
+        s,
+        re.IGNORECASE,
+    )
+    return bool(m and m.group(1).strip("/"))
+
+
 def normalize_url(url: str) -> str:
     """Normalize a URL for reliable equality & conflict comparison."""
     raw = (url or "").strip()
-    if raw.lower() in _EMPTY_TOKENS:
+    if _is_placeholder_url(raw):
         return ""
     if raw.lower().startswith("http://"):
         raw = "https://" + raw[7:]
@@ -87,8 +131,25 @@ def normalize_url(url: str) -> str:
     return urlunsplit((scheme, netloc, path, "", ""))
 
 
+def urls_conflict(url_a: str, url_b: str) -> bool:
+    """
+    Return True ONLY when two real public URLs refer to genuinely different listings.
+    Placeholder notes, creator-center links, and same-numeric-ID slug updates (e.g.
+    in-place title edits or bare-ID -> slugged URL) are NOT conflicts.
+    """
+    na = normalize_url(url_a)
+    nb = normalize_url(url_b)
+    if not na or not nb or na == nb:
+        return False
+    id_a = extract_makerworld_model_id(na)
+    id_b = extract_makerworld_model_id(nb)
+    if id_a and id_b and id_a == id_b:
+        return False
+    return True
+
+
 def normalize_status(raw_status: str) -> Optional[str]:
-    """Map status cell to canonical LIVE / VERIFYING / RESTRICTED (or None if invalid)."""
+    """Map status cell to canonical LIVE / VERIFYING / RESTRICTED / WITHDRAWN / DRAFT (or None)."""
     tok = re.sub(r"[^A-Z0-9_/ -]+", "", (raw_status or "").strip().upper())
     if not tok:
         return None
@@ -98,6 +159,10 @@ def normalize_status(raw_status: str) -> Optional[str]:
         return "VERIFYING"
     if tok.startswith("RESTRICT") or "APPEAL" in tok:
         return "RESTRICTED"
+    if tok.startswith("WITHDRAW") or tok in ("REVOKED", "DELETED", "PULLED"):
+        return "WITHDRAWN"
+    if tok == "DRAFT" or tok.startswith("DRAFT "):
+        return "DRAFT"
     return None
 
 
@@ -114,7 +179,7 @@ def _clean_url_cell(val: str) -> str:
     md_m = re.match(r"^\[[^\]]*\]\((https?://[^)\s]+)\)$", s)
     if md_m:
         s = md_m.group(1).strip()
-    if s.lower() in _EMPTY_TOKENS:
+    if _is_placeholder_url(s):
         return ""
     return s
 
@@ -185,7 +250,7 @@ def parse_makerworld_publish_log(log_path: Path) -> Tuple[List[PublishLogRow], L
                 {
                     "line": idx,
                     "folder_key": folder_key,
-                    "reason": f"Invalid status {raw_status!r} (expected LIVE, VERIFYING, or RESTRICTED)",
+                    "reason": f"Invalid status {raw_status!r} (expected LIVE, VERIFYING, RESTRICTED, WITHDRAWN, or DRAFT)",
                 }
             )
             continue
@@ -228,6 +293,51 @@ def _find_exact_model_folder(folder_key: str, drive_root: Path) -> Optional[Path
         if cand.is_dir():
             return cand
     return None
+
+
+def _resolve_folder_key_and_dir(
+    folder_key: str,
+    row_url: str,
+    drive_root: Path,
+    live_models: Dict[str, Any],
+    state_models: Dict[str, Any],
+) -> Tuple[str, Optional[Path]]:
+    """
+    Resolve a log row's folder key:
+    1. Exact Drive folder match (highest priority).
+    2. Deterministic fallback by unique numeric MakerWorld model ID already registered
+       in `live_makerworld_links.json` or `pipeline_state.json` (handles in-place edits
+       logged for non-`MW_` folders such as `01_Universal_Miniature_Bases`).
+    """
+    exact = _find_exact_model_folder(folder_key, drive_root)
+    if exact is not None:
+        return folder_key, exact
+
+    mid = extract_makerworld_model_id(row_url)
+    if not mid:
+        return folder_key, None
+
+    matches: Dict[str, Path] = {}
+    for k, entry in live_models.items():
+        if not isinstance(entry, dict):
+            continue
+        if extract_makerworld_model_id(str(entry.get("url") or "")) == mid:
+            cand = _find_exact_model_folder(k, drive_root)
+            if cand is not None:
+                matches[k] = cand
+    if not matches:
+        for k, entry in state_models.items():
+            if not isinstance(entry, dict):
+                continue
+            if extract_makerworld_model_id(str(entry.get("makerworld_url") or "")) == mid:
+                cand = _find_exact_model_folder(k, drive_root)
+                if cand is not None:
+                    matches[k] = cand
+
+    if len(matches) == 1:
+        canon_key, canon_dir = next(iter(matches.items()))
+        return canon_key, canon_dir
+    return folder_key, None
 
 
 def _docx_contains_url(docx_path: Path, live_url: str) -> bool:
@@ -314,9 +424,12 @@ def ingest_makerworld_publish_log(
         "unique_folders": 0,
         "promoted_live": [],
         "already_live": [],
+        "live_url_pending": [],
         "stamped_guides": [],
         "verifying": [],
         "restricted": [],
+        "withdrawn": [],
+        "draft": [],
         "conflicts": [],
         "resolved_conflicts": [],
         "parse_warnings": [],
@@ -331,17 +444,32 @@ def ingest_makerworld_publish_log(
     if not rows:
         return result
 
-    # Fold rows chronologically per exact folder_key; detect intra-log conflicting URLs
+    funnel_dir = droot / "08_Instagram_Advertising_And_MakerWorld_Funnel"
+    reg_path, reg_data = load_or_init_registry(funnel_dir)
+    live_models: Dict[str, Any] = reg_data.setdefault("models", {})
+
+    state_path = droot / "pipeline_state.json"
+    state_data = _load_json(state_path, {"models": {}})
+    state_models: Dict[str, Any] = state_data.setdefault("models", {})
+
+    # Fold rows chronologically per resolved canonical folder_key; detect genuine intra-log URL conflicts
     latest_by_folder: Dict[str, PublishLogRow] = {}
+    resolved_dirs: Dict[str, Optional[Path]] = {}
     intra_conflicts: Dict[str, Dict[str, Any]] = {}
     for row in rows:
-        prev = latest_by_folder.get(row.folder_key)
+        canon_key, model_dir = _resolve_folder_key_and_dir(
+            row.folder_key,
+            row.url,
+            droot,
+            live_models,
+            state_models,
+        )
+        resolved_dirs[canon_key] = model_dir
+        prev = latest_by_folder.get(canon_key)
         if prev is not None:
-            prev_u = normalize_url(prev.url)
-            cur_u = normalize_url(row.url)
-            if prev_u and cur_u and prev_u != cur_u and row.folder_key not in resolved_set:
-                intra_conflicts[row.folder_key] = {
-                    "folder_key": row.folder_key,
+            if urls_conflict(prev.url, row.url) and canon_key not in resolved_set and row.folder_key not in resolved_set:
+                intra_conflicts[canon_key] = {
+                    "folder_key": canon_key,
                     "short_id": row.short_id,
                     "status": row.status,
                     "source": "publish_log_internal",
@@ -350,23 +478,35 @@ def ingest_makerworld_publish_log(
                     "line_no": row.line_no,
                     "action": "blocked_url_overwrite",
                     "message": (
-                        f"Publish log has conflicting URLs for {row.folder_key} "
+                        f"Publish log has conflicting URLs for {canon_key} "
                         f"(line {prev.line_no}: {prev.url} vs line {row.line_no}: {row.url}). "
-                        f"Re-run with --resolve-url-conflict {row.folder_key} to accept the newer URL."
+                        f"Re-run with --resolve-url-conflict {canon_key} to accept the newer URL."
                     ),
                 }
                 continue
-        latest_by_folder[row.folder_key] = row
+            # If the newer row has a bare URL for the same model ID while the earlier row had a slug, preserve slug
+            if (
+                prev.url
+                and row.url
+                and extract_makerworld_model_id(prev.url)
+                and extract_makerworld_model_id(prev.url) == extract_makerworld_model_id(row.url)
+                and _has_url_slug(prev.url)
+                and not _has_url_slug(row.url)
+            ):
+                row = PublishLogRow(
+                    line_no=row.line_no,
+                    date=row.date,
+                    folder_key=canon_key,
+                    short_id=row.short_id,
+                    status=row.status,
+                    title=row.title,
+                    url=prev.url,
+                    notes=row.notes,
+                    raw_status=row.raw_status,
+                )
+        latest_by_folder[canon_key] = row
 
     result["unique_folders"] = len(latest_by_folder)
-
-    funnel_dir = droot / "08_Instagram_Advertising_And_MakerWorld_Funnel"
-    reg_path, reg_data = load_or_init_registry(funnel_dir)
-    live_models: Dict[str, Any] = reg_data.setdefault("models", {})
-
-    state_path = droot / "pipeline_state.json"
-    state_data = _load_json(state_path, {"models": {}})
-    state_models: Dict[str, Any] = state_data.setdefault("models", {})
 
     reg_dirty = False
     state_dirty = False
@@ -377,7 +517,7 @@ def ingest_makerworld_publish_log(
             result["conflicts"].append(intra_conflicts[folder_key])
             continue
 
-        model_dir = _find_exact_model_folder(folder_key, droot)
+        model_dir = resolved_dirs.get(folder_key) or _find_exact_model_folder(folder_key, droot)
         if model_dir is None:
             result["conflicts"].append(
                 {
@@ -400,12 +540,13 @@ def ingest_makerworld_publish_log(
         existing_live = live_models.get(folder_key) if isinstance(live_models.get(folder_key), dict) else {}
         existing_state = state_models.get(folder_key) if isinstance(state_models.get(folder_key), dict) else {}
         existing_url = str(existing_live.get("url") or existing_state.get("makerworld_url") or "").strip()
+        if _is_placeholder_url(existing_url):
+            existing_url = ""
 
-        norm_existing = normalize_url(existing_url)
-        norm_log = normalize_url(row.url)
-        has_url_conflict = bool(norm_existing and norm_log and norm_existing != norm_log)
+        has_url_conflict = urls_conflict(existing_url, row.url)
+        is_resolved = folder_key in resolved_set or row.folder_key in resolved_set
 
-        if has_url_conflict and folder_key not in resolved_set:
+        if has_url_conflict and not is_resolved:
             result["conflicts"].append(
                 {
                     "folder_key": folder_key,
@@ -423,9 +564,9 @@ def ingest_makerworld_publish_log(
                     ),
                 }
             )
-            # Even when URL is in conflict, NEVER leave a RESTRICTED or VERIFYING item
+            # Even when URL is in conflict, NEVER leave a RESTRICTED, VERIFYING, or WITHDRAWN item
             # queued as ready_to_upload or marked published_mw=True!
-            if row.status in ("VERIFYING", "RESTRICTED"):
+            if row.status in ("VERIFYING", "RESTRICTED", "WITHDRAWN"):
                 st_entry = state_models.setdefault(folder_key, {})
                 st_entry["published_mw"] = False
                 st_entry["completed"] = False
@@ -436,7 +577,7 @@ def ingest_makerworld_publish_log(
                 if row.title and not st_entry.get("makerworld_title"):
                     st_entry["makerworld_title"] = row.title
                 state_dirty = True
-                if row.status == "RESTRICTED":
+                if row.status in ("RESTRICTED", "WITHDRAWN"):
                     if folder_key in live_models:
                         del live_models[folder_key]
                         reg_dirty = True
@@ -446,12 +587,12 @@ def ingest_makerworld_publish_log(
                         folder_name=folder_key,
                         stale_url=existing_url,
                     )
-                    result["restricted"].append(folder_key)
+                    result["restricted" if row.status == "RESTRICTED" else "withdrawn"].append(folder_key)
                 else:
                     result["verifying"].append(folder_key)
             continue
 
-        if has_url_conflict and folder_key in resolved_set:
+        if has_url_conflict and is_resolved:
             result["resolved_conflicts"].append(
                 {
                     "folder_key": folder_key,
@@ -463,24 +604,50 @@ def ingest_makerworld_publish_log(
 
         # ---- LIVE ----
         if row.status == "LIVE":
-            if not row.url:
-                result["conflicts"].append(
-                    {
-                        "folder_key": folder_key,
-                        "short_id": row.short_id,
-                        "status": row.status,
-                        "source": "missing_url_for_live",
-                        "existing_url": existing_url,
-                        "log_url": "",
-                        "line_no": row.line_no,
-                        "action": "skipped_live_without_url",
-                        "message": f"LIVE row for {folder_key} (line {row.line_no}) has no MakerWorld URL.",
-                    }
-                )
+            effective_url = row.url
+            # Preserve existing slug if log only recorded bare numeric model URL for the exact same ID
+            if (
+                existing_url
+                and effective_url
+                and extract_makerworld_model_id(existing_url)
+                and extract_makerworld_model_id(existing_url) == extract_makerworld_model_id(effective_url)
+                and _has_url_slug(existing_url)
+                and not _has_url_slug(effective_url)
+            ):
+                effective_url = existing_url
+            elif not effective_url and existing_url:
+                effective_url = existing_url
+
+            if not effective_url:
+                # Model is confirmed LIVE on MakerWorld, but exact public URL is pending readback.
+                # Mark published_mw=True in pipeline_state so it never stays stuck in Verifying or Tier 1,
+                # and record in live_url_pending so stamping happens automatically once the URL is appended.
+                st_entry = state_models.setdefault(folder_key, {})
+                desired_title = row.title or str(st_entry.get("makerworld_title") or "").strip()
+                updates = {
+                    "completed": True,
+                    "published_mw": True,
+                    "publish_status": "LIVE",
+                    "printed": True,
+                    "makerworld_url": "",
+                    "url_pending_stamp": True,
+                    "publish_date": row.date,
+                }
+                if desired_title:
+                    updates["makerworld_title"] = desired_title
+                if row.notes:
+                    updates["publish_notes"] = row.notes
+                if not st_entry.get("completed_date"):
+                    updates["completed_date"] = row.date
+                for k, v in updates.items():
+                    if st_entry.get(k) != v:
+                        st_entry[k] = v
+                        state_dirty = True
+                result["live_url_pending"].append(folder_key)
                 continue
 
             try:
-                validated_url = validate_makerworld_model_url(row.url)
+                validated_url = validate_makerworld_model_url(effective_url)
             except ValueError as exc:
                 result["conflicts"].append(
                     {
@@ -489,7 +656,7 @@ def ingest_makerworld_publish_log(
                         "status": row.status,
                         "source": "invalid_url",
                         "existing_url": existing_url,
-                        "log_url": row.url,
+                        "log_url": effective_url,
                         "line_no": row.line_no,
                         "action": "skipped_invalid_url",
                         "message": str(exc),
@@ -501,8 +668,14 @@ def ingest_makerworld_publish_log(
                 folder_key in live_models
                 and normalize_url(str(live_models[folder_key].get("url", ""))) == normalize_url(validated_url)
             )
+            title_changed = bool(
+                row.title
+                and folder_key in live_models
+                and str(live_models[folder_key].get("mw_title") or "").strip() != row.title
+            )
             needs_stamp = stamp_guides and (
                 not was_live_same_url
+                or title_changed
                 or not _is_fully_stamped(model_dir, validated_url, funnel_dir, ws_root)
             )
 
@@ -534,10 +707,10 @@ def ingest_makerworld_publish_log(
                 state_data = _load_json(state_path, {"models": {}})
                 state_models = state_data.setdefault("models", {})
                 result["stamped_guides"].append(folder_key)
-            elif not was_live_same_url:
+            elif not was_live_same_url or title_changed:
                 # Lightweight registry update (when stamp_guides=False, e.g. dry-ish tests)
                 live_models[folder_key] = {
-                    "short_id": row.short_id or folder_key,
+                    "short_id": row.short_id or existing_live.get("short_id") or folder_key,
                     "mw_title": row.title or existing_live.get("mw_title") or folder_key.replace("_", " "),
                     "url": validated_url,
                     "dm_keyword": str(existing_live.get("dm_keyword") or ""),
@@ -565,6 +738,9 @@ def ingest_makerworld_publish_log(
                 updates["publish_notes"] = row.notes
             if not st_entry.get("completed_date"):
                 updates["completed_date"] = row.date
+            if st_entry.get("url_pending_stamp"):
+                st_entry.pop("url_pending_stamp", None)
+                state_dirty = True
             for k, v in updates.items():
                 if st_entry.get(k) != v:
                     st_entry[k] = v
@@ -600,7 +776,7 @@ def ingest_makerworld_publish_log(
                 desired["makerworld_title"] = row.title
             if row.url:
                 desired["makerworld_url"] = row.url
-            elif "makerworld_url" not in st_entry:
+            else:
                 desired["makerworld_url"] = ""
             for k, v in desired.items():
                 if st_entry.get(k) != v:
@@ -620,7 +796,7 @@ def ingest_makerworld_publish_log(
                 folder_name=folder_key,
                 stale_url=existing_url or None,
             )
-            if has_url_conflict and folder_key in resolved_set and existing_url:
+            if has_url_conflict and is_resolved and existing_url:
                 scrub_url_from_guides(model_dir, existing_url)
 
             st_entry = state_models.setdefault(folder_key, {})
@@ -645,6 +821,53 @@ def ingest_makerworld_publish_log(
                     st_entry[k] = v
                     state_dirty = True
             result["restricted"].append(folder_key)
+
+        # ---- WITHDRAWN ----
+        elif row.status == "WITHDRAWN":
+            if folder_key in live_models:
+                del live_models[folder_key]
+                reg_dirty = True
+            remove_bio_link_hub_card(
+                funnel_dir=funnel_dir,
+                workspace_root=ws_root,
+                folder_name=folder_key,
+                stale_url=existing_url or None,
+            )
+            st_entry = state_models.setdefault(folder_key, {})
+            desired = {
+                "completed": False,
+                "published_mw": False,
+                "publish_status": "WITHDRAWN",
+                "publish_date": row.date,
+                "publish_notes": row.notes,
+                "makerworld_url": "",
+            }
+            if row.title:
+                desired["makerworld_title"] = row.title
+            for k, v in desired.items():
+                if st_entry.get(k) != v:
+                    st_entry[k] = v
+                    state_dirty = True
+            result["withdrawn"].append(folder_key)
+
+        # ---- DRAFT ----
+        elif row.status == "DRAFT":
+            st_entry = state_models.setdefault(folder_key, {})
+            desired = {
+                "completed": False,
+                "published_mw": False,
+                "publish_status": "DRAFT",
+                "publish_date": row.date,
+                "publish_notes": row.notes,
+                "makerworld_url": "",
+            }
+            if row.title:
+                desired["makerworld_title"] = row.title
+            for k, v in desired.items():
+                if st_entry.get(k) != v:
+                    st_entry[k] = v
+                    state_dirty = True
+            result["draft"].append(folder_key)
 
     if reg_dirty:
         reg_data["updated_at"] = now_iso

@@ -1,0 +1,152 @@
+{
+  "E2_01_MagBezel_Silver": {
+    "file": "E2_01_MagBezel_Silver.stl",
+    "print_extents_mm": [
+      174.24,
+      152.13,
+      5.2
+    ],
+    "volume_cm3": 36.07,
+    "est_mass_g_platough_30inf": 25.9,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_02_RearCarrier_White": {
+    "file": "E2_02_RearCarrier_White.stl",
+    "print_extents_mm": [
+      198.8,
+      152.13,
+      8.25
+    ],
+    "volume_cm3": 105.09,
+    "est_mass_g_platough_30inf": 75.6,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_03_Faceplate_Classic_MeshEye": {
+    "file": "E2_03_Faceplate_Classic_MeshEye.stl",
+    "print_extents_mm": [
+      152.68,
+      130.59,
+      1.4
+    ],
+    "volume_cm3": 16.51,
+    "est_mass_g_platough_30inf": 11.9,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_04_Faceplate_Blank_DIY": {
+    "file": "E2_04_Faceplate_Blank_DIY.stl",
+    "print_extents_mm": [
+      152.68,
+      130.59,
+      1.0
+    ],
+    "volume_cm3": 17.06,
+    "est_mass_g_platough_30inf": 12.3,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_05_VisorArm_Left": {
+    "file": "E2_05_VisorArm_Left.stl",
+    "print_extents_mm": [
+      50.99,
+      145.4,
+      7.0
+    ],
+    "volume_cm3": 17.45,
+    "est_mass_g_platough_30inf": 12.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_06_VisorArm_Right": {
+    "file": "E2_06_VisorArm_Right.stl",
+    "print_extents_mm": [
+      50.99,
+      145.4,
+      7.0
+    ],
+    "volume_cm3": 17.45,
+    "est_mass_g_platough_30inf": 12.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_07_Earcup_Left": {
+    "file": "E2_07_Earcup_Left.stl",
+    "print_extents_mm": [
+      92.5,
+      61.99,
+      17.2
+    ],
+    "volume_cm3": 28.5,
+    "est_mass_g_platough_30inf": 20.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_08_Earcup_Right": {
+    "file": "E2_08_Earcup_Right.stl",
+    "print_extents_mm": [
+      92.5,
+      61.99,
+      17.2
+    ],
+    "volume_cm3": 28.5,
+    "est_mass_g_platough_30inf": 20.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_10_Headband_SlimArch": {
+    "file": "E2_10_Headband_SlimArch.stl",
+    "print_extents_mm": [
+      198.0,
+      123.94,
+      20.0
+    ],
+    "volume_cm3": 40.65,
+    "est_mass_g_platough_30inf": 29.2,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  },
+  "E2_09_CloverBadge_White_Print2x": {
+    "file": "E2_09_CloverBadge_White_Print2x.stl",
+    "print_extents_mm": [
+      40.69,
+      40.7,
+      3.6
+    ],
+    "volume_cm3": 3.54,
+    "est_mass_g_platough_30inf": 2.5,
+    "watertight": true,
+    "closed_manifold": true,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "fits_256_plate": true
+  }
+}

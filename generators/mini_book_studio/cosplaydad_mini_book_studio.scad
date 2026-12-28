@@ -76,6 +76,9 @@ sticker_loop_position = "center_page_arch"; // [center_page_arch:Center-of-Pages
 // Smooth solid page walls on Sticker-Wrap books (strongest root for center-page loop & matches classic look!)
 sticker_smooth_pages = true;
 
+// Export mode for Sticker-Wrap books (`complete` = single-color 1-piece; `cover_only` / `pages_only` = 2-color AMS split!)
+sticker_color_part = "complete"; // [complete:Single-Color Complete Book, cover_only:2-Color AMS - Outer Cover Only, pages_only:2-Color AMS - Inner Pages Only]
+
 // Inner hole width of the dainty keychain loop (mm; 2.6mm fits jump rings & split rings)
 slim_loop_hole_dia = 2.6; // [1.8:0.1:4.5]
 
@@ -505,112 +508,154 @@ module dainty_slim_eyelet(w, h, z_bottom, on_spine = false) {
 // ============================================================================
 // SMOOTH STICKER-WRAP / DUST-JACKET MINI BOOK (1.00" x 0.65" x 0.20" DEFAULT)
 // Zero spine ridges, zero cover insets — 100% smooth wrap surface for stickers!
+// Supports true 2-Color AMS split via `sticker_color_part` ("complete" | "cover_only" | "pages_only"):
+//   - `cover_only` = Outer hardcover shell + rounded spine (+ SlimTop/SlimSpine loop if keychain)
+//   - `pages_only` = Exact Boolean-complement inner 5-groove page block (0.000mm overlap, 0.000mm gap!)
 // ============================================================================
 
-module sticker_wrap_book_complete(with_keychain = false) {
+module sticker_wrap_cover_shell_local(with_keychain = false) {
     sw  = sticker_book_width;
     sh  = sticker_book_height;
     st  = sticker_book_thick;
     shz = st / 2;
-    // Proportional hardcover lip & recessed page block for thin 0.20" (5.08mm) books
+    sc_cov = clamp_val(st * 0.17, 0.75, 1.25);
+    s_inz  = max(0.70, shz - sc_cov);
+    s_rc   = 0.55; // crisp fore-edge corner so rectangular book-cover stickers align cleanly!
+
+    union() {
+        // Completely smooth outer dust-jacket cover + smooth rounded spine (zero ridges, zero frames!)
+        difference() {
+            union() {
+                translate([shz, 0, 0])
+                    rotate([-90, 0, 0])
+                        cylinder(h = sh, r = shz, $fn = 64);
+                translate([shz, 0, -shz])
+                    linear_extrude(height = st)
+                        cover_board_2d(sw, sh, shz, s_rc);
+            }
+            hull() {
+                translate([shz, -0.5, -s_inz])
+                    cube([sw - shz + 2.0, sh + 1.0, 2 * s_inz]);
+                translate([shz, -0.5, 0])
+                    rotate([-90, 0, 0])
+                        cylinder(h = sh + 1.0, r = max(0.25, s_inz - 0.12), $fn = 48);
+            }
+        }
+
+        // Bottom-flush dainty slim loop stays monolithically fused to the Cover color (maximum ring strength!)
+        if (with_keychain && sticker_loop_position != "center_page_arch") {
+            dainty_slim_eyelet(
+                w = sw,
+                h = sh,
+                z_bottom = -shz,
+                on_spine = (sticker_loop_position == "slim_spine")
+            );
+        }
+    }
+}
+
+module sticker_wrap_pages_block_local(with_keychain = false, exact_throat_hull = false) {
+    sw  = sticker_book_width;
+    sh  = sticker_book_height;
+    st  = sticker_book_thick;
+    shz = st / 2;
     sc_cov  = clamp_val(st * 0.17, 0.75, 1.25);
     sc_over = clamp_val(st * 0.18, 0.75, 1.20);
     s_inz   = max(0.70, shz - sc_cov);
-    s_rc    = 0.55; // crisp fore-edge corner so rectangular book-cover stickers align cleanly!
 
-    translate([0, 0, shz]) {
-        union() {
-            // 1. Completely smooth outer dust-jacket cover + smooth rounded spine (zero ridges, zero frames!)
-            difference() {
-                union() {
-                    translate([shz, 0, 0])
-                        rotate([-90, 0, 0])
-                            cylinder(h = sh, r = shz, $fn = 64);
-                    translate([shz, 0, -shz])
-                        linear_extrude(height = st)
-                            cover_board_2d(sw, sh, shz, s_rc);
-                }
-                hull() {
-                    translate([shz, -0.5, -s_inz])
-                        cube([sw - shz + 2.0, sh + 1.0, 2 * s_inz]);
-                    translate([shz, -0.5, 0])
-                        rotate([-90, 0, 0])
-                            cylinder(h = sh + 1.0, r = max(0.25, s_inz - 0.12), $fn = 48);
-                }
-            }
+    px0    = shz;
+    pw     = sw - sc_over - shz;
+    ph     = sh - 2 * sc_over;
+    chamf  = min(sc_over * 0.65, s_inz * 0.34);
+    nose_r = max(0.30, s_inz - 0.10);
 
-            // 2. Recessed inner page block (closed book!) filling right into the curved spine throat
-            //    with crisp 5-groove stacked page striations & 45-deg self-supporting upper lip bevel!
-            px0   = shz;
-            pw    = sw - sc_over - shz;
-            ph    = sh - 2 * sc_over;
-            chamf = min(sc_over * 0.65, s_inz * 0.34);
-            nose_r = max(0.30, s_inz - 0.10);
-
-            difference() {
-                union() {
+    union() {
+        difference() {
+            union() {
+                if (exact_throat_hull) {
+                    // Exact hull matching the curved U-spine cavity (slightly oversized before cover subtraction -> 0 gap!)
+                    hull() {
+                        translate([shz, sc_over, 0])
+                            rotate([-90, 0, 0])
+                                cylinder(h = ph, r = max(0.30, s_inz - 0.04), $fn = 48);
+                        translate([shz, sc_over, -s_inz - 0.12])
+                            cube([0.40, ph, 2 * s_inz + 0.24]);
+                    }
+                } else {
                     // Rounded spine-throat nose so pages seat snugly into the curved U-spine with zero gap
                     translate([shz, sc_over, 0])
                         rotate([-90, 0, 0])
                             cylinder(h = ph, r = nose_r, $fn = 48);
-
-                    // Main closed page block anchored cleanly into top & bottom covers
-                    translate([shz, sc_over, -s_inz - 0.12])
-                        linear_extrude(height = 2 * s_inz + 0.24)
-                            cover_board_2d(sw - sc_over, ph, shz, 0.35);
-
-                    // 45-deg self-supporting upper bevel up into the top cover overhang
-                    hull() {
-                        translate([shz, sc_over, s_inz - chamf])
-                            linear_extrude(height = 0.05)
-                                cover_board_2d(sw - sc_over, ph, shz, 0.35);
-                        translate([shz - chamf * 0.4, sc_over - chamf, s_inz - 0.02])
-                            linear_extrude(height = 0.08)
-                                cover_board_2d(sw - sc_over + chamf, ph + 2 * chamf, shz - chamf * 0.4, 0.45);
-                    }
                 }
 
-                // Crisp stacked-page riffle grooves across bottom, fore-edge, and top page walls!
-                if (enable_page_grooves && !sticker_smooth_pages) {
-                    n_g      = 5;
-                    z_bot_g  = -s_inz + 0.34;
-                    z_top_g  = (s_inz - chamf) - 0.28;
-                    g_step   = (n_g > 1) ? ((z_top_g - z_bot_g) / (n_g - 1)) : 0;
-                    g_h      = 0.23;
-                    g_d      = 0.38;
-                    x_throat = shz - nose_r - 0.2;
+                // Main closed page block anchored cleanly into top & bottom covers
+                translate([shz, sc_over, -s_inz - 0.12])
+                    linear_extrude(height = 2 * s_inz + 0.24)
+                        cover_board_2d(sw - sc_over, ph, shz, 0.35);
 
-                    for (i = [0 : n_g - 1]) {
-                        gz = z_bot_g + i * g_step;
-                        // Fore-edge page groove
-                        translate([sw - sc_over - g_d, sc_over - 0.5, gz])
-                            cube([g_d + 1.0, ph + 1.0, g_h]);
-                        // Bottom page-edge groove (runs right into the curved spine throat!)
-                        translate([x_throat, sc_over - 1.0, gz])
-                            cube([sw - sc_over - x_throat + 1.0, g_d + 1.0, g_h]);
-                        // Top page-edge groove
-                        translate([x_throat, sh - sc_over - g_d, gz])
-                            cube([sw - sc_over - x_throat + 1.0, g_d + 1.0, g_h]);
-                    }
+                // 45-deg self-supporting upper bevel up into the top cover overhang
+                hull() {
+                    translate([shz, sc_over, s_inz - chamf])
+                        linear_extrude(height = 0.05)
+                            cover_board_2d(sw - sc_over, ph, shz, 0.35);
+                    translate([shz - chamf * 0.4, sc_over - chamf, s_inz - 0.02])
+                        linear_extrude(height = 0.08)
+                            cover_board_2d(sw - sc_over + chamf, ph + 2 * chamf, shz - chamf * 0.4, 0.45);
                 }
             }
 
-            // 3. Optional keychain loop (`center_page_arch` = dead-center out of middle of pages!)
-            if (with_keychain) {
-                if (sticker_loop_position == "center_page_arch") {
-                    center_page_arch_loop(
-                        x_center = px0 + pw / 2,
-                        y_page_wall = sh - sc_over,
-                        cover_lip = sc_over
-                    );
-                } else {
-                    dainty_slim_eyelet(
-                        w = sw,
-                        h = sh,
-                        z_bottom = -shz,
-                        on_spine = (sticker_loop_position == "slim_spine")
-                    );
+            // Crisp stacked-page riffle grooves across bottom, fore-edge, and top page walls!
+            if (enable_page_grooves && !sticker_smooth_pages) {
+                n_g      = 5;
+                z_bot_g  = -s_inz + 0.34;
+                z_top_g  = (s_inz - chamf) - 0.28;
+                g_step   = (n_g > 1) ? ((z_top_g - z_bot_g) / (n_g - 1)) : 0;
+                g_h      = 0.23;
+                g_d      = 0.38;
+                x_throat = shz - nose_r - 0.2;
+
+                for (i = [0 : n_g - 1]) {
+                    gz = z_bot_g + i * g_step;
+                    // Fore-edge page groove
+                    translate([sw - sc_over - g_d, sc_over - 0.5, gz])
+                        cube([g_d + 1.0, ph + 1.0, g_h]);
+                    // Bottom page-edge groove (runs right into the curved spine throat!)
+                    translate([x_throat, sc_over - 1.0, gz])
+                        cube([sw - sc_over - x_throat + 1.0, g_d + 1.0, g_h]);
+                    // Top page-edge groove
+                    translate([x_throat, sh - sc_over - g_d, gz])
+                        cube([sw - sc_over - x_throat + 1.0, g_d + 1.0, g_h]);
                 }
+            }
+        }
+
+        // Center-of-pages U-arch emerges from the middle of the page block -> stays with Pages part!
+        if (with_keychain && sticker_loop_position == "center_page_arch") {
+            center_page_arch_loop(
+                x_center = px0 + pw / 2,
+                y_page_wall = sh - sc_over,
+                cover_lip = sc_over
+            );
+        }
+    }
+}
+
+module sticker_wrap_book_complete(with_keychain = false) {
+    shz = sticker_book_thick / 2;
+
+    translate([0, 0, shz]) {
+        if (sticker_color_part == "cover_only") {
+            sticker_wrap_cover_shell_local(with_keychain = with_keychain);
+        } else if (sticker_color_part == "pages_only") {
+            // Exact Boolean complement: 0.000 mm volumetric overlap with cover & 0.000 mm gap!
+            difference() {
+                sticker_wrap_pages_block_local(with_keychain = with_keychain, exact_throat_hull = true);
+                sticker_wrap_cover_shell_local(with_keychain = with_keychain);
+            }
+        } else {
+            union() {
+                sticker_wrap_cover_shell_local(with_keychain = with_keychain);
+                sticker_wrap_pages_block_local(with_keychain = with_keychain, exact_throat_hull = false);
             }
         }
     }

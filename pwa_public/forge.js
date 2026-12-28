@@ -1532,6 +1532,7 @@ function exportClientFitRingStl() {
   const exporter = new STLExporter();
   const stlStr = exporter.parse(mesh);
   downloadBlob(new Blob([stlStr], { type: "model/stl" }), `FitRing_5mm_${slot}_${Math.round(b.height_mm)}mm.stl`);
+  if (window.cd3dTrack) window.cd3dTrack("forge_action", `fit_ring:${slot}`);
   toast(`Downloaded 5mm Fit-Test Ring (${slot})!`);
 }
 
@@ -1574,6 +1575,7 @@ async function runForgeCad() {
     document.getElementById("qaClashPill").innerHTML = `<span class="dot dot-green"></span>${aud.body_clash_mm3 ?? 0} mm³ Clash`;
     document.getElementById("qaMassPill").textContent = `Est. ${aud.est_pla_grams || 180}g PLA · ${Math.round((aud.est_print_mins || 240) / 60 * 10) / 10}h`;
     toast("Watertight CAD + 5mm Ring + Bambu .3MF ready!");
+    if (window.cd3dTrack) window.cd3dTrack("forge_action", `forge:${item?.id || state.activeSlot}`);
     switchTab("paint");
   } catch (err) {
     toast(`Forge error: ${err.message}`);

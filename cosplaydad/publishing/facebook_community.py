@@ -892,8 +892,12 @@ def write_facebook_brag_guide_docx(
         (
             "1. Upload Clean Un-Annotated Media Only: ",
             "Attach 01_FB_Hero_RealPrint.jpg through 03_FB_Context_Or_WIP_Detail.jpg together as a multi-photo post "
-            "(make sure 02_FB_Bambu_PEI_BuildPlate.jpg is included—3D printing groups love raw Textured PEI build-plate proof!), "
-            "OR upload 04_FB_Clean_Video.mp4 natively as a clean text-free video.",
+            "(make sure 02_FB_Bambu_PEI_BuildPlate.jpg is included—3D printing groups love raw Textured PEI build-plate proof!)"
+            + (
+                ", OR upload 04_FB_Clean_Video.mp4 natively as a clean text-free video."
+                if media.clean_video
+                else "."
+            ),
         ),
         (
             "2. NEVER Put External URLs in the Main Facebook Post Body: ",

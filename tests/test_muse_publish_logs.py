@@ -220,6 +220,107 @@ class TestMakerWorldPublishLogIngestion(unittest.TestCase):
             self.assertEqual(res4["by_stage"].get("published", 0), 2)
             self.assertEqual(res4["by_stage"].get("verifying", 0), 0)
 
+    def test_placeholders_same_id_slug_update_withdrawn_draft_and_pending_live_url(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            droot = base / "!cosplaydad3d"
+            ws_root = base / "ws"
+            _make_mock_cd3d_drive(droot, ws_root)
+
+            # Add tabletop folder + extra MW folders to test numeric-ID alias, WITHDRAWN, DRAFT, and LIVE-pending-URL
+            tb_dir = droot / "07_Universal_Tabletop_Base_And_Tray_Suite" / "01_Universal_Miniature_Bases"
+            (tb_dir / "MakerWorld_Ready").mkdir(parents=True)
+            (tb_dir / "01_bases.scad").write_text("// scad\n", encoding="utf-8")
+            (tb_dir / "Instagram_Ready").mkdir(parents=True)
+            ig = docx.Document()
+            ig.add_paragraph("Old link: https://makerworld.com/en/models/3713706-universal-miniature-bases-generator-15-170mm")
+            ig.save(tb_dir / "Instagram_Ready" / "00_INSTAGRAM_POST_AND_AD_INSTRUCTIONS.docx")
+
+            # Seed existing live URL for 01_Universal_Miniature_Bases with OLD slug (same numeric ID 3713706)
+            reg_path = droot / "08_Instagram_Advertising_And_MakerWorld_Funnel" / "live_makerworld_links.json"
+            reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            reg["models"]["01_Universal_Miniature_Bases"] = {
+                "short_id": "TABLETOP_01",
+                "mw_title": "Universal Miniature Bases (15-170mm)",
+                "url": "https://makerworld.com/en/models/3713706-universal-miniature-bases-generator-15-170mm",
+                "dm_keyword": "BASES",
+            }
+            reg_path.write_text(json.dumps(reg, indent=2), encoding="utf-8")
+
+            # Add MW_502 folder
+            m502 = droot / "04_MakerWorld_Models" / "MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack"
+            (m502 / "05_Final_STL_Under500k").mkdir(parents=True)
+            (m502 / "05_Final_STL_Under500k" / "pipe.stl").write_bytes(b"solid\nendsolid\n")
+            (m502 / "07_Real_Print_Photos").mkdir(parents=True)
+            (m502 / "07_Real_Print_Photos" / "20261227_hero_master_2400x1800.jpg").write_bytes(b"jpg")
+            (m502 / "MakerWorld_Ready").mkdir(parents=True)
+            (m502 / "MakerWorld_Ready" / "01_Cover_Web_4x3_2400x1800.jpg").write_bytes(b"jpg")
+            (m502 / "Facebook_And_Community_Ready").mkdir(parents=True)
+            fb = docx.Document()
+            fb.add_paragraph(f"1st Comment Link: {URL_PLACEHOLDER}")
+            fb.save(m502 / "Facebook_And_Community_Ready" / "00_FACEBOOK_GROUP_BRAG_GUIDE.docx")
+
+            log_path = droot / publish_log.PUBLISH_LOG_REL_PATH
+            log_path.write_text(
+                "\n".join(
+                    [
+                        "# MakerWorld Publish Log",
+                        "| date | folder_key | short_id | status | title | url | notes |",
+                        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                        # DRAFT -> VERIFYING (creator-center URL) -> LIVE (real URL)
+                        "| 2026-12-26 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | MW_84 | DRAFT | Lop Bunny | (draft, no public URL) | Saved draft |",
+                        "| 2026-12-26 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | MW_84 | VERIFYING | Lop Bunny | https://makerworld.com/en/my/creator-center/publish-manage?tab=verifying | Verifying |",
+                        "| 2026-12-27 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | MW_84 | LIVE | Lop Bunny | https://makerworld.com/en/models/3871946-floppy-eared-lop-bunny | Live |",
+                        # VERIFYING (parenthetical note) -> WITHDRAWN
+                        "| 2026-12-25 | MW_46AL_Kraken_Octopus_Tentacle_Bracer | MW_46AL | VERIFYING | Kraken Bracer | (pending, draft 11410720) | Submitted |",
+                        "| 2026-12-25 | MW_46AL_Kraken_Octopus_Tentacle_Bracer | MW_46AL | WITHDRAWN | Kraken Bracer | (deleted draft 11410720) | Withdrawn by Kevin |",
+                        # Same numeric ID slug update + alias folder key -> resolves to 01_Universal_Miniature_Bases cleanly
+                        "| 2026-12-27 | MW_Universal_Miniature_Bases_3713706 | 3713706 | LIVE | Miniature Bases 15-170mm - Filled Plates & Maker | https://makerworld.com/en/models/3713706-miniature-bases-15-170mm-filled-plates-maker | Edited in place |",
+                        # VERIFYING -> LIVE with pending URL readback
+                        "| 2026-12-27 | MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack | MW_502 | VERIFYING | Industrial Pipes & Drums | (pending, draft 11461088) | Submitted |",
+                        "| 2026-12-27 | MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack | MW_502 | LIVE | Industrial Pipes & Drums | (live, exact URL pending readback) | Cleared verifying |",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            res1 = exporters.sync_all(drive_root=droot, workspace_root=ws_root)
+            ml1 = res1["muse_publish_log"]
+            self.assertEqual(ml1["conflicts"], [])
+            self.assertEqual(ml1["parse_warnings"], [])
+            self.assertIn("MW_84_Floppy_Eared_Lop_Shelf_Bunny", ml1["promoted_live"])
+            self.assertIn("01_Universal_Miniature_Bases", ml1["promoted_live"])
+            self.assertEqual(ml1["withdrawn"], ["MW_46AL_Kraken_Octopus_Tentacle_Bracer"])
+            self.assertEqual(ml1["live_url_pending"], ["MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack"])
+
+            # Verify stages: MW_502 is published (NOT verifying / NOT ready_to_upload), MW_46AL is withdrawn
+            cat1 = json.loads((droot / "catalog_master.json").read_text(encoding="utf-8"))
+            by_id = {m["id"]: m for m in cat1["models"]}
+            self.assertEqual(by_id["MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack"]["stage"], "published")
+            self.assertEqual(by_id["MW_46AL_Kraken_Octopus_Tentacle_Bracer"]["stage"], "withdrawn")
+            self.assertEqual(
+                by_id["01_Universal_Miniature_Bases"]["makerworld_url"],
+                "https://makerworld.com/en/models/3713706-miniature-bases-15-170mm-filled-plates-maker",
+            )
+
+            # Now append exact public URL for MW_502 -> automatically stamps FB/IG/links.html cleanly!
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(
+                    "| 2026-12-27 | MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack | MW_502 | LIVE | "
+                    "Industrial Pipes & Drums | https://makerworld.com/en/models/3940001-industrial-pipes-and-drums | URL readback |\n"
+                )
+            res2 = exporters.sync_all(drive_root=droot, workspace_root=ws_root)
+            ml2 = res2["muse_publish_log"]
+            self.assertEqual(ml2["conflicts"], [])
+            self.assertEqual(ml2["live_url_pending"], [])
+            self.assertIn("MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack", ml2["promoted_live"])
+            self.assertIn("MW_502_Industrial_Pipes_And_Drums_10pc_Scatter_Pack", ml2["stamped_guides"])
+            self.assertIn(
+                "https://makerworld.com/en/models/3940001-industrial-pipes-and-drums",
+                (ws_root / "pwa_public" / "links.html").read_text(encoding="utf-8"),
+            )
+
 
 class TestVelvetCaliperPublishLogIngestion(unittest.TestCase):
     def test_vc_sync_firewall_conflict_and_idempotency(self) -> None:
@@ -296,6 +397,68 @@ class TestVelvetCaliperPublishLogIngestion(unittest.TestCase):
                 links3["VC_01_Genshin_Istaroth"]["url"],
                 "https://cults3d.com/en/3d-model/art/istaroth-statue",
             )
+
+
+class TestShelvedPersonalModels(unittest.TestCase):
+    def test_shelved_model_excluded_from_upload_queues_and_persists_across_sync(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            droot = base / "!cosplaydad3d"
+            ws_root = base / "ws"
+            _make_mock_cd3d_drive(droot, ws_root)
+
+            # Mark MW_84 as shelved/personal even though it has STLs, real photos, and MakerWorld_Ready/
+            ps_path = droot / "pipeline_state.json"
+            ps = json.loads(ps_path.read_text(encoding="utf-8"))
+            ps.setdefault("models", {})["MW_84_Floppy_Eared_Lop_Shelf_Bunny"] = {
+                "shelved": True,
+                "publish_status": "SHELVED",
+                "published_mw": False,
+                "notes": "Personal gift — never list on MakerWorld",
+            }
+            ps_path.write_text(json.dumps(ps, indent=2), encoding="utf-8")
+
+            res = exporters.sync_all(drive_root=droot, workspace_root=ws_root, stamp_guides=False)
+            self.assertEqual(res["by_stage"].get("shelved"), 1)
+
+            cat = json.loads((droot / "catalog_master.json").read_text(encoding="utf-8"))
+            m84 = next(m for m in cat["models"] if m["id"] == "MW_84_Floppy_Eared_Lop_Shelf_Bunny")
+            self.assertEqual(m84["stage"], "shelved")
+            self.assertTrue(m84["flags"]["shelved"])
+            self.assertFalse(m84["published_mw"])
+
+            # Verify tracker exporter excludes shelved model from Tier 1-6 and lists it only in Shelved section
+            from cosplaydad.ops import command_center as cc
+
+            tracker_out = base / "TRACKER.md"
+            cc.export_makerworld_tracker_md(
+                models=[
+                    {
+                        "id": "MW_96_Personal",
+                        "code": "MW_96",
+                        "title": "Personal Gift",
+                        "stage": "shelved",
+                        "published_mw": False,
+                        "shelved": True,
+                        "publish_status": "SHELVED",
+                        "notes": "Personal gift for Mia — never publish to MakerWorld",
+                        "real_photo_count": 7,
+                        "profile_3mf_count": 1,
+                        "stl_count": 2,
+                        "locked_al": False,
+                        "shot_emberstage": True,
+                        "has_mw_docs_only": False,
+                        "rel_dir": "04_MakerWorld_Models/MW_96_Personal",
+                        "makerworld_url": "",
+                    }
+                ],
+                output_path=tracker_out,
+            )
+            txt = tracker_out.read_text(encoding="utf-8")
+            self.assertIn("Tier 1 — Unpublished, Has Real Photos & 100% `MakerWorld_Ready/` (0)", txt)
+            self.assertIn("Tier 2 — Unpublished & Already Has Real Print Photos (0)", txt)
+            self.assertIn("Shelved / Personal — Not for MakerWorld (1)", txt)
+            self.assertIn("Personal gift for Mia", txt)
 
 
 if __name__ == "__main__":

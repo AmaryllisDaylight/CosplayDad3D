@@ -193,9 +193,11 @@ def test_pwa_and_security_hygiene():
     rules = (WS / "firestore.rules").read_text(encoding="utf-8")
     assert "cosplaydad_forge_users/{uid}" in rules
 
-    # Service Worker bumped to v15 with localhost/api/trycloudflare bypass
+    # Service Worker bumped to v15+ with localhost/api/trycloudflare bypass
     sw = (WS / "pwa_public" / "sw.js").read_text(encoding="utf-8")
-    assert "v15" in sw
+    import re as _re
+    m_sw = _re.search(r"cosplaydad3d-models-v(\d+)", sw)
+    assert m_sw is not None and int(m_sw.group(1)) >= 15, f"Unexpected sw.js cache version: {sw[:120]!r}"
     assert "trycloudflare.com" in sw
     assert "/api/" in sw
 

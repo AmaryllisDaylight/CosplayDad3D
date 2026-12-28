@@ -11,7 +11,7 @@ Un-cheatable truth checker for AutoLab `--domain terrain` builds:
        - Exact multi-system vertical rule thresholds (40k 10th & 11th Ed, Trench Crusade v1.1,
          Kill Team 3rd Ed Volkus/Gallowdark, OnePageRules v3.5)
   4. IP-Safe Metadata Firewall (scans titles, tags, descriptions, and filenames against
-     prohibited third-party tabletop trademarks to protect MakerWorld Exclusive eligibility)
+     prohibited third-party tabletop trademarks to prevent DMCA/trademark takedowns)
 """
 
 from __future__ import annotations

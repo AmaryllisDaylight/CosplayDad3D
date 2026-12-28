@@ -356,6 +356,16 @@ def _card_meta_for_specs(specs, dm_keyword: str) -> tuple[str, str, str]:
 
 ANALYTICS_SCRIPT_TAG = '<script src="/analytics.js" defer></script>'
 
+_RETIRED_ACCESSORIES_CARD_RE = re.compile(
+    r'\n?\s*<a\b[^>]*href=["\'][^"\']*accessories\.html["\'][^>]*>.*?</a>\s*',
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_retired_velvetcaliper_cards(html_text: str) -> str:
+    """Enforce VelvetCaliper paid-catalog firewall: never allow retired accessories.html links in bio hub."""
+    return _RETIRED_ACCESSORIES_CARD_RE.sub("\n\n    ", html_text)
+
 
 def _mirror_hub_html_to_pwa(hub_path: Path, workspace_root: Path) -> Path | None:
     """Mirror `MakerWorld_Bio_Link_Hub_Preview.html` into `pwa_public/links.html` with analytics enabled."""
@@ -363,7 +373,7 @@ def _mirror_hub_html_to_pwa(hub_path: Path, workspace_root: Path) -> Path | None
     if not pwa_dir.exists():
         return None
     pwa_links = pwa_dir / "links.html"
-    content = hub_path.read_text(encoding="utf-8")
+    content = _strip_retired_velvetcaliper_cards(hub_path.read_text(encoding="utf-8"))
     if "/analytics.js" not in content:
         if "</body>" in content:
             content = content.replace("</body>", f"  {ANALYTICS_SCRIPT_TAG}\n</body>", 1)

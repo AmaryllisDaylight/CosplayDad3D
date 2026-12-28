@@ -226,11 +226,33 @@ def pack_plates(
     if project_overrides:
         merged_overrides.update(project_overrides)
 
+    # Studio Rule (prop-qa-gate): NEVER lock per-object `"enable_support": "0"` when the
+    # whole kit is support-free (global `project_overrides["enable_support"] = "0"` only),
+    # so makers can still toggle supports globally in Bambu Studio if desired!
+    any_obj_needs_support = any(
+        str(obj_ov.get("enable_support", "0")) == "1"
+        for _, _, _, objs in plates
+        for _, _, _, _, obj_ov, _, _ in objs
+    )
+    global_sup_enabled = str(merged_overrides.get("enable_support", "0")) == "1"
+    if not any_obj_needs_support and not global_sup_enabled:
+        merged_overrides.setdefault("enable_support", "0")
+        sanitized_plates = []
+        for p_name, p_col, p_fil, objs in plates:
+            clean_objs = []
+            for stl_p, lbl, cx, cy, obj_ov, ext_slot, col_hex in objs:
+                ov_copy = {k: v for k, v in obj_ov.items() if not (k == "enable_support" and str(v) == "0")}
+                clean_objs.append((stl_p, lbl, cx, cy, ov_copy, ext_slot, col_hex))
+            sanitized_plates.append((p_name, p_col, p_fil, clean_objs))
+        plates_to_pack = sanitized_plates
+    else:
+        plates_to_pack = list(plates)
+
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bm = _load_bambu_builder()
     bm.build_native_multiplate_3mf(
-        list(plates),
+        plates_to_pack,
         list(filaments),
         out_path,
         title,

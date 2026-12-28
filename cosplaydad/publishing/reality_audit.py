@@ -838,19 +838,26 @@ def audit_makerworld_package(
             "Visually inspect real photos for: upright orientation, >=3 genuinely distinct camera angles/orientations (no same-orientation dupes; build-plate & raw un-posed auto-count; prompt user if short!), >=1 off-plate real-world context shot, complete assembled/strapped state",
         )
 
-    # 6. AIGC & TITLE FRANCHISE CHECK
+    # 6. AIGC & EXCLUSIVE PROGRAM CHECK (Standing Kevin Dec 26 Ruling: Exclusive OFF ALWAYS!)
     has_tripo = any(pkg_dir.glob("03_Tripo*")) or any("tripo" in p.name.lower() or "meshy" in p.name.lower() for p in pkg_dir.iterdir())
     aigc_yes_in_copy = bool(re.search(r"AIGC\s*=\s*YES", mw_core_copy, re.I))
     aigc_no_in_copy = bool(re.search(r"AIGC\s*=\s*NO", mw_core_copy, re.I))
     excl_off_in_copy = bool(re.search(r"EXCLUSIVE[^:\n]*=\s*OFF", mw_core_copy, re.I))
     excl_on_in_copy = bool(re.search(r"EXCLUSIVE[^:\n]*=\s*(?:ON|YES|ELIGIBLE)", mw_core_copy, re.I))
-    aigc_ok = (aigc_yes_in_copy and excl_off_in_copy) if has_tripo else (excl_off_in_copy or (aigc_no_in_copy and excl_on_in_copy))
+    aigc_ok = (
+        (aigc_yes_in_copy and excl_off_in_copy and not excl_on_in_copy)
+        if has_tripo
+        else (excl_off_in_copy and not excl_on_in_copy)
+    )
     report.add(
         "AIGC",
         f"AIGC=YES:{aigc_yes_in_copy}/NO:{aigc_no_in_copy}, Exclusive=OFF:{excl_off_in_copy}/ON:{excl_on_in_copy}",
         f"Tripo/AI raw folder present={has_tripo}",
         "PASS" if aigc_ok else "FAIL",
-        "" if aigc_ok else "Tripo/Meshy base sculpt requires AIGC=YES and Exclusive=OFF (original CAD requires explicit AIGC=NO & Exclusive=ON/OFF)",
+        "" if aigc_ok else (
+            "MakerWorld Exclusive MUST be OFF always (Kevin Dec 26 standing rule); "
+            "Tripo/Meshy base sculpts also require AIGC=YES"
+        ),
     )
 
     # Extract title options from Upload DOCX
@@ -876,6 +883,21 @@ def audit_makerworld_package(
         "PASS" if tf_ok else "FAIL",
         "; ".join(title_fails + ([f"Banned IP tokens in copy: {copy_ip_fails}"] if copy_ip_fails else [])),
     )
+
+    # 6B. GRIMDAD SUB-BRAND GATE FOR MW_5XX TABLETOP TERRAIN PACKS (Kevin Dec 27 Locked Rule)
+    if re.search(r"(?:^|_)MW_5\d\d(?:_|$)", pkg_dir.name, re.I):
+        gd_fails: list[str] = []
+        if not titles or not any(t.strip().lower().endswith("| grimdad") for t in titles):
+            gd_fails.append("Primary title must end with '| GrimDad' (<=50 chars)")
+        if not any(t.lower() == "grimdad" for t in tags):
+            gd_fails.append("Missing required 'grimdad' tag in 10-tag list")
+        report.add(
+            "GrimDad sub-brand (MW_5XX)",
+            "Title ends with '| GrimDad' + 'grimdad' tag included (approved 8.8% bottom-left lockup)",
+            "Compliant" if not gd_fails else "; ".join(gd_fails),
+            "PASS" if not gd_fails else "FAIL",
+            "; ".join(gd_fails),
+        )
 
     # 7. CROSS-FILE CONSISTENCY SWEEP (garbled strings, Flinn/Flins mix, filename refs)
     cross_fails = []

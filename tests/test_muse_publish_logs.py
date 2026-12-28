@@ -483,3 +483,74 @@ def test_parse_publish_log_handles_grimdad_pipe_in_title(tmp_path: Path) -> None
     assert rows[0].url == "https://makerworld.com/en/models/3937155-industrial-pipes-drums-10-piece-scatter-pack"
     assert rows[0].status == "VERIFYING"
     assert "GrimDad retrofit" in rows[0].notes
+
+
+def test_inplace_edit_verifying_preserves_live_url_and_clears_on_live(tmp_path: Path) -> None:
+    droot = tmp_path / "!cosplaydad3d"
+    ws_root = tmp_path / "ws"
+    _make_mock_cd3d_drive(droot, ws_root)
+
+    log_path = droot / publish_log.PUBLISH_LOG_REL_PATH
+    old_url = "https://makerworld.com/en/models/3917749-horned-jester-cosplay-mask"
+    new_url = "https://makerworld.com/en/models/3917749-jester-mask-the-freak-circus-cosplay"
+    log_path.write_text(
+        "\n".join(
+            [
+                "| date | folder_key | short_id | status | title | url | notes |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                f"| 2026-12-25 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | MW_84 | LIVE | Horned Jester Cosplay Mask | {old_url} | Initial live |",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    # Initial LIVE sync puts old_url into registry + links.html
+    exporters.sync_all(drive_root=droot, workspace_root=ws_root)
+
+    # Now append an in-place edit VERIFYING row (same numeric model ID 3917749)
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write(
+            f"| 2026-12-27 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | 3917749 | VERIFYING | "
+            f"Jester Mask - The Freak Circus Cosplay | {old_url} | In-place edit submitted |\n"
+        )
+
+    res1 = exporters.sync_all(drive_root=droot, workspace_root=ws_root)
+    ml1 = res1["muse_publish_log"]
+    assert ml1["conflicts"] == []
+    assert ml1["verifying"] == []
+    assert ml1["edit_verifying"] == ["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]
+
+    # Old live URL & title MUST stay intact in registry, links.html, and pipeline_state
+    reg1 = json.loads(
+        (droot / "08_Instagram_Advertising_And_MakerWorld_Funnel" / "live_makerworld_links.json").read_text("utf-8")
+    )["models"]
+    assert reg1["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]["url"] == old_url
+    assert reg1["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]["mw_title"] == "Horned Jester Cosplay Mask"
+    assert old_url in (ws_root / "pwa_public" / "links.html").read_text("utf-8")
+    st1 = json.loads((droot / "pipeline_state.json").read_text("utf-8"))["models"]["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]
+    assert st1["published_mw"] is True
+    assert st1["publish_status"] == "LIVE"
+    assert st1["makerworld_url"] == old_url
+    assert st1["edit_verifying"] is True
+    assert st1["pending_edit_title"] == "Jester Mask - The Freak Circus Cosplay"
+
+    # When the edit clears verifying with the new slug, LIVE replaces old slug & clears edit_verifying flags
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write(
+            f"| 2026-12-27 | MW_84_Floppy_Eared_Lop_Shelf_Bunny | 3917749 | LIVE | "
+            f"Jester Mask - The Freak Circus Cosplay | {new_url} | Cleared verifying |\n"
+        )
+    res2 = exporters.sync_all(drive_root=droot, workspace_root=ws_root)
+    ml2 = res2["muse_publish_log"]
+    assert ml2["conflicts"] == []
+    assert ml2["edit_verifying"] == []
+    assert ml2["promoted_live"] == ["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]
+    reg2 = json.loads(
+        (droot / "08_Instagram_Advertising_And_MakerWorld_Funnel" / "live_makerworld_links.json").read_text("utf-8")
+    )["models"]
+    assert reg2["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]["url"] == new_url
+    assert new_url in (ws_root / "pwa_public" / "links.html").read_text("utf-8")
+    st2 = json.loads((droot / "pipeline_state.json").read_text("utf-8"))["models"]["MW_84_Floppy_Eared_Lop_Shelf_Bunny"]
+    assert "edit_verifying" not in st2
+    assert "pending_edit_title" not in st2
+

@@ -187,6 +187,7 @@ class CoverSpec:
     app_hero_y_center: float | None = None
     hero_margin_frac: float = 0.03
     compact_header: bool = False
+    allow_multiline_top_title: bool = False
     split_col_frac: float = 0.45
     # Lighting & atmosphere grading
     rim_rgb: tuple[int, int, int] | None = None        # Override category rim RGB (e.g., per-bauble!)
@@ -766,6 +767,7 @@ def draw_branded_cover_overlay(
     scrim_frac: float = 0.30,
     compact_header: bool = False,
     split_col_frac: float = 0.45,
+    allow_multiline_top_title: bool = False,
 ) -> Image.Image:
     """
     Renders the @CosplayDad3D typography system in the chosen layout while keeping
@@ -887,11 +889,14 @@ def draw_branded_cover_overlay(
 
     else:
         # Top-centered OR compact macro-bleed header (keeps unmistakable @CosplayDad3D identity!)
-        title_line = " ".join(title_text.replace("\n", " ").split())
+        if allow_multiline_top_title and "\n" in title_text:
+            title_lines = [ln.strip() for ln in title_text.split("\n") if ln.strip()][:2]
+        else:
+            title_lines = [" ".join(title_text.replace("\n", " ").split())]
         sub_line = " ".join(sub_text.replace("\n", " ").split())
         is_macro = eff_layout == "macro_bleed" or compact_header
         badge_sz = (36 if is_macro else 40) if not portrait else 35
-        title_sz = (128 if is_macro else 142) if not portrait else 112
+        title_sz = (128 if is_macro else 142) if not portrait else (118 if len(title_lines) > 1 else 112)
         sub_sz = (50 if is_macro else 58) if not portrait else 45
 
         f_badge = load_din(badge_sz, 700, 85)
@@ -901,7 +906,7 @@ def draw_branded_cover_overlay(
         while (f_badge.getbbox(badge_text)[2] - f_badge.getbbox(badge_text)[0]) > w * 0.84 and badge_sz > 22:
             badge_sz -= 2
             f_badge = load_din(badge_sz, 700, 85)
-        while (f_title.getbbox(title_line)[2] - f_title.getbbox(title_line)[0]) > w * 0.885 and title_sz > 54:
+        while any((f_title.getbbox(ln)[2] - f_title.getbbox(ln)[0]) > w * 0.885 for ln in title_lines) and title_sz > 54:
             title_sz -= 3
             f_title = load_din(title_sz, 700, 84)
         while (f_sub.getbbox(sub_line)[2] - f_sub.getbbox(sub_line)[0]) > w * 0.885 and sub_sz > 28:
@@ -922,23 +927,30 @@ def draw_branded_cover_overlay(
         pw, ph = bw + 2 * px_pad, bh + 2 * py_pad
         px0 = (w - pw) // 2
 
-        tb = f_title.getbbox(title_line)
-        tw = tb[2] - tb[0]
-        tx = (w - tw) // 2 - tb[0]
-        ty = y_top + ph + gap_bt - tb[1]
+        sd.rounded_rectangle([px0, y_top + 6, px0 + pw, y_top + ph + 6], radius=ph // 2, fill=(0, 0, 0, 175))
+        od.rounded_rectangle([px0, y_top, px0 + pw, y_top + ph], radius=ph // 2, fill=(*theme.pill_bg, 255))
+        od.text((px0 + px_pad - bb[0], y_top + py_pad - bb[1]), badge_text, font=f_badge, fill=(*theme.pill_fg, 255))
+
+        cur_top = y_top + ph + gap_bt
+        line_gap = max(14, int(title_sz * 0.16))
+        last_bottom = cur_top
+        for idx_ln, ln in enumerate(title_lines):
+            tb = f_title.getbbox(ln)
+            tw_ln = tb[2] - tb[0]
+            th_ln = tb[3] - tb[1]
+            tx = (w - tw_ln) // 2 - tb[0]
+            ty = cur_top - tb[1]
+            sd.text((tx, ty + 7), ln, font=f_title, fill=(0, 0, 0, 210))
+            od.text((tx, ty), ln, font=f_title, fill=(250, 252, 255, 255))
+            last_bottom = cur_top + th_ln
+            cur_top = last_bottom + line_gap
 
         sb = f_sub.getbbox(sub_line)
         sw = sb[2] - sb[0]
         sx = (w - sw) // 2 - sb[0]
-        sy = ty + tb[3] + gap_ts - sb[1]
+        sy = last_bottom + gap_ts - sb[1]
 
-        sd.rounded_rectangle([px0, y_top + 6, px0 + pw, y_top + ph + 6], radius=ph // 2, fill=(0, 0, 0, 175))
-        sd.text((tx, ty + 7), title_line, font=f_title, fill=(0, 0, 0, 210))
         sd.text((sx, sy + 5), sub_line, font=f_sub, fill=(0, 0, 0, 190))
-
-        od.rounded_rectangle([px0, y_top, px0 + pw, y_top + ph], radius=ph // 2, fill=(*theme.pill_bg, 255))
-        od.text((px0 + px_pad - bb[0], y_top + py_pad - bb[1]), badge_text, font=f_badge, fill=(*theme.pill_fg, 255))
-        od.text((tx, ty), title_line, font=f_title, fill=(250, 252, 255, 255))
         od.text((sx, sy), sub_line, font=f_sub, fill=(*theme.subtitle_rgb, 255))
 
     # Optional bottom feature pills (always styled in the category accent color!)
@@ -1114,6 +1126,7 @@ def render_cover(
         scrim_frac=spec.scrim_frac,
         compact_header=spec.compact_header,
         split_col_frac=spec.split_col_frac,
+        allow_multiline_top_title=spec.allow_multiline_top_title,
     )
 
 

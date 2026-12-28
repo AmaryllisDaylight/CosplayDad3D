@@ -77,3 +77,22 @@ def test_render_cover_auto_fit_hero_height_web_and_app(tmp_path: Path) -> None:
     app = cse.render_cover(spec, size=(1800, 2400))
     assert web.size == (2400, 1800)
     assert app.size == (1800, 2400)
+
+    spec_ml = cse.CoverSpec(
+        model_id="MW_TEST_ML",
+        model_name="Test Multiline Portrait",
+        category="cosplay_props",
+        layout="left_split",
+        src_path=str(src),
+        badge_text="COSPLAY MASK • 1-PIECE PRINT",
+        title_text="JESTER MASK\nTHE FREAK CIRCUS",
+        sub_text="CARVED PAINT GROOVES • ADULT M-XL FIT",
+        bottom_pills=["256mm 1-PIECE FIT", "ADULT M-XL FIT"],
+        auto_fit_hero_height=True,
+        target_hero_height_frac=0.80,
+        app_target_hero_height_frac=0.76,
+        compact_header=True,
+        allow_multiline_top_title=True,
+    )
+    app_ml = cse.render_cover(spec_ml, size=(1800, 2400))
+    assert app_ml.size == (1800, 2400)

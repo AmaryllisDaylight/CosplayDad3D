@@ -449,6 +449,7 @@ def ingest_makerworld_publish_log(
         "live_url_pending": [],
         "stamped_guides": [],
         "verifying": [],
+        "edit_verifying": [],
         "restricted": [],
         "withdrawn": [],
         "draft": [],
@@ -476,6 +477,7 @@ def ingest_makerworld_publish_log(
 
     # Fold rows chronologically per resolved canonical folder_key; detect genuine intra-log URL conflicts
     latest_by_folder: Dict[str, PublishLogRow] = {}
+    last_live_by_folder: Dict[str, PublishLogRow] = {}
     resolved_dirs: Dict[str, Optional[Path]] = {}
     intra_conflicts: Dict[str, Dict[str, Any]] = {}
     for row in rows:
@@ -526,6 +528,10 @@ def ingest_makerworld_publish_log(
                     notes=row.notes,
                     raw_status=row.raw_status,
                 )
+        if row.status == "LIVE" and row.url:
+            last_live_by_folder[canon_key] = row
+        elif row.status in ("RESTRICTED", "WITHDRAWN"):
+            last_live_by_folder.pop(canon_key, None)
         latest_by_folder[canon_key] = row
 
     result["unique_folders"] = len(latest_by_folder)
@@ -763,6 +769,10 @@ def ingest_makerworld_publish_log(
             if st_entry.get("url_pending_stamp"):
                 st_entry.pop("url_pending_stamp", None)
                 state_dirty = True
+            for pending_k in ("edit_verifying", "pending_edit_title", "pending_edit_date", "pending_edit_notes"):
+                if pending_k in st_entry:
+                    st_entry.pop(pending_k, None)
+                    state_dirty = True
             for k, v in updates.items():
                 if st_entry.get(k) != v:
                     st_entry[k] = v
@@ -775,6 +785,56 @@ def ingest_makerworld_publish_log(
 
         # ---- VERIFYING ----
         elif row.status == "VERIFYING":
+            # In-place edits on an already-LIVE listing (same numeric MakerWorld model ID) keep the
+            # old version LIVE on MakerWorld until verifying clears — NEVER wipe it from live links
+            # or links.html! Only initial unpublished submissions move to publish_status="VERIFYING".
+            prior_live = last_live_by_folder.get(folder_key)
+            prior_live_url = (prior_live.url if prior_live else "") or (
+                existing_url if folder_key in live_models else ""
+            )
+            row_mid = extract_makerworld_model_id(row.url)
+            prior_mid = extract_makerworld_model_id(prior_live_url)
+            is_live_edit = bool(prior_live_url and row_mid and prior_mid and row_mid == prior_mid)
+
+            if is_live_edit:
+                st_entry = state_models.setdefault(folder_key, {})
+                live_title = (
+                    str(existing_live.get("mw_title") or "").strip()
+                    or (prior_live.title if prior_live else "")
+                    or str(st_entry.get("makerworld_title") or "").strip()
+                )
+                desired = {
+                    "completed": True,
+                    "published_mw": True,
+                    "publish_status": "LIVE",
+                    "printed": True,
+                    "makerworld_url": prior_live_url,
+                    "edit_verifying": True,
+                    "pending_edit_date": row.date,
+                    "pending_edit_notes": row.notes,
+                }
+                if live_title:
+                    desired["makerworld_title"] = live_title
+                if row.title:
+                    desired["pending_edit_title"] = row.title
+                if not st_entry.get("completed_date") and prior_live and prior_live.date:
+                    desired["completed_date"] = prior_live.date
+                for k, v in desired.items():
+                    if st_entry.get(k) != v:
+                        st_entry[k] = v
+                        state_dirty = True
+                if folder_key not in live_models:
+                    live_models[folder_key] = {
+                        "short_id": (prior_live.short_id if prior_live else row.short_id) or folder_key,
+                        "mw_title": live_title or folder_key.replace("_", " "),
+                        "url": prior_live_url,
+                        "dm_keyword": str(existing_live.get("dm_keyword") or ""),
+                        "updated_at": now_iso,
+                    }
+                    reg_dirty = True
+                result["edit_verifying"].append(folder_key)
+                continue
+
             # Never mark published, never add to live_makerworld_links.json
             if folder_key in live_models:
                 del live_models[folder_key]
@@ -787,6 +847,10 @@ def ingest_makerworld_publish_log(
                 )
 
             st_entry = state_models.setdefault(folder_key, {})
+            for pending_k in ("edit_verifying", "pending_edit_title", "pending_edit_date", "pending_edit_notes"):
+                if pending_k in st_entry:
+                    st_entry.pop(pending_k, None)
+                    state_dirty = True
             desired = {
                 "completed": False,
                 "published_mw": False,
@@ -822,6 +886,10 @@ def ingest_makerworld_publish_log(
                 scrub_url_from_guides(model_dir, existing_url)
 
             st_entry = state_models.setdefault(folder_key, {})
+            for pending_k in ("edit_verifying", "pending_edit_title", "pending_edit_date", "pending_edit_notes"):
+                if pending_k in st_entry:
+                    st_entry.pop(pending_k, None)
+                    state_dirty = True
             validated_restricted_url = row.url
             if validated_restricted_url:
                 try:
@@ -856,6 +924,10 @@ def ingest_makerworld_publish_log(
                 stale_url=existing_url or None,
             )
             st_entry = state_models.setdefault(folder_key, {})
+            for pending_k in ("edit_verifying", "pending_edit_title", "pending_edit_date", "pending_edit_notes"):
+                if pending_k in st_entry:
+                    st_entry.pop(pending_k, None)
+                    state_dirty = True
             desired = {
                 "completed": False,
                 "published_mw": False,

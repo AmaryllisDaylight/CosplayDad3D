@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """
-MW_307 Production Split, Keyed Alignment Kit, Foundry Shield Mark & Bambu 3MF Packer
-====================================================================================
+MW_307 Production Split, Keyed Alignment Kit & Bambu 3MF Packer (V7 Clean Unmarked)
+===================================================================================
 Miss Fortune — Broken Covenant Prestige Pistol (370.0 mm Adult Cosplay Scale)
 
-Takes the unanimously winning AutoLab R05 Champion (`95.15% Sil-IoU`, `96.08% Outer-IoU`,
-`0/0/0/1` closed watertight manifold) and engineers the print-ready Bambu 256×256 kit:
-  1. Machines a subtle flat oval maker's pad on the hidden underside of the flared bell
-     pommel and debosses the official Primary Armorer's Shield (`COSPLAY / DAD 3D`,
-     22.0 mm width, 0.72 mm deep) via `apply_foundry_mark_to_flat_face`.
-  2. Splits cleanly at architectural shoulder `gx = 148.0 mm` (ONLY ONE seam on the
-     entire 370 mm pistol; leaves barrel, cowl, trefoil drum, trigger guard, and curved
-     grip 100% seamless!).
+Takes the V7 Class-A Surface-Craft Pistol (`0/0/0/1` closed watertight manifold,
+ZERO exterior maker mark, ZERO sawtooth pixel texture, ZERO coarse faceting) and
+engineers the print-ready Bambu 256×256 single-plate kit:
+  1. Preserves the full, silky-smooth UNMARKED convex baroque bell pommel dome
+     (NO maker's mark on the outside of the prop!).
+  2. Splits cleanly at architectural shoulder `gx = 148.0 mm` (lower cradle begins at
+     `gx = 150.5 mm`, so `01_Front_Muzzle_Barrel` has a 100% clean flat circular PEI
+     foot with ZERO hanging split-seam slivers!).
   3. Carves DUAL Goldilocks-clearance self-centering hex anti-twist sockets (`+0.19 mm/side`
      XY slip gap, `+0.28 mm` Z end gap, `1.0 mm` lead-in chamfer) with TWO horizontal-grain
      printable hex alignment keys (`20 mm` main core + `10 mm` upper anti-twist key).
-  4. Audits every part (`0/0/0/1` watertight + DfAM + CoM stability + `0.0000 mm³` key clash).
-  5. Packs native Bambu Studio `.3mf` (`MW_307_Miss_Fortune_Broken_Covenant_Prestige_Pistol.3mf`)
-     with all 4 separate clickable `<object>` parts fitting cleanly on ONE 256×256 plate
-     (print Plate 1 twice for Miss Fortune's dual-wield pair!) and runs `plate_audit` + 3D render.
+  4. Audits every part (`0/0/0/1` watertight + `audit_surface_spikes` + DfAM + CoM stability
+     + `0.0000 mm³` key clash).
+  5. Packs native Bambu Studio `.3mf` (`0.20mm Standard @BBL P2S` with Studio Easy-Peel
+     Single-Wall Slim Tree Supports: `tree_slim`, `tree_support_wall_count=1`,
+     `support_top_z_distance=0.3`, `support_object_xy_distance=0.7`, `42°` threshold)
+     and runs BOTH `plate_audit` (3D visual plate check) AND real Bambu Studio CLI
+     slicer QA (`cosplaydad.cad.bambu_slice_qa`)!
 """
 
 from __future__ import annotations
@@ -33,107 +36,20 @@ import manifold3d as mf
 import numpy as np
 import trimesh
 
-from cosplaydad.cad.geom_utils import batch_diff, batch_union, loft_rings_manifold
-from cosplaydad.cad.parts.print_assembly import (
-    apply_foundry_mark_to_flat_face,
-    pack_and_audit_3mf,
-    split_manifold_localized,
+from cosplaydad.cad.bambu_slice_qa import audit_3mf_bambu_warnings
+from cosplaydad.cad.geom_utils import batch_union, loft_rings_manifold
+from cosplaydad.cad.parts.print_assembly import pack_and_audit_3mf, split_manifold_localized
+from cosplaydad.cad.stl_io import (
+    audit_dfam_part,
+    audit_prop_stl,
+    audit_surface_spikes,
+    export_watertight_stl,
 )
-from cosplaydad.cad.stl_io import audit_dfam_part, audit_prop_stl, export_watertight_stl
 from cosplaydad.config import find_drive_root
 
-from pistol_engine import PistolSculptConfig, _grip_station_tables, build_pistol_manifold_gun_frame
-
+from pistol_engine import PistolSculptConfig, build_pistol_manifold_gun_frame
 
 SPLIT_GX_MM = 148.0
-
-
-def _rigid_transform_4x4(m: mf.Manifold, mat4: np.ndarray) -> mf.Manifold:
-    return m.transform(mat4[:3, :4].tolist())
-
-
-def _apply_pommel_foundry_mark(gun_m: mf.Manifold) -> Tuple[mf.Manifold, Dict[str, Any]]:
-    """
-    Machine a subtle flat oval maker's pad on the hidden underside crown of the flared
-    bell pommel and deboss the official `COSPLAY / DAD 3D` Primary Armorer's Shield (22 mm).
-    """
-    # Compute exact pommel bottom tangent plane from _grip_station_tables()
-    top_arr, bot_arr, _ = _grip_station_tables()
-    last_top = top_arr[-1]
-    last_bot = bot_arr[-1]
-    c_end = 0.5 * (last_top + last_bot)
-    d_end = last_top - last_bot
-    u_xz = d_end / max(1e-9, float(np.linalg.norm(d_end)))  # points toward backstrap-rear-up
-    # Outward normal pointing DOWN-RIGHT along pommel cap axis
-    out_xz = np.array([u_xz[1], -u_xz[0]], dtype=np.float64)
-    if out_xz[1] > 0.0:
-        out_xz = -out_xz
-    out_xz /= max(1e-9, float(np.linalg.norm(out_xz)))
-
-    # Build orthonormal frame (X_loc = u_xz, Y_loc = +Y_gun, Z_loc = -out_xz [pointing INTO grip])
-    # Check handedness: u_xz x Y_gun -> in XZ plane: (u_x, 0, u_z) x (0, 1, 0) = (-u_z, 0, u_x)
-    x_ax = np.array([u_xz[0], 0.0, u_xz[1]], dtype=np.float64)
-    y_ax = np.array([0.0, 1.0, 0.0], dtype=np.float64)
-    z_ax = np.cross(x_ax, y_ax)  # points INTO grip (opposite out_xz)!
-    if np.dot(z_ax, np.array([out_xz[0], 0.0, out_xz[1]])) > 0.0:
-        x_ax = -x_ax
-        z_ax = np.cross(x_ax, y_ax)
-    z_ax /= max(1e-9, float(np.linalg.norm(z_ax)))
-
-    # Map gun -> local frame where pommel outward face points along -Z_loc
-    R = np.vstack([x_ax, y_ax, z_ax])  # rows are local axes in gun coords -> p_loc = R @ (p_gun - origin)
-    origin = np.array([c_end[0], 0.0, c_end[1]], dtype=np.float64)
-    T_gun_to_loc = np.eye(4, dtype=np.float64)
-    T_gun_to_loc[:3, :3] = R
-    T_gun_to_loc[:3, 3] = -(R @ origin)
-    T_loc_to_gun = np.linalg.inv(T_gun_to_loc)
-
-    m_loc = _rigid_transform_4x4(gun_m, T_gun_to_loc)
-
-    # Measure actual pommel bottom extent in local frame (points near x_loc in [-30..30], y_loc in [-28..28])
-    mesh_loc = m_loc.to_mesh()
-    vl = np.asarray(mesh_loc.vert_properties[:, :3], dtype=np.float64)
-    near_pom = (np.abs(vl[:, 0]) < 32.0) & (np.abs(vl[:, 1]) < 28.0) & (vl[:, 2] < 12.0)
-    z_min_pom = float(vl[near_pom, 2].min())
-
-    # Slice off ONLY the bottom 2.2 mm dome tip locally (inside pommel box) to form a crisp flat oval pad!
-    z_pad = z_min_pom + 2.2
-    pad_slice_verts = vl[near_pom & (vl[:, 2] <= z_pad + 0.6)]
-    pad_w_x = float(pad_slice_verts[:, 0].max() - pad_slice_verts[:, 0].min()) if len(pad_slice_verts) > 10 else 0.0
-    pad_w_y = float(pad_slice_verts[:, 1].max() - pad_slice_verts[:, 1].min()) if len(pad_slice_verts) > 10 else 0.0
-    pad_cx = float(0.5 * (pad_slice_verts[:, 0].max() + pad_slice_verts[:, 0].min())) if len(pad_slice_verts) > 10 else 0.0
-
-    # Ensure flat pad easily fits 22.0 mm shield (inscribed radius >= 13.4 mm -> min dim >= 27.5 mm)
-    if min(pad_w_x, pad_w_y) < 28.0:
-        z_pad = z_min_pom + 3.2
-        pad_slice_verts = vl[near_pom & (vl[:, 2] <= z_pad + 0.6)]
-        pad_w_x = float(pad_slice_verts[:, 0].max() - pad_slice_verts[:, 0].min())
-        pad_w_y = float(pad_slice_verts[:, 1].max() - pad_slice_verts[:, 1].min())
-        pad_cx = float(0.5 * (pad_slice_verts[:, 0].max() + pad_slice_verts[:, 0].min()))
-
-    print(f"Pommel flat maker's pad: z_min={z_min_pom:.2f}, z_pad={z_pad:.2f}, oval={pad_w_x:.1f} x {pad_w_y:.1f} mm, cx={pad_cx:.2f}")
-
-    # Trim only the tiny crown below z_pad inside the local pommel box
-    trim_box = mf.Manifold.cube([75.0, 65.0, 12.0], center=True).translate([pad_cx, 0.0, z_pad - 6.0])
-    m_loc_flat = m_loc - trim_box
-
-    # Deboss official Primary Armorer's Shield (`COSPLAY / DAD 3D`, 22.0 mm, 0.72 mm deep)
-    shield_w = 22.0
-    m_loc_marked = apply_foundry_mark_to_flat_face(
-        m_loc_flat,
-        center_xyz=(pad_cx, 0.0, z_pad),
-        face_normal="-z",
-        shield_width_mm=shield_w,
-        max_depth_mm=0.72,
-        grid_step_mm=0.15,
-    )
-    gun_marked = _rigid_transform_4x4(m_loc_marked, T_loc_to_gun)
-    return gun_marked, {
-        "location": "hidden_pommel_buttcap_flat_oval_pad",
-        "shield_width_mm": shield_w,
-        "deboss_depth_mm": 0.72,
-        "pad_dims_mm": [round(pad_w_x, 2), round(pad_w_y, 2)],
-    }
 
 
 def _build_goldilocks_hex_key_x(
@@ -150,13 +66,12 @@ def _build_goldilocks_hex_key_x(
     hexagonal anti-twist alignment key (along gun X axis) + matching self-centering
     mortise cutter with flared split-plane lead-in chamfer.
     """
+
     def _hex_ring_x(x_val: float, af: float) -> np.ndarray:
         r_circ = af / math.sqrt(3.0)
-        # Flat hex sides on top/bottom (±Z) so printing flat along Z=0 has maximal bed contact!
         angs = np.deg2rad([0.0, 60.0, 120.0, 180.0, 240.0, 300.0])
         return np.column_stack([np.full(6, x_val), r_circ * np.cos(angs), r_circ * np.sin(angs)])
 
-    # Printable key: 4 clean lofted rings -> 0 degenerate triangles guaranteed!
     af_k = across_flats_mm
     hl_k = half_length_mm
     key_local_x = loft_rings_manifold(
@@ -170,8 +85,6 @@ def _build_goldilocks_hex_key_x(
         cap_end=True,
     )
 
-    # Matching Goldilocks mortise cutter with +0.19 mm/side XY slip gap, +0.28 mm Z tip gap,
-    # and self-centering lead-in flare right at split plane x = 0!
     af_m = af_k + 2.0 * xy_clearance_per_side_mm
     hl_m = hl_k + z_end_clearance_mm
     af_mouth = af_m + 2.0 * lead_in_chamfer_mm
@@ -192,7 +105,6 @@ def _build_goldilocks_hex_key_x(
     cx, cy, cz = center
     return {
         "key_world": key_local_x.translate([cx, cy, cz]),
-        # Already oriented along X with flat hex faces on ±Z -> horizontal filament grain on PEI!
         "key_local_printable": key_local_x,
         "mortise_cutter": mort_local_x.translate([cx, cy, cz]),
         "specs": {
@@ -222,29 +134,25 @@ def main() -> None:
     for d in (stl_dir, prof_dir, kit_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    print("=== 1. Building Locked Ergonomic V6 Champion Manifold (370.0 mm Adult Cosplay Scale) ===")
-    cfg = PistolSculptConfig(version=6)
-    gun_raw = build_pistol_manifold_gun_frame(cfg)
-    gb0 = gun_raw.bounding_box()
-    print(f"Raw champion gun bbox: {[round(float(x), 2) for x in gb0]}")
+    print("=== 1. Building V7 Class-A Surface-Craft Pistol (370.0 mm, UNMARKED Exterior) ===")
+    cfg = PistolSculptConfig(version=7)
+    gun_clean = build_pistol_manifold_gun_frame(cfg)
+    gb0 = gun_clean.bounding_box()
+    print(f"V7 gun bbox: {[round(float(x), 2) for x in gb0]} | raw_tris={gun_clean.num_tri():,}")
 
-    print("\n=== 2. Applying Official Primary Armorer's Shield (COSPLAY / DAD 3D, 22 mm) ===")
-    gun_marked, mark_info = _apply_pommel_foundry_mark(gun_raw)
-    print("Foundry Mark Info:", json.dumps(mark_info, indent=2))
-
-    # Export full assembled single-piece reference STL (upright resting cleanly on Z=0 for reference/resin!)
+    # Export full assembled single-piece reference STL (upright resting cleanly on Z=0, NO external mark!)
     full_ref_stl = stl_dir / "00_Full_Assembled_Display_Reference.stl"
-    export_watertight_stl(_place_on_bed_z0(gun_marked), full_ref_stl)
+    export_watertight_stl(_place_on_bed_z0(gun_clean), full_ref_stl, max_tris=480_000)
     qa_full = audit_prop_stl(full_ref_stl)
+    sp_full = audit_surface_spikes(full_ref_stl)
     print("Full Assembled Reference QA:", json.dumps(qa_full, indent=2))
-    assert qa_full["qa_pass"], "Full assembled reference failed watertight QA!"
+    print("Full Assembled Surface Spikes:", json.dumps(sp_full, indent=2))
+    assert qa_full["qa_pass"] and sp_full["surface_clean"], "Full assembled reference failed QA!"
 
-    print(f"\n=== 3. Splitting at Architectural Shoulder gx = {SPLIT_GX_MM:.1f} mm + Carving Dual Hex Alignment Sockets ===")
-    front_raw, rear_raw = split_manifold_localized(gun_marked, axis="x", cut_pos=SPLIT_GX_MM, keep_largest_each=True)
+    print(f"\n=== 2. Splitting at Architectural Shoulder gx = {SPLIT_GX_MM:.1f} mm + Carving Dual Hex Alignment Sockets ===")
+    front_raw, rear_raw = split_manifold_localized(gun_clean, axis="x", cut_pos=SPLIT_GX_MM, keep_largest_each=True)
 
-    # Dual Goldilocks-clearance self-centering hex alignment keys (asymmetric placement = impossible to assemble upside-down!):
-    #   Key 1: Heavy-duty main core hex key (AF=20 mm, half_len=26 mm -> 52 mm long) at barrel core (148, 0, -2.5)
-    #   Key 2: Upper anti-twist dorsal hex key (AF=10 mm, half_len=18 mm -> 36 mm long) at dorsal bridge (148, 0, +24.5)
+    # Dual Goldilocks-clearance self-centering hex alignment keys (asymmetric = impossible to assemble upside-down!)
     key1 = _build_goldilocks_hex_key_x(
         across_flats_mm=20.0,
         half_length_mm=26.0,
@@ -268,7 +176,6 @@ def main() -> None:
     front_socketed = front_raw - mortises
     rear_socketed = rear_raw - mortises
 
-    # Verify ZERO clash (0.0000 mm³) between installed world keys and both socketed parts!
     clash_f1 = (front_socketed ^ key1["key_world"]).volume()
     clash_r1 = (rear_socketed ^ key1["key_world"]).volume()
     clash_f2 = (front_socketed ^ key2["key_world"]).volume()
@@ -277,45 +184,40 @@ def main() -> None:
     assert max(clash_f1, clash_r1, clash_f2, clash_r2) < 1e-4, "Key clash detected!"
 
     # Orient ALL 4 parts cleanly onto Bambu PEI Z=0 bed!
-    #   Part 1 (Front Barrel, gx: 0 -> 148): rotate +90° around Y -> (gx, gy, gz) -> (gz, gy, -gx)
-    #     so gx = 148.0 flat cut plane lies dead-flat on Z = 0, and muzzle gx = 0.0 points straight UP (+Z = 148 mm)!
     p1_bed = _place_on_bed_z0(front_socketed.rotate([0.0, 90.0, 0.0]))
-
-    #   Part 2 (Rear Receiver + Trefoil Drum + Trigger Guard + Curved Grip, gx: 148 -> 370):
-    #     rotate -90° around Y -> (gx, gy, gz) -> (-gz, gy, gx)
-    #     so gx = 148.0 flat cut plane lies dead-flat on Z = 0, and grip pommel points UP (+Z = 222 mm)!
-    #     Both sculpted trefoil medallions stand strictly VERTICAL (zero top/bottom stair-stepping)!
     p2_bed = _place_on_bed_z0(rear_socketed.rotate([0.0, -90.0, 0.0]))
-
-    #   Keys 1 & 2: flat hex face down on PEI bed (horizontal grain = 5x shear strength!)
-    #   Rotate 90 deg around Z so long axis lies along Y (clean compact placement next to P1/P2)
+    # Ensure P2 fits cleanly side-by-side in right column (narrower X, longer Y)
+    bb2 = p2_bed.bounding_box()
+    if (bb2[3] - bb2[0]) > (bb2[4] - bb2[1]):
+        p2_bed = _place_on_bed_z0(p2_bed.rotate([0.0, 0.0, 90.0]))
     k1_bed = _place_on_bed_z0(key1["key_local_printable"].rotate([0.0, 0.0, 90.0]))
     k2_bed = _place_on_bed_z0(key2["key_local_printable"].rotate([0.0, 0.0, 90.0]))
 
     parts_out = [
-        ("01_Front_Muzzle_Barrel.stl", p1_bed),
-        ("02_Rear_Receiver_Drum_Grip.stl", p2_bed),
-        ("03_Main_Hex_Alignment_Key.stl", k1_bed),
-        ("04_Upper_AntiTwist_Hex_Key.stl", k2_bed),
+        ("01_Front_Muzzle_Barrel.stl", p1_bed, 260_000),
+        ("02_Rear_Receiver_Drum_Grip.stl", p2_bed, 340_000),
+        ("03_Main_Hex_Alignment_Key.stl", k1_bed, 50_000),
+        ("04_Upper_AntiTwist_Hex_Key.stl", k2_bed, 50_000),
     ]
 
-    print("\n=== 4. Exporting & Auditing All 4 Bambu-Oriented Print STLs ===")
+    print("\n=== 3. Exporting & Auditing All 4 Bambu-Oriented Print STLs ===")
     part_reports: Dict[str, Any] = {}
     stl_paths: Dict[str, Path] = {}
-    for fname, mani in parts_out:
+    for fname, mani, tri_cap in parts_out:
         p = stl_dir / fname
-        export_watertight_stl(mani, p)
+        export_watertight_stl(mani, p, max_tris=tri_cap)
         shutil.copy2(p, kit_dir / fname)
         qa = audit_prop_stl(p)
+        sp = audit_surface_spikes(p)
         dfam = audit_dfam_part(p)
         tm = trimesh.load_mesh(str(p), force="mesh", process=False)
         com = [round(float(x), 2) for x in tm.center_mass]
-        # Compute Z0 contact bounding box so we verify CoM sits cleanly over base polygon!
         z0_verts = tm.vertices[tm.vertices[:, 2] <= 0.15]
         z0_x_range = [round(float(z0_verts[:, 0].min()), 1), round(float(z0_verts[:, 0].max()), 1)] if len(z0_verts) else [0, 0]
         z0_y_range = [round(float(z0_verts[:, 1].min()), 1), round(float(z0_verts[:, 1].max()), 1)] if len(z0_verts) else [0, 0]
         part_reports[fname] = {
             "qa": qa,
+            "surface_spikes": sp,
             "dfam": dfam,
             "center_of_mass_mm": com,
             "z0_base_x_mm": z0_x_range,
@@ -332,66 +234,46 @@ def main() -> None:
         )
         print(
             f"  {fname:34s} | dims={qa['dims_mm']} | tris={qa['triangles']:6d} | "
-            f"watertight={is_wt} (0/0/0/1) | Z0_area={z0_area:.0f}mm² | "
-            f"CoM_XY=({com[0]:+.1f},{com[1]:+.1f}) in Z0 X={z0_x_range} Y={z0_y_range}"
+            f"cliff={sp['cliff_area_pct']:.2f}% | watertight={is_wt} | Z0_area={z0_area:.0f}mm² | "
+            f"CoM_XY=({com[0]:+.1f},{com[1]:+.1f})"
         )
-        assert is_wt, f"{fname} failed 0/0/0/1 watertight QA: {qa}"
+        assert is_wt and sp["surface_clean"], f"{fname} failed QA: {qa} / {sp}"
 
-    print("\n=== 5. Packing Native Bambu Studio 3MF & Running Mandatory 3D Plate Audit ===")
-    # Check XY dims of all 4 parts so they pack cleanly on ONE single 256×256 plate with >= 16 mm gap!
-    d1 = part_reports["01_Front_Muzzle_Barrel.stl"]["qa"]["dims_mm"]
-    d2 = part_reports["02_Rear_Receiver_Drum_Grip.stl"]["qa"]["dims_mm"]
-    d3 = part_reports["03_Main_Hex_Alignment_Key.stl"]["qa"]["dims_mm"]
-    d4 = part_reports["04_Upper_AntiTwist_Hex_Key.stl"]["qa"]["dims_mm"]
-    print(f"Plate footprint check: P1={d1[:2]}, P2={d2[:2]}, K1={d3[:2]}, K2={d4[:2]}")
-
-    # Rotate P2 by 90 deg around Z if needed so P1 (116x116) & P2 (66x146) sit side-by-side cleanly!
-    if d2[0] > d2[1]:
-        p2_bed_rot = _place_on_bed_z0(p2_bed.rotate([0.0, 0.0, 90.0]))
-        export_watertight_stl(p2_bed_rot, stl_paths["02_Rear_Receiver_Drum_Grip.stl"])
-        shutil.copy2(stl_paths["02_Rear_Receiver_Drum_Grip.stl"], kit_dir / "02_Rear_Receiver_Drum_Grip.stl")
-        qa2r = audit_prop_stl(stl_paths["02_Rear_Receiver_Drum_Grip.stl"])
-        dfam2r = audit_dfam_part(stl_paths["02_Rear_Receiver_Drum_Grip.stl"])
-        part_reports["02_Rear_Receiver_Drum_Grip.stl"]["qa"] = qa2r
-        part_reports["02_Rear_Receiver_Drum_Grip.stl"]["dfam"] = dfam2r
-        d2 = qa2r["dims_mm"]
-        print(f"  Rotated P2 90° around Z for ultra-clean single-plate side-by-side layout: dims={d2}")
-
-    # Coordinates on 256×256 Bambu plate (origin 0..256, 128=center):
-    #   Left column (X = 72):
-    #     - P1 Front Barrel (~116 × 116 mm) centered at (70.0, 74.0) -> X:[12..128], Y:[16..132]
-    #     - K1 Main Hex Key (~23 × 52 mm) centered at (52.0, 184.0) -> X:[40..64], Y:[158..210]
-    #     - K2 Upper Hex Key (~12 × 36 mm) centered at (96.0, 184.0) -> X:[90..102], Y:[166..202]
-    #   Right column (X = 192):
-    #     - P2 Rear Receiver + Grip (~67 × 147 mm) centered at (190.0, 128.0) -> X:[156..224], Y:[54..202]
-    # Minimum gap between P1 (X max ~128) and P2 (X min ~156) = 28 mm! Edge margin >= 12 mm everywhere!
+    print("\n=== 4. Packing Native Bambu Studio 3MF (0.20mm Standard + Easy-Peel Single-Wall Tree Supports) ===")
+    # Mandatory Studio Easy-Peel Single-Wall Slim Tree Support Standard (`prop-qa-gate`):
+    easy_peel_tree = {
+        "enable_support": "1",
+        "support_type": "tree(auto)",
+        "support_style": "tree_slim",
+        "tree_support_wall_count": "1",
+        "support_on_build_plate_only": "1",
+        "support_threshold_angle": "42",
+        "support_top_z_distance": "0.3",
+        "support_bottom_z_distance": "0.3",
+        "support_object_xy_distance": "0.7",
+        "support_interface_top_layers": "2",
+        "support_interface_bottom_layers": "2",
+    }
     ov_barrel = {
-        "layer_height": "0.16",
         "wall_loops": "3",
         "sparse_infill_density": "12%",
         "sparse_infill_pattern": "gyroid",
         "brim_type": "outer_only",
         "brim_width": "8",
-        "enable_support": "1",
-        "support_type": "tree(auto)",
-        "support_on_build_plate_only": "1",
+        **easy_peel_tree,
     }
     ov_rear = {
-        "layer_height": "0.16",
         "wall_loops": "3",
         "sparse_infill_density": "12%",
         "sparse_infill_pattern": "gyroid",
         "brim_type": "outer_only",
         "brim_width": "10",
-        "enable_support": "1",
-        "support_type": "tree(auto)",
-        "support_on_build_plate_only": "1",
+        **easy_peel_tree,
     }
     ov_keys = {
-        "layer_height": "0.16",
-        "wall_loops": "4",
-        "sparse_infill_density": "25%",
-        "sparse_infill_pattern": "gyroid",
+        "wall_loops": "5",
+        "sparse_infill_density": "100%",
+        "sparse_infill_pattern": "rectilinear",
         "brim_type": "no_brim",
         "brim_width": "0",
         "enable_support": "0",
@@ -417,27 +299,31 @@ def main() -> None:
         plates_spec=plates_spec,
         filaments=filaments,
         out_3mf=out_3mf,
-        title="MW_307 Miss Fortune Broken Covenant Prestige Pistol (370mm Adult Cosplay)",
+        title="MW_307 Miss Fortune Broken Covenant Prestige Pistol (370mm Adult Cosplay V7)",
         audit_out_dir=prof_dir,
         render_3d=True,
     )
     shutil.copy2(out_3mf, kit_dir / out_3mf.name)
 
+    print("\n=== 5. Running Real Bambu Studio CLI Slicer QA (`bambu_slice_qa`) ===")
+    slicer_rep = audit_3mf_bambu_warnings(out_3mf, plate=0, timeout=240)
+    print("Bambu Studio Slicer QA:", json.dumps(slicer_rep, indent=2, default=str))
+
     summary = {
         "asset_id": "MW_307_Miss_Fortune_Broken_Covenant_Prestige_Pistol",
-        "champion_round": "R05",
+        "version": "V7_ClassA_SurfaceCraft_Unmarked",
         "target_length_mm": 370.0,
         "split_plane_gx_mm": SPLIT_GX_MM,
-        "foundry_mark": mark_info,
+        "foundry_mark": "NONE (intentionally removed per user directive — no external mark on prop)",
         "alignment_keys": [key1["specs"], key2["specs"]],
         "parts": part_reports,
         "out_3mf": str(out_3mf),
         "plate_audit": audit_rep if isinstance(audit_rep, dict) else {"result": audit_rep},
+        "bambu_slicer_qa": slicer_rep,
     }
     (kit_dir / "mw307_print_kit_report.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
-    print("\n=== PRINT KIT & 3MF AUDIT COMPLETE ===")
+    print("\n=== PRINT KIT, 3MF PLATE AUDIT & BAMBU SLICER QA COMPLETE ===")
     print("  3MF:", out_3mf)
-    print("  Plate Audit Result:", json.dumps(audit_rep, indent=2, default=str))
 
 
 if __name__ == "__main__":

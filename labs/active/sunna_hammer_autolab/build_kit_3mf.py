@@ -115,10 +115,10 @@ BARREL_PIN_OFFSETS_YZ = [
     (-68.0, 0.0),
 ]
 COLLAR_PIN_OFFSETS_YZ = [
-    (+52.0, +52.0),
-    (-52.0, +52.0),
-    (+52.0, -52.0),
-    (-52.0, -52.0),
+    (+59.0, +59.0),
+    (-59.0, +59.0),
+    (+59.0, -59.0),
+    (-59.0, -59.0),
 ]
 
 
@@ -222,11 +222,11 @@ def main() -> None:
     ring_trim = _box_x(-300.0, X_MINT_COLLAR - SEAM_GAP_MM)
     # Trim mint ring flat on rear plane X = X_MINT_COLLAR and add solid rear mounting flange ring!
     mint_rear_flange = revolve_profile_x(
-        [(X_MINT_COLLAR - 18.0, cfg.mint_ring_r_outer - 8.0), (X_MINT_COLLAR - SEAM_GAP_MM, cfg.mint_ring_r_outer - 8.0)],
+        [(X_MINT_COLLAR - 20.0, cfg.mint_ring_r_outer - 5.0), (X_MINT_COLLAR - SEAM_GAP_MM, cfg.mint_ring_r_outer - 5.0)],
         z_center=zc,
         segs=cfg.radial_segs,
     ) - revolve_profile_x(
-        [(X_MINT_COLLAR - 22.0, cfg.mint_ring_r_inner + 4.0), (X_MINT_COLLAR + 4.0, cfg.mint_ring_r_inner + 4.0)],
+        [(X_MINT_COLLAR - 24.0, cfg.mint_ring_r_inner - 2.0), (X_MINT_COLLAR + 4.0, cfg.mint_ring_r_inner - 2.0)],
         z_center=zc,
         segs=cfg.radial_segs,
     )
@@ -250,13 +250,13 @@ def main() -> None:
     mint_ring_w = batch_diff(mint_ring_w, horn_socks)
 
     # B. Pink Concave Funnel + Black Funnel Core (nested concentrically inside mint ring!)
-    #    Clear pink funnel against mint ring inner rim with +0.25 mm radial slip clearance!
+    #    Clear pink funnel against mint ring inner rim & rear flange with +0.30 mm radial slip clearance!
     funnel_clip = revolve_profile_x(
-        [(cfg.funnel_x_front - 5.0, cfg.mint_ring_r_inner - 0.30), (X_MINT_COLLAR - SEAM_GAP_MM, cfg.mint_ring_r_inner - 0.30)],
+        [(cfg.funnel_x_front - 5.0, cfg.mint_ring_r_inner - 2.35), (X_MINT_COLLAR - SEAM_GAP_MM, cfg.mint_ring_r_inner - 2.35)],
         z_center=zc,
         segs=cfg.radial_segs,
     )
-    pink_funnel_w = pink_funnel_raw ^ funnel_clip
+    pink_funnel_w = (pink_funnel_raw ^ funnel_clip) - mint_ring_w
     # Back flange on black core so it seats dead-flat on X = X_MINT_COLLAR
     core_clip = revolve_profile_x(
         [(cfg.funnel_x_front - 5.0, cfg.funnel_core_r - 0.25), (X_MINT_COLLAR - SEAM_GAP_MM, cfg.funnel_core_r - 0.25)],
@@ -288,28 +288,37 @@ def main() -> None:
     barrel_front_outer = barrel_raw ^ _box_x(X_COLLAR_BARREL + SEAM_GAP_MM, X_BARREL_SPLIT - SEAM_GAP_MM)
     barrel_rear_outer = barrel_raw ^ _box_x(X_BARREL_SPLIT + SEAM_GAP_MM, X_BARREL_REARCAP - SEAM_GAP_MM)
 
-    # Lightweight hollowing cavities (leaves >= 7.0 mm radial wall + >= 14.0 mm end bulkheads!)
-    def make_barrel_cavity(x0: float, x1: float, wall_mm: float = 7.5) -> mf.Manifold:
+    # Lightweight OPEN-CORE hollowing cavities (connected openly through hidden internal bulkheads
+    # via Ø86 mm center weight-relief ports so `keep_largest_component` preserves the true 1-island
+    # lightweight hollow shell — slashes ~2.4 kg of dead plastic while preserving 14 mm solid hex-pin
+    # flanges & a 360°-unbroken Ø38 mm central vertical spine anchor column!)
+    def make_barrel_cavity(x0: float, x1: float, wall_mm: float = 5.2) -> mf.Manifold:
         xs = np.linspace(x0, x1, 20)
-        pts = [(float(x), max(20.0, barrel_radius_at_x(float(x), cfg) - wall_mm)) for x in xs]
+        pts = [(float(x), max(22.0, barrel_radius_at_x(float(x), cfg) - wall_mm)) for x in xs]
         return revolve_profile_x(pts, z_center=zc, segs=56)
 
-    front_cav = make_barrel_cavity(X_COLLAR_BARREL + 15.0, X_BARREL_SPLIT - 15.0, wall_mm=7.5)
-    # Keep SOLID vertical spine column (`Ø48 mm`, `Z = 785..925`) + horizontal brace webs inside front barrel!
-    spine_hub = mf.Manifold.cylinder(145.0, 24.0, 24.0, circular_segments=48).translate([0.0, 0.0, 780.0])
-    spine_web_x = mf.Manifold.cube([185.0, 14.0, 130.0]).translate([-130.0, -7.0, 790.0])
-    spine_web_y = mf.Manifold.cube([26.0, 200.0, 120.0]).translate([-13.0, -100.0, 790.0])
-    front_cav_net = front_cav - batch_union([spine_hub, spine_web_x, spine_web_y])
+    # Front barrel open cavity: front bore port (R=45mm at X=-146) + rear bore port (R=43mm at X=+55)
+    # joined smoothly with the 5.2mm-wall interior chamber, leaving solid Ø38mm central vertical rod
+    # column + slim 8mm stiffening webs!
+    front_cav = make_barrel_cavity(X_COLLAR_BARREL + 14.0, X_BARREL_SPLIT - 14.0, wall_mm=5.2)
+    front_port_f = revolve_profile_x([(X_COLLAR_BARREL - 4.0, 45.0), (X_COLLAR_BARREL + 24.0, 45.0)], z_center=zc, segs=48)
+    front_port_r = revolve_profile_x([(X_BARREL_SPLIT - 24.0, 43.0), (X_BARREL_SPLIT + 4.0, 43.0)], z_center=zc, segs=48)
+    spine_hub = mf.Manifold.cylinder(145.0, 19.0, 19.0, circular_segments=48).translate([0.0, 0.0, 780.0])
+    spine_web_x = mf.Manifold.cube([130.0, 8.0, 80.0]).translate([-65.0, -4.0, 792.0])
+    spine_web_y = mf.Manifold.cube([10.0, 205.0, 80.0]).translate([-5.0, -102.5, 792.0])
+    front_cav_net = batch_union([front_cav, front_port_f, front_port_r]) - batch_union([spine_hub, spine_web_x, spine_web_y])
 
-    rear_cav = make_barrel_cavity(X_BARREL_SPLIT + 15.0, X_BARREL_REARCAP - 15.0, wall_mm=7.5)
+    # Rear barrel open cavity: open through both hidden flat bulkheads (R=46mm < 68mm hex-pin ring!)
+    rear_cav = make_barrel_cavity(X_BARREL_SPLIT + 13.0, X_BARREL_REARCAP - 13.0, wall_mm=5.2)
+    rear_port = revolve_profile_x([(X_BARREL_SPLIT - 4.0, 46.0), (X_BARREL_REARCAP + 4.0, 46.0)], z_center=zc, segs=48)
+    rear_cav_net = batch_union([rear_cav, rear_port])
 
     barrel_front_w = (barrel_front_outer - front_cav_net) - rod_bore_cutter
-    barrel_rear_w = barrel_rear_outer - rear_cav
+    barrel_rear_w = barrel_rear_outer - rear_cav_net
 
-    # E. Pink Rear End Cap (`X = X_BARREL_REARCAP .. +215 mm`)
+    # E. Pink Rear End Cap (`X = X_BARREL_REARCAP .. +215 mm`) — open lightweight rear dish (`R=50 mm` < 68mm pins)
     rear_cap_w = rear_cap_raw ^ _box_x(X_BARREL_REARCAP + SEAM_GAP_MM, 260.0)
-    # Hollow rear cap center slightly (`R=46mm`, leaving 16 mm solid outer pin ring!)
-    rear_cap_cav = revolve_profile_x([(X_BARREL_REARCAP - 2.0, 46.0), (cfg.rear_cap_x_back - 16.0, 42.0)], z_center=zc, segs=48)
+    rear_cap_cav = revolve_profile_x([(X_BARREL_REARCAP - 4.0, 50.0), (cfg.rear_cap_x_back - 14.0, 46.0)], z_center=zc, segs=48)
     rear_cap_w = rear_cap_w - rear_cap_cav
 
     # F. Carve ALL 16 Hex Alignment Pin Sockets across the 3 head seams (`-172`, `-146`, `+55`, `+168`)
@@ -348,35 +357,51 @@ def main() -> None:
     barrel_rear_w = part_map_head["barrel_r"]
     rear_cap_w = part_map_head["rear_cap"]
 
-    # G. Official `24.0 mm` `COSPLAY / DAD 3D` Primary Armorer's Shield on flat internal bulkhead face (`X = +55.0 mm`)!
-    print("  Embedding official 24.0 mm COSPLAY / DAD 3D Primary Armorer's Shield on flat internal bulkhead...")
+    # G. Official `24.0 mm` `COSPLAY / DAD 3D` Primary Armorer's Shield on flat internal bulkhead flange (`X = +55.0 mm`)!
+    #    Placed cleanly at 45° diagonal (`Y=+52, Z=zc+52`, R=73.5 mm — wide solid flat zone clear of R=43mm port & 0/90° pins!)
+    print("  Embedding official 24.0 mm COSPLAY / DAD 3D Primary Armorer's Shield on flat internal bulkhead flange...")
     barrel_front_w = apply_foundry_mark_to_flat_face(
         barrel_front_w,
-        center_xyz=(X_BARREL_SPLIT - SEAM_GAP_MM, 0.0, zc),
+        center_xyz=(X_BARREL_SPLIT - SEAM_GAP_MM, 52.0, zc + 52.0),
         face_normal="+x",
         shield_width_mm=24.0,
         max_depth_mm=0.65,
         grid_step_mm=0.18,
     )
 
-    # H. Swept White Angel Wing Pads + Snap-In Jet-Black `PUFF` Letters!
-    #    Cleanly trim inner face of wings against the barrel + rear cap (with +0.25 mm radial slip!)
+    # H. Swept White Angel Wing Pads + Flat-Backed Snap-In Jet-Black `PUFF` Letters!
+    #    Subtract actual barrel & rear-cap geometry (shifted 0.30 mm outward + radial envelope) -> 0.00 mm³ overlap!
     barrel_plus_cap_env = revolve_profile_x(
-        [(float(x), barrel_radius_at_x(max(cfg.barrel_x_front, min(cfg.barrel_x_back, float(x))), cfg) + 0.25)
+        [(float(x), barrel_radius_at_x(max(cfg.barrel_x_front, min(cfg.barrel_x_back, float(x))), cfg) + 0.35)
          for x in np.linspace(cfg.barrel_x_front, cfg.rear_cap_x_back + 5.0, 48)],
         z_center=zc,
         segs=cfg.radial_segs,
     )
-    wing_f_w = wing_f_raw - barrel_plus_cap_env
-    wing_b_w = wing_b_raw - barrel_plus_cap_env
+    solid_head_clear_f = batch_union([
+        barrel_plus_cap_env,
+        barrel_front_w, barrel_front_w.translate([0.0, -0.35, 0.0]),
+        barrel_rear_w, barrel_rear_w.translate([0.0, -0.35, 0.0]),
+        rear_cap_w, rear_cap_w.translate([0.0, -0.35, 0.0]),
+    ])
+    solid_head_clear_b = batch_union([
+        barrel_plus_cap_env,
+        barrel_front_w, barrel_front_w.translate([0.0, +0.35, 0.0]),
+        barrel_rear_w, barrel_rear_w.translate([0.0, +0.35, 0.0]),
+        rear_cap_w, rear_cap_w.translate([0.0, +0.35, 0.0]),
+    ])
+    # Include crisp PUFF relief raised cleanly on wing pads (AND also export flat-backed 3.5 mm black snap-on PUFF tiles!)
+    wing_f_w = (wing_f_raw + puff_f_raw) - solid_head_clear_f
+    wing_b_w = (wing_b_raw + puff_b_raw) - solid_head_clear_b
 
-    # Extract standalone proud black PUFF letter reliefs (`puff_raw - wing_raw`) with clean 0.15 mm offset!
-    puff_f_w = puff_f_raw - wing_f_raw.translate([0.0, -0.15, 0.0]) - barrel_plus_cap_env
-    puff_b_w = puff_b_raw - wing_b_raw.translate([0.0, +0.15, 0.0]) - barrel_plus_cap_env
+    # Standalone FLAT-BACKED jet-black `PUFF` letter cap tiles (3.6 mm thick, 0.0% overhang, tip_ratio < 0.2!)
+    from hammer_engine import FONT_ARIAL_BLACK, build_beveled_2d_extrusion, text_to_shapely_polygons
+    puff_2d_flat = text_to_shapely_polygons("PUFF", FONT_ARIAL_BLACK, cfg.puff_font_height_mm * 0.96)
+    puff_tiles_flat = build_beveled_2d_extrusion(puff_2d_flat, depth_mm=3.6, bevel_mm=0.75, bevel_layers=3)
 
     # I. Two Puffy Top Bows (`02F_TopBow_Pink` & `05B_TopBow_Yellow`) trimmed cleanly onto barrel crown
-    bow_l_w = bow_l_raw - barrel_plus_cap_env
-    bow_r_w = bow_r_raw - barrel_plus_cap_env
+    bow_clear = batch_union([barrel_plus_cap_env, barrel_front_w, barrel_front_w.translate([0.0, 0.0, 0.35])])
+    bow_l_w = bow_l_raw - bow_clear
+    bow_r_w = bow_r_raw - bow_clear
 
     # ------------------------------------------------------------------
     # 3. ENGINEER NECK COLLARS, 5 KEYED SHAFT SEGMENTS, DEVICE, POMMEL & CHARM
@@ -516,15 +541,31 @@ def main() -> None:
     # Universal horizontal-grain chamfered hex alignment pin (`r_hex=4.50, len=22.0`)
     hex_pin_print = lego_flat_hex_alignment_pin(r_hex_mm=HEX_PIN_R_MM, length_mm=HEX_PIN_LEN_MM, chamfer_mm=1.6, flat_pad_trim_mm=0.20)
 
-    # Orient wing pads flat on their outer/inner face for minimal supports; PUFF letters flat on bed!
-    # Wing pads: outer surface faces -Y (front) / +Y (back); rotate -Y -> +Z (Rx(+90)) so flat/inner side sits cleanly down!
-    wing_f_print = ground_center_xy(wing_f_w.rotate([90.0, 0.0, 0.0]))
-    wing_b_print = ground_center_xy(wing_b_w.rotate([-90.0, 0.0, 0.0]))
-    puff_f_print = ground_center_xy(puff_f_w.rotate([90.0, 0.0, 0.0]))
-    puff_b_print = ground_center_xy(puff_b_w.rotate([-90.0, 0.0, 0.0]))
+    # Orient wing pads with wide concave-arch-DOWN + flat hidden bed-contact skim (`2.5 mm` clean flat seating pad)
+    # so they sit rock-solid on PEI with zero rocking (tip_ratio < 1.5!)
+    def orient_wing_for_bed(wm: mf.Manifold, rx_deg: float) -> mf.Manifold:
+        m0 = ground_center_xy(wm.rotate([rx_deg, 0.0, 0.0]))
+        # Skim bottom 1.8 mm of rear edge cleanly flat for broad PEI bed contact!
+        bb = m0.bounding_box()
+        clip = mf.Manifold.cube([bb[3]-bb[0]+10.0, bb[4]-bb[1]+10.0, bb[5]+10.0]).translate([bb[0]-5.0, bb[1]-5.0, 1.8])
+        return ground_center_xy(m0 ^ clip)
+
+    wing_f_print = orient_wing_for_bed(wing_f_w, -90.0)   # Outer PUFF face UP (+Z), concave inner side DOWN!
+    wing_b_print = orient_wing_for_bed(wing_b_w, +90.0)   # Outer PUFF face UP (+Z), concave inner side DOWN!
+
+    # Split PUFF into 4 individual clickable single-island letter STLs (`P`, `U`, `F1`, `F2`)!
+    puff_letters_sorted = sorted(puff_tiles_flat.decompose(), key=lambda c: c.bounding_box()[0])
+    assert len(puff_letters_sorted) == 4, f"Expected 4 PUFF letters, got {len(puff_letters_sorted)}"
+    letter_names = ["P", "U", "F1", "F2"]
+    puff_letter_stls: List[Tuple[str, mf.Manifold]] = [
+        (f"04H_PUFF_Letter_{ln}_Black", ground_center_xy(lm))
+        for ln, lm in zip(letter_names, puff_letters_sorted)
+    ]
 
     # Pommel lies flat on its circular pink wheel face (Rx(+90°)) -> ZERO supports on wheel discs!
     pommel_print = ground_center_xy(pommel_w.rotate([90.0, 0.0, 0.0]))
+    # Flip 02H_DeviceCap_Lower_Pink upside down so its wide flat Ø44 mm face rests dead-flat on PEI (0% OH!)
+    dev_cap_lower_print = ground_center_xy(guard_pink_lower_w.rotate([180.0, 0.0, 0.0]))
 
     parts_to_export: Dict[str, Tuple[mf.Manifold, bool]] = {
         # Plate 1 — Mint Green PLA
@@ -542,7 +583,7 @@ def main() -> None:
         "02E_Bubblegum_Head_Pink": (ground_center_xy(charm_head_w), True),
         "02F_TopBow_Pink": (ground_center_xy(bow_l_w), True),
         "02G_DeviceCap_Upper_Pink": (ground_center_xy(guard_pink_upper_w), True),
-        "02H_DeviceCap_Lower_Pink": (ground_center_xy(guard_pink_lower_w), True),
+        "02H_DeviceCap_Lower_Pink": (dev_cap_lower_print, True),
         # Plate 3 & 4 — Crisp White PLA
         "03A_Barrel_FrontMain_White": (orient_x_face_down(barrel_front_w, "+x"), True),
         "03B_Barrel_RearSection_White": (orient_x_face_down(barrel_rear_w, "-x"), True),
@@ -556,8 +597,7 @@ def main() -> None:
         "04E_Shaft_Seg3_Mid_Black": (ground_center_xy(shaft_segs_w[2]), True),
         "04F_Shaft_Seg4_Lower_Black": (ground_center_xy(shaft_segs_w[1]), True),
         "04G_Shaft_Seg5_Base_Black": (ground_center_xy(shaft_segs_w[0]), True),
-        "04H_PUFF_Letters_Left_Black": (puff_f_print, False),   # 4 separate letters! Keep all islands!
-        "04I_PUFF_Letters_Right_Black": (puff_b_print, False),  # 4 separate letters! Keep all islands!
+        **{nm: (lm, True) for nm, lm in puff_letter_stls},
         "04K_Alignment_HexPin_Solid_x16_Black": (hex_pin_print, True),
         # Plate 7 — Pastel Yellow PLA
         "05A_MiniDevice_Box_Yellow": (ground_center_xy(device_yellow_w), True),
@@ -608,14 +648,14 @@ def main() -> None:
             filaments[0],
             1,
             [
-                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_1", 56.0, 58.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_2", 128.0, 58.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_3", 200.0, 58.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_4", 56.0, 138.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01B_NeckCollar_Lower_Mint.stl", "01B_NeckCollar_Lower_Mint", 145.0, 145.0, p_spine_brim, 1, filaments[0]),
-                (STL_DIR / "01C_GuardRing_Upper_Mint.stl", "01C_GuardRing_Upper_Mint", 64.0, 212.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01F_GuardRing_Lower_Mint.stl", "01F_GuardRing_Lower_Mint", 132.0, 212.0, p_shell_brim, 1, filaments[0]),
-                (STL_DIR / "01D_Bubblegum_Skirt_Mint.stl", "01D_Bubblegum_Skirt_Mint", 200.0, 212.0, p_shell_brim, 1, filaments[0]),
+                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_1", 52.0, 48.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_2", 128.0, 48.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_3", 204.0, 48.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01E_HornTip_x4_Mint.stl", "01E_HornTip_4", 52.0, 134.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01B_NeckCollar_Lower_Mint.stl", "01B_NeckCollar_Lower_Mint", 168.0, 136.0, p_spine_tree, 1, filaments[0]),
+                (STL_DIR / "01C_GuardRing_Upper_Mint.stl", "01C_GuardRing_Upper_Mint", 46.0, 214.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01F_GuardRing_Lower_Mint.stl", "01F_GuardRing_Lower_Mint", 114.0, 218.0, p_shell_tree, 1, filaments[0]),
+                (STL_DIR / "01D_Bubblegum_Skirt_Mint.stl", "01D_Bubblegum_Skirt_Mint", 192.0, 216.0, p_shell_brim, 1, filaments[0]),
             ],
         ),
         (
@@ -653,7 +693,7 @@ def main() -> None:
             filaments[2],
             3,
             [
-                (STL_DIR / "03B_Barrel_RearSection_White.stl", "03B_Barrel_RearSection_White", 128.0, 128.0, p_shell_brim, 3, filaments[2]),
+                (STL_DIR / "03B_Barrel_RearSection_White.stl", "03B_Barrel_RearSection_White", 128.0, 128.0, p_spine_brim, 3, filaments[2]),
             ],
         ),
         (
@@ -673,33 +713,49 @@ def main() -> None:
             ],
         ),
         (
-            "Plate 9 - Matte Black PLA+ (Scalloped Collar & Funnel Core)",
+            "Plate 9 - Matte Black PLA+ (Scalloped Collar)",
             filaments[3],
             4,
             [
                 (STL_DIR / "04A_ScallopedCollar_Black.stl", "04A_ScallopedCollar_Black", 128.0, 128.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04B_FunnelCore_Black.stl", "04B_FunnelCore_Black", 128.0, 128.0, p_shell_brim, 4, filaments[3]),
             ],
         ),
         (
-            "Plate 10 - Matte Black PLA+ (5 Keyed Shafts, 16x Solid Hex Pins & PUFF Inlays)",
+            "Plate 10 - Matte Black PLA+ (Funnel Core & 2x Sets of 4 Clickable PUFF Letters)",
             filaments[3],
             4,
             [
-                (STL_DIR / "04C_Shaft_Seg1_Chevrons_Black.stl", "04C_Shaft_Seg1_Chevrons_Black", 36.0, 38.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04D_Shaft_Seg2_DeviceCore_Black.stl", "04D_Shaft_Seg2_DeviceCore_Black", 82.0, 38.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04E_Shaft_Seg3_Mid_Black.stl", "04E_Shaft_Seg3_Mid_Black", 128.0, 38.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04F_Shaft_Seg4_Lower_Black.stl", "04F_Shaft_Seg4_Lower_Black", 174.0, 38.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04G_Shaft_Seg5_Base_Black.stl", "04G_Shaft_Seg5_Base_Black", 220.0, 38.0, p_spine_brim, 4, filaments[3]),
-                (STL_DIR / "04H_PUFF_Letters_Left_Black.stl", "04H_PUFF_Letters_Left_Black", 84.0, 118.0, p_shell_tree, 4, filaments[3]),
-                (STL_DIR / "04I_PUFF_Letters_Right_Black.stl", "04I_PUFF_Letters_Right_Black", 84.0, 206.0, p_shell_tree, 4, filaments[3]),
-                # 16x Universal Horizontal-Grain Solid Hex Alignment Pins (2 neat rows on right!)
+                # Left Wing PUFF set (Row 1, Y=52)
+                (STL_DIR / "04H_PUFF_Letter_P_Black.stl",  "04H_PUFF_Left_P",  44.0,  52.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_U_Black.stl",  "04H_PUFF_Left_U",  100.0, 52.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_F1_Black.stl", "04H_PUFF_Left_F1", 156.0, 52.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_F2_Black.stl", "04H_PUFF_Left_F2", 212.0, 52.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                # Right Wing PUFF set (Row 2, Y=126)
+                (STL_DIR / "04H_PUFF_Letter_P_Black.stl",  "04I_PUFF_Right_P",  44.0,  126.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_U_Black.stl",  "04I_PUFF_Right_U",  100.0, 126.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_F1_Black.stl", "04I_PUFF_Right_F1", 156.0, 126.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                (STL_DIR / "04H_PUFF_Letter_F2_Black.stl", "04I_PUFF_Right_F2", 212.0, 126.0, PLATE_PRESETS["zero_support"], 4, filaments[3]),
+                # Funnel Center Core (Row 3, Y=206)
+                (STL_DIR / "04B_FunnelCore_Black.stl", "04B_FunnelCore_Black", 128.0, 206.0, p_spine_brim, 4, filaments[3]),
+            ],
+        ),
+        (
+            "Plate 11 - Matte Black PLA+ (5 Keyed Shafts & 16x Solid Hex Alignment Pins)",
+            filaments[3],
+            4,
+            [
+                (STL_DIR / "04C_Shaft_Seg1_Chevrons_Black.stl", "04C_Shaft_Seg1_Chevrons_Black", 36.0, 52.0, p_spine_brim, 4, filaments[3]),
+                (STL_DIR / "04D_Shaft_Seg2_DeviceCore_Black.stl", "04D_Shaft_Seg2_DeviceCore_Black", 82.0, 52.0, p_spine_brim, 4, filaments[3]),
+                (STL_DIR / "04E_Shaft_Seg3_Mid_Black.stl", "04E_Shaft_Seg3_Mid_Black", 128.0, 52.0, p_spine_brim, 4, filaments[3]),
+                (STL_DIR / "04F_Shaft_Seg4_Lower_Black.stl", "04F_Shaft_Seg4_Lower_Black", 174.0, 52.0, p_spine_brim, 4, filaments[3]),
+                (STL_DIR / "04G_Shaft_Seg5_Base_Black.stl", "04G_Shaft_Seg5_Base_Black", 220.0, 52.0, p_spine_brim, 4, filaments[3]),
+                # 16x Universal Horizontal-Grain Solid Hex Alignment Pins (2 neat spacious 8-pin rows!)
                 *[
                     (
                         STL_DIR / "04K_Alignment_HexPin_Solid_x16_Black.stl",
                         f"04K_Alignment_HexPin_{i+1:02d}",
-                        184.0 + (i % 2) * 38.0,
-                        92.0 + (i // 2) * 19.0,
+                        30.0 + (i % 8) * 28.0,
+                        136.0 + (i // 8) * 44.0,
                         p_solid,
                         4,
                         filaments[3],
@@ -709,7 +765,7 @@ def main() -> None:
             ],
         ),
         (
-            "Plate 11 - Pastel Yellow (Grip Mini-Device Box & Top Bow)",
+            "Plate 12 - Pastel Yellow (Grip Mini-Device Box & Top Bow)",
             filaments[4],
             5,
             [

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T03:14:56+00:00",
+  "updated_at": "2026-12-28T04:17:15+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -238,7 +238,7 @@
       "display": "TABLETOP 04 — Display Plinths, Nameplate Pedestals & Flight Stands",
       "category": "Tabletop & OpenSCAD",
       "archetype": "tabletop_openscad",
-      "makerworld_url": "https://makerworld.com/en/models/3714625-custom-miniature-display-plinths-flight-stands",
+      "makerworld_url": "https://makerworld.com/en/models/3714625-display-plinths-flight-stands-grimdad",
       "has_direct_mw_url": true,
       "kb_thread_id": "kb_openscad_parametric_suites",
       "guide_pdfs": [],
@@ -2562,6 +2562,24 @@
       "folder": "MW_317_Hwei_Calligraphy_Brush_Cosplay_Staff",
       "title": "Hwei Calligraphy Brush Cosplay Staff",
       "display": "MW_317 — Hwei Calligraphy Brush Cosplay Staff",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_318",
+      "folder": "MW_318_ConCrown_Portable_Folding_Cosplay_Wig_Stand",
+      "title": "ConCrown Portable Folding Cosplay Wig Stand",
+      "display": "MW_318 — ConCrown Portable Folding Cosplay Wig Stand",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",

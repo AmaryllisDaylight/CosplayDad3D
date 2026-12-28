@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T04:24:29+00:00",
+  "updated_at": "2026-12-28T04:41:48+00:00",
   "profile_url": "https://makerworld.com/en/@cosplaydad3d",
   "guides": [
     {
@@ -3048,6 +3048,96 @@
       "folder": "MW_504_EmberSpark32_Grimdark_Micro_Lights",
       "title": "EmberSpark32 Grimdark Micro Lights",
       "display": "MW_504 — EmberSpark32 Grimdark Micro Lights",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_505",
+      "folder": "MW_505_CanForge_Upcycled_Can_And_Pringles_Terrain",
+      "title": "CanForge Upcycled Can And Pringles Terrain",
+      "display": "MW_505 — CanForge Upcycled Can And Pringles Terrain",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_506",
+      "folder": "MW_506_ObjectiveForge_40mm_PopOff_Objectives_And_Rings",
+      "title": "ObjectiveForge 40mm PopOff Objectives And Rings",
+      "display": "MW_506 — ObjectiveForge 40mm PopOff Objectives And Rings",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_507",
+      "folder": "MW_507_EmberCore_LED_Illuminated_Terrain_Suite",
+      "title": "EmberCore LED Illuminated Terrain Suite",
+      "display": "MW_507 — EmberCore LED Illuminated Terrain Suite",
+      "category": "EmberCore LED Armor",
+      "archetype": "embercore_led",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_embercore_3layer_led_guide",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "True Light-Passthrough Filigree: Complete through-holes engineered for internal addressable RGB/RGBNW LED illumination.",
+        "Diffuser Tip: Print inner diffuser sleeves in translucent/white PLA or PETG with concentric walls and 0% sparse infill.",
+        "Modular Collars: Staff tube segments use matched connection collars for multi-segment illuminated builds."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_508",
+      "folder": "MW_508_FoldForge_Foldable_Tabletop_Buildings_Suite",
+      "title": "FoldForge Foldable Tabletop Buildings Suite",
+      "display": "MW_508 — FoldForge Foldable Tabletop Buildings Suite",
+      "category": "Masks, Props & Decor",
+      "archetype": "decor_figure",
+      "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",
+      "has_direct_mw_url": false,
+      "kb_thread_id": "kb_shelf_dragons_props_printing",
+      "guide_pdfs": [],
+      "quick_specs": [
+        "Slicer Tip: Use 0.16mm Optimal or 0.12mm Fine layer height with Arachne wall generator and 3 wall loops for crisp sculpt detail.",
+        "Shelf Perchers & Book Dragons: Check center-of-gravity seating on a flat shelf edge before scaling; add museum putty or felt pads if desired.",
+        "Supports: Use Auto Tree (Slim) supports on build-plate-only overhangs where needed for clean underside removal."
+      ],
+      "featured": false
+    },
+    {
+      "code": "MW_509",
+      "folder": "MW_509_Big10_SearchTerms_100pc_Terrain_Packs",
+      "title": "Big10 SearchTerms 100pc Terrain Packs",
+      "display": "MW_509 — Big10 SearchTerms 100pc Terrain Packs",
       "category": "Masks, Props & Decor",
       "archetype": "decor_figure",
       "makerworld_url": "https://makerworld.com/en/@cosplaydad3d",

@@ -27,6 +27,14 @@ from shapely.geometry import Polygon
 from shapely.ops import nearest_points, unary_union
 
 from cosplaydad.cad import pack_3mf
+from cosplaydad.cad.gpu_lock import acquire_blender_gpu_lock
+
+BAMBU_CLI_LOCK_PATH = Path(tempfile.gettempdir()) / "cd3d_bambu_cli.lock"
+
+
+def acquire_bambu_cli_lock(timeout_s: float = 1200.0):
+    """Cross-process re-entrant mutex for `bambu-studio.exe --slice` invocations."""
+    return acquire_blender_gpu_lock(timeout_s=timeout_s, lock_path=BAMBU_CLI_LOCK_PATH)
 
 
 DEFAULT_BAMBU_STUDIO_PATHS = (
@@ -99,12 +107,13 @@ def audit_3mf_bambu_warnings(
     for attempt in range(max(1, int(retries) + 1)):
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
-            proc = subprocess.run(
-                [str(bs), "--slice", str(int(plate)), "--outputdir", str(td_p), str(path_3mf)],
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
+            with acquire_bambu_cli_lock(timeout_s=max(300.0, float(timeout) * 3.0)):
+                proc = subprocess.run(
+                    [str(bs), "--slice", str(int(plate)), "--outputdir", str(td_p), str(path_3mf)],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                )
             rj = td_p / "result.json"
             if not rj.exists():
                 last_res = {

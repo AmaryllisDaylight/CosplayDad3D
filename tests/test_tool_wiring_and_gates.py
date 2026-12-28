@@ -238,3 +238,17 @@ def test_cli_slicer_and_autolab_surface_craft_wired() -> None:
     r2 = subprocess.run([sys.executable, "-m", "cosplaydad.cli", "autolab", "build", "--help"], capture_output=True, text=True)
     assert r2.returncode == 0
     assert "--surface-craft" in r2.stdout
+
+
+def test_bambu_cli_lock_reentrant_and_distinct_from_gpu_lock(tmp_path: Path, monkeypatch) -> None:
+    from cosplaydad.cad import bambu_slice_qa, gpu_lock
+
+    assert bambu_slice_qa.BAMBU_CLI_LOCK_PATH != gpu_lock.GPU_LOCK_PATH
+    test_lock = tmp_path / "test_bambu_cli.lock"
+    monkeypatch.setattr(bambu_slice_qa, "BAMBU_CLI_LOCK_PATH", test_lock)
+    with bambu_slice_qa.acquire_bambu_cli_lock(timeout_s=10.0) as p1:
+        assert p1 == test_lock
+        assert test_lock.exists()
+        with bambu_slice_qa.acquire_bambu_cli_lock(timeout_s=10.0) as p2:
+            assert p2 == test_lock
+    assert not test_lock.exists()

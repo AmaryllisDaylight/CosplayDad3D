@@ -169,11 +169,13 @@ def audit_stl_bambu_warning(
         "wall_loops": "2",
         "sparse_infill_density": "10%",
         "sparse_infill_pattern": "gyroid",
-        "enable_support": "0",
         "brim_type": "no_brim",
     }
     if overrides:
         ov.update(overrides)
+    proj_ov = {"enable_support": "0"}
+    if str(ov.get("enable_support", "0")) == "0":
+        ov.pop("enable_support", None)
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
         out_3mf = td_p / f"{safe_label}.3mf"
@@ -183,6 +185,7 @@ def audit_stl_bambu_warning(
             "filaments": ["#7D8085"],
             "quality": "standard_020",
             "audit": False,
+            "project_overrides": proj_ov,
             "plates": [
                 {
                     "name": safe_label,
@@ -504,4 +507,49 @@ __all__ = [
     "audit_stl_bambu_warning",
     "audit_manifold_bambu_warning",
     "ensure_bambu_zero_floating_regions",
+    "main",
 ]
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="cd3d qa --slicer",
+        description="Real Bambu Studio CLI zero-floating-region slicer QA gate for .3mf or .stl files.",
+    )
+    ap.add_argument("target", type=Path, help="Path to .3mf build plate or .stl mesh")
+    ap.add_argument("--plate", type=int, default=0, help="Plate index for .3mf slicing (0 = all plates)")
+    ap.add_argument("--verify-runs", type=int, default=1, help="Consecutive slicer runs for .stl check")
+    ap.add_argument("--timeout", type=int, default=180, help="Per-slice timeout in seconds")
+    ap.add_argument("--json", action="store_true", help="Emit structured JSON report")
+    args = ap.parse_args(argv)
+
+    target = Path(args.target)
+    if not target.exists():
+        print(f"ERROR: Target file not found: {target}")
+        return 2
+
+    if target.suffix.lower() == ".3mf":
+        res = audit_3mf_bambu_warnings(target, plate=args.plate, timeout=args.timeout)
+        ok = bool(res.get("ok"))
+    elif target.suffix.lower() == ".stl":
+        warn = audit_stl_bambu_warning(target, verify_runs=args.verify_runs, timeout=args.timeout)
+        ok = not bool(warn)
+        res = {"ok": ok, "file": str(target), "warning": warn}
+    else:
+        print(f"ERROR: Unsupported target extension {target.suffix!r} (expected .3mf or .stl)")
+        return 2
+
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        if ok:
+            print(f"[bambu_slice_qa] PASS: 0 floating-region/slicer warnings on {target.name}")
+        else:
+            print(f"[bambu_slice_qa] FAIL on {target.name}: {res.get('warnings') or res.get('warning')}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

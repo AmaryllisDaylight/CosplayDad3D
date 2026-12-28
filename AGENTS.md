@@ -10,11 +10,11 @@
 - **`cosplaydad/`** — Core installable Python package (`pip install -e .`, CLI: **`cd3d`**):
   - `config.py` (Drive, Workspace, Blender, OpenSCAD, Bambu Studio, Mannequins)
   - `catalog/` (Single Source of Truth `store.py` + `exporters.py` -> `cd3d sync`)
-  - `cad/` (`gpu_lock`, `stl_io`, `mesh_qa`, `mesh_filters`, `geom_utils`, `concept_mask`, `preprint_qa`, `plate_audit`, `pack_3mf`, `render`, `maker_mark`, `mask_buckle`, `led_layers`, `decimate`, role facades `cad.{core,sculpt,dfam,motifs}`, plus `cad/libs/` [promoted genre SDKs], `cad/parts/` [lazy-loaded 20-module Foundry SDK], `cad/organic_vault/` [`cd3d vault`], `cad/staff/` [MW_42 kernel], `cad/armor/` [V3–V8 & Tripo armor engines])
+  - `cad/` (`gpu_lock`, `stl_io`, `mesh_qa`, `mesh_filters`, `geom_utils`, `concept_mask`, `preprint_qa`, `plate_audit`, `bambu_slice_qa` [`cd3d qa --slicer`], `long_prop_audit` [`cd3d qa --long-prop`], `terrain_audit`, `pack_3mf`, `render`, `maker_mark`, `mask_buckle`, `led_layers`, `decimate`, role facades `cad.{core,sculpt,dfam,motifs}`, plus `cad/libs/` [promoted genre SDKs], `cad/parts/` [lazy-loaded Foundry SDK], `cad/organic_vault/` [`cd3d vault`], `cad/staff/` [MW_42 kernel], `cad/armor/` [V3–V8 & Tripo armor engines])
   - `forge/` (Armor Forge DNA, body specs, carriers, fit rings, paint studio), `labs/autolab/` (AutoLab V4–V7 engine)
-  - `media/` (`emberstage_ingest`, `cover_style_engine`, image polish)
-  - `publishing/` (`reality_audit` [`cd3d audit`], `primed_builder`, `promote`, `facebook_community`, `url_stamper`, showcases)
-  - `ops/` (`cms_manager`, `command_center`, `mw_pipeline`, `support_forum`)
+  - `media/` (`emberstage_ingest`, `cover_style_engine`, `grimdad_lockup`, image polish)
+  - `publishing/` (`reality_audit` [`cd3d audit`], `terrain_promote` [`cd3d terrain-vault` / `cd3d terrain-promote`], `primed_builder`, `promote`, `facebook_community`, `url_stamper`, showcases)
+  - `ops/` (`cms_manager`, `command_center`, `mw_pipeline`, `support_forum`, `site_analytics` [`cd3d analytics`])
 - **`models/`** — Canonical winning build recipes ONLY organized by domain (`weapons/`, `lamps/`, `mechanisms/`, `hero_props/`, `embercore_staffs/`, `embercore_bracers/`, `mannequins/`).
 - **`generators/`** — Parametric OpenSCAD & Python CAD suites (`viral_makerworld_suite/`, `hype_chains/`, `mini_book_studio/`, `chainmail/`, `tabletop_scad_suite/`, `snowflakes/`, `ornaments/`, `christmas_trees/`, `wall_projection_plug_pather/`).
 - **`labs/`** — **`labs/active/`** (current R&D sprints — hack freely!) & **`labs/archive/`** (frozen history; re-runnable via `python labs/archive/run_archived.py <script>`).

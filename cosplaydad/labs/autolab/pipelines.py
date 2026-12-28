@@ -1365,6 +1365,8 @@ class TerrainPipelineConfig:
     weathering_material: str = "auto"     # "auto" | "none" | "limestone" | "cast_ferrocrete" | "weathered_timber" | "battle_mud"
     weathering_amp_mm: Optional[float] = None
     battle_damage: str = "none"           # "none" | "light" | "medium" | "heavy" (BattleForge ZBrush sculpt pass!)
+    surface_craft: str = "none"           # "none" | "openvdb_stone" | "industrial_concrete" | "industrial_steel"
+    surface_craft_intensity: Optional[float] = None
     hint_text: str = ""
     params: Dict[str, Any] = field(default_factory=dict)
     export_individual_parts: bool = True
@@ -1514,6 +1516,56 @@ def build_terrain_from_concept(
             indiv_map = {k: apply_zbrush_battle_sculpt(v, b_cfg)[0] for k, v in indiv_map.items()}
         battle_applied = True
 
+    # Optional graduated OpenVDB Surface Craft pass (`openvdb_stone` | `industrial_concrete` | `industrial_steel`)
+    sc_mode = str(cfg.surface_craft or "none").lower().strip()
+    surface_craft_applied = False
+    surface_craft_tel: Dict[str, Any] = {}
+    if sc_mode in ("openvdb_stone", "industrial_concrete", "industrial_steel"):
+        protect_z_bands = ((float(balc_z) - 2.0, float(balc_z) + 2.0),) if balc_z is not None else ()
+        if sc_mode == "openvdb_stone":
+            from cosplaydad.cad.parts.openvdb_stone_sculpt import OpenVDBStoneConfig, sculpt_manifold_openvdb
+
+            vdb_cfg = OpenVDBStoneConfig(
+                preset="scatter_stone_360",
+                voxel_size=0.22,
+                target_tris=180_000,
+                intensity=float(cfg.surface_craft_intensity if cfg.surface_craft_intensity is not None else 1.0),
+                ground_z0=True,
+                seed=int(cfg.seed) + 501,
+            )
+            if len(indiv_map) == 1:
+                showcase_m, surface_craft_tel = sculpt_manifold_openvdb(showcase_m, config=vdb_cfg)
+                sole_key = next(iter(indiv_map))
+                indiv_map = {sole_key: showcase_m}
+            else:
+                showcase_m, surface_craft_tel = sculpt_manifold_openvdb(showcase_m, config=vdb_cfg)
+                indiv_map = {k: sculpt_manifold_openvdb(v, config=vdb_cfg)[0] for k, v in indiv_map.items()}
+        else:
+            from cosplaydad.cad.parts.industrial_surface_craft import IndustrialVDBConfig, sculpt_industrial_openvdb
+
+            is_steel = sc_mode == "industrial_steel"
+            ind_cfg = IndustrialVDBConfig(
+                preset="cast_steel_armor" if is_steel else "board_formed_concrete",
+                voxel_size=0.20 if is_steel else 0.23,
+                target_tris=140_000,
+                intensity=float(
+                    cfg.surface_craft_intensity
+                    if cfg.surface_craft_intensity is not None
+                    else (0.28 if is_steel else 1.00)
+                ),
+                protect_z_bands=protect_z_bands,
+                ground_z0=True,
+                seed=int(cfg.seed) + 501,
+            )
+            if len(indiv_map) == 1:
+                showcase_m, surface_craft_tel = sculpt_industrial_openvdb(showcase_m, config=ind_cfg)
+                sole_key = next(iter(indiv_map))
+                indiv_map = {sole_key: showcase_m}
+            else:
+                showcase_m, surface_craft_tel = sculpt_industrial_openvdb(showcase_m, config=ind_cfg)
+                indiv_map = {k: sculpt_industrial_openvdb(v, config=ind_cfg)[0] for k, v in indiv_map.items()}
+        surface_craft_applied = True
+
     is_multi = (len(indiv_map) > 1) or bool(meta.get("allow_multi_body", False)) or (
         prof_meta.allow_multi_body if prof_meta is not None else False
     )
@@ -1583,6 +1635,9 @@ def build_terrain_from_concept(
         "battle_damage_applied": battle_applied,
         "battle_damage_level": battle_lvl if battle_applied else "none",
         "battle_damage_tel": battle_tel,
+        "surface_craft_applied": surface_craft_applied,
+        "surface_craft_mode": sc_mode if surface_craft_applied else "none",
+        "surface_craft_tel": surface_craft_tel,
         "stl": str(out_stl),
         "individual_stls": indiv_paths,
         "elapsed_s": round(time.time() - t0, 2),

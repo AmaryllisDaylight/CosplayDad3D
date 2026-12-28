@@ -8,6 +8,7 @@ Examples:
     cd3d status                         # Instant studio dashboard (models, funnel, labs, inbox)
     cd3d sync [--with-pwa]              # Rebuild Single Source of Truth catalog & all derived views
     cd3d qa path/to/file.3mf            # Auto-runs 3D build-plate audit (.3mf) or preprint QA gate
+    cd3d qa --slicer path/to/file.3mf   # Runs real Bambu Studio CLI zero-floating-region slicer QA (.3mf/.stl)
     cd3d qa --long-prop path/to/kit.3mf # Runs long-prop structural, wall-loop & rod-bore audit
     cd3d audit MW_46AL                  # Mandatory Pre-Handoff Reality Audit Gate (MakerWorld/IG/Cults3D)
     cd3d render model.stl --preset clay # Unified headless Blender studio render
@@ -248,11 +249,13 @@ def _delegate_module(mod_name: str, extra_args: Sequence[str]) -> int:
 
 def _cmd_qa(extra: Sequence[str]) -> int:
     if not extra:
-        print("Usage: cd3d qa [--long-prop] <file.3mf | model_or_stl> [args...]")
+        print("Usage: cd3d qa [--long-prop | --slicer] <file.3mf | model_or_stl> [args...]")
         return 2
     if "--long-prop" in extra:
         clean_args = [a for a in extra if a != "--long-prop"]
         return _delegate_module("cosplaydad.cad.long_prop_audit", clean_args)
+    if extra[0] == "--slicer":
+        return _delegate_module("cosplaydad.cad.bambu_slice_qa", list(extra[1:]) or ["--help"])
     first = extra[0]
     if first.lower().endswith(".3mf"):
         return _delegate_module("cosplaydad.cad.plate_audit", extra)

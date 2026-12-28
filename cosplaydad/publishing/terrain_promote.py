@@ -48,8 +48,39 @@ from cosplaydad.publishing.reality_audit import BRAND_WASTE_TAGS, parse_3mf_trut
 
 SERIES_MIN = 500
 SERIES_MAX = 599
+GRIMDAD_COLLECTION_URL = "https://makerworld.com/en/collections/45271324-grimdad-tabletop"
+GRIMDAD_TITLE_SUFFIX = " | GrimDad"
 _MW5XX_RE = re.compile(r"^MW_(5\d\d)(?:_|$)", re.IGNORECASE)
 _ROUND_RE = re.compile(r"^r(\d+)$", re.IGNORECASE)
+
+
+def format_grimdad_title(raw_title: str, max_chars: int = 50) -> str:
+    """Apply Kevin's locked GrimDad title formula (`[searchable words] | GrimDad`, <=50 chars)."""
+    clean = re.sub(r"\s*\|\s*grimdad\s*$", "", str(raw_title or "").strip(), flags=re.I)
+    clean = re.sub(r"\s+by\s+grimdad\s*$", "", clean, flags=re.I).strip(" -|")
+    budget = max_chars - len(GRIMDAD_TITLE_SUFFIX)
+    if len(clean) > budget:
+        words = clean.split()
+        acc = ""
+        for w in words:
+            cand = f"{acc} {w}".strip()
+            if len(cand) <= budget:
+                acc = cand
+            else:
+                break
+        clean = acc or clean[:budget].rstrip(" -|")
+    return f"{clean}{GRIMDAD_TITLE_SUFFIX}"
+
+
+def ensure_grimdad_tags(tags: Sequence[str]) -> List[str]:
+    """Guarantee `grimdad` is included in the exact 10-tag list for MW_5XX tabletop listings."""
+    out = [str(t).strip() for t in tags if str(t).strip()]
+    if not any(t.lower() == "grimdad" for t in out):
+        if len(out) >= 10:
+            out[-1] = "grimdad"
+        else:
+            out.append("grimdad")
+    return out[:10]
 
 # Curated high-converting, IP-clean (<=50 chars) titles & folder slugs for flagship vault kits.
 # All titles pass `audit_terrain_ip_metadata` (zero third-party tabletop trademarks, <=50 chars).
@@ -673,6 +704,7 @@ def _auto_pack_single_plate_3mf(
         "filaments": ["#7D8085"],
         "quality": "standard_020",
         "audit": True,
+        "project_overrides": {"enable_support": "0"},
         "plates": [
             {
                 "name": f"Plate 1 - {kit['id']} Complete Kit",
@@ -683,7 +715,6 @@ def _auto_pack_single_plate_3mf(
                     "wall_loops": "2",
                     "sparse_infill_density": "8%",
                     "sparse_infill_pattern": "lightning",
-                    "enable_support": "0",
                     "brim_type": "no_brim",
                 },
                 "objects": placed,
@@ -765,18 +796,23 @@ def _build_model_listing_md(
         else f"Designed for standard `256 × 256 mm` plates (P2S / P1S / X1C / A1); largest part `{max_x:.1f} × {max_y:.1f} × {max_z:.1f} mm`."
     )
 
+    title = format_grimdad_title(title)
+    alt_titles = [format_grimdad_title(t) for t in alt_titles]
+    tags = ensure_grimdad_tags(tags)
+
     lines: List[str] = [
         f"# {mw_id} — {title}",
         "",
         f"- **Model Folder**: `{folder_name}`",
+        f"- **Sub-Brand**: **GrimDad** (by `@CosplayDad3D` — cover lockup via `cosplaydad.media.grimdad_lockup` / `brand=\"grimdad\"`, collection: {GRIMDAD_COLLECTION_URL})",
         f"- **Vault Provenance**: `Grim Dark` Kit `{kit['id']}` (`{kit['series']}`, round `{kit['round']}`, Blind Pro `{kit['pro_score']:.1f}/10`)",
         f"- **Category**: `Miniatures > Architecture` _(secondary option: `Toys & Games > Board Games`)_",
         f"- **Release Status**: {status_str}",
-        "- **AIGC / Exclusive Program**: `AIGC = NO` (100% Original Procedural Python CAD — zero AI 3D mesh generation) | `Exclusive Model Program = ON (ELIGIBLE)`",
-        "- **License**: Standard Digital File License (MakerWorld Exclusive eligible)",
+        "- **AIGC / Exclusive Program**: `AIGC = NO` (100% Original Procedural Python CAD — zero AI 3D mesh generation) | `Exclusive Model Program = OFF` (Standing Studio Rule — Kevin Dec 26)",
+        "- **License**: Standard Digital File License",
         f"- **Tags ({len(tags)}/10)**: `{', '.join(tags)}`",
         "",
-        "## Title Options (All <= 50 Chars, 100% IP-Clean)",
+        "## Title Options (All <= 50 Chars, GrimDad Brand Formula, 100% IP-Clean)",
         f"- **Primary [{len(title)}/50 chars]**: `{title}`",
     ]
     for i, alt in enumerate(alt_titles, 2):
@@ -785,7 +821,11 @@ def _build_model_listing_md(
     lines += [
         "",
         "## Overview",
+        "**Part of the GrimDad tabletop terrain & miniature line by @CosplayDad3D.**",
+        "",
         blurb,
+        "",
+        f"Browse the full GrimDad Tabletop collection (terrain, bases, trays & scatter): {GRIMDAD_COLLECTION_URL}",
         "",
         "## Key Features",
     ]
@@ -827,7 +867,7 @@ def _build_model_listing_md(
         ]
     if individual_3mf_count > 0:
         lines += [
-            f"- **Standalone Single-Piece `.3mf` Library**: `06_Bambu_3MF_Profile/Individual_Single_Piece_3MFs/` (`{individual_3mf_count}` individual 1-piece `.3mf` files for desktop quick-prints or future single listings).",
+            f"- **Internal Archive (`Individual_Single_Piece_3MFs/`)**: `{individual_3mf_count}` standalone single-piece `.3mf` files archived locally ONLY — **NEVER upload these to MakerWorld** per standing `MUSE_TERRAIN_PACK_UPLOAD_SOP` (upload 10 STLs in Step 1 + the 2 pack `.3mf` profiles in Step 3 only).",
         ]
     lines += [
         "",

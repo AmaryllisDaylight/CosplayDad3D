@@ -94,6 +94,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
             bed=str(args.bed),
             weathering_material=str(args.weathering),
             battle_damage=str(args.battle_damage),
+            surface_craft=str(args.surface_craft),
             hint_text=str(args.hint or ""),
             seed=int(args.seed),
         )
@@ -270,6 +271,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_build.add_argument("--bed", default="auto", choices=("auto", "a1_mini", "standard", "large"), help="Target Bambu bed cap (terrain domain)")
     p_build.add_argument("--weathering", default="auto", choices=("auto", "none", "limestone", "cast_ferrocrete", "weathered_timber", "battle_mud"), help="C++ surface weathering preset (terrain domain)")
     p_build.add_argument("--battle-damage", default="none", choices=("none", "light", "medium", "heavy"), help="BattleForge ZBrush-grade TrimDynamic edge chipping & battle-sculpt pass (terrain domain)")
+    p_build.add_argument("--surface-craft", default="none", choices=("none", "openvdb_stone", "industrial_concrete", "industrial_steel"), help="Graduated OpenVDB surface craft pass (Path A Stone or 2-Stream Industrial Concrete/Cast-Steel)")
     p_build.add_argument("--hint", default="", help="Optional plain-English hint for --archetype auto terrain compiler")
     p_build.add_argument("--out", required=True, help="Output STL path")
     p_build.add_argument("--work-dir", default=None, help="Intermediate working directory")

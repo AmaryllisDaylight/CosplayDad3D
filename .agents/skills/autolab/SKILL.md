@@ -155,5 +155,5 @@ from cosplaydad.labs.autolab import (
 #   core   : gpu_lock, stl_io (export_watertight_stl, audit_prop_stl, audit_surface_spikes, audit_dfam_part), sheets, mesh_qa, mesh_filters, geom_utils (minkowski_clearance_envelope, loft_rings_manifold, ...), concept_mask
 #   sculpt : image_relief, hybrid_relief_fusion, local_3d_sculpt (choose_nonmirrored_front_yaw, ...), tripo_sculpt, horn_forge, fang_forge, openvdb_stone_sculpt, industrial_surface_craft, organic_sculpt, ortho_sculpt, selective_finish, subd_sculpt, organic_vault
 #   dfam   : photo_frame, audit_dfam_part, print_assembly (lego_flat_hex_alignment_pin, lego_hex_pin_socket_y, find_y0_interior_spots, ...), mechanisms, wearable_armor, canforge_primitives, industrial_surface_craft, pack_3mf, plate_audit, long_prop_audit, preprint_qa, maker_mark, mask_buckle
-#   motifs : arcane_botanical, shields, v3_museum, dwarven_norse, gothic_cathedral, weapon_gothic, staff_gothic, celtic_knotwork_weave, ...
+#   motifs : arcane_botanical, shields, v3_museum, dwarven_norse, gothic_stone_craft, weapon_gothic, staff_gothic, celtic_knotwork_weave, ...
 ```

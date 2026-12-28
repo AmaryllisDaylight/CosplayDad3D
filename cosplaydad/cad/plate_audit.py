@@ -225,7 +225,13 @@ def _parse_3mf_plates(tmf_path: Path) -> tuple[tuple[float, float, float], list[
     return (bed_w, bed_d, bed_h), plates_out
 
 
-def audit_3mf(tmf_path: Path, out_dir: Path | None = None, allow_pip: bool = False, render_3d: bool = True) -> dict:
+def audit_3mf(
+    tmf_path: Path,
+    out_dir: Path | None = None,
+    allow_pip: bool = False,
+    render_3d: bool = True,
+    run_slicer_qa: bool = False,
+) -> dict:
     bed_dims, plates = _parse_3mf_plates(tmf_path)
     bed_w, bed_d, bed_h = bed_dims
     failures: list[str] = []
@@ -351,6 +357,30 @@ def audit_3mf(tmf_path: Path, out_dir: Path | None = None, allow_pip: bool = Fal
             })
         plate_reports.append({"plate_id": pid, "name": pname, "objects": obj_reports})
 
+    # Optional ground-truth Bambu Studio CLI floating-region slicer QA gate (`--slicer`)
+    slicer_qa_res = None
+    if run_slicer_qa:
+        from cosplaydad.cad.bambu_slice_qa import audit_3mf_bambu_warnings
+
+        slicer_qa_res = audit_3mf_bambu_warnings(tmf_path, plate=0)
+        if not slicer_qa_res.get("ok"):
+            for w in slicer_qa_res.get("warnings") or []:
+                failures.append(
+                    f"[BAMBU SLICER P{w.get('plate', '?')}] {w.get('warning_message', 'Unknown slicer warning')}"
+                )
+
+    # Detect multi-plate / long-prop kits (>= 3 plates OR >= 600 mm summed major spans) so `long_prop_audit` isn't forgotten
+    summed_span_mm = sum(
+        max(
+            float(o["height_mm"]),
+            float(o["z0_contact_span_mm"][0]),
+            float(o["z0_contact_span_mm"][1]),
+        )
+        for pr in plate_reports
+        for o in pr["objects"]
+    )
+    long_prop_recommended = (len(plates) >= 3) or (summed_span_mm >= 600.0 and len(plates) >= 2)
+
     # Render mandatory 3D Isometric + Low-Horizon PEI Bed QA Sheet in Blender 5.2!
     audit_img_path = None
     if render_3d and BLENDER_BIN.exists():
@@ -367,10 +397,17 @@ def audit_3mf(tmf_path: Path, out_dir: Path | None = None, allow_pip: bool = Fal
         "warnings": warnings,
         "plates": plate_reports,
         "visual_audit_sheet": str(audit_img_path) if audit_img_path else None,
+        "slicer_qa": slicer_qa_res,
+        "long_prop_recommended": long_prop_recommended,
     }
     print(f"\n  >>> 3D BUILD-PLATE AUDIT RESULT: {'PASSED (0 FAILURES)' if not failures else f'FAILED ({len(failures)} FAILURES)'}")
     for f in failures:
         print(f"      [FAIL] {f}")
+    if long_prop_recommended:
+        print(
+            f"  >>> [LONG-PROP CHECK RECOMMENDED] Multi-plate kit ({len(plates)} plates, ~{summed_span_mm:.0f} mm combined span) — "
+            f"for rifles/staffs/swords >=600mm also run: cd3d qa --long-prop \"{tmf_path}\""
+        )
     if audit_img_path:
         print(f"  >>> MANDATORY AI VISUAL SIGN-OFF SHEET: {audit_img_path}")
     return report
@@ -556,9 +593,16 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=None, help="Directory to save 3D plate audit JPG")
     ap.add_argument("--allow-pip", action="store_true", help="Allow multi-island print-in-place objects")
     ap.add_argument("--no-render", action="store_true", help="Skip Blender 3D build-plate render")
+    ap.add_argument("--slicer", action="store_true", help="Also run real Bambu Studio CLI floating-region slicer QA")
     args = ap.parse_args()
 
-    rep = audit_3mf(args.tmf, out_dir=args.out_dir, allow_pip=args.allow_pip, render_3d=not args.no_render)
+    rep = audit_3mf(
+        args.tmf,
+        out_dir=args.out_dir,
+        allow_pip=args.allow_pip,
+        render_3d=not args.no_render,
+        run_slicer_qa=bool(args.slicer),
+    )
     if not rep["passed"]:
         sys.exit(1)
 

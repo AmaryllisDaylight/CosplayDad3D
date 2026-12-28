@@ -13,8 +13,9 @@ Reusable cover lockup engine enforcing the GrimDad Brand Sheet & Logo Brief:
   - Blue family ONLY (zero orange).
   - Never overlaps the hero or its base (supports hero bottom-Y clearance check).
 
-NOTE: Do not apply to live MakerWorld listings until Kevin approves the final
-logo and retrofit list.
+APPROVED by Kevin (2026-12-27): standing lockup for all GrimDad tabletop/miniature
+covers (`MW_500+` and approved tabletop suite covers); also wired into
+`cosplaydad.media.cover_style_engine.CoverSpec(brand="grimdad")`.
 """
 
 from __future__ import annotations

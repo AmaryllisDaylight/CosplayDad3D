@@ -9,6 +9,8 @@ and studio hardware modules:
   - `wearable_armor` : Adult head/shoulder mannequin clearance fields & ergonomic fit QA
   - `pack_3mf`       : Unified native Bambu multi-plate `.3mf` packager (`0.20mm Standard` default)
   - `plate_audit`    : Mandatory 3D build-plate orientation & geometry audit
+  - `bambu_slice_qa` : Ground-truth Bambu Studio CLI zero-floating-region slicer QA & underfillet ladder
+  - `foldforge_kinematics` : Captive PIP living hinges, drop-lock v2 bosses & sweep verification
   - `long_prop_audit`: Long-prop (`>= 600 mm`) structural, wall-loop, rod-bore & Silk-PLA QA gate
   - `preprint_qa`    : Pre-print structural & tolerance QA gate
   - `maker_mark`     : Primary Armorer's Shield (`COSPLAY / DAD 3D`, >= 20 mm)
@@ -30,8 +32,10 @@ import importlib
 from typing import Any, Dict, List
 
 _SUBMODULES: Dict[str, str] = {
+    "bambu_slice_qa": "cosplaydad.cad.bambu_slice_qa",
     "battle_sculpt": "cosplaydad.cad.parts.battle_sculpt",
     "canforge_primitives": "cosplaydad.cad.parts.canforge_primitives",
+    "foldforge_kinematics": "cosplaydad.cad.parts.foldforge_kinematics",
     "industrial_surface_craft": "cosplaydad.cad.parts.industrial_surface_craft",
     "long_prop_audit": "cosplaydad.cad.long_prop_audit",
     "maker_mark": "cosplaydad.cad.maker_mark",
@@ -62,18 +66,26 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     "apply_macro_battle_damage": "cosplaydad.cad.parts.battle_sculpt",
     "apply_terrain_weathering": "cosplaydad.cad.parts.terrain_weathering",
     "apply_zbrush_battle_sculpt": "cosplaydad.cad.parts.battle_sculpt",
+    "audit_3mf_bambu_warnings": "cosplaydad.cad.bambu_slice_qa",
     "audit_assembled_long_prop": "cosplaydad.cad.long_prop_audit",
     "audit_dfam_part": "cosplaydad.cad.stl_io",
     "audit_long_prop_3mf": "cosplaydad.cad.long_prop_audit",
+    "audit_stl_bambu_warning": "cosplaydad.cad.bambu_slice_qa",
     "audit_terrain_ip_metadata": "cosplaydad.cad.terrain_audit",
     "audit_terrain_stl": "cosplaydad.cad.terrain_audit",
     "build_canlock_dock_port": "cosplaydad.cad.parts.canforge_primitives",
     "build_compliant_can_bore_with_ribs": "cosplaydad.cad.parts.canforge_primitives",
+    "build_drop_lock_v2_boss": "cosplaydad.cad.parts.foldforge_kinematics",
+    "build_drop_lock_v2_socket_cutter": "cosplaydad.cad.parts.foldforge_kinematics",
+    "build_hidden_interior_pip_hinge": "cosplaydad.cad.parts.foldforge_kinematics",
     "build_scatter_manifold": "cosplaydad.cad.parts.scatter_forge",
     "build_terrain_manifold": "cosplaydad.cad.parts.terrain_forge",
     "build_vaulted_cap_bore_cutter": "cosplaydad.cad.parts.canforge_primitives",
     "compare_spine_rods": "cosplaydad.cad.long_prop_audit",
+    "ensure_bambu_zero_floating_regions": "cosplaydad.cad.bambu_slice_qa",
     "sculpt_industrial_openvdb": "cosplaydad.cad.parts.industrial_surface_craft",
+    "verify_multi_part_sweep": "cosplaydad.cad.parts.foldforge_kinematics",
+    "verify_vertical_extraction_sweep": "cosplaydad.cad.parts.foldforge_kinematics",
 }
 
 __all__ = sorted(set(_SUBMODULES) | set(_SYMBOL_TO_MODULE))

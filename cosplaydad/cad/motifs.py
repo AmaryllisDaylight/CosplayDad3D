@@ -30,6 +30,7 @@ _SUBMODULES: Dict[str, str] = {
     "arcane_botanical": "cosplaydad.cad.parts.arcane_botanical",
     "chassis": "cosplaydad.cad.parts.chassis",
     "dwarven_norse": "cosplaydad.cad.parts.dwarven_norse",
+    "gothic_stone_craft": "cosplaydad.cad.parts.gothic_stone_craft",
     "relief_engine": "cosplaydad.cad.parts.relief_engine",
     "shields": "cosplaydad.cad.parts.shields",
     "v3_museum": "cosplaydad.cad.parts.v3_museum",

@@ -206,6 +206,10 @@ class CoverSpec:
     suppress_turntable: bool = False
     suppress_neutral_turntable_felt: bool = False
     relight_bauble_mode: Literal["none", "green_gold", "purple_gold"] = "none"
+    # Sub-brand lockup mode (`cosplaydad` default vs approved `grimdad` 8.8% bottom-left lockup)
+    brand: Literal["cosplaydad", "grimdad"] = "cosplaydad"
+    grimdad_wordmark_png: str | None = None
+    grimdad_lockup_height_frac: float = 0.088
     # Metadata
     priority: int = 4
     composition_note: str = ""
@@ -1087,6 +1091,16 @@ def render_cover(
     if abs(spec.saturation - 1.0) > 1e-3:
         framed = ImageEnhance.Color(framed).enhance(spec.saturation)
     framed = framed.filter(ImageFilter.UnsharpMask(radius=1.15, percent=32, threshold=3))
+
+    if spec.brand == "grimdad":
+        from cosplaydad.media.grimdad_lockup import apply_grimdad_cover_lockup
+
+        out_img, _metrics = apply_grimdad_cover_lockup(
+            framed,
+            wordmark_png=spec.grimdad_wordmark_png,
+            lockup_height_frac=spec.grimdad_lockup_height_frac,
+        )
+        return out_img
 
     return draw_branded_cover_overlay(
         framed,

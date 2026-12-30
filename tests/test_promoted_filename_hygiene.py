@@ -17,6 +17,9 @@ def test_strip_and_sanitize_internal_lab_prefix():
     assert strip_internal_lab_prefix("v2_02_path_a_shutter_frontC.stl") == "shutter_frontC.stl"
     assert strip_internal_lab_prefix("E01_PathA_Foldable_Bell_Tower_P2S.3mf") == "Foldable_Bell_Tower_P2S.3mf"
     assert strip_internal_lab_prefix("K15_r3_hinged_walls.stl") == "hinged_walls.stl"
+    assert strip_internal_lab_prefix("IB09_c5_Boiler_Walls_L.stl") == "Boiler_Walls_L.stl"
+    assert sanitize_promoted_filename("IB09_c5_Boiler_Walls_L.stl", "MW_510E") == "MW_510E_Boiler_Walls_L.stl"
+    assert sanitize_promoted_filename("IB02_Ground_L_Walls.stl", "MW_510A") == "MW_510A_Ground_L_Walls.stl"
     assert (
         strip_internal_lab_prefix("MW_508A_Foldable_Gothic_Cathedral_P2S.3mf")
         == "MW_508A_Foldable_Gothic_Cathedral_P2S.3mf"

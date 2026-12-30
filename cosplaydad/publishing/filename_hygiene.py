@@ -33,7 +33,7 @@ LEAKED_LAB_FILENAME_RE = re.compile(
 
 # Leading R&D lab prefix chains stripped automatically during promotion/packaging
 _INTERNAL_LAB_PREFIX_RE = re.compile(
-    r"^(?:(?:v\d+[_-]\d+|e\d{2}|f\d{2}|k\d{2}|t\d+|ib\d{2}|cycle\d+|wave\d+|path[_-]?[a-z]|r\d+)[_-]+)+",
+    r"^(?:(?:v\d+[_-]\d+|e\d{2}|f\d{2}|k\d{2}|t\d+|ib\d{2}|cycle\d+|wave\d+|path[_-]?[a-z]|r\d+|c\d+)[_-]+)+",
     re.IGNORECASE,
 )
 
@@ -139,7 +139,87 @@ def check_promoted_filename_hygiene(pkg_dir: Path) -> List[str]:
                 and sib != pkg_dir
                 and re.match(rf"^{re.escape(base_unlettered_code)}(?:_|$)", sib.name, re.I)
             ):
+                # Skip Windows STATUS_DELETE_PENDING ghost tombstones (already deleted, waiting for Explorer handle release)
+                try:
+                    next(sib.iterdir(), None)
+                except PermissionError:
+                    continue
                 issues.append(
                     f"Stale un-lettered umbrella folder '{sib.name}' still exists next to promoted '{pkg_dir.name}'"
                 )
     return issues
+
+
+def sanitize_3mf_internal_metadata(
+    src_3mf: Path,
+    dst_3mf: Path,
+    *,
+    mw_id: str,
+    title: str = "",
+    lab_id: str = "",
+) -> Path:
+    """
+    Copy a verified `.3mf` archive to `dst_3mf` while losslessly replacing internal R&D lab
+    prefixes (e.g. `IB09_`, `IB09_c5_`, `K15_`) in Bambu Studio object names, plate names, and
+    `<metadata name="Title">` with the clean promoted `mw_id` prefix (`MW_510E_...`).
+    Binary geometry / `<vertices>` / `<triangles>` payloads are NEVER altered.
+    """
+    import zipfile
+    from xml.sax.saxutils import escape as _xml_escape
+
+    target = str(mw_id or "").strip().upper()
+    lab = str(lab_id or "").strip().upper()
+    safe_title = _xml_escape(str(title)) if title else ""
+    src_3mf = Path(src_3mf)
+    dst_3mf = Path(dst_3mf)
+    dst_3mf.parent.mkdir(parents=True, exist_ok=True)
+
+    # Match `IB09_c5_` or `IB09_` (or any generic lab token when lab_id is given)
+    lab_pat = (
+        re.compile(rf"\b{re.escape(lab)}(?:_c\d+|_r\d+)?_", re.IGNORECASE)
+        if lab
+        else re.compile(r"\b(?:IB\d{2}|F\d{2}|K\d{2}|E\d{2})(?:_c\d+|_r\d+)?_", re.IGNORECASE)
+    )
+    bare_lab_pat = re.compile(rf"\b{re.escape(lab)}\b", re.IGNORECASE) if lab else None
+
+    def _clean_xml_text(raw: str, is_model_xml: bool) -> str:
+        # For large 3D/3dmodel.model files, ONLY transform metadata & object tags outside <mesh>...</mesh>
+        if is_model_xml:
+            parts = re.split(r"(<mesh\b.*?</mesh>)", raw, flags=re.DOTALL)
+            out_parts: List[str] = []
+            for idx, chunk in enumerate(parts):
+                if idx % 2 == 1:
+                    out_parts.append(chunk)  # untouched mesh payload
+                else:
+                    c = lab_pat.sub(f"{target}_", chunk)
+                    if bare_lab_pat is not None:
+                        c = bare_lab_pat.sub(target, c)
+                    if safe_title:
+                        c = re.sub(
+                            r'(<metadata\s+name="Title"[^>]*>)(.*?)(</metadata>)',
+                            lambda m: f"{m.group(1)}{safe_title}{m.group(3)}",
+                            c,
+                            flags=re.DOTALL,
+                        )
+                    out_parts.append(c)
+            return "".join(out_parts)
+        c = lab_pat.sub(f"{target}_", raw)
+        if bare_lab_pat is not None:
+            c = bare_lab_pat.sub(target, c)
+        return c
+
+    with zipfile.ZipFile(src_3mf, "r") as zin, zipfile.ZipFile(dst_3mf, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            low = info.filename.lower()
+            if low.endswith(".model") or low.endswith("model_settings.config") or (
+                low.startswith("metadata/plate_") and low.endswith(".json")
+            ):
+                try:
+                    txt = data.decode("utf-8")
+                    txt = _clean_xml_text(txt, is_model_xml=low.endswith(".model"))
+                    data = txt.encode("utf-8")
+                except UnicodeDecodeError:
+                    pass
+            zout.writestr(info, data)
+    return dst_3mf

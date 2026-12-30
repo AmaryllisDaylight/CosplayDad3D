@@ -56,6 +56,7 @@
 | Masks, half-masks, helmets, face-wrapping, v2.0 mask buckle | `cosplay-mask-ergonomics` |
 | Multi-part props, lanterns, diffusers, tolerances, `.3mf` plate audit | `prop-qa-gate` |
 | `"run AutoLab on <anything>"`, programmatic iterative CAD, `cd3d vault` | `autolab` |
+| `"MacroForge"`, `"iterate until diminishing returns"`, close-up macro grading loop, multi-piece high-detail terrain/prop suites | `macro-forge` |
 | `"graduate this lab"`, `"promote R&D"`, `"spring clean"` | `lab-graduation` |
 
 ---

@@ -46,6 +46,7 @@ from cosplaydad.cad.terrain_audit import audit_terrain_ip_metadata
 from cosplaydad.config import find_drive_root
 from cosplaydad.publishing.filename_hygiene import (
     check_promoted_filename_hygiene,
+    sanitize_3mf_internal_metadata,
     sanitize_promoted_filename,
     strip_internal_lab_prefix,
 )
@@ -232,6 +233,265 @@ CURATED_KIT_METADATA: Dict[str, Dict[str, Any]] = {
             "Storytelling Diorama Pieces: Works seamlessly as skirmish cover, narrative objective markers, or ruin infill alongside MW_500 Foldable Gothic Ruin.",
             "Zero Glue, Zero Hardware, Zero Supports: Solid flat PEI adhesion with feathered rubble aprons and underside maker's shields.",
             "10 Raw STLs + 10 Standalone Single-Piece 3MFs Included: Drop straight into any printer or slicer.",
+        ],
+    },
+    "IB02": {
+        "folder_slug": "IronBastion_3Story_Gothic_Ruin",
+        "title": "Stackable 3-Story Gothic Ruin 28mm",
+        "alt_titles": [
+            "3-Story Modular Gothic Ruin 28mm Terrain",
+            "Support-Free 3-Tier Gothic Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "gothic ruin", "modular terrain",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c4",
+        "pro_score": 8.3,
+        "flash_score": 8.6,
+        "canonical_recipe": "models/terrain/build_mw510_ib02_gothic_ruin.py",
+        "summary_blurb": (
+            "A support-free 3-story stackable gothic industrial corner ruin engineered for 28mm and "
+            "32mm tabletop wargaming boards. Features Drop-Lock interlocking upper walls, removable "
+            "dead-flat 3-inch and 6-inch battle-scarred decks (up to 87 mm base fit), board-formed "
+            "concrete fracture, riveted ironwork, and an underside GrimDad maker's mark."
+        ),
+        "design_highlights": [
+            "True 3-Story Modular Stack (2 Plates P2S): Ground L-walls, Drop-Lock upper story walls, plus two removable flat decks at 3.0 in (76.2 mm) and 6.0 in (152.4 mm).",
+            "100% Support-Free & Brim-Free: All gothic arches, corbels, and riveted steel bands stay support-free (< 1.2% >52 deg) on Textured PEI.",
+            "Oversized Playable Decks: Fits up to 87 mm bases on Floor 2 and 72 mm bases on Floor 3 with zero extraction clash.",
+            "Two-Stream Sculpt Detail: Deep board-formed ferrocrete fracture paired with razor-crisp hex bolts, pipework, and recessed gothic tracery.",
+            "Zero Glue, Zero Hardware: Toolless Drop-Lock alignment bosses snap cleanly for fast table setup and flat storage.",
+        ],
+    },
+    "IB03": {
+        "folder_slug": "IronBastion_Foundry_Fortress",
+        "title": "U-Shaped Foundry Fortress 28mm",
+        "alt_titles": [
+            "U-Shaped Industrial Foundry Ruin 28mm",
+            "Support-Free Foundry Fortress Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "industrial terrain", "gothic ruin",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c4",
+        "pro_score": 8.6,
+        "flash_score": 9.1,
+        "canonical_recipe": "models/terrain/build_mw510_ib03_foundry_fortress.py",
+        "summary_blurb": (
+            "A heavy U-shaped ruined industrial foundry fortress with interlocking side wings, rear "
+            "bulkhead wall, and a removable 3-inch elevated catwalk deck (58 mm base fit). Built "
+            "100% support-free with riveted armor plating, manway hatches, pressure gauges, exposed "
+            "corrugated rebar, and weathered ferrocrete fracture."
+        ),
+        "design_highlights": [
+            "Heavy U-Shaped Courtyard Fortress (2 Plates P2S): Interlocking Left Wing, Right Wing, Rear Bulkhead Wall, and removable 3.0 in Catwalk Deck.",
+            "100% Support-Free Printing: Every buttress, pipe manifold, and arch prints cleanly with zero supports (< 0.8% >52 deg) and zero brim.",
+            "Removable 3.0 in Playable Catwalk: Lift-out flat deck gives unobstructed hand access to ground-floor miniatures.",
+            "Crisp Drybrush Hardware: Riveted armored plates, pressure gauges, spoked valve wheels, and board-formed concrete catch washes effortlessly.",
+            "Zero Glue Assembly: Precision dovetail wall locks and Drop-Lock deck bosses assemble in seconds.",
+        ],
+    },
+    "IB04": {
+        "folder_slug": "IronBastion_Defense_Wall",
+        "title": "Armored Defense Wall 10in 28mm",
+        "alt_titles": [
+            "10-Inch Armored Defense Barricade 28mm",
+            "Support-Free Bastion Defense Wall 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "scatter terrain", "barricade terrain",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c7",
+        "pro_score": 8.0,
+        "flash_score": 8.5,
+        "printer_suffix": "_A1M.3mf",
+        "canonical_recipe": "models/terrain/build_mw510_ib04_defense_wall.py",
+        "summary_blurb": (
+            "A 10 x 2.5 inch two-piece interlocking armored linear defense wall engineered to fit "
+            "even on a Bambu Lab A1 Mini (1-plate, ~112 g PLA). Features weathered ferrocrete "
+            "bastions, battle-scarred armor plates, bolted manway hatches, twin pressure gauges, "
+            "recessed firing embrasures, and cleaved rubble footing."
+        ),
+        "design_highlights": [
+            "A1 Mini & Universal 1-Plate Ready: Both interlocking halves print together on a single 180 x 180 mm A1 Mini plate (~112 g PLA, fits all 16 Bambu printers).",
+            "100% Support-Free & Brim-Free: Grounded low-profile rubble footing adheres cleanly to Textured PEI with zero supports.",
+            "Tactical Line-of-Sight Cover: 10 x 2.5 inch tournament-friendly footprint blocks lower sightlines while letting infantry shoot over the parapet.",
+            "Macro-Craft Mechanical Detail: Precision hex bolts, recessed firing slits, pressure dials, and cleaved concrete fracture.",
+            "Zero Hardware Interlock: Center keyway aligns both halves cleanly without magnets or glue.",
+        ],
+    },
+    "IB08": {
+        "folder_slug": "IronBastion_Obsidian_Obelisk_Ruin",
+        "title": "Obsidian Stepped Obelisk Ruin 28mm",
+        "alt_titles": [
+            "Stepped Monolith Corner Ruin 28mm Terrain",
+            "Support-Free Obelisk Corner Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "gothic ruin", "scifi terrain",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c6",
+        "pro_score": 8.3,
+        "flash_score": 9.1,
+        "summary_blurb": (
+            "A towering stepped monolith corner ruin blending dark brutalist geometry with weathered "
+            "battlefield ferrocrete, armored trim plates, recessed vertical light-slits, and a "
+            "removable 3-inch upper deck. Prints support-free on a single 256 mm P2S plate (~287 g PLA)."
+        ),
+        "design_highlights": [
+            "1-Plate 256 mm P2S Build: Both the stepped monolith corner walls and flat-printed 3.0 in removable deck fit on one plate (~287 g PLA).",
+            "Ultra-Clean Support-Free Overhangs: 0.38% >52 deg overhang area on the main structure with zero supports and zero brim.",
+            "Zero-Clash Removable 3.0 in Deck: Drops smoothly onto vaulted interior corbels with Drop-Lock alignment bosses.",
+            "Distinctive Brutalist Silhouette: Stepped angled buttresses, beveled stone blocks, bolted armor trim, and fractured rubble footings.",
+            "Original GrimDad Design: Underside GrimDad wordmark with zero third-party emblems.",
+        ],
+    },
+    "IB09": {
+        "folder_slug": "IronBastion_Boiler_Stack_Corner",
+        "title": "Industrial Boiler Stack Ruin 28mm",
+        "alt_titles": [
+            "Factory Boiler & Pipe Corner Ruin 28mm",
+            "Support-Free Industrial Boiler Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "industrial terrain", "factory ruin",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c5",
+        "pro_score": 8.5,
+        "flash_score": 9.0,
+        "summary_blurb": (
+            "A ruined industrial factory corner dominated by a tall riveted vertical pressure boiler "
+            "stack, sweeping 90-degree flanged wall pipeline, spoked valve manifolds, and a removable "
+            "two-tier steel grating balcony deck wrapping cleanly around the boiler drum."
+        ),
+        "design_highlights": [
+            "Hero Riveted Boiler & Flanged Pipeline (2 Plates P2S): Silky high-segment vertical boiler stack, pressure gauges, hazard firebox hatch, and bolted 90-deg pipe riser.",
+            "Two-Tier Factory Steel Grating Deck: Flat-printed 3.0 in removable grating wraps around the boiler via a bolted circular deck curb (50 mm base fit, 0.000 mm3 clash).",
+            "Ultra-Clean Support-Free Geometry: Just 0.29% >52 deg overhangs on the walls/boiler assembly — zero supports, zero brim.",
+            "Two-Stream Industrial Craft: Chipped board-formed ferrocrete walls contrasted against crisp hex-bolted rolled steel hardware.",
+            "Original GrimDad Foundry Series: Underside GrimDad wordmark and full compatibility with the IronBastion industrial sector.",
+        ],
+    },
+    "IB10": {
+        "folder_slug": "IronBastion_Vault_Gatehouse",
+        "title": "Foundry Vault Bulkhead Ruin 28mm",
+        "alt_titles": [
+            "Industrial Vault Door Gatehouse 28mm",
+            "Support-Free Factory Bulkhead Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "industrial terrain", "factory ruin",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c3",
+        "pro_score": 8.2,
+        "flash_score": 8.8,
+        "summary_blurb": (
+            "A compact 1-plate ruined industrial factory gatehouse featuring a heavy riveted capsule "
+            "vault bulkhead door with central locking wheel and overhead conduit, multi-pane factory "
+            "windows, breaker switchbox, and a wide 65 mm removable steel grating balcony."
+        ),
+        "design_highlights": [
+            "1-Plate 256 mm P2S Kit (~194 g PLA): Entire vaulted gatehouse corner and removable 3.0 in grating deck print together on one plate.",
+            "Hero Capsule Vault Bulkhead Door: Concentric stepped cast-iron frame, barrel hinges, clamping dogs, rotary locking wheel, and armored viewport.",
+            "Generous 65.5 mm Upper Deck Fit: Removable flat two-tier steel grating balcony easily seats 50-60 mm monster/walker bases.",
+            "100% Support-Free Multi-Pane Windows: Shattered and intact industrial factory sash frames with deep-V transoms print cleanly with zero supports.",
+            "Zero Glue, Zero Hardware: Toolless Drop-Lock deck alignment and crisp drybrush-ready rivets throughout.",
+        ],
+    },
+    "IB11": {
+        "folder_slug": "IronBastion_Tri_Boiler_Furnace",
+        "title": "Tri-Boiler Furnace Wall 28mm",
+        "alt_titles": [
+            "Triple Boiler Factory Wall 28mm Terrain",
+            "Support-Free Furnace Manifold Wall 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "industrial terrain", "factory ruin",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c3",
+        "pro_score": 8.2,
+        "flash_score": 8.9,
+        "summary_blurb": (
+            "A dramatic ruined industrial furnace facade lined with three heavy riveted pressure "
+            "boilers feeding sweeping 90-degree gooseneck manifolds into the wall below shattered "
+            "multi-pane factory windows, paired with a removable rear steel grating catwalk (~281 g PLA)."
+        ),
+        "design_highlights": [
+            "1-Plate 256 mm P2S Build (~281 g PLA): Complete tri-boiler furnace facade and removable rear 3.0 in grating catwalk fit on one plate.",
+            "Triple Riveted Boilers & Gooseneck Manifolds: Three distinct boilers with hazard firebox hatches, side sight-glass gauges, and bolted wall escutcheons.",
+            "Elevated Rear Grating Catwalk: Flat-printed two-tier steel grating deck drops onto vaulted interior corbels (50 mm base fit, 0.000 mm3 clash).",
+            "100% Support-Free Architecture: All gooseneck throats, circular exhaust fans, fluted pilasters, and window bars print cleanly without supports.",
+            "High-Impact Line-of-Sight Blocker: Ideal mid-board industrial centerpiece with deep recessed drybrush texture.",
+        ],
+    },
+    "IB12": {
+        "folder_slug": "IronBastion_Gantry_Roof_Hall",
+        "title": "Gantry Hall Ribbed Roof Ruin 28mm",
+        "alt_titles": [
+            "Industrial Gantry & Ribbed Roof Ruin 28mm",
+            "Support-Free Factory Roof Hall Ruin 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "industrial terrain", "factory ruin",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c8",
+        "pro_score": 7.7,
+        "flash_score": 8.6,
+        "summary_blurb": (
+            "A two-story ruined industrial gantry hall crowned by a 44-degree support-free standing-seam "
+            "ribbed sheet-metal roof remnant, riveted X-brace parapet railings, walk-through armored "
+            "doorway, twin bolted exhaust elbows, and a removable 64 mm girder-framed grating balcony."
+        ),
+        "design_highlights": [
+            "44-Degree Support-Free Standing-Seam Roof (2 Plates P2S): Dramatic ribbed sheet-metal roof remnant and open-web bolted trusses print cleanly with 0.53% >52 deg overhangs.",
+            "Riveted C-Channel Girder & Steel Grating Deck: Removable 3.0 in two-tier grating balcony (64.5 mm base fit) framed with riveted C-channel fascia and open-web I-beam stubs.",
+            "Complete Industrial Hardware: Walk-through bolted doorway with inner rabbet frame, X-brace safety guardrails, bolted mid-bend exhaust elbows, radial fans, and interior manway.",
+            "Zero-Clash Lift & Slide Access: Verified 0.000 mm3 vertical lift and horizontal slide-out clearance beneath the sloped roof.",
+            "Weathered Concrete & Rebar Fracture: Board-formed ferrocrete walls, vaulted interior corbels, and print-rugged corrugated rebar.",
+        ],
+    },
+    "IB13": {
+        "folder_slug": "IronBastion_Silo_Exchanger_Yard",
+        "title": "Armored Silo & Exchanger Cover 28mm",
+        "alt_titles": [
+            "Industrial Silo Tank & Pipe Scatter 28mm",
+            "4-Piece Factory Tank & Crates Cover 28mm",
+        ],
+        "tags": [
+            "tabletop terrain", "wargaming terrain", "scatter terrain", "industrial terrain",
+            "28mm terrain", "32mm terrain", "miniature scenery", "support free",
+            "grimdark terrain", "grimdad",
+        ],
+        "champion_cycle": "c3",
+        "pro_score": 8.3,
+        "flash_score": 9.1,
+        "summary_blurb": (
+            "A 4-piece 1-plate heavy industrial cover yard (~214 g PLA total) featuring a horizontal "
+            "riveted pressure silo tank in bolted octagonal cradles, a matching 9-tube domed heat "
+            "exchanger module, a 3-barrel fuel drum cluster, and a bolted armored supply crate."
+        ),
+        "design_highlights": [
+            "4 Heavy Industrial Cover Pieces on 1 Plate (~214 g PLA): Horizontal Armored Tank, 9-Tube Heat Exchanger, 3-Barrel Fuel Drum Cluster, and Bolted Supply Crate.",
+            "Ultra-Clean Support-Free Printing: Every piece prints flat on Textured PEI with 0.07-0.93% >52 deg overhangs — zero supports, zero brim.",
+            "Silky High-Segment Industrial Curves: 144-segment tank hull, lofted torispherical exchanger domes, spoked valve wheels, precision pressure gauges, and cog end-caps.",
+            "Tactical Mid-Board Cover: Ideal line-of-sight blocking scatter and objective markers pairing seamlessly with IronBastion factory ruins.",
+            "Original GrimDad Foundry Series: Underside GrimDad maker's marks on the hero tank and exchanger modules with zero third-party emblems.",
         ],
     },
 }
@@ -542,6 +802,97 @@ def scan_terrain_vault(drive_root: Optional[Path] = None) -> Dict[str, Any]:
             "audit_sheet_3x2": str(sf_tel.get("master_showcase_jpg") or ""),
         }
         kits.append(_merge_status(spid, rec))
+
+    # 5. IronBastion Tournament Sector Suite (`IB02`, `IB03`, `IB04`, `IB08`–`IB13`)
+    ib_root = gd / "20_IronBastion_Tournament_Sector_Suite"
+    if ib_root.is_dir():
+        ib_m3f_dir = ib_root / "05_Print_Ready_3MFs"
+        ib_gal_dirs = [
+            droot / "04_MakerWorld_Models" / "_Collections_And_QA" / "IronBastion_MW510_Preview_Gallery",
+            droot / "04_MakerWorld_Models" / "MW_510_IronBastion_Tournament_Sector_Suite" / "00_PREVIEW_GALLERY",
+            ib_root / "00_PREVIEW_GALLERY",
+        ]
+        ib_candidates: List[Path] = []
+        for sub_name in ("99_Graduated_Lab_Archive", "04_AutoLab_Builds"):
+            sub_p = ib_root / sub_name
+            if sub_p.is_dir():
+                ib_candidates.extend(sorted(p for p in sub_p.glob("IB*_*") if p.is_dir()))
+        seen_ib: set[str] = set()
+        for kdir in ib_candidates:
+            m_ib = re.match(r"^(IB\d{2})_(.+)$", kdir.name, re.IGNORECASE)
+            if not m_ib:
+                continue
+            ibid = m_ib.group(1).upper()
+            if ibid in seen_ib:
+                continue
+            seen_ib.add(ibid)
+            slug = m_ib.group(2)
+            curated = CURATED_KIT_METADATA.get(ibid, {})
+            # Pick curated champion cycle directory (or highest IBXX_cN directory)
+            c_pref = curated.get("champion_cycle")
+            cdir: Optional[Path] = None
+            if c_pref and (kdir / f"{ibid}_{c_pref}").is_dir():
+                cdir = kdir / f"{ibid}_{c_pref}"
+            else:
+                best_c = -1
+                for ch in kdir.iterdir():
+                    mc = re.match(rf"^{re.escape(ibid)}_c(\d+)$", ch.name, re.IGNORECASE)
+                    if ch.is_dir() and mc and int(mc.group(1)) > best_c:
+                        best_c = int(mc.group(1))
+                        cdir = ch
+            if cdir is None:
+                continue
+            part_stls = sorted(
+                p for p in cdir.glob("*.stl")
+                if "assembled" not in p.name.lower() and "showcase" not in p.name.lower() and not p.name.startswith("_")
+            )
+            if not part_stls:
+                continue
+            summ_files = sorted(cdir.glob("*_summary.json"))
+            summ = _safe_load_json(summ_files[0]) if summ_files else {}
+            m3f_matches = sorted(ib_m3f_dir.glob(f"{ibid}_*.3mf")) if ib_m3f_dir.is_dir() else []
+            tmf_path = str(m3f_matches[0]) if m3f_matches else ""
+            audit_3d = str(m3f_matches[0]).replace(".3mf", "_PlateAudit_3D.jpg") if m3f_matches else ""
+            if audit_3d and not Path(audit_3d).is_file():
+                audit_3d = ""
+
+            # Collect clean assembled/macro CAD previews (NEVER build-plate heatmaps or raw A/B sheets!)
+            extra_prevs: List[str] = []
+            for p_sh in sorted(cdir.glob("*Assembled*Showcase*.stl")):
+                extra_prevs.append(str(p_sh))
+            for gdir in ib_gal_dirs:
+                if gdir.is_dir():
+                    found_g = sorted(gdir.glob(f"{ibid}_0[123]_*.jpg"))
+                    if found_g:
+                        extra_prevs.extend(str(p) for p in found_g)
+                        break
+            if not any(p.endswith(".jpg") for p in extra_prevs):
+                for p_m in sorted(cdir.glob("*_MACRO_6UP.jpg")):
+                    extra_prevs.append(str(p_m))
+
+            rec = {
+                "id": ibid,
+                "series": "IronBastion_Sector_Suite",
+                "slug": slug,
+                "title": curated.get("title") or slug.replace("_", " "),
+                "genre": "Industrial Foundry" if int(ibid[2:]) >= 9 else "Gothic Industrial",
+                "foldable": False,
+                "round": cdir.name.split("_")[-1],
+                "pro_score": float(curated.get("pro_score") or summ.get("pro_score") or 8.2),
+                "bed": "A1 Mini (180mm)" if curated.get("printer_suffix") == "_A1M.3mf" else "Standard (P2S 256mm)",
+                "dims_mm": [],
+                "pla_g": float(summ.get("total_pla_g") or summ.get("pla_g") or 0.0),
+                "n_parts": len(part_stls),
+                "shield_faces": 0,
+                "kit_dir": str(kdir),
+                "round_dir": str(cdir),
+                "part_stl_paths": [str(p) for p in part_stls],
+                "standalone_3mf": tmf_path,
+                "plate_audit_3d_jpg": audit_3d,
+                "extra_cad_previews": extra_prevs,
+                "audit_sheet_3x2": "",
+            }
+            kits.append(_merge_status(ibid, rec))
 
     by_status: Dict[str, int] = {}
     for k in kits:
@@ -874,6 +1225,17 @@ def _build_model_listing_md(
         lines += [
             f"- **Internal Archive (`Individual_Single_Piece_3MFs/`)**: `{individual_3mf_count}` standalone single-piece `.3mf` files archived locally ONLY — **NEVER upload these to MakerWorld** per standing `MUSE_TERRAIN_PACK_UPLOAD_SOP` (upload 10 STLs in Step 1 + the 2 pack `.3mf` profiles in Step 3 only).",
         ]
+    # Build clean Boost Me popup copy (fixed title "Boost Me" + punchy first-line headline per Kevin Dec 28)
+    n_plates = max(1, len(tmf_truth.get("plates") or []))
+    plate_str = f"{n_plates}-plate"
+    boost_msg = (
+        f"Want More Support-Free GrimDad 28mm Terrain? Drop a Free Boost!\n"
+        f"Every GrimDad ruin and industrial cover kit is engineered 100% support-free and brim-free "
+        f"for crisp drybrushing right off the PEI plate. A free MakerWorld Boost helps fund more free "
+        f"modular tabletop ruins and wargaming scatter kits!\n\n"
+        f"More GrimDad Tabletop Terrain: {GRIMDAD_COLLECTION_URL}"
+    )
+
     lines += [
         "",
         "## Bill of Materials (BOM)",
@@ -881,13 +1243,21 @@ def _build_model_listing_md(
         "| Category | Item / Material | Color / Spec | Quantity |",
         "| :--- | :--- | :--- | :--- |",
         f"| Filament | Bambu PLA Tough+ or Bambu PLA Matte | Matte Charcoal / Ash Grey / Stone Grey | ~{total_pla_g:.0f} g (~{total_vol_cm3:.1f} cm³ solid CAD volume) |",
-        "| Hardware | **Hardware: NONE** | Zero screws, magnets, pins, or glue required (100% print-in-place / friction-fit) | 0 pcs |",
+        "| Hardware | **Hardware: NONE** | Zero screws, magnets, pins, or glue required (100% support-free / friction-fit) | 0 pcs |",
+        "",
+        "## Boost Me Popup Copy",
+        "- **Boost Title:** `Boost Me` _(fixed by MakerWorld)_",
+        f"- **Boost Message (`{len(boost_msg)}/500` chars):**",
+    ]
+    for bl in boost_msg.splitlines():
+        lines.append(f"  {bl}" if bl else "")
+    lines += [
         "",
         "## Publishing Checklist",
         f"- [x] Bed-ready watertight STLs exported to `05_Final_STL_Under500k/` (`{len(part_metrics)}` printable part{'s' if len(part_metrics) != 1 else ''})",
-        f"- [x] Verified 1-plate Bambu Studio `.3mf` + 3D Plate Audit in `06_Bambu_3MF_Profile/` (`{tmf_name}`)",
+        f"- [x] Verified {plate_str} Bambu Studio `.3mf` + 3D Plate Audit in `06_Bambu_3MF_Profile/` (`{tmf_name}`)",
         f"- [{'x' if printed_verified else ' '}] Physical test print completed and verified clean on Bambu PEI plate",
-        "- [ ] Drop 4-5 real camera photos spanning >= 3 distinct angles (deployed hero, folded flat, miniature base on balcony, fresh PEI plate) into `07_Real_Print_Photos/`",
+        "- [ ] Drop 4-5 real camera photos spanning >= 3 distinct angles (deployed hero, alternate side, miniature base on balcony, fresh PEI plate) into `07_Real_Print_Photos/`",
         "- [ ] Run `makerworld_ready` + `cd3d audit` to generate `MakerWorld_Ready/`, `Instagram_Ready/`, and `Facebook_And_Community_Ready/`",
         "",
     ]
@@ -991,19 +1361,25 @@ def promote_terrain_kit(
         shutil.copy2(src, dest)
         copied_stls.append(dest)
 
-    # 2. Copy or auto-pack verified 1-plate `.3mf` + optional 12-plate Handy `.3mf` + solo `.3mf`s
+    # 2. Copy or auto-pack verified `.3mf` + optional 12-plate Handy `.3mf` + solo `.3mf`s
     src_handy_tmf = Path(kit["handy_12plate_3mf"]) if kit.get("handy_12plate_3mf") else None
     src_handy_audit = Path(kit["handy_12plate_audit_jpg"]) if kit.get("handy_12plate_audit_jpg") else None
     has_handy = bool(src_handy_tmf and src_handy_tmf.is_file())
 
-    primary_suffix = "_1Plate_Full10pc_P2S.3mf" if has_handy else "_P2S.3mf"
+    primary_suffix = "_1Plate_Full10pc_P2S.3mf" if has_handy else str(curated.get("printer_suffix") or "_P2S.3mf")
     dest_tmf = prof_dir / f"{folder_name}{primary_suffix}"
     dest_audit_jpg = prof_dir / f"{dest_tmf.stem}_PlateAudit_3D.jpg"
     src_tmf = Path(kit["standalone_3mf"]) if kit.get("standalone_3mf") else None
     src_audit_jpg = Path(kit["plate_audit_3d_jpg"]) if kit.get("plate_audit_3d_jpg") else None
 
     if src_tmf and src_tmf.is_file():
-        shutil.copy2(src_tmf, dest_tmf)
+        sanitize_3mf_internal_metadata(
+            src_tmf,
+            dest_tmf,
+            mw_id=target_mw_id,
+            title=f"{target_mw_id} - {format_grimdad_title(title)}",
+            lab_id=kid,
+        )
         if src_audit_jpg and src_audit_jpg.is_file():
             shutil.copy2(src_audit_jpg, dest_audit_jpg)
         else:
@@ -1059,10 +1435,12 @@ def promote_terrain_kit(
 
     seen_prev: set[str] = set()
     for p in preview_candidates:
-        if p.is_file() and p.name not in seen_prev:
-            shutil.copy2(p, cad_dir / p.name)
-            copied_previews.append(p.name)
-            seen_prev.add(p.name)
+        if p.is_file():
+            clean_prev_name = sanitize_promoted_filename(p.name, target_mw_id)
+            if clean_prev_name not in seen_prev:
+                shutil.copy2(p, cad_dir / clean_prev_name)
+                copied_previews.append(clean_prev_name)
+                seen_prev.add(clean_prev_name)
 
     # 4. Measure copied STLs & write MODEL_LISTING.md + TERRAIN_SOURCE.json
     part_metrics = _measure_stls(copied_stls)
@@ -1144,6 +1522,97 @@ def _set_vault_status(kit_id: str, new_status: str, drive_root: Optional[Path] =
             break
     if not found:
         raise KeyError(f"Kit {kid!r} not found in Grim Dark vault.")
+    # 5. IronBastion Tournament Sector Suite (`IB02`, `IB03`, `IB04`, `IB08`–`IB13`)
+    ib_root = gd / "20_IronBastion_Tournament_Sector_Suite"
+    if ib_root.is_dir():
+        ib_m3f_dir = ib_root / "05_Print_Ready_3MFs"
+        ib_gal_dirs = [
+            droot / "04_MakerWorld_Models" / "_Collections_And_QA" / "IronBastion_MW510_Preview_Gallery",
+            droot / "04_MakerWorld_Models" / "MW_510_IronBastion_Tournament_Sector_Suite" / "00_PREVIEW_GALLERY",
+            ib_root / "00_PREVIEW_GALLERY",
+        ]
+        ib_candidates: List[Path] = []
+        for sub_name in ("99_Graduated_Lab_Archive", "04_AutoLab_Builds"):
+            sub_p = ib_root / sub_name
+            if sub_p.is_dir():
+                ib_candidates.extend(sorted(p for p in sub_p.glob("IB*_*") if p.is_dir()))
+        seen_ib: set[str] = set()
+        for kdir in ib_candidates:
+            m_ib = re.match(r"^(IB\d{2})_(.+)$", kdir.name, re.IGNORECASE)
+            if not m_ib:
+                continue
+            ibid = m_ib.group(1).upper()
+            if ibid in seen_ib:
+                continue
+            seen_ib.add(ibid)
+            slug = m_ib.group(2)
+            curated = CURATED_KIT_METADATA.get(ibid, {})
+            # Pick curated champion cycle directory (or highest IBXX_cN directory)
+            c_pref = curated.get("champion_cycle")
+            cdir: Optional[Path] = None
+            if c_pref and (kdir / f"{ibid}_{c_pref}").is_dir():
+                cdir = kdir / f"{ibid}_{c_pref}"
+            else:
+                best_c = -1
+                for ch in kdir.iterdir():
+                    mc = re.match(rf"^{re.escape(ibid)}_c(\d+)$", ch.name, re.IGNORECASE)
+                    if ch.is_dir() and mc and int(mc.group(1)) > best_c:
+                        best_c = int(mc.group(1))
+                        cdir = ch
+            if cdir is None:
+                continue
+            part_stls = sorted(
+                p for p in cdir.glob("*.stl")
+                if "assembled" not in p.name.lower() and "showcase" not in p.name.lower() and not p.name.startswith("_")
+            )
+            if not part_stls:
+                continue
+            summ_files = sorted(cdir.glob("*_summary.json"))
+            summ = _safe_load_json(summ_files[0]) if summ_files else {}
+            m3f_matches = sorted(ib_m3f_dir.glob(f"{ibid}_*.3mf")) if ib_m3f_dir.is_dir() else []
+            tmf_path = str(m3f_matches[0]) if m3f_matches else ""
+            audit_3d = str(m3f_matches[0]).replace(".3mf", "_PlateAudit_3D.jpg") if m3f_matches else ""
+            if audit_3d and not Path(audit_3d).is_file():
+                audit_3d = ""
+
+            # Collect clean assembled/macro CAD previews (NEVER build-plate heatmaps or raw A/B sheets!)
+            extra_prevs: List[str] = []
+            for p_sh in sorted(cdir.glob("*Assembled*Showcase*.stl")):
+                extra_prevs.append(str(p_sh))
+            for gdir in ib_gal_dirs:
+                if gdir.is_dir():
+                    found_g = sorted(gdir.glob(f"{ibid}_0[123]_*.jpg"))
+                    if found_g:
+                        extra_prevs.extend(str(p) for p in found_g)
+                        break
+            if not any(p.endswith(".jpg") for p in extra_prevs):
+                for p_m in sorted(cdir.glob("*_MACRO_6UP.jpg")):
+                    extra_prevs.append(str(p_m))
+
+            rec = {
+                "id": ibid,
+                "series": "IronBastion_Sector_Suite",
+                "slug": slug,
+                "title": curated.get("title") or slug.replace("_", " "),
+                "genre": "Industrial Foundry" if int(ibid[2:]) >= 9 else "Gothic Industrial",
+                "foldable": False,
+                "round": cdir.name.split("_")[-1],
+                "pro_score": float(curated.get("pro_score") or summ.get("pro_score") or 8.2),
+                "bed": "A1 Mini (180mm)" if curated.get("printer_suffix") == "_A1M.3mf" else "Standard (P2S 256mm)",
+                "dims_mm": [],
+                "pla_g": float(summ.get("total_pla_g") or summ.get("pla_g") or 0.0),
+                "n_parts": len(part_stls),
+                "shield_faces": 0,
+                "kit_dir": str(kdir),
+                "round_dir": str(cdir),
+                "part_stl_paths": [str(p) for p in part_stls],
+                "standalone_3mf": tmf_path,
+                "plate_audit_3d_jpg": audit_3d,
+                "extra_cad_previews": extra_prevs,
+                "audit_sheet_3x2": "",
+            }
+            kits.append(_merge_status(ibid, rec))
+
     by_status: Dict[str, int] = {}
     for k in data["kits"]:
         by_status[k["status"]] = by_status.get(k["status"], 0) + 1

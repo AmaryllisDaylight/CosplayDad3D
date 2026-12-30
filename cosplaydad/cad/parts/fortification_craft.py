@@ -1601,38 +1601,46 @@ def build_precision_pressure_gauge(
     """Silky 64-seg open industrial pressure gauge w/ 6 bezel screws, ticks, needle & lower pedestal collar."""
     R = float(bezel_r)
     d = float(depth_proud)
-    ang64 = np.linspace(0.0, 2.0 * math.pi, 64, endpoint=False)
-    prof_rz = [(R * 1.18, -2.0), (R * 1.18, 0.0), (R * 1.00, d * 0.45), (R * 1.00, d * 0.82), (R * 1.05, d * 0.90), (R * 0.94, d)]
-    rings = [np.stack([rv * np.cos(ang64), rv * np.sin(ang64), np.full(64, zv)], axis=1) for rv, zv in prof_rz]
+    ang96 = np.linspace(0.0, 2.0 * math.pi, 96, endpoint=False)
+    # Silky 96-seg stepped circular brass instrument bezel (smooth clean rim, zero bumpy/notched rim screws!)
+    prof_rz = [
+        (R * 1.14, -2.0),
+        (R * 1.14, 0.0),
+        (R * 1.06, d * 0.35),
+        (R * 1.06, d * 0.78),
+        (R * 1.10, d * 0.86),
+        (R * 1.04, d * 0.96),
+        (R * 0.96, d),
+    ]
+    rings = [np.stack([rv * np.cos(ang96), rv * np.sin(ang96), np.full(96, zv)], axis=1) for rv, zv in prof_rz]
     body = loft_rings_manifold(rings, cap_start=True, cap_end=True)
 
-    dial_r = R * 0.72
-    dial_z = d - 1.45
-    body = body - mf.Manifold.cylinder(2.4, dial_r, dial_r * 1.05, 64).translate([0.0, 0.0, dial_z])
+    dial_r = R * 0.74
+    dial_z = d - 1.30
+    # Crisp stepped dial recess w/ subtle inner glass-retainer chamfer
+    body = body - mf.Manifold.cylinder(2.2, dial_r, dial_r * 1.05, 96).translate([0.0, 0.0, dial_z])
 
     adds: List[mf.Manifold] = [body]
     if axis in ("+Y", "-Y"):
         down_sgn = +1.0 if axis == "+Y" else -1.0
+        # Tidy cylindrical lower pipe-stem pedestal cleanly tucked underneath at 6 o'clock (<= 38 deg -> 0% overhang, zero irregular cheek overhang!)
         sk_yz = ensure_ccw([
-            (down_sgn * (R * 0.35), -1.8), (down_sgn * (R * 1.0 + d * 0.95), -1.8),
-            (down_sgn * (R * 0.86), d * 0.78), (down_sgn * (R * 0.35), d * 0.78),
+            (down_sgn * (R * 0.30), -1.8), (down_sgn * (R * 1.04 + d * 0.95), -1.8),
+            (down_sgn * (R * 0.88), d * 0.72), (down_sgn * (R * 0.30), d * 0.72),
         ])
-        adds.append(extrude_yz_profile(sk_yz, -R * 0.62, R * 0.62))
+        adds.append(extrude_yz_profile(sk_yz, -R * 0.50, R * 0.50))
 
-    for i in range(6):
-        a = math.radians(i * 60.0 + 30.0)
-        adds.append(
-            build_precision_fastener("slotted_screw", radius=0.44, proud=0.38, axis="+Z", slot_angle_deg=i * 35.0, anchor_mm=0.9, support_free_cone=False)
-            .translate([R * 0.87 * math.cos(a), R * 0.87 * math.sin(a), d - 0.08])
-        )
-    # Sleeker instrument-grade bezel ticks & tapered pointer needle (crisp at 50 mm macro zoom!)
-    tick = box_xyz(-0.18, 0.18, dial_r * 0.70, dial_r * 0.95, dial_z - 0.15, dial_z + 0.36)
+    # Crisp cleanly-spaced radial dial tick wedges (clearly separated from bezel wall -> zero shadow-chewed gaps!)
+    tw = max(0.20, R * 0.058)
+    tick = box_xyz(-tw, tw, dial_r * 0.58, dial_r * 0.88, dial_z - 0.15, dial_z + 0.50)
     for t_ang in (-120.0, -80.0, -40.0, 0.0, 40.0, 80.0, 120.0):
         adds.append(tick.rotate([0.0, 0.0, t_ang]))
-    pivot = mf.Manifold.cylinder(1.12, 0.78, 0.56, 32).translate([0.0, 0.0, dial_z - 0.12])
+    pivot = mf.Manifold.cylinder(1.18, max(0.62, R * 0.19), max(0.44, R * 0.14), 48).translate([0.0, 0.0, dial_z - 0.12])
+    nw_b = max(0.32, R * 0.095)
+    nw_t = max(0.12, R * 0.038)
     needle = loft_rings_manifold([
-        np.asarray([(-0.36, -0.85, dial_z - 0.10), (0.36, -0.85, dial_z - 0.10), (0.14, dial_r * 0.88, dial_z - 0.10), (-0.14, dial_r * 0.88, dial_z - 0.10)], dtype=np.float64),
-        np.asarray([(-0.24, -0.72, dial_z + 0.86), (0.24, -0.72, dial_z + 0.86), (0.09, dial_r * 0.84, dial_z + 0.82), (-0.09, dial_r * 0.84, dial_z + 0.82)], dtype=np.float64),
+        np.asarray([(-nw_b, -0.72, dial_z - 0.10), (nw_b, -0.72, dial_z - 0.10), (nw_t, dial_r * 0.84, dial_z - 0.10), (-nw_t, dial_r * 0.84, dial_z - 0.10)], dtype=np.float64),
+        np.asarray([(-nw_b * 0.65, -0.60, dial_z + 0.94), (nw_b * 0.65, -0.60, dial_z + 0.94), (nw_t * 0.62, dial_r * 0.80, dial_z + 0.90), (-nw_t * 0.62, dial_r * 0.80, dial_z + 0.90)], dtype=np.float64),
     ], cap_start=True, cap_end=True).rotate([0.0, 0.0, needle_deg])
     adds.extend([pivot, needle])
     return _orient_from_pos_z(batch_union(adds), axis)

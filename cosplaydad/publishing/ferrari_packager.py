@@ -74,6 +74,10 @@ from cosplaydad.media import exploded_reel_studio as ers
 from cosplaydad.media import grimdad_lockup as gdl
 from cosplaydad.media import wearable_cover_v2 as wc2
 from cosplaydad.publishing import audit_rules_v2 as av2
+from cosplaydad.publishing.filename_hygiene import (
+    LEAKED_LAB_FILENAME_RE,
+    sanitize_promoted_filename,
+)
 from cosplaydad.publishing import promote as promote_mod
 from cosplaydad.seo import mw_seo_engine as seo_eng
 
@@ -88,7 +92,7 @@ MAX_PROOF_SHEET_WIDTH: int = 1600
 RETIRED_MARK_RE = re.compile(r"\bcd3d\b", re.I)
 VELVET_SERIES_RE = re.compile(r"^MW_(?:10\d|11[0-7])(?:$|_|-)", re.I)
 MW_CODE_EXTRACT_RE = re.compile(r"(?<![A-Za-z0-9])(MW_\d{1,3}[A-Z]{0,2})(?![A-Za-z0-9])", re.I)
-MW5XX_RE = re.compile(r"^MW_5\d\d(?:$|_)", re.I)
+MW5XX_RE = re.compile(r"^MW_5\d\d[A-Z]?(?:$|_)", re.I)
 
 WEARABLE_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("mask", re.compile(r"\b(?:mask|half[\s_-]?mask|visor|helmet|helm|oni|jester|hood)\b", re.I)),
@@ -841,7 +845,12 @@ def upgrade_dual_printer_3mfs(
         src_tmf = Path(src_tmf)
         if not src_tmf.is_file():
             continue
-        dst_tmf = mwr_dir / src_tmf.name
+        dst_name = (
+            sanitize_promoted_filename(src_tmf.name, spec.model_id)
+            if LEAKED_LAB_FILENAME_RE.search(src_tmf.name)
+            else src_tmf.name
+        )
+        dst_tmf = mwr_dir / dst_name
         hb("dual_printer", f"Staging & verifying {src_tmf.name}")
         if spec.prune_unused_3mf_slots:
             pr = prune_unused_3mf_filament_slots(src_tmf, dst_tmf)
@@ -2248,7 +2257,12 @@ def package_model_ferrari(
     for sp in spec.stl_paths:
         sp = Path(sp)
         if sp.is_file():
-            dst_stl = mwr_dir / sp.name
+            dst_stl_name = (
+                sanitize_promoted_filename(sp.name, spec.model_id)
+                if LEAKED_LAB_FILENAME_RE.search(sp.name)
+                else sp.name
+            )
+            dst_stl = mwr_dir / dst_stl_name
             if sp.resolve() != dst_stl.resolve():
                 shutil.copy2(sp, dst_stl)
             stl_stats.append(av2.fast_measure_stl(dst_stl))

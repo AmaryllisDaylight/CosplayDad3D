@@ -533,7 +533,7 @@ def leading_hook_span(title: str) -> int:
 
 
 def detect_is_grimdad(package_name: str = "", title: str = "", tags: Optional[Sequence[str]] = None) -> bool:
-    if re.search(r"(?:^|[_\s])MW_5\d\d(?:[_\s]|$)", package_name or "", re.I):
+    if re.search(r"(?:^|[_\s])MW_5\d\d[A-Z]?(?:[_\s]|$)", package_name or "", re.I):
         return True
     if re.search(r"\|\s*grimdad\s*$", title or "", re.I):
         return True

@@ -225,7 +225,7 @@ THANGS_CATEGORY_MAP: Tuple[Tuple[re.Pattern[str], str], ...] = (
 )
 
 _MW_CODE_RE = re.compile(r"(?<![A-Za-z0-9])(MW_\d+[A-Z]{0,2})(?=_|\b|[^A-Za-z0-9])", re.I)
-_MW5XX_RE = re.compile(r"(?:^|_)MW_5\d\d(?:_|$)", re.I)
+_MW5XX_RE = re.compile(r"(?:^|_)MW_5\d\d[A-Z]?(?:_|$)", re.I)
 
 
 class SafetyGateError(ValueError):

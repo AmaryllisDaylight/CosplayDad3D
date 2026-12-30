@@ -152,6 +152,14 @@ TERRAIN_IP_REDLIST: Tuple[str, ...] = tuple(
     )
 )
 
+from cosplaydad.publishing.filename_hygiene import (
+    LEAKED_LAB_FILENAME_RE,
+    check_promoted_filename_hygiene,
+    sanitize_promoted_filename,
+    strip_internal_lab_prefix,
+)
+
+
 # Internal QA/brief filenames allowed in MakerWorld_Ready/ that Cooper skips at upload
 INTERNAL_SKIP_FILES: Set[str] = {
     "_audit_120px_thumbs.png",
@@ -160,7 +168,7 @@ INTERNAL_SKIP_FILES: Set[str] = {
     "00_muse_cooper_publish_brief.md",
 }
 
-_MW5XX_RE = re.compile(r"(?:^|_)MW_5\d\d(?:_|$)", re.I)
+_MW5XX_RE = re.compile(r"(?:^|_)MW_5\d\d[A-Z]?(?:_|$)", re.I)
 _MW_SERIES_RANGE_RE = re.compile(r"\bMW_\d{1,3}\s*[–\-]\s*\d{1,3}\b", re.I)
 _MW_CODE_RE = re.compile(r"\bMW_(\d{1,3}[A-Z]{0,2}(?:_[A-Z]{2,4})?)\b", re.I)
 _VERTEX_BYTES_RE = re.compile(
@@ -3026,6 +3034,21 @@ def audit_package_v2(
         else "",
     )
 
+    # Promoted filename hygiene gate (blocks leaked R&D prefixes like V2_02/E01/PathA or wrong MW_XXX codes)
+    fn_issues = check_promoted_filename_hygiene(pkg_dir)
+    report.add(
+        "promoted_filename_hygiene",
+        "firewall_sop",
+        "Promoted .3mf / .stl filename hygiene",
+        "Zero leaked R&D lab codes (V2_02, E01, PathA, Cycle/Wave), no wrong MW_XXX code, no dead umbrella folder",
+        "Clean" if not fn_issues else "; ".join(fn_issues),
+        "PASS" if not fn_issues else "FAIL",
+        "; ".join(fn_issues),
+        "Rename promoted .3mf/.stl files to start with the folder's MW_XXX[A-Z] ID (strip V2_XX/E0X/PathA) and archive any stale un-lettered umbrella folder."
+        if fn_issues
+        else "",
+    )
+
     report.elapsed_sec = time.perf_counter() - t0
     return report
 
@@ -3169,6 +3192,21 @@ def audit_cults3d_v2(pkg_dir: Path) -> AuditReportV2:
         "; ".join(zip_issues),
         "Zero all 80-byte binary STL headers and sync zip STL count & price with Cults3D copy."
         if zip_issues
+        else "",
+    )
+
+    # Promoted filename hygiene gate (blocks leaked R&D prefixes like V2_02/E01/PathA or wrong MW_XXX codes)
+    fn_issues = check_promoted_filename_hygiene(pkg_dir)
+    report.add(
+        "promoted_filename_hygiene",
+        "firewall_sop",
+        "Promoted .3mf / .stl filename hygiene",
+        "Zero leaked R&D lab codes (V2_02, E01, PathA, Cycle/Wave), no wrong MW_XXX code, no dead umbrella folder",
+        "Clean" if not fn_issues else "; ".join(fn_issues),
+        "PASS" if not fn_issues else "FAIL",
+        "; ".join(fn_issues),
+        "Rename promoted .3mf/.stl files to start with the folder's MW_XXX[A-Z] ID (strip V2_XX/E0X/PathA) and archive any stale un-lettered umbrella folder."
+        if fn_issues
         else "",
     )
 

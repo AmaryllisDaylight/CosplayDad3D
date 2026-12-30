@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw
 import trimesh
 
 from cosplaydad.config import find_drive_root
+from cosplaydad.publishing.filename_hygiene import check_promoted_filename_hygiene
 from cosplaydad.publishing.ip_and_seo import BANNED_IP_TOKENS
 
 # Verified live MakerWorld categories (confirmed on https://makerworld.com/en/3d-models)
@@ -885,7 +886,7 @@ def audit_makerworld_package(
     )
 
     # 6B. GRIMDAD SUB-BRAND GATE FOR MW_5XX TABLETOP TERRAIN PACKS (Kevin Dec 27 Locked Rule)
-    if re.search(r"(?:^|_)MW_5\d\d(?:_|$)", pkg_dir.name, re.I):
+    if re.search(r"(?:^|_)MW_5\d\d[A-Z]?(?:_|$)", pkg_dir.name, re.I):
         gd_fails: list[str] = []
         if not titles or not any(t.strip().lower().endswith("| grimdad") for t in titles):
             gd_fails.append("Primary title must end with '| GrimDad' (<=50 chars)")
@@ -941,6 +942,16 @@ def audit_makerworld_package(
             "PASS" if fmt_ok else "FAIL",
             "" if fmt_ok else fmt_detail,
         )
+
+    # 7C. PROMOTED FILENAME HYGIENE GATE (Kevin Dec 30 Rule — blocks leaked R&D prefixes & stale umbrellas)
+    fn_issues = check_promoted_filename_hygiene(pkg_dir)
+    report.add(
+        "Promoted filename hygiene",
+        "Zero leaked R&D lab codes (V2_XX, E0X, KXX, PathA, Cycle/Wave), no wrong MW_XXX code, no dead umbrella folder",
+        "Clean" if not fn_issues else "; ".join(fn_issues),
+        "PASS" if not fn_issues else "FAIL",
+        "; ".join(fn_issues),
+    )
 
     # 8. DUPLICATE CHECK (local trackers + note live MakerWorld profile verification)
     droot = drive_root or find_drive_root()
@@ -1095,6 +1106,15 @@ def audit_cults3d_package(pkg_dir: Path) -> AuditReport:
             f"{zp.name}: {stl_count} STLs, header_leaks={header_leaks}, zip_fw_leaks={zip_fw_leaks}",
             "PASS" if ok else "FAIL",
         )
+    # 4. Promoted filename hygiene gate
+    fn_issues = check_promoted_filename_hygiene(pkg_dir)
+    report.add(
+        "Promoted filename hygiene",
+        "Zero leaked R&D lab codes (V2_XX, E0X, KXX, PathA, Cycle/Wave), no wrong MW_XXX code, no dead umbrella folder",
+        "Clean" if not fn_issues else "; ".join(fn_issues),
+        "PASS" if not fn_issues else "FAIL",
+        "; ".join(fn_issues),
+    )
     return report
 
 

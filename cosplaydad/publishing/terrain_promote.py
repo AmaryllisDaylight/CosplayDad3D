@@ -44,13 +44,18 @@ import trimesh
 from cosplaydad.cad import pack_3mf, plate_audit
 from cosplaydad.cad.terrain_audit import audit_terrain_ip_metadata
 from cosplaydad.config import find_drive_root
+from cosplaydad.publishing.filename_hygiene import (
+    check_promoted_filename_hygiene,
+    sanitize_promoted_filename,
+    strip_internal_lab_prefix,
+)
 from cosplaydad.publishing.reality_audit import BRAND_WASTE_TAGS, parse_3mf_truth
 
 SERIES_MIN = 500
 SERIES_MAX = 599
 GRIMDAD_COLLECTION_URL = "https://makerworld.com/en/collections/45271324-grimdad-tabletop"
 GRIMDAD_TITLE_SUFFIX = " | GrimDad"
-_MW5XX_RE = re.compile(r"^MW_(5\d\d)(?:_|$)", re.IGNORECASE)
+_MW5XX_RE = re.compile(r"^MW_((5\d\d)[A-Z]?)(?:_|$)", re.IGNORECASE)
 _ROUND_RE = re.compile(r"^r(\d+)$", re.IGNORECASE)
 
 
@@ -345,7 +350,7 @@ def _find_next_open_mw5xx(drive_root: Path) -> str:
             if d.is_dir():
                 m = _MW5XX_RE.match(d.name)
                 if m:
-                    used.add(int(m.group(1)))
+                    used.add(int(m.group(2)))
     for num in range(SERIES_MIN, SERIES_MAX + 1):
         if num not in used:
             return f"MW_{num}"
@@ -951,7 +956,8 @@ def promote_terrain_kit(
     if not ip_pre["ip_clean"]:
         raise ValueError(f"Metadata failed IP firewall: {ip_pre['violations']}")
 
-    folder_slug = curated.get("folder_slug") or _clean_slug_tokens(title)
+    raw_folder_slug = curated.get("folder_slug") or _clean_slug_tokens(title)
+    folder_slug = strip_internal_lab_prefix(raw_folder_slug)
     folder_name = kit.get("mw_folder") if (overwrite and kit.get("mw_folder")) else f"{target_mw_id}_{folder_slug}"
     mw_dir = droot / "04_MakerWorld_Models" / folder_name
 
@@ -980,7 +986,8 @@ def promote_terrain_kit(
 
     copied_stls: List[Path] = []
     for src in src_part_stls:
-        dest = stl_dir / f"{target_mw_id}_{src.name}"
+        dest_name = sanitize_promoted_filename(src.name, target_mw_id)
+        dest = stl_dir / dest_name
         shutil.copy2(src, dest)
         copied_stls.append(dest)
 
@@ -1021,9 +1028,16 @@ def promote_terrain_kit(
         solo_dir = prof_dir / "Individual_Single_Piece_3MFs"
         solo_dir.mkdir(parents=True, exist_ok=True)
         for sp_src in solo_src_paths:
-            sp_dst = solo_dir / f"{target_mw_id}_{sp_src.name}"
+            sp_dst = solo_dir / sanitize_promoted_filename(sp_src.name, target_mw_id)
             shutil.copy2(sp_src, sp_dst)
             copied_solo_3mfs.append(sp_dst.name)
+
+    # Fail-closed promoted filename hygiene gate (blocks leaked R&D prefixes, wrong MW_XXX codes, or dead umbrella)
+    fn_issues = check_promoted_filename_hygiene(mw_dir)
+    if fn_issues:
+        raise ValueError(
+            f"Promoted filename hygiene check FAILED for {folder_name}: {'; '.join(fn_issues)}"
+        )
 
     # Verify the final copied .3mf passes plate_audit (0 failures)
     tmf_truth = parse_3mf_truth(dest_tmf)

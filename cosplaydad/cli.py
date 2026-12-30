@@ -28,7 +28,8 @@ Examples:
     cd3d terrain-vault [--queue KIT]    # Refresh & inspect Grim Dark Terrain Vault ledger
     cd3d terrain-promote <KIT_ID>       # Promote Grim Dark vault kit -> MW_500–599 + cd3d sync
     cd3d sculpt-3d front.jpg --out a.stl # Local RTX 3090 Multi-View 3D Concept Sculptor
-    cd3d sculpt-industrial in.stl --out out.stl # 2-Stream OpenVDB Concrete/Cast-Steel Surface Sculptor
+    cd3d sculpt-industrial in.stl --out out.stl # 2-Stream OpenVDB Concrete/Fortified-Ferrocrete/Steel Sculptor
+    cd3d macro-audit in.stl [--preset auto|wall|ruin_l] # 6-Section Flat-Shaded Macro Audit & Dual Overhang Heatmap
     cd3d vault [search|fetch|list|...]  # CC0 Organic Donor Vault & Anti-Clone Chimera Forge
     cd3d inbox [convert-inbox|...]      # Run CMS inbox processor
     cd3d support [check|view|reply]     # Builder Support Forum CLI
@@ -364,6 +365,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         try:
             return int(_sculpt_industrial_main(rest or ["--help"]))
+        except SystemExit as exc:
+            return int(exc.code) if isinstance(exc.code, int) else 0
+    if cmd == "macro-audit":
+        from cosplaydad.cad.macro_audit_rig import main as _macro_audit_main
+
+        try:
+            return int(_macro_audit_main(rest or ["--help"]))
         except SystemExit as exc:
             return int(exc.code) if isinstance(exc.code, int) else 0
     if cmd == "vault":

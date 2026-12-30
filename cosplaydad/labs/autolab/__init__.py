@@ -41,8 +41,12 @@ _SUBMODULES = frozenset(
 )
 
 _SYMBOL_TO_MODULE: Dict[str, str] = {
-    # edge_audit_render
+    # edge_audit_render & macro_audit_rig
+    "build_auto_macro_shots_for_stl": "cosplaydad.cad.macro_audit_rig",
+    "compose_blind_macro_ab": "cosplaydad.cad.macro_audit_rig",
+    "compose_macro_before_after": "cosplaydad.cad.macro_audit_rig",
     "render_edge_on_audit4": "cosplaydad.cad.edge_audit_render",
+    "render_macro_section_suite": "cosplaydad.cad.macro_audit_rig",
     "render_zone_pbr_batch": "cosplaydad.cad.edge_audit_render",
     "save_zone_ids_for_stl": "cosplaydad.cad.edge_audit_render",
     # interior_diff

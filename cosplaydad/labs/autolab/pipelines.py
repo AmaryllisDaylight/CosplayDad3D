@@ -1365,8 +1365,9 @@ class TerrainPipelineConfig:
     weathering_material: str = "auto"     # "auto" | "none" | "limestone" | "cast_ferrocrete" | "weathered_timber" | "battle_mud"
     weathering_amp_mm: Optional[float] = None
     battle_damage: str = "none"           # "none" | "light" | "medium" | "heavy" (BattleForge ZBrush sculpt pass!)
-    surface_craft: str = "none"           # "none" | "openvdb_stone" | "industrial_concrete" | "industrial_steel"
+    surface_craft: str = "none"           # "none" | "openvdb_stone" | "industrial_concrete" | "industrial_steel" | "fortified_ferrocrete"
     surface_craft_intensity: Optional[float] = None
+    run_macro_audit: bool = False         # Render tight 6-up flat-shaded telephoto macro crops + dual overhang heatmap
     hint_text: str = ""
     params: Dict[str, Any] = field(default_factory=dict)
     export_individual_parts: bool = True
@@ -1516,13 +1517,31 @@ def build_terrain_from_concept(
             indiv_map = {k: apply_zbrush_battle_sculpt(v, b_cfg)[0] for k, v in indiv_map.items()}
         battle_applied = True
 
-    # Optional graduated OpenVDB Surface Craft pass (`openvdb_stone` | `industrial_concrete` | `industrial_steel`)
+    # Optional graduated OpenVDB Surface Craft pass (`openvdb_stone` | `industrial_concrete` | `industrial_steel` | `fortified_ferrocrete`)
     sc_mode = str(cfg.surface_craft or "none").lower().strip()
     surface_craft_applied = False
     surface_craft_tel: Dict[str, Any] = {}
-    if sc_mode in ("openvdb_stone", "industrial_concrete", "industrial_steel"):
+    if sc_mode in ("openvdb_stone", "industrial_concrete", "industrial_steel", "fortified_ferrocrete"):
         protect_z_bands = ((float(balc_z) - 2.0, float(balc_z) + 2.0),) if balc_z is not None else ()
-        if sc_mode == "openvdb_stone":
+        if sc_mode == "fortified_ferrocrete":
+            from cosplaydad.cad.parts.fortification_craft import IBConcreteVDBConfig, sculpt_ib_concrete_and_fracture
+
+            f_cfg = IBConcreteVDBConfig(
+                voxel_size=0.20,
+                target_tris=220_000,
+                intensity=float(cfg.surface_craft_intensity if cfg.surface_craft_intensity is not None else 1.03),
+                protect_z_bands=protect_z_bands,
+                ground_z0=True,
+                seed=int(cfg.seed) + 501,
+            )
+            if len(indiv_map) == 1:
+                showcase_m, surface_craft_tel = sculpt_ib_concrete_and_fracture(showcase_m, f_cfg)
+                sole_key = next(iter(indiv_map))
+                indiv_map = {sole_key: showcase_m}
+            else:
+                showcase_m, surface_craft_tel = sculpt_ib_concrete_and_fracture(showcase_m, f_cfg)
+                indiv_map = {k: sculpt_ib_concrete_and_fracture(v, f_cfg)[0] for k, v in indiv_map.items()}
+        elif sc_mode == "openvdb_stone":
             from cosplaydad.cad.parts.openvdb_stone_sculpt import OpenVDBStoneConfig, sculpt_manifold_openvdb
 
             vdb_cfg = OpenVDBStoneConfig(
@@ -1624,6 +1643,19 @@ def build_terrain_from_concept(
 
     shield_check = verify_underside_foundry_shield(out_stl)
 
+    macro_renders: Dict[str, str] = {}
+    if cfg.run_macro_audit:
+        from cosplaydad.cad.macro_audit_rig import render_macro_section_suite
+
+        mr = render_macro_section_suite(
+            out_stl,
+            work_dir / "macro_audit",
+            tag=out_stl.stem,
+            banner=f"Terrain={eff_arch} | Surface={sc_mode}",
+            preset="auto",
+        )
+        macro_renders = {k: str(v) for k, v in mr.items()}
+
     all_parts_pass = all(a["terrain_pass"] for a in indiv_audits.values()) if indiv_audits else t_audit["terrain_pass"]
 
     return {
@@ -1638,6 +1670,7 @@ def build_terrain_from_concept(
         "surface_craft_applied": surface_craft_applied,
         "surface_craft_mode": sc_mode if surface_craft_applied else "none",
         "surface_craft_tel": surface_craft_tel,
+        "macro_audit_renders": macro_renders,
         "stl": str(out_stl),
         "individual_stls": indiv_paths,
         "elapsed_s": round(time.time() - t0, 2),

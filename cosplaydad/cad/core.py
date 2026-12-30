@@ -20,6 +20,7 @@ _SUBMODULES = {
     "concept_mask": "cosplaydad.cad.concept_mask",
     "geom_utils": "cosplaydad.cad.geom_utils",
     "gpu_lock": "cosplaydad.cad.gpu_lock",
+    "macro_audit_rig": "cosplaydad.cad.macro_audit_rig",
     "mesh_filters": "cosplaydad.cad.mesh_filters",
     "mesh_qa": "cosplaydad.cad.mesh_qa",
     "sheets": "cosplaydad.cad.sheets",
@@ -62,6 +63,10 @@ _SYMBOL_TO_MODULE: Dict[str, str] = {
     "sdf_union_pos_inside": "cosplaydad.cad.geom_utils",
     "smoothstep": "cosplaydad.cad.geom_utils",
     "extract_concept_mask": "cosplaydad.cad.concept_mask",
+    "build_auto_macro_shots_for_stl": "cosplaydad.cad.macro_audit_rig",
+    "compose_blind_macro_ab": "cosplaydad.cad.macro_audit_rig",
+    "compose_macro_before_after": "cosplaydad.cad.macro_audit_rig",
+    "render_macro_section_suite": "cosplaydad.cad.macro_audit_rig",
 }
 
 __all__ = sorted(list(_SUBMODULES) + list(_SYMBOL_TO_MODULE))

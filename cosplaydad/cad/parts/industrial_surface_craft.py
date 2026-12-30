@@ -265,8 +265,9 @@ if preset == "board_formed_concrete":
     board_step = 0.14 * b_hash * smoothstep(0.0, 0.14, b_phase) * smoothstep(1.0, 0.86, b_phase)
     seam_dist = np.minimum(b_phase, 1.0 - b_phase)
     mortar_fin = 0.25 * (1.0 - smoothstep(0.0, 0.085, seam_dist))
-    arc_s = r_xy * theta
-    grain = 0.11 * value_noise_3d(arc_s * 0.16, b_idx.astype(np.float64) * 3.7, z * 1.45, sd=seed + 21)
+    # Use true world-space horizontal coordinate along face (works on BOTH cylindrical cans AND flat linear walls!)
+    u_horiz = np.where(np.abs(vn[:, 1]) >= np.abs(vn[:, 0]), x, y)
+    grain = 0.11 * value_noise_3d(u_horiz * 0.16, b_idx.astype(np.float64) * 3.7, z * 1.45, sd=seed + 21)
 
     agg_med = 0.20 * value_noise_3d(x * 0.34, y * 0.34, z * 0.34, sd=seed + 31)
     agg_fine = 0.12 * value_noise_3d(x * 0.95, y * 0.95, z * 0.95, sd=seed + 37)
@@ -277,19 +278,20 @@ if preset == "board_formed_concrete":
     f1_ch, _, c_ch = worley_3d_f1_f2(x * 0.17, y * 0.17, z * 0.17, sd=seed + 61)
     edge_chip = -0.52 * edge_m * smoothstep(0.56, 0.78, c_ch) * (1.0 - smoothstep(0.0, 0.36, f1_ch))
 
+    # Scatter subtle small-arms spall craters directly onto real side-wall vertices (works on any hull shape!)
     rng = np.random.default_rng(seed + 99)
     craters = np.zeros(n_v, dtype=np.float64)
-    for _ in range(5):
-        ang_c = float(rng.uniform(0.0, 2.0 * math.pi))
-        rc = float(np.percentile(r_xy[eff_w > 0.5], 78)) if np.any(eff_w > 0.5) else 50.0
-        zc = float(rng.uniform(9.0, max(12.0, float(vz.max()) * 0.72)))
-        cx_c, cy_c = rc * math.cos(ang_c), rc * math.sin(ang_c)
-        cr_r = float(rng.uniform(2.6, 4.2))
-        d_cr = np.sqrt((x - cx_c) ** 2 + (y - cy_c) ** 2 + (z - zc) ** 2)
-        cr_n = 1.0 + 0.25 * value_noise_3d(x * 0.6, y * 0.6, z * 0.6, sd=seed + 101)
-        bowl = -0.78 * (1.0 - smoothstep(0.0, cr_r, d_cr * cr_n))
-        rim = 0.16 * np.exp(-((d_cr - cr_r * 1.05) / (cr_r * 0.28)) ** 2)
-        craters += (bowl + rim)
+    side_idx = np.where((eff_w > 0.5) & (side_wall_mask > 0.5) & (vz > 7.0))[0]
+    if len(side_idx) > 50:
+        for _ in range(5):
+            ci = int(rng.choice(side_idx))
+            cx_c, cy_c, zc = float(co[ci, 0]), float(co[ci, 1]), float(co[ci, 2])
+            cr_r = float(rng.uniform(2.6, 4.2))
+            d_cr = np.sqrt((x - cx_c) ** 2 + (y - cy_c) ** 2 + (z - zc) ** 2)
+            cr_n = 1.0 + 0.25 * value_noise_3d(x * 0.6, y * 0.6, z * 0.6, sd=seed + 101)
+            bowl = -0.78 * (1.0 - smoothstep(0.0, cr_r, d_cr * cr_n))
+            rim = 0.16 * np.exp(-((d_cr - cr_r * 1.05) / (cr_r * 0.28)) ** 2)
+            craters += (bowl + rim)
 
     disp = (
         side_wall_mask * (board_step + mortar_fin + grain)
@@ -946,20 +948,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument(
         "--preset",
         default="board_formed_concrete",
-        choices=["board_formed_concrete", "cast_steel_armor"],
-        help="Industrial surface preset (default: board_formed_concrete)",
+        choices=["board_formed_concrete", "cast_steel_armor", "fortified_ferrocrete"],
+        help="Industrial surface preset (default: board_formed_concrete; fortified_ferrocrete adds FoldForge arris chipping & world-space fracture)",
     )
-    ap.add_argument("--voxel", type=float, default=None, help="OpenVDB voxel size in mm (default: 0.23 concrete, 0.19 steel)")
-    ap.add_argument("--intensity", type=float, default=None, help="Displacement intensity (default: 1.0 concrete, 0.28 steel)")
-    ap.add_argument("--tris", type=int, default=120_000, help="Target QEM decimated triangle budget (0 = no decimation)")
+    ap.add_argument("--voxel", type=float, default=None, help="OpenVDB voxel size in mm (default: 0.20 fortified, 0.23 concrete, 0.19 steel)")
+    ap.add_argument("--intensity", type=float, default=None, help="Displacement intensity (default: 1.03 fortified, 1.0 concrete, 0.28 steel)")
+    ap.add_argument("--tris", type=int, default=160_000, help="Target QEM decimated triangle budget (0 = no decimation)")
     ap.add_argument("--seed", type=int, default=404, help="Deterministic procedural noise seed")
     ap.add_argument("--no-ground", action="store_true", help="Do not clamp/ground output at Z=0")
     ap.add_argument("--protect-cyl", action="append", default=[], metavar="CX,CY,R", help="Protect vertical cylinder from sculpting")
     ap.add_argument("--protect-z", action="append", default=[], metavar="Z0,Z1", help="Protect Z elevation band from sculpting")
     args = ap.parse_args(argv)
-
-    voxel = float(args.voxel) if args.voxel is not None else (0.23 if args.preset == "board_formed_concrete" else 0.19)
-    intensity = float(args.intensity) if args.intensity is not None else (1.00 if args.preset == "board_formed_concrete" else 0.28)
 
     tm = trimesh.load_mesh(str(args.in_stl), force="mesh", process=True)
     m_in = mf.Manifold(
@@ -968,6 +967,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             tri_verts=np.asarray(tm.faces, dtype=np.uint32),
         )
     )
+    if args.preset == "fortified_ferrocrete":
+        from cosplaydad.cad.parts.fortification_craft import IBConcreteVDBConfig, sculpt_ib_concrete_and_fracture
+
+        f_cfg = IBConcreteVDBConfig(
+            voxel_size=float(args.voxel) if args.voxel is not None else 0.20,
+            target_tris=int(args.tris),
+            intensity=float(args.intensity) if args.intensity is not None else 1.03,
+            protect_z_bands=_parse_pairs(args.protect_z),
+            ground_z0=not bool(args.no_ground),
+            seed=int(args.seed),
+        )
+        m_out, stats = sculpt_ib_concrete_and_fracture(m_in, f_cfg)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        export_watertight_stl(m_out, args.out, keep_largest_island=False, ground_z=f_cfg.ground_z0)
+        print(json.dumps({"out": str(args.out), "stats": stats}, indent=2))
+        return 0
+
+    voxel = float(args.voxel) if args.voxel is not None else (0.23 if args.preset == "board_formed_concrete" else 0.19)
+    intensity = float(args.intensity) if args.intensity is not None else (1.00 if args.preset == "board_formed_concrete" else 0.28)
     cfg = IndustrialVDBConfig(
         preset=args.preset,
         voxel_size=voxel,
